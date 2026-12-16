@@ -62,6 +62,10 @@
     transition: opacity .18s ease; pointer-events: none;
   }
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn.is-on::after { opacity: .42; }
+  /* a click lights the picked sport in one step (owner 12-16: it brightened in two): the fill used to ease in, get
+     half way, then snap to full when the new sport's own tile took over. No easing while a switch is going */
+  :is(html.is-app.ag-sport-leaving .ag-home.ovh-hub, html.dev-brand.ag-sport-leaving .ag-home) .ag-sport .ag-sport-btn,
+  :is(html.is-app.ag-sport-leaving .ag-home.ovh-hub, html.dev-brand.ag-sport-leaving .ag-home) .ag-sport .ag-sport-btn::after { transition: none !important; }
   /* a sport under the pointer shows its player too, fainter than the picked one's (owner 12-16); not a locked one */
   @media (hover: hover) { :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn:not(.is-on):not(.is-soon):hover::after { opacity: .2; } }
   :is(html.is-app.ag-sport-leaving .ag-home.ovh-hub, html.dev-brand.ag-sport-leaving .ag-home) .ag-sport .ag-sport-btn.is-on::after { opacity: 0; }
