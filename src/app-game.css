@@ -8506,6 +8506,15 @@ html:is(.is-app, .app-look) .share-icons-grid { gap: var(--bap-gap, 8px); }
 html:is(.is-app, .app-look) .share-icon-btn { border-radius: var(--bap-r-1, 5px); border: 0; background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-hair); }
 @media (hover: hover) and (pointer: fine) { html:is(.is-app, .app-look) .share-icon-btn:hover { transform: none; background: var(--bap-s3); } }
 html:is(.is-app, .app-look) .share-icon-circle { border-radius: var(--bap-r-1, 5px); }
+/* The app: Share the Build was 871 tall on an 844 screen and did not scroll, under the tab bar (its close key cut at
+   the top, off the screen on a 667 phone; the second row of share keys behind the dock). Here it sits over the dock
+   like the app's sheets do, the picture is cut to the room there is so the whole card fits with its close key on
+   screen, and the layer scrolls if a phone is still too short. The website has its own rule for this (the rail's). */
+html.is-app .share-overlay { z-index: 1300; align-items: flex-start; overflow-y: auto; overscroll-behavior: contain; padding: calc(var(--safe-top, 0px) + 12px) 14px calc(env(safe-area-inset-bottom, 0px) + 12px); }
+html.is-app .share-modal { margin: auto; }
+html.is-app .share-card-preview-wrap { width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; }
+html.is-app .share-card-preview { width: auto; max-width: 100%; max-height: max(240px, calc(100dvh - var(--safe-top, 0px) - env(safe-area-inset-bottom, 0px) - 338px)); }
+html.is-app .share-card-preview-skeleton { width: min(318px, calc((100dvh - 338px) * 1080 / 1350)); }
 html:is(.is-app, .app-look) .share-icon-copy { background: var(--bap-fill-hi); color: #fff; border: 0; }
 html:is(.is-app, .app-look) .share-icon-label { font-family: var(--bap-label); font-size: 15px; font-weight: 400; letter-spacing: 1.6px; text-transform: uppercase; color: var(--bap-text-2); }
 
