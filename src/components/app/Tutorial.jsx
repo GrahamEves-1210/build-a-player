@@ -8,6 +8,7 @@ import { wantsOnboarding, openOnboarding } from './onboarding/gate'
 import { liveLock, setLiveLock } from '../../lib/liveLock'
 import { sfx, haptic } from '../../lib/juice'
 import QuitConfirm from './QuitConfirm'
+import { NEW_WORDMARK, WM_LINE } from '../../lib/wordmark'
 import './tutorial.css'
 
 // First-run tutorial for the new UI (app + APP_LOOK website).
@@ -366,7 +367,9 @@ function Tour({ sport }) {
             <span className="tut-bubble-step">{i + 1} / {steps.length}</span>
             <button type="button" className="tut-skip tut-skip--sm" onClick={() => askQuit()}>Quit tutorial</button>
           </div>
-          <img className="tut-welcome-logo" src="/bap-mark.webp" alt="" />
+          {NEW_WORDMARK
+            ? <img className="tut-welcome-logo tut-welcome-logo--wm" src={WM_LINE.src} srcSet={WM_LINE.srcSet} sizes="240px" width={WM_LINE.w} height={WM_LINE.h} alt="" />
+            : <img className="tut-welcome-logo" src="/bap-mark.webp" alt="" />}
           <div className="tut-bubble-title tut-welcome-title" id="tut-welcome-title">{step.title}</div>
           <p className="tut-bubble-text tut-welcome-text">{step.text}</p>
           <div className="tut-bubble-actions">

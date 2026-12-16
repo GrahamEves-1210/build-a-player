@@ -8,6 +8,7 @@
 import { IS_APP, shareNative } from './platform'
 import { sportOf, careerTotals, legacyOf, legacyTiers, HEADLINE_STATS, STAT_LABEL, AWARD_NAME, awardWord, POS_NAME, POS_LABEL, comebackYear, seasonRecord, hofLine } from './career'
 import { cssColor } from './fbGreen.js'
+import { NEW_WORDMARK, WM_LINE_CANVAS } from './wordmark'
 // each sport's look on a card: football teal, basketball orange, soccer black and white
 // (a sport that loads on its own brings its own: baseball's ball leather and red stitching, S.card)
 const accentOf = S => S.card?.accent ?? (S.isSoccer ? '#f4f4f5' : S.isBucket ? '#fdba74' : cssColor('--fb-btn-top', '#70C945'))
@@ -147,8 +148,9 @@ async function footer(ctx, username, site) {
   ctx.font = `600 30px ${BODY}`
   const sw = ctx.measureText(site).width
   text(ctx, site, W - PAD, FOOT + 96, { font: `600 30px ${BODY}`, color: 'rgba(255,255,255,.72)', align: 'right' })
-  const mark = await loadImage('/bap-mark.webp')
-  if (mark) { const mh = 60, mw = mh * (mark.width / mark.height); ctx.drawImage(mark, W - PAD - sw - 18 - mw, FOOT + 96 - mh + 12, mw, mh) }
+  // (the website: the lettering is the logo, owner 12-16)
+  const mark = await loadImage(NEW_WORDMARK ? WM_LINE_CANVAS : '/bap-mark.webp')
+  if (mark) { const mh = NEW_WORDMARK ? 28 : 60, mw = mh * (mark.width / mark.height); ctx.drawImage(mark, W - PAD - sw - 18 - mw, FOOT + 96 - mh + 12, mw, mh) }
 }
 
 // ── A whole career ──────────────────────────────────────────────────────────

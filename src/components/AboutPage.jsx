@@ -3,6 +3,8 @@ import LegalShell, { Sec, P, Mail, Ext } from './LegalShell'
 import { SOCCER_LIVE } from '../lib/soccerLive'
 import { IS_APP, APP_LOOK } from '../lib/platform'
 import { SITE_SUMMARY, SITE_DESC, MODES } from '../lib/siteCopy'
+import { NEW_WORDMARK } from '../lib/wordmark'
+import Wordmark from './Wordmark'
 
 // What the game is, where to learn more, and the fine print. The intro and the modes are the site's one description
 // of the game (lib/siteCopy.js)
@@ -17,7 +19,7 @@ export default function AboutPage({ onBack }) {
       <Helmet><title>About Build-A-Player</title><meta name="description" content={SITE_DESC} /></Helmet>
       <Sec id="a-what">
         <div className="lg-about-hero">
-          <img src="/bap-mark.webp" alt="Build-A-Player" className="lg-about-mark" />
+          {NEW_WORDMARK ? <span className="lg-about-wm"><Wordmark sizes="300px" /></span> : <img src="/bap-mark.webp" alt="Build-A-Player" className="lg-about-mark" />}
           <P>{IS_APP ? APP_SUMMARY : SITE_SUMMARY}</P>
         </div>
       </Sec>

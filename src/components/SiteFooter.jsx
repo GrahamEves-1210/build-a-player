@@ -5,6 +5,7 @@ import { track } from '../lib/track'
 import { SOCCER_LIVE } from '../lib/soccerLive'
 import { IS_APP } from '../lib/platform'
 import Wordmark from './Wordmark'
+import { NEW_WORDMARK } from '../lib/wordmark'
 import { IconX, IconDiscord } from './app/icons'
 
 // ── PrizePicks (partner): our own placement at the top of the footer, built after their 16x9 offer art
@@ -102,7 +103,8 @@ export default function SiteFooter({ sport = 'nfl', onWiki, home = false }) {
       <div className="sft-main">
         <div className="sft-brand">
           <a className="sft-lockup" href={isBucket ? '/bucket' : sport === 'soccer' ? '/soccer' : '/'} aria-label={isBucket ? 'Build-A-Bucket' : 'Build-A-Player'}>
-            <img className="sft-mark" src="/bap-mark.webp" alt="" width="800" height="345" loading="lazy" decoding="async" draggable={false} />
+            {/* (the website: the lettering is the logo, owner 12-16; the old mark stays in the app) */}
+            {!NEW_WORDMARK && <img className="sft-mark" src="/bap-mark.webp" alt="" width="800" height="345" loading="lazy" decoding="async" draggable={false} />}
             <span className="sft-wm"><Wordmark tail={isBucket ? <>B<HoopU />CKET</> : null} /></span>
           </a>
           <p className="sft-blurb">{BLURB[sport] ?? BLURB[isBucket ? 'bucket' : 'nfl']}</p>

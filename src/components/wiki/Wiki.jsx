@@ -89,7 +89,7 @@ export default function Wiki({ onExit }) {
 
       <header className="wk-top">
         <a className="wk-brand" href="/wiki" onClick={e => { e.preventDefault(); go('main') }}>
-          <img src="/bap-mark.webp" alt="" />
+          {!NEW_WORDMARK && <img src="/bap-mark.webp" alt="" />}
           {/* (the website: the name in the owner's new lettering, lib/wordmark.js; the app keeps it in type) */}
           {NEW_WORDMARK
             ? <img className="wk-brand-wm" src={WM_LINE.src} srcSet={WM_LINE.srcSet} sizes={WM_LINE.sizes} width={WM_LINE.w} height={WM_LINE.h} alt="Build-A-Player" draggable={false} />

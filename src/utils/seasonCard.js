@@ -340,9 +340,9 @@ export async function drawSeasonCard(card, { format = 'story' } = {}) {
   const [, logo, mark, wm, ...faces] = await Promise.all([
     loadFonts(),
     safeImage(card.team?.logo),
-    safeImage('/bap-mark.webp'),
-    // football's card on the website: the new lettering (the other sports', and the app's, stay in type)
-    NEW_WORDMARK && sp === SPORT.nfl ? safeImage(WM_LINE_CANVAS) : null,
+    // (the website's card: the lettering is the logo, every sport, owner 12-16; the app's keeps the mark and its type)
+    NEW_WORDMARK ? null : safeImage('/bap-mark.webp'),
+    NEW_WORDMARK ? safeImage(WM_LINE_CANVAS) : null,
     ...chips.map(c => safeImage(appJersey(realPhoto(c.photo)))),
   ])
   const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H

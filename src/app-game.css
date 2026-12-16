@@ -7787,7 +7787,8 @@ html.is-soccer .bap-wm--img .wmi--soccer, [data-sport="soccer"] .bap-wm--img .wm
    (.wmi--was, football's old one). */
 .bap-wm--img .wmi--new { height: .7324em; margin: -.0152em 0; }   /* (the margins take the cut's own margin back: the box is the old picture's, to the pixel) */
 .bap-wm--img .wmi--was { display: none; }
-.bap-wm--stack .wmi--new { height: 2.4em; margin: 0; }   /* (the two-line cut, Wordmark's `stack`: about three and a half times the line's height) */
+.bap-wm--stack .wmi--new { height: 2.4em; margin: 0; }
+.bap-wm--img .wmi.wmi--all { display: inline-block !important; }   /* (the one lettering in every sport: owner 12-16; the per-sport rules around this hid it on soccer's and baseball's pages) */   /* (the two-line cut, Wordmark's `stack`: about three and a half times the line's height) */
 html.is-baseball .bap-wm--img .wmi--new, [data-sport="baseball"] .bap-wm--img .wmi--new, .ag-home--baseball .bap-wm--img .wmi--new { display: none; }
 html.is-baseball .bap-wm--img .wmi--was, [data-sport="baseball"] .bap-wm--img .wmi--was, .ag-home--baseball .bap-wm--img .wmi--was { display: inline-block; }
 /* (the classic look's Home title, SplashScreen: the letters as tall as the Impact they replace, whose capitals are .79em) */
@@ -9619,3 +9620,6 @@ html:is(.is-app, .app-look) .ag-sandbox.is-on .ag-sandbox-main { border-top-colo
   .ag-positions--rows { --lab: 0px; }
   .ag-stage:has(.ag-positions--rows) .ag-stage-model { top: 0; }
 }
+
+/* the lettering where the old mark stood as the logo (About, the tutorial's welcome): owner 12-16 */
+.lg-about-wm { display: block; font-size: clamp(34px, 6vw, 52px); line-height: 1; margin-bottom: 10px; }

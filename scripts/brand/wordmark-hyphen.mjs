@@ -28,4 +28,8 @@ const out = sharp({ create: { width: OW, height: H, channels: 4, background: { r
 const buf = await out.png().toBuffer()
 await sharp(buf).webp({ lossless: true, effort: 6 }).toFile('public/brand/goat/line.webp')
 for (const w of [380, 760]) await sharp(buf).resize(w, null, { kernel: 'lanczos3' }).webp({ lossless: true, effort: 6 }).toFile(`public/brand/goat/line-${w}.webp`)
+// (and the same lettering for every other place the name stands on the website, lib/wordmark.js WM_LINE: headers,
+// the footer, sign-in, the wiki, the share cards)
+await sharp(buf).webp({ lossless: true, effort: 6 }).toFile('public/brand/wordmark/build-a-player-hy.webp')
+for (const w of [242, 484, 726]) await sharp(buf).resize(w, null, { kernel: 'lanczos3' }).webp({ lossless: true, effort: 6 }).toFile(`public/brand/wordmark/build-a-player-hy-${w}.webp`)
 console.log('line', OW, H)

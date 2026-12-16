@@ -150,3 +150,5 @@ html.is-bucket .qc-sheet .ag-cta { background: linear-gradient(135deg, #fdba74, 
   26%, 100% { opacity: 0; transform: scale(1.5); }
 }
 @media (prefers-reduced-motion: reduce) { .tut-hand svg, .tut-hand-tap { animation: none; } .tut-hand { transition: none; } }
+
+.tut-welcome-logo.tut-welcome-logo--wm { width: 230px; max-width: 80%; margin: 14px auto 8px; }

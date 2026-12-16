@@ -16,9 +16,11 @@ export const NEW_WORDMARK = !IS_APP
 // line under 220px wide; a wider one hands Wordmark its own `sizes`.
 const set = (name, widths, full) => widths.map(w => `/brand/wordmark/${name}${w === full ? '' : `-${w}`}.webp ${w}w`).join(', ')
 // one line: BUILD A PLAYER (headers, the footer, sign-in, Home)
-export const WM_LINE = { w: 1404, h: 145, src: '/brand/wordmark/build-a-player-line-242.webp', srcSet: set('build-a-player-line', [242, 484, 726, 1404], 1404), sizes: '220px' }
+// (owner 12-16: the hyphenated BUILD-A-PLAYER, small hyphens, is the lettering everywhere now, every sport; made by
+// scripts/brand/wordmark-hyphen.mjs. The unhyphenated cut, build-a-player-line*, is no longer used)
+export const WM_LINE = { w: 1388, h: 145, src: '/brand/wordmark/build-a-player-hy-242.webp', srcSet: set('build-a-player-hy', [242, 484, 726, 1388], 1388), sizes: '220px' }
 // two lines: BUILD A over PLAYER. No slot uses it yet: Home's lockup has no height to spare (with it PLAY goes under
 // the dock on a phone and on a 768px-high laptop once the ad rail is up). <Wordmark stack /> draws it.
 export const WM_STACK = { w: 680, h: 250, src: '/brand/wordmark/build-a-player-stack-272.webp', srcSet: set('build-a-player-stack', [272, 544, 680], 680), sizes: '200px' }
 // drawn on a share card (a 1080 canvas shows it about 250px wide)
-export const WM_LINE_CANVAS = '/brand/wordmark/build-a-player-line-726.webp'
+export const WM_LINE_CANVAS = '/brand/wordmark/build-a-player-hy-726.webp'
