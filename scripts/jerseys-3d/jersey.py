@@ -156,15 +156,15 @@ CUTS = {
         pads=[(64, 40, 22, 2.5), (136, 40, 22, 2.5)], depth=DEPTH, arms=[], caps=[], folds=SOC_FOLDS, trunk=(48, 152)),    # a baseball jersey (lib/jerseyArt.js BALL): the club shirt's cloth, a V neck with its back showing like a football
     # jersey's, loose sleeves to the elbow, a shirt-tail hem; the placket a low flat band down the front
     'ball': dict(
-        body='M80 19L52 28C40 32 30 40 22 52L8 84C16 90 27 94 37 96L48 76C49 110 49 150 48 183Q100 197 152 183C151 150 151 110 152 76L163 96C173 94 184 90 192 84L178 52C170 40 160 32 148 28L120 19L104 42Q100 47 96 42Z',
-        back='M80 19Q100 13 120 19L104 42Q100 47 96 42Z',
-        collar='M79 18.5L96 42.5Q100 47.5 104 42.5L121 18.5', collarW=4.4, backW=3.4, collarFlush=True, clipNeck=True,
-        backCollar='M80 19Q100 12.5 120 19',
-        seams=['M58 27C50 42 47 58 48 76', 'M142 27C150 42 153 58 152 76'], panelSeams=['M56 82C58 114 58 150 58 186', 'M144 82C142 114 142 150 142 186'],
-        yoke=None, cuffs=[((8, 84), (37, 96)), ((163, 96), (192, 84))],
-        hem='M48 183Q100 197 152 183', placket='M100 47L100 192',
-        pads=[(64, 40, 22, 2.5), (136, 40, 22, 2.5)], depth=DEPTH, arms=[], caps=[],
-        folds=[('M18 66Q27 78 35 94', 0.6, 4), ('M182 66Q173 78 165 94', 0.6, 4)], trunk=(48, 152)),
+        body='M82 20L54 27C40 31 26 42 13 61L37 88L47 73C48 110 48 150 47 180Q100 195 153 180C152 150 152 110 153 73L163 88L187 61C174 42 160 31 146 27L118 20Q100 46 82 20Z',
+        back='M82 20Q100 14 118 20Q100 46 82 20Z',
+        collar='M81 19.5Q100 47 119 19.5', collarW=4, backW=3.2, collarFlush=True, clipNeck=True,
+        backCollar='M82 20Q100 13.5 118 20',
+        seams=['M59 26C50 41 46 57 47 73', 'M141 26C150 41 154 57 153 73'], panelSeams=[],
+        yoke=None, cuffs=[((13, 61), (37, 88)), ((163, 88), (187, 61))],
+        hem='M47 180Q100 195 153 180', placket='M103.2 34L103.2 188',
+        pads=[(62, 42, 23, 2.5), (138, 42, 23, 2.5)], depth=DEPTH, arms=[], caps=[],
+        folds=[('M22 60Q31 70 40 84', 0.6, 4), ('M178 60Q169 70 160 84', 0.6, 4)], trunk=(47, 153)),
 }
 
 # ── SVG path → polyline (absolute M L H V C Q Z only) ─────────────────────────────────────────────────────────────
