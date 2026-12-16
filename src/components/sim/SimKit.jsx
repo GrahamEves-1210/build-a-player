@@ -429,10 +429,11 @@ export function GameList({ rows, title = null, count = null, onRow = null, end =
 //   cols: [{ key, label }] · rows: [{ label, cells: { [key]: value } }] · lead: the headline column's key (team colour)
 //   tags: [{ text, top }] · color: the team's colour · ready: false shows dashes (the report's count-in)
 export function StatSheet({ title = 'Season stats', name, meta = null, cols, rows, lead = null, tags = [], color = null, per = 5 }) {
+  // (up to `per` + 2 columns stay one table; more are shared evenly between the rows, so eight stats are four over
+  // four, not five over three with two empty boxes: owner 12-16, "a little messy")
   const chunks = []
-  for (let i = 0; i < cols.length; i += per) chunks.push(cols.slice(i, i + per))
-  // (a last table of one or two columns joins the one before it)
-  if (chunks.length > 1 && chunks[chunks.length - 1].length <= 2) { const l = chunks.pop(); chunks[chunks.length - 1] = [...chunks[chunks.length - 1], ...l] }
+  if (cols.length <= per + 2) chunks.push([...cols])
+  else { const n = Math.ceil(cols.length / per), size = Math.ceil(cols.length / n); for (let i = 0; i < cols.length; i += size) chunks.push(cols.slice(i, i + size)) }
   const show = v => (v == null || v === '' || (typeof v === 'number' && Number.isNaN(v)) ? '–' : v)
   // (every table the same number of columns, so the second row's line up under the first's: owner 12-01)
   const widest = Math.max(...chunks.map(c => c.length))
@@ -914,7 +915,7 @@ export function SheetShell({ eyebrow = null, title, onClose = null, children, cl
 export function Promo32() {
   return (
     <p className="sk-promo">
-      <span>32-0, a college basketball game: <a href="https://32-0game.com" target="_blank" rel="noopener noreferrer">32-0game.com</a></span>
+      <span>Enjoying Build-A-Player? Check out my college basketball game, <a href="https://32-0game.com" target="_blank" rel="noopener noreferrer">32-0game.com</a></span>
       <a href="https://32-0game.com" target="_blank" rel="noopener noreferrer"><img src="/32-0logocutout.png" alt="32-0" /></a>
     </p>
   )
