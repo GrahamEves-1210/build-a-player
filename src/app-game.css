@@ -9604,3 +9604,18 @@ html:is(.is-app, .app-look) .ag-sandbox.is-on .ag-sandbox-main { border-top-colo
 @media (max-width: 768px) { .sil-wrap.is-full .cz-lines-svg, .sil-wrap.is-full .cz-dot { display: none !important; } }
 .sil-wrap--app-bkt .cz-lines-svg .cz-line { stroke-width: .22; opacity: .6; }
 .sil-wrap--app-bkt .sil-measure-ht { display: none; }
+
+/* Home on a phone, the website (owner 12-16):
+   - the side gutter is 20px (it was 16)
+   - a few px of room at the top while the Christmas garland is strung there, so it doesn't sit on the top bar
+   - the position rows have no OFFENSE / DEFENSE words: the room goes to the position keys
+   - the ghost stands taller again (the second row of positions had taken its height) */
+@media (max-width: 768px) {
+  html:not(.is-app) .ag-home :is(.ag-hud, .ag-brand, .ag-modes, .ag-ways, .ag-promos) { padding-left: 20px !important; padding-right: 20px !important; }
+  html:not(.is-app) .ag-home :is(.ag-sport, .ag-stage, .ag-start) { margin-left: 20px !important; margin-right: 20px !important; }
+  html.xm-on:not(.is-app) .ag-home .ag-home-inner { padding-top: 9px; }
+  .ag-positions--rows .ag-pos-row { grid-template-columns: minmax(0, 1fr); }
+  .ag-positions--rows .ag-pos-row-label { display: none; }
+  .ag-positions--rows { --lab: 0px; }
+  .ag-stage:has(.ag-positions--rows) .ag-stage-model { top: 0; }
+}
