@@ -114,6 +114,15 @@ export default function EraPick({ S, value, onChange }) {
   // a segment: a mouse picks on the press; a finger on the tap (lifted within 8px and 400ms), so a scroll that starts
   // on one scrolls the page and picks nothing. (The click that follows is the keyboard's way, and a slow tap's)
   const segDown = useRef(null)
+  // A touch picks on the way up, and the click that follows is spent here: picking an era can take a whole section off
+  // the page (the 60s have no START), the page moves under the finger, and that click used to land on whatever came
+  // up beneath it (the jersey number row, which opened its sheet: audit 12-15).
+  const eatClick = () => {
+    const stop = e => { e.stopPropagation(); e.preventDefault(); done() }
+    const done = () => { window.removeEventListener('click', stop, true); clearTimeout(tm) }
+    window.addEventListener('click', stop, true)
+    const tm = setTimeout(done, 500)
+  }
   // a radiogroup: the arrows move the choice, Home and End jump (from a roster file: onto the nearest era)
   const onKey = e => {
     const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
@@ -186,7 +195,7 @@ export default function EraPick({ S, value, onChange }) {
               aria-label={`${id === 'now' ? 'Today' : `The 19${id}`}: ${e.stamp}, ${e.league}, ${e.clubs} teams, ${e.games} games`}
               className={`era-seg-btn era-seg-btn--${id}${on ? ' is-on' : ''}`}
               onPointerDown={ev => { if (ev.pointerType === 'mouse') { if (ev.button === 0) pick(id) } else segDown.current = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, t: performance.now() } }}
-              onPointerUp={ev => { const d = segDown.current; segDown.current = null; if (d && d.id === ev.pointerId && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 8 && performance.now() - d.t < 400) pick(id) }}
+              onPointerUp={ev => { const d = segDown.current; segDown.current = null; if (d && d.id === ev.pointerId && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 8 && performance.now() - d.t < 400) { pick(id); eatClick() } }}
               onPointerCancel={() => { segDown.current = null }} onClick={() => pick(id)}>
               <b>{SEG_WORD[id]}</b><small>{e.stamp}</small>
             </button>
