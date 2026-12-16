@@ -281,7 +281,7 @@ function CZCard(props) {
   return <SlotCard attrMap={ATTR} logoDir="/logos/" league="nfl" {...props} />
 }
 
-function HWTracker({ build, isRB = false, isWR = false, isTE = false, isBucket = false, isDB = false, isOL = false, isDL = false, isLB = false, isK = false }) {
+function HWTracker({ part = 'pills', build, isRB = false, isWR = false, isTE = false, isBucket = false, isDB = false, isOL = false, isDL = false, isLB = false, isK = false }) {
   let ht, wt
   // College Football: off the chip itself (a college player isn't in the NFL lookups, and a name can be in both)
   const cfbChip = build['size']?.cfb ? build['size'] : null
@@ -331,6 +331,20 @@ function HWTracker({ build, isRB = false, isWR = false, isTE = false, isBucket =
     ht = bodyPhys ? fmtHeight(bodyPhys.height) : null
     wt = bodyPhys ? bodyPhys.weight : null
   }
+  // the measuring wall (a computer; app-game.css .hw-wall): the height as a marker on a ruler, the weight under it
+  const hm = /^(\d+)'(\d+)/.exec(ht ?? ''), inches = hm ? +hm[1] * 12 + +hm[2] : null
+  const TOP = 82, BOT = 64, at = inches == null ? null : Math.max(0, Math.min(1, (TOP - inches) / (TOP - BOT)))
+  const ticks = []; for (let n = TOP; n >= BOT; n--) ticks.push(n)
+  if (part === 'wall') return (
+    <div className={`hw-wall${isBucket ? ' is-bucket' : ''}${ht ? ' is-ht' : ''}${wt ? ' is-wt' : ''}`} aria-label={`Height ${ht ?? 'not set'}, weight ${wt ? `${wt} pounds` : 'not set'}`}>
+      <span className="hw-wall-cap" aria-hidden="true">HT</span>
+      <div className="hw-wall-rule" aria-hidden="true">
+        {ticks.map(n => <i key={n} className={n % 12 === 0 ? 'is-ft' : n % 6 === 0 ? 'is-half' : ''} data-ft={n % 12 === 0 ? `${n / 12}'` : n % 6 === 0 ? `${Math.floor(n / 12)}'6"` : undefined} style={{ top: `${((TOP - n) / (TOP - BOT)) * 100}%` }} />)}
+        <div className="hw-wall-mark" style={at == null ? undefined : { '--at': `${at * 100}%` }}><b>{ht ?? ''}</b></div>
+      </div>
+      <div className="hw-wall-wt" aria-hidden="true"><small>WT</small><b>{wt ?? '---'}</b><em>LBS</em></div>
+    </div>
+  )
   return (
     <div className={`hw-tracker hw-tracker-pills${isBucket ? ' is-bucket' : ''}`}>
       <div className="hw-stat">
@@ -892,6 +906,7 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
             : <div style={{ position: 'absolute', inset: '-20px', backgroundImage: "url('/footballbackground.webp')", backgroundSize: 'cover', backgroundPosition: 'center', filter: 'blur(4px) brightness(0.7)' }} />}
         </div>
       )}
+      {!modelOnly && <HWTracker part="wall" build={build} isRB={isRB} isWR={isWR} isTE={isTE} isDB={isDB} isOL={isOL} isK={isK} isDL={isDLPos} isLB={isLB} isBucket={isBucket} />}
       {!modelOnly && <div className="category-pills">
         <HWTracker build={build} isRB={isRB} isWR={isWR} isTE={isTE} isDB={isDB} isOL={isOL} isK={isK} isDL={isDLPos} isLB={isLB} isBucket={isBucket} />
         {cats.map(cat => (
