@@ -1422,8 +1422,8 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
             <h1 className="ag-h1 cr-head-name" style={{ fontSize: fit ? ((c.name ?? '').length > 17 ? 18 : (c.name ?? '').length > 13 ? 21 : (c.name ?? '').length > 11 ? 24 : 28) : (c.name ?? '').length > 14 ? 26 : (c.name ?? '').length > 10 ? 31 : 36 }}>{c.name}{!fit && <> <small>{posTag(c)}</small></>}</h1>
             {/* the build's body (the Size chip's player), where a roster card puts it: after the age */}
             {S.isSoccer
-              ? <><span className="cr-head-meta">{fit ? `${posTag(c)}, ` : ''}YEAR {c.year + 1}, AGE {c.age}, {seasonOf(c.season)}</span>{careerBody(c) && !fit && <span className="cr-head-meta">{bodyLine(c)}</span>}</>
-              : <span className="cr-head-meta">{fit ? `${posTag(c)}, ` : ''}YEAR {c.year + 1}, AGE {c.age}, {careerBody(c) && !fit ? `${bodyText(careerBody(c), ' ')}, ` : ''}{seasonText(c, c.season)}</span>}
+              ? <><span className="cr-head-meta">{fit ? `${posTag(c)}, ` : ''}YEAR{NB}{c.year + 1}, AGE{NB}{c.age}, {seasonOf(c.season)}</span>{careerBody(c) && !fit && <span className="cr-head-meta">{bodyLine(c)}</span>}</>
+              : <span className="cr-head-meta">{fit ? `${posTag(c)}, ` : ''}YEAR{NB}{c.year + 1}, AGE{NB}{c.age}, {careerBody(c) && !fit ? `${bodyText(careerBody(c), ' ')}, ` : ''}{seasonText(c, c.season)}</span>}
             {cb && <span className="cr-head-cb">{cb.done ? 'COMEBACK, ALL SEASONS PLAYED' : `COMEBACK, YEAR ${cb.n} OF ${cb.of}`}</span>}
           </div>
         </div>
@@ -2099,6 +2099,7 @@ function Moves({ c, setCareer, forced }) {
     </>
   )
 }
+const NB = '\u00A0'   // (a line that has to wrap breaks at its commas, never between YEAR and its number)
 function Camp({ c, setCareer }) {
   const tabbed = usePhoneFit()   // (a phone: the traits are on the PLAYER tab, not above this card)
   const game = useMemo(() => pickPlayoffGame(c.pos, `${c.seed}-camp-${c.year}`, [], gamesMode(c) === 'simple' ? g => !!SIMPLE_GAMES[g] : null), [c.seed, c.year, c.pos]) // eslint-disable-line

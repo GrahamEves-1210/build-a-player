@@ -34,8 +34,10 @@ export default function PlayerComp({ c, who, col = null, list = false, className
   const era = x => (x.era === 'current' ? `${now}, ${teamWord(x.team)}` : `ALL-TIME${x.years ? `, ${x.years}` : ''}`)
   const mine = col ?? lastName(who).toUpperCase()
   const his = lastName(top.name).toUpperCase()
-  // a long last name (Gilgeous-Alexander, Antetokounmpo) needs the one-column table with wide columns
-  const wide = mine.length > 9 || his.length > 9
+  // a last name wider than the grade under it (seven letters and up: Freeman, Petrovic, Darnold, Gilgeous-Alexander)
+  // needs the one-column table with wide columns: over a 30px column it hung off to one side, into the next column or
+  // the card's edge, and the two-column table cut its trait names to fit (audit 12-15)
+  const wide = mine.length > 6 || his.length > 6
   const oneCol = list || c.types.length % 2 || wide
   return (
     <div className={`ag-card cr-comp ag-pop${className ? ` ${className}` : ''}`}>
