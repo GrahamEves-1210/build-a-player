@@ -9158,7 +9158,7 @@ html body :is(.ag-home, .ag-screen.sh, .ag-screen.lbd-screen, .ag-screen.dv2, .p
 html body .ag-screen:is(.sh, .lbd-screen, .dv2) > :is(.s2-top, .dv2-top, .lbd-top, .ag-screen-head) { box-shadow: 0 0 0 100vmax var(--bap-bg) !important; clip-path: inset(0 -100vmax); }
 /* football Home's green half a shade bluer than the game's var(--fb-green) (owner 12-04; the live colour) */
 .ag-home.ag-home--nfl {
-  --bap-accent: var(--fb-green); --bap-accent-ink: var(--fb-green); --bap-btn-fill: var(--fb-green); --hm-a: var(--fb-green);
+  --bap-accent: var(--fb-green); --bap-accent-ink: var(--fb-ink); --bap-btn-fill: var(--fb-green); --hm-a: var(--fb-green);
   --ag-a1: var(--fb-green); --ag-a2: var(--fb-green); --ag-accent: var(--fb-green); --ag-grad: var(--fb-green);
 }
 html:has(.ag-home.ag-home--nfl) body .ag-dock { --ag-a1: var(--fb-green); }

@@ -16,9 +16,12 @@
 :root {
   /* ── football green (owner 12-15: jade #00C28A, was kelly). Every football green on the site reads these, so the shades
      follow the one value. Dark ink on jade reads 8.3:1; jade as type on the page reads 8.5:1. ── */
-  --fb-green: #00C28A;
-  --fb-on: #06120d;                                               /* type on the green (white for a dark green) */
-  --fb-ink: var(--fb-green);                                      /* the green as type on the dark page */
+  /* (owner 12-16, a try: football in the logo tester's blue, #004bd4. The names keep "green": they are football's one
+     colour whatever it is. White type on it reads 6.6:1; as type on the dark page the blue itself is too dark (2.7:1),
+     so --fb-ink is its light, #6f9dff (7:1). To go back: #00C28A, #06120d, var(--fb-green)) */
+  --fb-green: #004bd4;
+  --fb-on: #ffffff;                                               /* type on the green (white for a dark green) */
+  --fb-ink: #6f9dff;                                              /* the green as type on the dark page */
   --fb-btn-top: color-mix(in srgb, var(--fb-green) 80%, #fff);    /* the button's light top stop */
   --fb-btn-bot: color-mix(in srgb, var(--fb-green) 82%, #000);    /* the button's dark bottom stop */
   --fb-hover: color-mix(in srgb, var(--fb-green) 90%, #fff);      /* a green key's hover */
