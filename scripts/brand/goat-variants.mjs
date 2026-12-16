@@ -13,9 +13,10 @@ const save = async (buf, W, H, name) => { const im = sharp(buf, { raw: { width: 
 const { data: goat, info } = await sharp(`${OUT}/goat.webp`).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
 const W = info.width, H = info.height
 // the goat's head with the fur inside the collar (goat.webp's own pixels), and his horns
-const HEAD = [[140,160],[125,100],[200,30],[330,-5],[420,-5],[470,40],[500,115],[550,165],[612,208],[622,245],[585,285],[575,298],[573,338],[545,370],[513,347],[503,330],[387,378],[311,297],[290,297],[275,265],[300,215],[225,150]]
+const HEAD = [[140,160],[125,100],[200,30],[330,-5],[420,-5],[470,40],[500,115],[550,165],[612,208],[622,245],[585,285],[582,298],[582,339],[546,373],[513,347],[503,330],[387,378],[311,297],[290,297],[275,265],[300,215],[225,150]]
 const HORN = [[140,160],[125,100],[200,30],[330,-5],[420,-5],[470,40],[500,115],[395,134],[365,147],[338,134],[300,107],[250,100],[195,112]]
-const BEARD = [[505,276],[576,283],[576,340],[546,373],[512,349]]
+const BEARD = [[505,275],[581,283],[581,340],[546,373],[512,349]]
+const BEARD_IN = [[505,275],[581,283],[581,338],[567,350],[546,363],[535,361],[527,336],[512,323]]
 const tint = (ramp, horns, beard) => {
   const o = Buffer.from(goat)
   for (let y = 0; y < 400; y++) for (let x = 100; x < 640; x++) {
@@ -23,12 +24,13 @@ const tint = (ramp, horns, beard) => {
     const r = o[i], g = o[i + 1], b = o[i + 2], l = (r + g + b) / 3
     if (y > 286 && l > 43 && l < 70 && x < 505) continue          // the jersey's collar band, lighter than any fur
     const horn = inside(HORN, x, y), f = horn ? horns : ramp; if (!f) continue
+    if (x > 576 && y > 284 && l >= 24) continue                  // the jersey right of the beard: only the beard's dark outline is his there
     if (inside(BEARD, x, y)) {
       // his beard takes the colour too (owner 12-16): its light strands, its dark outline, and the edge pixels between
       // them (a mid tone with a light strand within 2px); the jersey's mid greys around it stay
       let near = l > 62 || l < 22
       for (let dy = -2; dy <= 2 && !near; dy++) for (let dx = -2; dx <= 2; dx++) { const k = ((y + dy) * W + x + dx) * 4; if ((goat[k] + goat[k + 1] + goat[k + 2]) / 3 > 95) { near = true; break } }
-      if (!near) continue
+      if (!near && !inside(BEARD_IN, x, y)) continue              // inside the beard's own outline every pixel is beard: the shadow under the chin, the gaps between strands
       const t = Math.max(0, Math.min(1, (l - 20) / 150)), c = beard(t)
       o[i] = Math.round(c[0]); o[i + 1] = Math.round(c[1]); o[i + 2] = Math.round(c[2]); continue
     }
