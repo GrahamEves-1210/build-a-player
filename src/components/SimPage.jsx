@@ -513,7 +513,8 @@ const STAGES_PO = [
   { id: 'cf', label: 'Conference', test: /conf|champ/i },
   { id: 'sb', label: 'Super Bowl', test: /super/i },
 ]
-function pathSteps(rounds, gameIdx, status, hasBye) {
+// (final: the game on screen has gone final and is holding for its key: its step reads the score, not LIVE)
+function pathSteps(rounds, gameIdx, status, hasBye, final = false) {
   const ended = status === 'eliminated' || status === 'champion'
   return STAGES_PO.map(st => {
     const ri = rounds.findIndex(r => st.test.test(r.round) && !(st.id === 'cf' && /super/i.test(r.round)))
@@ -521,7 +522,7 @@ function pathSteps(rounds, gameIdx, status, hasBye) {
     let state = 'pending'
     if (!r) state = hasBye && st.id === 'wc' ? 'bye' : ended ? 'out' : 'pending'
     else if (ri < gameIdx || (ri === gameIdx && (status === 'between' || status === 'champion'))) state = r.won ? (st.id === 'sb' ? 'title' : 'won') : 'lost'
-    else if (ri === gameIdx && status === 'eliminated') state = 'lost'
+    else if (ri === gameIdx && (status === 'eliminated' || (final && status === 'playing'))) state = final && status === 'playing' && r.won ? (st.id === 'sb' ? 'title' : 'won') : 'lost'
     else if (ri === gameIdx) state = 'live'
     const nextUp = state === 'pending' && r && ri === gameIdx + 1 && status === 'between'
     const val = state === 'bye' ? 'BYE' : (state === 'won' || state === 'lost' || state === 'title') ? `${r.mySc}-${r.oppSc}` : state === 'live' ? 'LIVE' : nextUp ? (TEAM_OF[r.opponent]?.short ?? 'NEXT') : '—'
@@ -559,6 +560,7 @@ function ScreenPlayoffs({ result, onNext, onPreSuperBowl, adsDisabled = false, n
   const advanceToSB = () => {
     setGameIdx(i => i + 1)
     setStatus('playing')
+    setPlays(null)   // (the next game starts with no plays and no final: the path reads the last game's phase)
   }
 
   const handleGameDone = () => {
@@ -632,7 +634,7 @@ function ScreenPlayoffs({ result, onNext, onPreSuperBowl, adsDisabled = false, n
       logRounds.length > 0 && { key: 'run', label: 'Playoff run', node: <GameList title="Playoff run" rows={playoffRows(logRounds)} /> },
     ]}>
       <SectionHead>Playoffs</SectionHead>
-      <PlayoffPath steps={pathSteps(playoffRounds, gameIdx, status, result.hasBye)} />
+      <PlayoffPath steps={pathSteps(playoffRounds, gameIdx, status, result.hasBye, plays?.phase === 'post')} />
       {inner}
       {APP_SIM && status === 'champion' && ringOpen && (
         <RingCeremony team={team} title="Super Bowl Champions"
