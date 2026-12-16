@@ -1,0 +1,25 @@
+/* Chains and a padlock over a sport's button that isn't open yet (owner 12-16: "make the button the same as before,
+   then OVERTOP of the button add the chains and lock over it with dimmed button under it, no blender").
+   The button keeps everything it had (its name, CHRISTMAS EVE, its size and place in the row): this is one layer laid
+   over it. A dark veil dims the button, two chains cross it corner to corner, a padlock sits where they meet.
+   One link pair is drawn once and repeated along each chain; nothing here moves. */
+.ag-sport-btn--baseball.is-soon { position: relative; container-type: inline-size; }
+/* (the button sets every child relative, above its own layers: the overlay takes the whole button instead) */
+.ag-sport .ag-sport-btn--baseball.is-soon > .spl {
+  position: absolute !important; inset: 0; z-index: 5 !important; pointer-events: none; border-radius: inherit; overflow: hidden;
+  background: rgba(4, 6, 9, .42);
+}
+/* a chain: corner to corner through the middle (the angle is the button's own shape) */
+.spl-chain {
+  position: absolute; left: 50%; top: 50%; width: calc(100cqw + 60px); height: 14px; margin: -7px 0 0 calc(-50cqw - 30px);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27' height='15' viewBox='0 0 27 15'%3E%3Crect x='2.6' y='2.6' width='16.8' height='9.8' rx='4.9' fill='none' stroke='%230d1117' stroke-width='5'/%3E%3Crect x='2.6' y='2.6' width='16.8' height='9.8' rx='4.9' fill='none' stroke='%23b3bdc9' stroke-width='2.6'/%3E%3Cpath d='M4.4 5.6a3.4 3.4 0 0 1 3.1-3h7a3.4 3.4 0 0 1 3.1 3' fill='none' stroke='%23eef3f8' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M6.6 2.9h3.2' stroke='%23fff' stroke-width='1.1' stroke-linecap='round'/%3E%3Crect x='15.2' y='5.1' width='12.4' height='4.8' rx='2.4' fill='%23c9d2dc' stroke='%230d1117' stroke-width='1.6'/%3E%3Cpath d='M17.6 6.6h6.6' stroke='%23fff' stroke-width='.9' stroke-linecap='round'/%3E%3C/svg%3E") center / 25.2px 14px repeat-x;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .5));
+}
+.spl-chain--a { transform: rotate(22deg); transform: rotate(atan2(46px, 100cqw)); }
+.spl-chain--b { transform: rotate(-22deg); transform: rotate(calc(-1 * atan2(46px, 100cqw))); }
+.spl-lock { position: absolute; left: 50%; top: 50%; height: 30px; width: auto; aspect-ratio: 34 / 38; transform: translate(-50%, -52%) rotate(-5deg); filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .5)); }
+/* a narrow button (the website's row on a phone): slimmer links, a smaller lock */
+@container (max-width: 100px) {
+  .spl-chain { height: 11px; margin-top: -5.5px; background-size: 19.8px 11px; }
+  .spl-lock { height: 25px; }
+}
