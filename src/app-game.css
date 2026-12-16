@@ -9648,8 +9648,8 @@ html.app-look:not(.is-app) .navbar .logo-text.logo-text--small, html.app-look:no
    to the figure in the middle */
 @media (min-width: 769px) {
   .sil-wrap[style*="--cz-k"] .cz-card { scale: var(--cz-k, 1); }
-  .sil-wrap[style*="--cz-k"] .cz-left { translate: calc((var(--cz-k, 1) - 1) * 93px) 0; }
-  .sil-wrap[style*="--cz-k"] .cz-right { translate: calc((1 - var(--cz-k, 1)) * 93px) 0; }
+  .sil-wrap[style*="--cz-k"] .cz-left { translate: calc((var(--cz-k, 1) - 1) * var(--cz-hw, 93px)) 0; }
+  .sil-wrap[style*="--cz-k"] .cz-right { translate: calc((1 - var(--cz-k, 1)) * var(--cz-hw, 93px)) 0; }
 }
 /* Basketball's build on a phone: the figure, its cards and lines all sit higher, under the tabs (owner 12-16: "way too
    much open space above it"). The whole layout moves as one, so nothing in it changes place against the figure */

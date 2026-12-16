@@ -45,8 +45,14 @@ html:is(.is-app, .app-look) .lbd-list { box-shadow: var(--tl-ring), inset 0 0 0 
 html:is(.is-app, .app-look) .lbd-pin .lbd-me { border-top-color: color-mix(in srgb, var(--bap-accent) 55%, #fff); }
 
 /* ── Build screen ── */
-html:is(.is-app, .app-look) .cat-pill { border-top-color: color-mix(in srgb, color-mix(in srgb, rgb(var(--pc)) 55%, #fff) 80%, transparent) !important; }
-html:is(.is-app, .app-look) .cat-pill.active { border-top-color: color-mix(in srgb, rgb(var(--pc)) 45%, #fff) !important; }
+/* the SKILLS / PHYSICAL / MENTAL tabs (owner 12-16: "top light looks messy"): a lighter top border met the side
+   borders in a slanted seam at each rounded corner. Now the border is one colour all round and the light is a fine
+   line just inside the top edge, gone before the corners (the X keys' form) */
+html:is(.is-app, .app-look) .cat-pill.cat-pill.cat-pill {
+  background-image: linear-gradient(90deg, rgba(255,255,255,0) 14%, rgba(255,255,255,.3) 50%, rgba(255,255,255,0) 86%) !important;
+  background-size: 100% 1px !important; background-position: 0 0 !important; background-repeat: no-repeat !important;
+}
+html:is(.is-app, .app-look) .cat-pill.cat-pill.cat-pill.active { background-image: linear-gradient(90deg, rgba(255,255,255,0) 14%, rgba(255,255,255,.55) 50%, rgba(255,255,255,0) 86%) !important; }
 html:is(.is-app, .app-look) .hw-tracker-pills { border-top-color: var(--tl-edge); box-shadow: 0 4px 28px rgba(0, 0, 0, .5); }
 html:is(.is-app, .app-look) .ag-sandbox-main { border-top-color: var(--tl-edge); }
 html:is(.is-app, .app-look) .ag-sandbox.is-on .ag-sandbox-main { border-top-color: rgba(255, 236, 170, .85); }
@@ -107,3 +113,10 @@ html:is(.is-app, .app-look) :is(.ag-icon-btn:not(.apt-icon), .ag-round-btn) {
   background-size: 100% 1px, 100% 100%; background-position: 0 1px, 0 0; background-repeat: no-repeat;
 }
 html:is(.is-app, .app-look) .ag-home .ag-icon-btn { background-image: none; }   /* (Home's are bare glyphs, no tile) */
+/* every other close X that is a square tile (owner 12-16: "not all X buttons got the new toplight treatment"): the
+   sheets', the team picker's, sign-in's, share's, the trophy case's, Franchise's and the draft's, and the X keys whose
+   own background rule was wiping the line (Blacktop's lobby, the auction). Round ones and bare glyphs stay as they are */
+html:is(.is-app, .app-look) :is(.ss-close, .tpm-x, .auth-close, .tc-close, .share-modal-close, .ovh-sheet-x, .cr-close, .fk-x, .fsu-x, .dr-x, .dr-close, .sq-picker-x, .btl .ag-round-btn.btl-x, .btl-sheet .ag-round-btn.btl-x, .au-screen .ag-round-btn) {
+  background-image: linear-gradient(90deg, rgba(255,255,255,0) 18%, rgba(255,255,255,.3) 50%, rgba(255,255,255,0) 82%), linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0) 50%) !important;
+  background-size: 100% 1px, 100% 100% !important; background-position: 0 1px, 0 0 !important; background-repeat: no-repeat !important;
+}

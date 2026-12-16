@@ -783,7 +783,9 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
   // they shrink to allow a less wide screen to have a clean experience"). The figure's body takes about the middle 42%
   // of the stage, so each column of cards has 29% of it; a full card is 186px wide, so on a stage under ~640px the
   // cards are that much smaller (never under 0.74, where the names would get too small to read). app-game.css reads --cz-k; the lines start from the smaller card
-  const czK = !isMobile && !isBucket && !isStriker && bounds ? Math.max(0.74, Math.min(1, bounds.W * 0.29 / 186)) : 1   // (186: a full card's drawn width)
+  // Basketball's too (owner 12-16: "I'm not seeing the att blocks shrink, just the player model"): its card is drawn 190px wide
+  const czW = isBucket ? 190 : 186
+  const czK = !isMobile && !isStriker && bounds ? Math.max(0.74, Math.min(1, bounds.W * (isBucket ? 0.26 : 0.29) / czW)) : 1   // (czW: a full card's drawn width)
   // Convert figure-space (ax, ay) → sil-wrap percentage coords
   const pos = (zone) => {
     if (!bounds) return null
@@ -941,6 +943,33 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
     return map
   }, [bounds, isMobile, isBucket, isRB, isWR, isTE, isDB, isOL, isDL, zones, appRows, stFit, isStriker && build, czK])
 
+  // Basketball on a computer: each line starts from where its card really is (owner 12-16: "blue lines aren't truly
+  // anchored to the att block"). These cards are moved and enlarged in CSS (and nudged per trait), so the worked-out
+  // edge was off by a different amount at each window size. The plate's inner edge is read off the page instead, after
+  // layout and again when a card finishes moving; until then the worked-out point stands.
+  const [anch, setAnch] = useState(null)
+  const measured = !isMobile && isBucket && !modelOnly
+  useLayoutEffect(() => {
+    if (!measured) { setAnch(null); return }
+    const layer = layerRef.current, wrap = layer?.parentElement
+    if (!wrap) return
+    const measure = () => {
+      const wr = wrap.getBoundingClientRect()
+      if (!wr.width || !wr.height) return
+      const m = {}
+      zones.forEach(z => {
+        const r = wrap.querySelector(`.cz-type-${z.type} .sla-plate`)?.getBoundingClientRect()
+        if (r?.width) m[z.type] = [+(((z.side === 'left' ? r.right : r.left) - wr.left) / wr.width * 100).toFixed(2), +((r.top + r.height / 2 - wr.top) / wr.height * 100).toFixed(2)]
+      })
+      setAnch(a => (JSON.stringify(a) === JSON.stringify(m) ? a : m))
+    }
+    measure()
+    const t = setTimeout(measure, 450)
+    const onEnd = e => { if (e.target?.classList?.contains('cz-card')) measure() }
+    layer.addEventListener('transitionend', onEnd)
+    return () => { clearTimeout(t); layer.removeEventListener('transitionend', onEnd) }
+  }, [measured, zonePosMap, zones, activeCategory, complete, build, czK])
+
   return (
     <section className="field-center" style={isBucket ? { backgroundColor: '#090a0d' } : undefined}>
       {isBucket && !modelOnly && (
@@ -1019,7 +1048,7 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
         </div>
       )}
 
-      <div className={`sil-wrap sl-lt slots-sport-${slotSport}${isRB ? ' sil-wrap--rb' : ''}${modelOnly ? ' sil-wrap--model' : ''}${appBucket ? ' sil-wrap--app-bkt' : ''}${complete ? ' is-full' : ''}${isStriker ? ` sil-wrap--st sil-wrap--st-${stMode}` : ''}`} ref={silRef} style={stFit ? { '--st-k': stFit.k } : czK < 1 ? { '--cz-k': czK } : undefined}>
+      <div className={`sil-wrap sl-lt slots-sport-${slotSport}${isRB ? ' sil-wrap--rb' : ''}${modelOnly ? ' sil-wrap--model' : ''}${appBucket ? ' sil-wrap--app-bkt' : ''}${complete ? ' is-full' : ''}${isStriker ? ` sil-wrap--st sil-wrap--st-${stMode}` : ''}`} ref={silRef} style={stFit ? { '--st-k': stFit.k } : czK < 1 ? { '--cz-k': czK, '--cz-hw': `${czW / 2}px` } : undefined}>
         {isBucket && !isStriker && !modelOnly && !isMobile && !fig3d && kitBuild?.['clutch']?.teamColor && (   /* (only with a team's colour: bare, its #333 fallback showed as a grey square on the chest, owner 12-15) */
           <div style={{
             position: 'absolute',
@@ -1310,7 +1339,8 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
             // one straight line, from the middle of the card's inner edge to the dot (owner 12-16: it ran straight out of
             // the card, then turned toward the dot; a top card's left from its top edge). The striker's comes made (p.d)
             void anchorX; void anchorY
-            const d = p.d ? p.d : `M ${p.lineX} ${p.cardY} L ${p.dotX} ${p.dotY}`
+            const from = anch?.[zone.type] ?? [p.lineX, p.cardY]
+            const d = p.d ? p.d : `M ${from[0]} ${from[1]} L ${p.dotX} ${p.dotY}`
             return (
               <g key={zone.type} style={{ opacity: hidden ? 0 : 1, transition: 'opacity .22s' }}>
                 {/* a dark line under the coloured one, so it reads over the field and the crowd (owner 12-15) */}
