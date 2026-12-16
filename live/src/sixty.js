@@ -5,13 +5,27 @@
 // many live games today sits out first (games.js /cooldown, shared with Blacktop). PRACTICE: a room against the CPU at
 // once, booking nothing. The kill switch: env SIXTY_LIVE "0" turns every hello away ({ t: 'err', code: 'off' }).
 //
+// QUICK MATCH (owner 12-16: one tap, no tables on the screen). `quick` seats him, at once and in one step, at the table
+// of whoever has waited longest alone (never one held for a rematch, never his own account or device), or alone at an
+// empty table to be the one waiting. It runs on the same tables, so a full table's MATCH FOUND count, the room, the
+// rematch holds, one seat per account and device, the leavers' cooldown and the off switch all work as they did; an
+// older app's `seat` still takes a spot by hand. When a table fills, both are told who they've drawn (`found`) before
+// the count runs out and `match` sends them to the room; one who leaves in the count (cancel, a closed line) puts the
+// other back to waiting (`lost`). A line that closes is out of the queue at once, and nobody is matched with a seat
+// whose line is gone.
+//
 // device → lobby
 //   hello    { vid, key, token?, dev?, streak?, cos? }    who he is (the name and account from token, never the phone)
+//   quick    { cancel?: true }                             find me a game (cancel: stop looking)
 //   seat     { table, spot: 'a'|'b'|null }                 take a spot (null: stand up; `slot` is read too)
 //   chat     { text }                                      a line to his table (to everyone when he has no spot)
 //   practice {}                                            against the CPU, now
 // lobby → device
 //   lobby    { tables: [{ id, spots: { a, b }, go? }], here: [pub] }    (go: ms left of MATCH FOUND)
+//   looking  { n }                                         how many are in the queue (him included), on every change
+//   waiting  { table }                                     (quick) he's in, waiting for someone
+//   found    { opp: { name, uid, cos, streak }, in }       who he's drawn; `match` follows in `in` ms
+//   lost     { why: 'left' }                               the one he'd drawn left in the count: he's waiting again
 //   match    { code, seat, key, players, table, practice? } go to /sixty/room/<code>, seat: his index in players (the
 //                                                          room's seat), key: his own seat key back (hello with it)
 //   bumped   { why?: 'account'|'device'|'cooldown', mins? } that spot isn't his
@@ -27,6 +41,7 @@ const SLOTS = ['a', 'b']
 const MAX_TABLES = 4
 const GO_MS = 3000
 const HOLD_MS = 60000
+const QUICK_TABLES = 64          // (quick can open tables past the four a hand-picked seat sees)
 export const sixtyOn = env => String(env?.SIXTY_LIVE ?? '1') !== '0'
 
 export class SixtyLobby {
@@ -64,34 +79,86 @@ export class SixtyLobby {
   }
   broadcast(msg) {
     for (const ws of this.conns.keys()) send(ws, msg)
-    if (msg?.t === 'lobby') { this.count ??= countPoster(this.env, 'sx:1'); this.count(msg.tables.reduce((n, x) => n + Object.values(x.spots).filter(Boolean).length, 0)) }
+    if (msg?.t === 'lobby') {
+      this.count ??= countPoster(this.env, 'sx:1'); this.count(msg.tables.reduce((n, x) => n + Object.values(x.spots).filter(Boolean).length, 0))
+      const n = this.lookingNow()
+      if (n !== this.lookN) { this.lookN = n; for (const ws of this.conns.keys()) send(ws, { t: 'looking', n }) }
+    }
   }
-  // a full table without a countdown starts one; one no longer full loses it (GO_MS 0: due now)
+  // a full table without a countdown starts one (both told who they've drawn); one no longer full loses it (the one
+  // still there is told, and waits on). GO_MS 0: due now
   settle() {
     const now = []
     for (const t of this.ids()) {
       const T = this.T(t)
       if (T.making) continue
       if (this.full(t)) {
-        if (T.go) continue
-        if (SixtyLobby.GO_MS <= 0) { now.push(t); continue }
+        if (T.go || T.announced) continue
+        this.announce(t, Math.max(0, SixtyLobby.GO_MS))
+        if (SixtyLobby.GO_MS <= 0) { T.announced = true; now.push(t); continue }
         const go = T.go = { ends: Date.now() + SixtyLobby.GO_MS, who: SLOTS.map(id => T.spots[id].vid).join() }
         go.timer = setTimeout(() => this.tipOff(t, go), SixtyLobby.GO_MS)
-      } else if (T.go) { clearTimeout(T.go.timer); T.go = null }
+      } else {
+        if (T.go || T.announced) for (const id of SLOTS) if (T.spots[id]) this.tell(T.spots[id].vid, { t: 'lost', why: 'left' })
+        if (T.go) { clearTimeout(T.go.timer); T.go = null }
+        T.announced = false
+      }
     }
     return now
+  }
+  // to a player's line (every tab of his: there's only ever one)
+  tell(vid, msg) { for (const [w, q] of this.conns) if (q.vid === vid) send(w, msg) }
+  // both at a full table: who each has drawn
+  announce(t, inMs) {
+    const T = this.T(t)
+    for (const [mine, theirs] of [['a', 'b'], ['b', 'a']]) {
+      const o = T.spots[theirs]
+      this.tell(T.spots[mine].vid, { t: 'found', opp: { name: o.name || 'Guest', uid: o.uid ?? null, cos: o.cos ?? null, streak: o.streak ?? 0 }, in: inMs, table: t })
+    }
+  }
+  // how many are in the queue: everyone in a spot (told to every line when it changes)
+  lookingNow() { return this.allSpots().length }
+  // QUICK: the table to put him at now: the one whose lone player has waited longest (no hold on it, not being made
+  // into a match), else the lowest empty one
+  quickTable() {
+    let best = null, bestAt = Infinity
+    for (const t of this.ids()) {
+      const T = this.T(t)
+      if (T.making || this.holds(t).length) continue
+      const ids = SLOTS.filter(id => T.spots[id])
+      if (ids.length !== 1) continue
+      const at = T.spots[ids[0]].at ?? 0
+      if (at < bestAt) { best = t; bestAt = at }
+    }
+    if (best != null) return best
+    for (let t = 1; t <= QUICK_TABLES; t++) if (!this.T(t).making && this.taken(t) === 0) return t
+    return null
   }
   async tipOff(t, go) {
     const T = this.T(t)
     if (T.go !== go) return
     T.go = null
+    // (a seat whose line is gone isn't matched: he's out of the queue, the other waits on)
+    const lines = new Set([...this.conns.values()].map(q => q.vid))
+    for (const id of SLOTS) if (T.spots[id] && !lines.has(T.spots[id].vid)) delete T.spots[id]
     if (!this.full(t) || SLOTS.map(id => T.spots[id].vid).join() !== go.who) { this.settle(); this.broadcast(this.state()); return }
-    try { await this.makeMatch(t) } catch { this.settle(); this.broadcast(this.state()) }
+    try { await this.makeMatch(t) } catch { T.announced = false; this.settle(); this.broadcast(this.state()) }
   }
   async changed() {
     const now = this.settle()
     this.broadcast(this.state())
     for (const t of now) if (this.full(t)) await this.makeMatch(t)
+  }
+  // the leavers' cooldown (games.js, shared with Blacktop): until when he sits out, or 0
+  async cooldown(me) {
+    if (!this.env.GAMES) return 0
+    const keys = [me.uid && `u:${me.uid}`, `v:${me.vid}`].filter(Boolean)
+    return this.env.GAMES.get(this.env.GAMES.idFromName('blacktop')).fetch('https://games/cooldown', { method: 'POST', body: JSON.stringify({ keys }) }).then(r => r.json()).then(j => +j.until || 0).catch(() => 0)
+  }
+  // (a second tap in the count: who he's drawn again)
+  announceTo(t, vid) {
+    const T = this.T(t), mine = SLOTS.find(id => T.spots[id]?.vid === vid), o = T.spots[mine === 'a' ? 'b' : 'a']
+    if (o) this.tell(vid, { t: 'found', opp: { name: o.name || 'Guest', uid: o.uid ?? null, cos: o.cos ?? null, streak: o.streak ?? 0 }, in: T.go ? Math.max(0, T.go.ends - Date.now()) : 0, table: t })
   }
   room(code, hint) { const ns = this.env.SIXTY_ROOM; return ns.get(ns.idFromName(code), hint ? { locationHint: hint } : undefined) }
   async fetch(req) {
@@ -146,6 +213,27 @@ export class SixtyLobby {
       return
     }
     const me = this.conns.get(ws); if (!me) return
+    if (m.t === 'quick') {
+      if (m.cancel === true) { this.drop(me.vid); return this.changed() }
+      // already in the queue (a second tap, a reconnect): where he stands
+      const at = this.placeOf(me.vid)
+      if (at && this.T(at.t).spots[at.id]) { send(ws, { t: 'waiting', table: at.t }); send(ws, { t: 'looking', n: this.lookingNow() }); if (this.full(at.t) && (this.T(at.t).go || this.T(at.t).announced)) this.announceTo(at.t, me.vid); return }
+      const why = this.clash(me)
+      if (why) return send(ws, { t: 'bumped', why })
+      const until = await this.cooldown(me)
+      if (until > Date.now()) return send(ws, { t: 'bumped', why: 'cooldown', mins: Math.max(1, Math.ceil((until - Date.now()) / 60000)), until })
+      // (after the wait: still here, still not seated, still no clash; then in one step)
+      if (this.conns.get(ws) !== me || this.placeOf(me.vid)) return
+      const why2 = this.clash(me)
+      if (why2) return send(ws, { t: 'bumped', why: why2 })
+      const t = this.quickTable()
+      if (t == null) return send(ws, { t: 'bumped', why: 'full' })
+      const T = this.T(t), id = SLOTS.find(x => !T.spots[x])
+      T.spots[id] = { ...me, at: Date.now(), quick: true }
+      if (!this.full(t)) send(ws, { t: 'waiting', table: t })
+      send(ws, { t: 'looking', n: this.lookingNow() })
+      return this.changed()
+    }
     if (m.t === 'seat') {
       const t = Number.isInteger(m.table) && m.table >= 1 && m.table <= MAX_TABLES ? m.table : 1
       const T = this.T(t)
@@ -156,11 +244,8 @@ export class SixtyLobby {
         if ((T.spots[want] && T.spots[want].vid !== me.vid) || (heldFor && heldFor !== me.vid)) return send(ws, { t: 'bumped' })
         const why = this.clash(me)
         if (why) return send(ws, { t: 'bumped', why })
-        if (this.env.GAMES) {
-          const keys = [me.uid && `u:${me.uid}`, `v:${me.vid}`].filter(Boolean)
-          const until = await this.env.GAMES.get(this.env.GAMES.idFromName('blacktop')).fetch('https://games/cooldown', { method: 'POST', body: JSON.stringify({ keys }) }).then(r => r.json()).then(j => +j.until || 0).catch(() => 0)
-          if (until > Date.now()) return send(ws, { t: 'bumped', why: 'cooldown', mins: Math.max(1, Math.ceil((until - Date.now()) / 60000)), until })
-        }
+        const until = await this.cooldown(me)
+        if (until > Date.now()) return send(ws, { t: 'bumped', why: 'cooldown', mins: Math.max(1, Math.ceil((until - Date.now()) / 60000)), until })
       }
       this.drop(me.vid)
       if (want) T.spots[want] = { ...me, at: Date.now() }
@@ -201,7 +286,7 @@ export class SixtyLobby {
       if (!r.ok) throw new Error('init')
     } finally { T.making = false }
     const vids = new Set(players.map(p => p.vid))
-    T.spots = {}
+    T.spots = {}; T.announced = false
     const shown = players.map(({ dev, ...p }) => p)
     for (const [ws, p] of this.conns) if (vids.has(p.vid)) send(ws, { t: 'match', code, seat: shown.findIndex(x => x.vid === p.vid), key: p.key ?? null, players: shown, table: t })
     this.settle()

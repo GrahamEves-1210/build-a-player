@@ -163,3 +163,21 @@ export const botCards = (code, vid, skill = 0.7) => ({
   bat: botSide(sixtySeed(code, vid, 'bat'), 'bat', skill),
   pit: botSide(sixtySeed(code, vid, 'pit'), 'pit', skill),
 })
+
+// PRACTICE AT ONCE: both seats' cards dealt by this dealer from their own seeded spins, the human seat's too, so a
+// practice game starts with no build and nothing faked. The human gets a sharp pick of his spins (skill 0.9: the best
+// slot for each player dealt, as a player building quickly would); the CPU its usual. Everything the game screen and
+// the intro read, in one call:
+//   { code, vids, chips: [chips0, chips1] (the raw cards, each chip with its spin: legal on the room's replay),
+//     clean: [clean0, clean1] (cleanSixty: every slot with the real player behind it), cards: [Card, Card] (rules.js,
+//     newMatch's), ovr: [{ bat, pit }, { bat, pit }] }
+export function practiceCards({ code, vid, name = 'Guest', cpuVid = 'cpu', cpuName = 'CPU', skill = 0.9, cpuSkill = 0.7 }) {
+  const vids = [vid, cpuVid]
+  const chips = [botCards(code, vid, skill), botCards(code, cpuVid, cpuSkill)]
+  const clean = chips.map((c, i) => cleanSixty(c, code, vids[i]))
+  return {
+    code, vids, chips, clean,
+    cards: clean.map((c, i) => cardOf(c, i === 0 ? name : cpuName)),
+    ovr: clean.map(c => ({ bat: ovrOf(c, 'bat'), pit: ovrOf(c, 'pit') })),
+  }
+}

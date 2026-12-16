@@ -7,7 +7,7 @@
 // (the MLB bands, the guess payoff, the length and fairness are balance.mjs's)
 import {
   simGame, newMatch, applyResult, playTurn, illegal, boxScore, capIfDue, forfeit, callWindow, batSeat, pitSeat, openPA,
-  rollsFor, throwPitch, resolvePitch, legalPitCall, legalBatCall, cpuPitch, cpuBat, catcherSign, basesAfter, familiarity, VERDICTS,
+  rollsFor, throwPitch, resolvePitch, legalPitCall, legalBatCall, cpuPitch, cpuBat, catcherSign, basesAfter, familiarity, VERDICTS, batRates, pitRates, fmt3,
 } from '../../src/lib/sixty/engine.js'
 import { cleanClient, parse, resultWire, PROTO_V, PROTO_MIN } from '../../src/lib/sixty/proto.js'
 import { T, CELLS, BORDER, INNINGS, XTRA_TWO_FROM, STOCK, RULES_V } from '../../src/lib/sixty/tune.js'
@@ -254,6 +254,43 @@ console.log('\n── ratings (seat 0 low vs high on one trait; the rest B)')
   }
   const sF = stats(() => [card(11), card(1)], n, { tag: 'SF' })
   ok(sF.st[0].wins / n > 0.9, `S build vs F build: ${pct(sF.st[0].wins / n)}`)
+}
+
+// ════ 5b. The box: the reads, earned runs, the numbers shown ════════════════
+console.log('\n── the box')
+{
+  let bad = 0, games = 0, extrasGames = 0, unearned = 0, reads = { g: 0, gp: 0, gs: 0, gb: 0 }
+  for (let g = 0; g < Math.round(N / 2); g++) {
+    const cnt = [{ g: 0, gp: 0, gs: 0, gb: 0 }, { g: 0, gp: 0, gs: 0, gb: 0 }]
+    const { state: s } = simGame({ cards: [card(), card(7)], seed: `box${g}`, onPitch: (b, res) => {
+      if (res.ibb || res.reveal.bat.swing !== 'guess') return
+      const x = cnt[batSeat(b)]
+      x.g++; if (res.read.type) x.gp++; if (res.read.spot) x.gs++; if (res.read.type && res.read.spot) x.gb++
+    } })
+    games++
+    const box = boxScore(s)
+    for (const seat of [0, 1]) {
+      const bt = box.lines[seat].bat, pt = box.lines[1 - seat].pit
+      for (const k of ['g', 'gp', 'gs', 'gb']) { if (bt[k] !== cnt[seat][k] || pt[k] !== cnt[seat][k]) bad++; reads[k] += bt[k] }
+      if (bt.gb > Math.min(bt.gp, bt.gs)) bad++
+      const p = box.lines[seat].pit
+      if (p.er > p.r || p.er < 0) bad++
+      if (s.inning <= INNINGS && p.er !== p.r) bad++
+      if (p.er < p.r) unearned++
+    }
+    if (s.inning > INNINGS) extrasGames++
+  }
+  ok(bad === 0, `each guess counted on his batting line and on the pitcher's line against, both the same; both-right never more than either; earned runs never more than runs, and all of them in regulation`)
+  ok(unearned > 0 && unearned < extrasGames * 2, `an extra inning's automatic runner scores unearned (${unearned} pitching lines with unearned runs in ${extrasGames} extra-inning games)`)
+  console.log(`     the reads across ${games} games: READ (pitch right) ${pct(reads.gp / reads.g)}, the spot ${pct(reads.gs / reads.g)}, both ${pct(reads.gb / reads.g)} of ${reads.g} guesses`)
+  const { state: s } = simGame({ cards: [card(), card()], seed: 'rates' })
+  const L = boxScore(s).lines[0], b = batRates(L.bat), p = pitRates(L.pit)
+  ok(typeof L.won === 'boolean' && typeof L.lost === 'boolean' && /^\d+\.[012]$/.test(p.ip) && (p.era == null || Number.isFinite(p.era)) && (b.read == null || (b.read >= 0 && b.read <= 1)) && fmt3(0.3125) === '.313' && fmt3(null) === '---',
+    `batRates / pitRates: AB ${b.ab} H ${b.h} HR ${b.hr} AVG ${fmt3(b.avg)} READ ${fmt3(b.read)}; IP ${p.ip} K ${p.k} ER ${p.er} ERA ${p.era?.toFixed(2)} FOOLED ${fmt3(p.fooled)}`)
+  // an older saved state (no read fields) still boxes with every field
+  const old = JSON.parse(JSON.stringify(newMatch({ seed: 'old', cards: [card(), card()] })))
+  for (const l of [...old.box.bat, ...old.box.pit]) for (const k of ['g', 'gp', 'gs', 'gb', 'er']) delete l[k]
+  ok(boxScore(old).lines.every(l => l.bat.g === 0 && l.pit.er === 0 && l.pit.gb === 0), 'a state saved before the reads boxes with them at 0')
 }
 
 // ════ 6. The wire ════════════════════════════════════════════════════════════
