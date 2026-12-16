@@ -44,8 +44,8 @@ lens = np.zeros(big.shape[:2], np.uint8); cv2.fillPoly(lens, [np.int32([((p[0] -
 lens = cv2.GaussianBlur(lens, (0, 0), 1.5).astype(np.float32) / 255
 L = big.mean(2); detail = np.clip(np.abs(L - cv2.GaussianBlur(L, (0, 0), 2.2 * S)) / 17 - 0.18, 0, 1)
 fm = cv2.resize((M & face)[y0:y1, x0:x1].astype(np.float32), None, fx=S, fy=S, interpolation=cv2.INTER_LINEAR)
-shadow = np.clip(1 - L / np.percentile(L[fm > 0.5], 90), 0, 0.9)            # the face's own shading from the art, as black over the painted skin
-big = big * (1 - fm[..., None])
+shadow = np.clip(0.4 + 0.6 * (1 - L / np.percentile(L[fm > 0.5], 90)), 0, 0.9)   # (0.4: a grey veil over all of it, the bare paint read as oversaturated)            # the face's own shading from the art, as black over the painted skin
+big = big * (1 - fm[..., None]) + 52 * fm[..., None]
 # (owner 12-16: at the visor's far end the art's side strap showed over the glass; the visor shows there instead)
 nod = np.zeros(big.shape[:2], np.uint8); cv2.fillPoly(nod, [np.int32([((x - x0) * S, (y - y0) * S) for x, y in [(364, 116), (380, 116), (380, 166), (353, 166), (357, 150), (363, 135)]])], 255)
 detail = detail * (1 - cv2.GaussianBlur(nod, (0, 0), 2).astype(np.float32) / 255)
