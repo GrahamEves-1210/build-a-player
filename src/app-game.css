@@ -9620,9 +9620,12 @@ html:is(.is-app, .app-look) .ag-sandbox.is-on .ag-sandbox-main { border-top-colo
   .ag-positions--rows { --lab: 0px; }
   /* (the stage itself is a row taller for the second row of positions, so the picture and the figure in it are the
      size they were with one row: owner 12-16, "still shrunk down on mobile". PLAY sits that much lower) */
-  html:not(.is-app) .ag-home .ag-stage:has(.ag-positions--rows) { height: calc(clamp(250px, 36dvh, 330px) + 78px); }   /* (+44 for the row, +34 more: owner 12-16, "still not tall enough") */
+  /* (every sport's stage is this tall, so the page under it doesn't jump when the sport is switched: owner 12-16) */
+  html:not(.is-app) .ag-home .ag-stage { height: calc(clamp(250px, 36dvh, 330px) + 78px); }   /* (+44 for the row, +34 more: owner 12-16, "still not tall enough") */
   .ag-stage:has(.ag-positions--rows) .ag-stage-model { top: 7%; }
 }
 
 /* the lettering where the old mark stood as the logo (About, the tutorial's welcome): owner 12-16 */
 .lg-about-wm { display: block; font-size: clamp(34px, 6vw, 52px); line-height: 1; margin-bottom: 10px; }
+/* (a short phone keeps its compact stage: the taller one above is for phones with the height for it) */
+@media (max-width: 768px) and (max-height: 700px) { html:not(.is-app) .ag-home .ag-stage { height: 214px; } }
