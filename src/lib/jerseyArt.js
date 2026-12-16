@@ -308,17 +308,17 @@ const BALL = {
   // (traced off the league's own flat uniform art: wider than it is tall, square shoulders, the sleeves hanging down
   // and out to a flat banded cuff, the body straight and a little narrower at the waist)
   // (the cuff runs straight into the body's side; only a short crease rises from the armpit, owner 12-16)
-  body: 'M78 22L34 34Q26 37 23 45L9 90L10.5 100L44 117C45 138 49 160 52 182Q100 188 148 182C151 160 155 138 156 117L189.5 100L191 90L177 45Q174 37 166 34L122 22Q100 46 78 22Z',
-  sleeves: ['M34 34Q26 37 23 45L9 90L10.5 100L44 117L44 64C43 53 45 42 49 31Z', 'M166 34Q174 37 177 45L191 90L189.5 100L156 117L156 64C157 53 155 42 151 31Z'],
-  seams: [], armholes: ['M49 31C45 42 43 53 44 64V117', 'M151 31C155 42 157 53 156 64V117'],
-  cuffs: [[[10.5, 100], [44, 117]], [[156, 117], [189.5, 100]]],
+  body: 'M78 22L34 34Q26 37 23 45L9 90L10.5 100L48 118C49 138 53 160 56 182Q100 188 144 182C147 160 151 138 152 118L189.5 100L191 90L177 45Q174 37 166 34L122 22Q100 46 78 22Z',
+  sleeves: ['M34 34Q26 37 23 45L9 90L10.5 100L48 118L48 64C47 53 49 42 52 31Z', 'M166 34Q174 37 177 45L191 90L189.5 100L152 118L152 64C153 53 151 42 148 31Z'],
+  seams: [], armholes: ['M52 31C49 42 47 53 48 64V118', 'M148 31C151 42 153 53 152 64V118'],
+  cuffs: [[[10.5, 100], [48, 118]], [[152, 118], [189.5, 100]]],
   panels: [], panelSeams: [],
   back: 'M78 22Q100 16 122 22Q100 46 78 22Z',
   collar: 'M77.5 21.5Q100 47 122.5 21.5',
   backCollar: 'M78 22Q100 15.5 122 22',
-  hem: 'M52 182Q100 188 148 182',
-  vol: [[100, 96, 54], [32, 70, 26], [168, 70, 26]],
-  sides: [44, 156],
+  hem: 'M56 182Q100 188 144 182',
+  vol: [[100, 96, 48], [32, 70, 26], [168, 70, 26]],
+  sides: [48, 152],
   num: [100, 112, 50, 76],
   num3: [100, 111, 45, 70],
   collarW: 4.5,
@@ -344,7 +344,7 @@ function placketArt(kit, S, small) {
 // small under it on the wearer's left
 function ballFront(kit, n, u, line, part) {
   const P = kit.place ? chestPlace(kit.place) : ''
-  return (P && part !== 'num' ? archWord('mono', P, 100, 74, P.length <= 6 ? 27 : 23, 104, 210, { fill: kit.num, line, lw: 3, track: 4 }) : '') +
+  return (P && part !== 'num' ? archWord('mono', P, 100, 74, P.length <= 6 ? 27 : 23, 95, 210, { fill: kit.num, line, lw: 3, track: 4 }) : '') +
     (n && part !== 'city' ? word(kit.face ?? 'num', n, 130, 118, 27, 34, { fill: kit.num, bold: 2, line, lw: 3, track: 1.5, shadow: 0.12, id: u + 'bn' + (part ?? '') }) : '')
 }
 const SHIRT = cut => cut === 'soc' || cut === 'ball'   // the cuts drawn as a product shot when flat (no die-cut of their own)
