@@ -458,7 +458,7 @@ const SixtyArt = () => (
 )
 // Salary Cap, baseball: the batters' board (public/modes/baseball-salary.webp, a screenshot of the board with five picked)
 const BaseballFees = () => (
-  <span className="ag-mc-shot" aria-hidden="true"><img src="/modes/baseball-salary.webp" alt="" width="480" height="575" loading="lazy" decoding="async" draggable={false} onError={e => { e.currentTarget.style.display = 'none' }} /></span>
+  <span className="ag-mc-shot" aria-hidden="true"><img src="/modes/baseball-salary.webp" alt="" width="480" height="726" loading="lazy" decoding="async" draggable={false} onError={e => { e.currentTarget.style.display = 'none' }} /></span>
 )
 // Depth Chart: the game itself, in numbers: stars in order, one stat
 const DEPTH_NAMES = ['BRADY', 'MANNING', 'BREES']   // GREATS.qb, in order
@@ -853,7 +853,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
             <Diamond />
           </ModeArt>
         ),
-        onSixty && <ModeArt key="sixty" small kind="blacktop" tone="sixty" title="SIXTY FEET" dot={false} tag="NEW" line="Online 1v1 duel" onClick={act('sixty', onSixty)}><SixtyArt /></ModeArt>,
+        onSixty && <ModeArt key="sixty" small kind="blacktop" tone="sixty" title="SIXTY FEET" dot={false} line="Online 1v1 duel" onClick={act('sixty', onSixty)}><SixtyArt /></ModeArt>,
       ])}
     </section>
   ) : isSoccer ? (
@@ -1202,7 +1202,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
       railAuction,
       <ModeArt key="salary" small kind="quick" tone="salary" title="SALARY CAP" line="Daily grid" onClick={() => startRef.current('salarycap')} soon={!!soon?.salary}><BaseballFees /></ModeArt>,
       onSquad && <ModeArt key="squad" small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={onSquad} soon={!!soon?.squad}><Diamond /></ModeArt>,
-      onSixty && <ModeArt key="sixty" small kind="blacktop" tone="sixty" title="SIXTY FEET" dot={false} tag="NEW" line="Online 1v1 duel" onClick={onSixty}><SixtyArt /></ModeArt>,
+      onSixty && <ModeArt key="sixty" small kind="blacktop" tone="sixty" title="SIXTY FEET" dot={false} line="Online 1v1 duel" onClick={onSixty}><SixtyArt /></ModeArt>,
     ] : isSoccer ? [
       railCareer,
       railAuction,

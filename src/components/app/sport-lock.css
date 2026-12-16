@@ -20,9 +20,11 @@
 /* the same size as the other three on the website's row: four equal shares (the app's picker is two by two already) */
 html:not(.is-app) .ag-home .ag-sport.ag-sport--four:has(.ag-sport-btn--baseball.is-soon) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 html:not(.is-app) .ag-home .ag-sport.ag-sport--four:has(.ag-sport-btn--baseball.is-soon) .ag-sport-thumb { width: 25% !important; }
-@media (min-width: 900px) {
-  html:not(.is-app) .ag-home .ag-sport.ag-sport--four:has(.ag-sport-btn--baseball.is-soon) .ag-sport-btn:not(.is-soon) .ag-sport-txt b { font-size: 18.5px !important; letter-spacing: .6px !important; }
-}
+/* (the other three keep exactly the type they have when baseball is the one picked, so nothing changes size on a
+   switch, owner 12-16: the four-sport row's own sizes, app-game.css) */
+html:not(.is-app) .ag-home .ag-sport.ag-sport--four:has(.ag-sport-btn--baseball.is-soon) .ag-sport-btn:not(.is-soon) .ag-sport-txt b { font-size: 17px !important; letter-spacing: .5px !important; }
+@media (max-width: 520px) { html:not(.is-app) .ag-home .ag-sport.ag-sport--four:has(.ag-sport-btn--baseball.is-soon) .ag-sport-btn:not(.is-soon) .ag-sport-txt b { font-size: 17px !important; letter-spacing: .3px !important; } }
+@media (min-width: 1024px) { html.app-look:not(.is-app) .ag-home .ag-sport.ag-sport--four:has(.ag-sport-btn--baseball.is-soon) .ag-sport-btn:not(.is-soon) .ag-sport-txt b { font-size: 20px !important; letter-spacing: 1px !important; } }
 /* a phone (the website's row, the app's picker): the date goes under the button, and the row leaves it room */
 @media (max-width: 768px) {
   .ag-sport .ag-sport-btn--baseball.is-soon > .ag-sport-txt { top: 6px; }

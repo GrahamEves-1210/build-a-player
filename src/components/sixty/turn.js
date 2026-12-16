@@ -17,8 +17,8 @@ export function outcomeLine(res, before, after) {
   switch (res.kind) {
     case 'ibb': return 'INTENTIONAL WALK'
     case 'ball': return (ended ? 'BALL FOUR' : `BALL${cnt}`) + steal
-    case 'strike': return (ended ? 'STRIKE THREE, LOOKING' : `CALLED STRIKE${cnt}`) + steal
-    case 'whiff': return (ended ? 'STRIKE THREE, SWINGING' : `SWINGING STRIKE${cnt}`) + steal
+    case 'strike': return (ended ? 'STRIKE THREE' : `CALLED STRIKE${cnt}`) + steal
+    case 'whiff': return (ended ? 'STRIKE THREE' : `SWINGING STRIKE${cnt}`) + steal
     case 'foul': return `FOUL${cnt}`
     case 'play': {
       const p = res.play ?? {}, runs = p.runs ?? 0

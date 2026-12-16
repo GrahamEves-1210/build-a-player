@@ -112,7 +112,7 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
         }
         case 'result': onResult(m); break
         case 'half': {
-          setWin(null)
+          setWin(null); setReveal(null); setBanner(null)
           const me = meRef.current, st = sRef.current
           const pitNow = st ? pitSeat({ ...st, half: m.half }) : null
           const sub = me === 'watch' || !st ? null : pitNow === me ? 'PITCHING' : 'AT BAT'
@@ -124,7 +124,7 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
           setWin(null); setFin(m)
           try { localStorage.setItem('bap_sx_games', String(Number(localStorage.getItem('bap_sx_games') || 0) + 1)) } catch {}
           const me = meRef.current, won = Number.isInteger(me) && m.winner === me
-          setMoment({ kind: 'final', title: m.winner == null ? 'FINAL' : `${namesRef.current[m.winner]?.toUpperCase()} WINS`, sub: m.ended === 'walkoff' ? 'WALK-OFF' : m.ended === 'forfeit' ? 'BY FORFEIT' : m.ended === 'cap' ? 'ON THE CLOCK' : 'FINAL' })
+          setMoment({ kind: 'final', title: m.winner == null ? 'ALL SQUARE' : `${namesRef.current[m.winner]?.toUpperCase()} WINS`, sub: m.ended === 'walkoff' ? 'WALK-OFF' : m.ended === 'forfeit' ? 'BY FORFEIT' : m.ended === 'cap' ? 'ON THE CLOCK' : 'FINAL', score: sRef.current ? [...sRef.current.score].sort((a, b) => b - a).join('-') : null })
           sfx(won ? 'sx-crowd' : 'tap')
           break
         }
@@ -166,9 +166,10 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
       const B = batSeat(st), qc = w.qc, at = Date.now(), seq = qcSeq(qc)
       const me = meRef.current
       if (Number.isInteger(me)) { const r = B === me ? 'bat' : 'pit'; coachPa.current[r] = (coachPa.current[r] ?? 0) + 1 }
-      setBanner({ outcome: `${namesRef.current[B]?.toUpperCase()} AT BAT`, sub: seq.length ? '' : 'STEPS IN, 0-0', tone: 'even', at, pa: true })
-      setQcTick(seq.length ? { seq, i: 0, at, qc } : null)
-      later(seq.length ? 500 + seq.length * 300 : 1300, () => setBanner(b => (b?.at === at ? null : b)))
+      // (the prompt keeps the next step; the ticker runs on its own line under it)
+      setBanner(null)
+      setQcTick({ seq, i: 0, at, qc, done: false })
+      later(900 + seq.length * 300 + 1400, () => setQcTick(q => (q?.at === at ? null : q)))
     } else setBanner(null)
   }
   function onResult(m) {
@@ -183,7 +184,7 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
     const bc = call.bat ?? {}
     const batNode = bc.swing === 'guess' && bc.sit ? <PitchCard t={bc.sit} mph={A[bc.sit]?.mph} grade={A[bc.sit]?.grade} who={whoOf(sideChip(P, bc.sit))} /> : <ActionCard kind={bc.swing === 'take' ? 'take' : 'away'} />
     const names = namesRef.current
-    if (res.kind !== 'ibb') setReveal({ pit: { cell: call.pit?.cell ?? 'c4', node: pitNode, who: `${names[P]?.toUpperCase()} THREW` }, bat: { cell: bc.swing === 'guess' ? bc.look : null, node: batNode, who: bc.swing === 'guess' ? `${names[B]?.toUpperCase()} SAT ON` : names[B]?.toUpperCase() }, read: res.read, readWho: `${names[B]?.toUpperCase()} READ IT` })
+    if (res.kind !== 'ibb') setReveal({ pit: { cell: call.pit?.cell ?? 'c4', node: pitNode, who: `${names[P]?.toUpperCase()} THREW` }, bat: { cell: bc.swing === 'guess' ? bc.look : null, node: batNode, who: bc.swing === 'guess' ? `${names[B]?.toUpperCase()} SAT ON` : names[B]?.toUpperCase() }, read: res.read, readWho: `${names[B]?.toUpperCase()} READ IT`, trail: res.path ? { type: pt, to: res.to ?? res.path.to, M: res.path.M, rel: res.path.rel } : null })
     const why = whyOf(res.note, res.verdict, res)
     setBanner({ outcome: outcomeLine(res, before, after), verdict: res.verdict ?? null, why, tone: toneFor(res, B, meRef.current), at: Date.now() })
     // the diamond: the ball in play and the runners; a walk or a steal moves them too
@@ -202,7 +203,10 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
     else if (k === 'whiff') { sfx('sx-swing'); later(90, () => sfx('sx-mitt')) }
     else if (k === 'foul') sfx(res.contact?.tip ? 'sx-tip' : 'sx-foul')
     else if (k === 'play') { sfx(hard ? 'sx-crack' : 'sx-crack-s'); haptic(hard ? 'heavy' : 'medium'); if (res.play?.kind === 'HR' || (!res.play?.out && (before.bases[1] || before.bases[2]))) later(450, () => sfx('sx-crowd')) }
-    if (after.pa > before.pa && (k === 'strike' || k === 'whiff')) later(250, () => { sfx('stamp'); haptic('success') })
+    if (after.pa > before.pa && (k === 'strike' || k === 'whiff')) {
+      later(250, () => { sfx('stamp'); haptic('success') })
+      if (after.phase !== 'over') { const at = Date.now(); later(450, () => setMoment(x => x ?? { kind: 'k', title: 'STRIKE THREE', tone: toneFor(res, B, meRef.current), at })); later(1350, () => setMoment(x => (x?.kind === 'k' && x.at === at ? null : x))) }
+    }
     sRef.current = after; setS(after)
     // the at-bat log: this plate appearance, pitch by pitch
     logRef.current = { pa: before.pa, items: [...(logRef.current.pa === before.pa ? logRef.current.items : []), { n: book.current.pitches.filter(p => p.pa === before.pa).length || 1, type: pt, mph: res.path?.mph, word: logWord(res, before, after)[0], tone: logWord(res, before, after)[1] }] }
@@ -242,7 +246,7 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
     const w = winRef.current, p0 = given ?? pickRef.current
     // (nothing picked, the pitcher locks the catcher's sign)
     const p = role === 'pit' && !p0.id && signRef.current ? { id: signRef.current.pitch, cell: signRef.current.cell, boost: false, runner: false } : p0
-    if (p !== p0) setPick(p)
+    if (p !== pickRef.current) { pickRef.current = p; setPick(p) }
     if (!w || !canPick || !ready(p)) return
     const msg = role === 'pit'
       ? { t: 'call', pn: w.pn, pit: p.id === 'ibb' ? { pitch: 'FB', cell: 'c4', max: false, hold: false, ibb: true } : { pitch: p.id, cell: p.cell, max: !!p.boost, hold: !!p.runner } }
@@ -343,6 +347,7 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
   ]
   // where he is in his pick: a card to choose (the hand lit, the zone quiet), a spot (the zone lit), or ready to lock
   const step = !canPick ? 'wait' : !pick.id ? 'card' : (pick.id !== 'take' && pick.id !== 'away' && pick.id !== 'ibb' && !pick.cell) ? 'spot' : 'lock'
+  const qcSub = !qcTick ? null : !qcTick.seq.length ? 'NEW AT-BAT, 0-0' : `NEW AT-BAT: ${qcTick.seq.slice(0, qcTick.i).join(', ')}${qcTick.i >= qcTick.seq.length ? `, ${qcLine(qcTick.qc).replace(/^STEPS IN, /, '')}` : ''}`
   const hand1 = win?.hand ?? 1
   const words = p => {
     if (!p?.id) return ''
@@ -367,7 +372,7 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
   const oppRole = role === 'watch' ? null : role === 'pit' ? 'bat' : 'pit'
   const oppState = net[oppSeat] === 'away' ? 'away' : oppRole && locks[oppRole] ? 'locked' : 'picking'
   const clock = win && !lockedIn && role !== 'watch' ? { frac: Math.max(0, Math.min(1, (win.until - performance.now()) / 12000)), secs: secsLeft, low: secsLeft <= 4 } : null
-  const prompt = { text: say, tone, coach, clock, opp: role === 'watch' || !win ? null : { state: oppState, text: `${names[oppSeat]?.toUpperCase()} ${oppState === 'away' ? 'AWAY' : oppState === 'locked' ? 'LOCKED IN' : 'PICKING'}` } }
+  const prompt = { text: say, tone, coach, ticker: qcSub, clock, opp: role === 'watch' || !win ? null : { state: oppState, text: `${names[oppSeat]?.toUpperCase()} ${oppState === 'away' ? 'AWAY' : oppState === 'locked' ? 'LOCKED IN' : 'PICKING'}` } }
 
   // the zone: this at-bat's pitches (numbered), or the game's; for the pitcher the hitter's looks too
   const paNow = s.pa
@@ -430,32 +435,50 @@ export default function SixtyGame({ match, net: line, onEnd, source: given, onFi
   const other = mineSeat === B ? P : B
   const roleStrip = {
     title: `${names[mineSeat]?.toUpperCase()} ${jobOf(mineSeat)}`, mine: Number.isInteger(me),
-    avatar: <AvatarBadge name={names[mineSeat]} cos={room.seats?.[mineSeat]?.cos ?? null} uid={room.seats?.[mineSeat]?.uid ?? null} self={mineSeat === me} size={26} className="cp-avb" />,
-    line: `${mineSeat === B ? 'BATTER' : 'PITCHER'} ${ovr(mineSeat, mineSeat === B ? 'bat' : 'pit') ?? ''} VS ${names[other]?.toUpperCase()}'S ${other === B ? 'BATTER' : 'PITCHER'} ${ovr(other, other === B ? 'bat' : 'pit') ?? ''}${fat.over > 0 ? `, ${names[P]?.toUpperCase()} TIRING` : ''}`,
+    avatar: <span className="sxring" style={{ '--seat': colorOf(mineSeat) }}><AvatarBadge name={names[mineSeat]} cos={room.seats?.[mineSeat]?.cos ?? null} uid={room.seats?.[mineSeat]?.uid ?? null} self={mineSeat === me} size={26} className="cp-avb" /></span>,
+    line: `${mineSeat === B ? 'BATTER' : 'PITCHER'} ${ovr(mineSeat, mineSeat === B ? 'bat' : 'pit') ?? ''} VS ${names[other]?.toUpperCase()}'S ${other === B ? 'BATTER' : 'PITCHER'} ${ovr(other, other === B ? 'bat' : 'pit') ?? ''}${fat.over > 0 ? ', TIRING' : ''}`,
     status: net[mineSeat] === 'away' ? 'AWAY' : null, bases: s.bases, color: colorOf(B), anim, onSeat: () => { sfx('tap'); setSheet(other) },
   }
   // the score bug: the players' avatars and names, the score, and the count and outs big in the middle (the quick count
   // ticks on as its pitches are called)
   const shownCount = qcTick && qcTick.i < qcTick.seq.length ? qcCount(qcTick.seq.slice(0, qcTick.i)) : s.count
-  const side = seat => ({ short: <BugName name={names[seat]} cos={room.seats?.[seat]?.cos ?? null} uid={room.seats?.[seat]?.uid ?? null} self={seat === me} />, logo: null, score: moment?.kind === 'hr' && seat === B && !moment.scored ? moment.from : s.score[seat], color: colorOf(seat), me: seat === me })
+  const side = seat => ({ short: <BugName name={names[seat]} cos={room.seats?.[seat]?.cos ?? null} uid={room.seats?.[seat]?.uid ?? null} self={seat === me} seat={colorOf(seat)} />, logo: null, score: moment?.kind === 'hr' && seat === B && !moment.scored ? moment.from : s.score[seat], color: colorOf(seat), me: seat === me })
   const bug = { label: <span className="sxbug-l"><span>{halfLabel(s.half, s.inning)}</span><CountBig b={shownCount.b} s={shownCount.s} o={s.outs} /></span>, phase: fin ? 'post' : 'live', away: side(1 - s.home), home: side(s.home), sym: '', progress: 0 }
-  const qcSub = qcTick ? qcTick.seq.slice(0, qcTick.i).join(', ') + (qcTick.i >= qcTick.seq.length ? `: ${qcLine(qcTick.qc)}` : '') : null
-  const bannerEl = banner ? <Banner outcome={banner.outcome} verdict={banner.verdict} why={banner.why} tone={banner.tone} sub={banner.pa ? (qcSub ?? banner.sub) : null} /> : null
-  const momentEl = moment ? (
-    moment.kind === 'hr' ? (
-      <div className="sxmo is-hr">
-        <Diamond bases={s.bases} color={colorOf(B)} anim={moment.anim} className="sxmo-field" />
-        <span className="sxmo-score"><em>{moment.name}</em><i key={moment.scored ? 'b' : 'a'}>{moment.scored ? moment.to : moment.from}</i></span>
-        <b>{moment.title}</b>
-      </div>
-    ) : (
-      <div className={`sxmo is-${moment.kind}`}>
-        {moment.kind === 'half' && <em>{moment.title}</em>}
-        <b>{moment.kind === 'half' ? moment.sub ?? moment.title : moment.title}</b>
-        {moment.kind !== 'half' && moment.sub && <small>{moment.sub}</small>}
-      </div>
+  const bannerEl = banner ? <Banner outcome={banner.outcome} verdict={banner.verdict} why={banner.why} tone={banner.tone} /> : null
+  const skip = () => { if (moment && moment.kind !== 'final') { setMoment(null); sfx('tick') } }
+  const plate = seat => {
+    const bat = seat === B
+    return (
+      <span className="sxmo-plate" style={{ '--seat': colorOf(seat) }}>
+        <small>{bat ? 'AT BAT' : 'PITCHING'}</small>
+        <span className="sxring" style={{ '--seat': colorOf(seat) }}><AvatarBadge name={names[seat]} cos={room.seats?.[seat]?.cos ?? null} uid={room.seats?.[seat]?.uid ?? null} self={seat === me} size={34} className="cp-avb" /></span>
+        <strong>{names[seat]?.toUpperCase()}</strong>
+        <i>{ovr(seat, bat ? 'bat' : 'pit') ?? ''}</i>
+      </span>
     )
-  ) : null
+  }
+  const momentEl = !moment ? null : moment.kind === 'hr' ? (
+    <div className="sxmo is-hr" onClick={skip}>
+      <Diamond bases={s.bases} color={colorOf(B)} anim={moment.anim} className="sxmo-field" />
+      <span className="sxmo-score"><em>{moment.name}</em><i key={moment.scored ? 'b' : 'a'}>{moment.scored ? moment.to : moment.from}</i></span>
+      <b>{moment.title}</b>
+    </div>
+  ) : moment.kind === 'half' ? (
+    // a new half: the two sides facing each other, and whose job it is now
+    <div className="sxmo is-half" onClick={skip}>
+      <em>{moment.title}</em>
+      <span className="sxmo-vs">{plate(B)}<span>VS</span>{plate(P)}</span>
+      <b>{moment.sub ?? ''}</b>
+    </div>
+  ) : moment.kind === 'k' ? (
+    <div className={`sxmo is-k is-${moment.tone}`} onClick={skip}><b>{moment.title}</b></div>
+  ) : (
+    <div className={`sxmo is-${moment.kind}`}>
+      <em>{moment.sub}</em>
+      <b>{moment.title}</b>
+      {moment.score && <span className="sxmo-final">{moment.score}</span>}
+    </div>
+  )
   const viewEl = role === 'watch' || !moment ? <ViewToggle mode={view} onMode={v => { setView(v); sfx('tick') }} legend={legend} /> : null
   const ghostCard = drag ? handItems.find(h => h.id === drag.id) : null
   const ghost = ghostCard ? <div className="sxg-ghost" style={{ left: drag.x, top: drag.y, '--cw': '66px' }}>{ghostCard.node}</div> : null
