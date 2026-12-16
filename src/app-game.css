@@ -5330,6 +5330,9 @@ html.bap-reduce-motion :is(.ss-overlay, .ss-sheet, .ss-img, .ss-skel) { animatio
 
 /* Daily: the streak ladder (3 / 7 / 21 / 60) */
 .ag-streak-track .ag-milestone { padding-inline: 4px; min-width: 0; }
+/* (the app: a reward's name has two lines' room on every card, so ETERNAL FLAME wrapping doesn't drop that card's
+   last two lines below its neighbours'; audit 12-15) */
+html.is-app .ag-streak-track .ag-milestone-name { min-height: 26px; display: grid; align-content: center; }
 .ag-streak-track .ag-milestone-day { font-size: 13px; letter-spacing: 1.5px; }
 .ag-streak-track .ag-milestone-name { font-size: 13px; letter-spacing: .8px; text-align: center; overflow-wrap: anywhere; }
 .ag-streak-track .ag-milestone-prize .ip-reel, .ag-streak-track .ag-milestone-prize .ip-ent { transform: translate(-50%, -50%) scale(.5); }

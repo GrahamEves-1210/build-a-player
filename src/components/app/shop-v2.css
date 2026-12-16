@@ -387,6 +387,10 @@
 .s3-grid .s2-tile { width: auto; }
 .s3-grid .s2-tile-stage { height: 88px; }
 .s3-grid .s2-tile-name { font-size: 15px; padding-inline: 8px; }
+/* (a long name takes a second line in a grid tile, not an ellipsis: BOTTOM OF THE NET, GOLD MONOGRAM, CONFETTI CANNON;
+   the rarity and price stay on the tile's floor so a row's feet line up; audit 12-15) */
+.s3-grid .s2-tile-name { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; text-wrap: balance; }
+.s3-grid .s2-tile-foot { margin-top: auto; padding-top: 4px; }
 .s3-grid .s2-tile-foot { flex-direction: column; align-items: flex-start; gap: 1px; padding-inline: 8px; }
 .s3-grid--plate, .s3-grid--court, .s3-grid--nameFx, .s3-grid--nameColor { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .s3-grid--court .s2-tile-stage { height: 96px; }
@@ -419,6 +423,7 @@
 .s3-body--featured .s2-tile-stage { height: 78px; }
 @media (min-width: 760px) { .s3-free { flex: 0 0 170px; } }
 .s3-body .s2-boost { padding-block: 11px; }
-.s3-body .s2-boost-txt small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* (a boost's line is read in full: clamped to two lines, four of the five ended mid-sentence with nowhere to read the rest; audit 12-15) */
+.s3-body .s2-boost-txt small { display: block; }
 .s3-free { min-width: 0; }
 .s3-free-title { max-width: 100%; overflow: hidden; text-overflow: ellipsis; letter-spacing: .06em; }

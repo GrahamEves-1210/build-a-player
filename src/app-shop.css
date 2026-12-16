@@ -429,6 +429,8 @@
 .ach-bar span { display: block; height: 100%; border-radius: 0; background: var(--bap-accent); transition: width .6s ease; }
 .ach-reward { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.2px; color: var(--bap-text-3); white-space: nowrap; }
 .ach-reward b { color: var(--bap-text-1); font-weight: 400; }
+/* a guest's SIGN IN under a goal's count is a button now (it opens the sign-in sheet); it keeps the label's look */
+.ach-signin { appearance: none; border: 0; background: none; margin: -6px -8px -8px; padding: 6px 8px 8px; font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; }
 .ach-claim { height: 40px; padding: 0 14px; border-radius: var(--bap-r-1, 5px); border: 0; cursor: pointer; font-family: var(--ag-font); font-size: 17px; letter-spacing: 1.8px; color: var(--bap-on-gold); background: var(--bap-gold); box-shadow: var(--bap-key); }
 .ach-done-tag { font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.5px; color: var(--bap-accent-ink); }
 

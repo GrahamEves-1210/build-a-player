@@ -84,7 +84,7 @@ export default function AppAchievements({ onClose }) {
                 </span>
                 {unlocked && !claimed
                   ? <button className="ach-claim" onClick={e => claim(a, e.currentTarget)}>CLAIM</button>
-                  : <span className="ach-reward">{claimed ? <span className="ach-done-tag">CLAIMED</span> : <span>{now.toLocaleString()}/{a.goal.toLocaleString()}</span>}{p.signedIn ? <span className="gain"><XpIco /> <b>+{a.xp}</b>{a.coins ? <>, <span className="coin-ico coin-ico--sm" /> <b>+{a.coins}</b></> : null}</span> : <span>SIGN IN</span>}</span>}
+                  : <span className="ach-reward">{claimed ? <span className="ach-done-tag">CLAIMED</span> : <span>{now.toLocaleString()}/{a.goal.toLocaleString()}</span>}{p.signedIn ? <span className="gain"><XpIco /> <b>+{a.xp}</b>{a.coins ? <>, <span className="coin-ico coin-ico--sm" /> <b>+{a.coins}</b></> : null}</span> : <button className="ach-signin" onClick={signIn}>SIGN IN</button>}</span>}
               </div>
             )
           })}
