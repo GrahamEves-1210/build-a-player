@@ -42,4 +42,5 @@ export function placed(layer, txt, S = 1024) {
 }
 // The bottom finger on the ball without its lit grey (mascot.svg path 219; owner 12-17: it read as a fifth knuckle). The
 // site goat does the same in scripts/brand/goat-designer.mjs (BY_PATH)
-export function fingerFix(txt) { let i = -1; return txt.replace(/<path [^>]*\/>/g, m => (++i === 219 ? m.replace(/fill="#[0-9A-Fa-f]{6}"/, 'fill="#0D0E0F"') : m)) }
+// (and the dark bump under it filled with the ball's brown, its edge straight and its corners eased)
+export function fingerFix(txt) { let i = -1; return txt.replace(/<path [^>]*\/>/g, m => (++i === 219 ? m.replace(/fill="#[0-9A-Fa-f]{6}"/, 'fill="#0D0E0F"') : i === 221 ? m + '<path d="M34 510 Q32.3 510 31.42 511.79 L18.38 538.21 Q17.5 540 19.5 540 L27.5 534 L31.3 528 L32.8 522 L32.8 516 L34 510 Z" fill="#64361F"/>' : m)) }
