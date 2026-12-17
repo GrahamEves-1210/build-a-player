@@ -48,7 +48,7 @@ function Face({ m, open }) {
     <>
       <Thumb m={m} big />
       <span className="wd-txt">
-        <b ref={ref}><span>{m.title}</span><i className="wd-caret"><IconCaret dir={open ? 'up' : 'down'} size={15} /></i></b>
+        <b ref={ref}><span>{m.title}</span><i className="wd-caret"><IconCaret dir="down" size={15} /></i></b>
         <span className="wd-line">{m.line}</span>
       </span>
     </>
@@ -60,6 +60,11 @@ const reduced = () => document.documentElement.classList.contains('bap-reduce-mo
 export default function WaysDrop({ sport, modes, playWord, fallback = 'career' }) {
   const [pick, setPick] = useState(() => readWayPick(sport))
   const [open, setOpen] = useState(false)
+  // the layer's state: 'in' (just mounted, at its closed look), 'on' (open), 'out' (closing): CSS transitions run between
+  // them, so opening and closing ease the same way and nothing on the page moves (owner 12-17: "show up way smoother,
+  // not jump the screen around, and the same when you x out of it")
+  const [phase, setPhase] = useState('in')
+  const outT = useRef(0)
   const [box, setBox] = useState(null)   // the row's place on screen while the list is down
   const rowRef = useRef(null), listRef = useRef(null), pushed = useRef(false)
   useEffect(() => {
@@ -72,7 +77,9 @@ export default function WaysDrop({ sport, modes, playWord, fallback = 'career' }
 
   // Back closes it: one history step while it's down, taken back when it closes some other way
   const close = (how = 'tap') => {
-    setOpen(false)
+    clearTimeout(outT.current)
+    if (reduced()) setOpen(false)
+    else { setPhase('out'); outT.current = setTimeout(() => setOpen(false), 200) }
     if (how !== 'back' && pushed.current) { pushed.current = false; try { window.history.back() } catch {} }
   }
   const closeRef = useRef(close); closeRef.current = close
@@ -84,9 +91,15 @@ export default function WaysDrop({ sport, modes, playWord, fallback = 'career' }
     window.addEventListener('keydown', onKey)
     return () => { window.removeEventListener('popstate', onPop); window.removeEventListener('keydown', onKey) }
   }, [open])
+  useEffect(() => () => clearTimeout(outT.current), [])
+  useEffect(() => {
+    if (!open) return undefined
+    setPhase('in')
+    const r = requestAnimationFrame(() => requestAnimationFrame(() => setPhase('on')))
+    return () => cancelAnimationFrame(r)
+  }, [open])
   useEffect(() => () => { if (pushed.current) { pushed.current = false; try { window.history.back() } catch {} } }, [])
 
-  const scroller = () => rowRef.current?.closest('.ag-home')
   // the row's place on screen, Home's scale (phones: .ag-home-inner is zoomed, app-game.css) and the room under the
   // row down to the dock's top (the ad rail is under the dock: --app-bottom when the dock isn't up)
   const measure = () => {
@@ -101,20 +114,18 @@ export default function WaysDrop({ sport, modes, playWord, fallback = 'career' }
     probe.remove()
     const dock = document.querySelector('.ag-dock')?.getBoundingClientRect()
     if (dock && dock.height > 0 && dock.top < window.innerHeight) floor = Math.min(floor, dock.top - 8)
-    setBox({ top: r.top, left: r.left, width: r.width, z, list: Math.max(120, (floor - r.bottom - 6) / z) })
+    // the list opens below the row when it fits there (or there's more room below than above), else above it; the page
+    // never scrolls to make room. It scrolls inside when it's longer than the room
+    const need = (modes.length * 70 + 20) * z
+    const down = floor - r.bottom - 6, up = r.top - 12
+    const isUp = down < need && up > down
+    setBox({ top: r.top, bottom: window.innerHeight - r.bottom, left: r.left, width: r.width, z, up: isUp, list: Math.max(120, (isUp ? up : down) / z) })
   }
-  // opening: when the room under the row is short of the list, the page first brings the row up near the top
   const toggle = () => {
-    if (open) { sfx('tap'); close(); return }
+    if (open) { if (phase !== 'out') { sfx('tap'); close() } return }
     sfx('tap'); haptic('light')
-    const row = rowRef.current, sc = scroller()
-    if (row && sc) {
-      const r = row.getBoundingClientRect()
-      const need = r.height + Math.min(modes.length * 60 + 12, 420)
-      const room = window.innerHeight - 150   // (the dock and the ad rail, about)
-      if (r.top + need > room && r.top > 16) sc.scrollTop += r.top - 16
-    }
     measure()
+    setPhase('in')
     try { window.history.pushState({ ...(window.history.state ?? {}), waysDrop: 1 }, ''); pushed.current = true } catch {}
     setOpen(true)
   }
@@ -128,6 +139,7 @@ export default function WaysDrop({ sport, modes, playWord, fallback = 'career' }
     if (!open) return
     const l = listRef.current, on = l?.querySelector('.wd-opt.is-on')
     if (l && on && on.offsetTop + on.offsetHeight > l.clientHeight) l.scrollTop = on.offsetTop - 8
+    else if (l && box?.up) l.scrollTop = l.scrollHeight
   }, [open])
 
   const choose = m => {
@@ -149,7 +161,7 @@ export default function WaysDrop({ sport, modes, playWord, fallback = 'career' }
     <div className={`wd-row${inLayer ? ' is-layer' : ''}`} ref={inLayer ? undefined : rowRef}>
       <span className={`wd-tone ag-mc ${chosen.cls}`} style={chosen.style} aria-hidden="true" />
       <button type="button" className="wd-pick" onClick={toggle} aria-expanded={open} aria-haspopup="listbox" aria-label={`${chosen.title}. Change the mode`}>
-        <Face m={chosen} open={inLayer} />
+        <Face m={chosen} />
       </button>
       <button type="button" className="wd-play" onClick={play} aria-label={`Play ${chosen.title}`}>{playWord}</button>
     </div>
@@ -160,9 +172,9 @@ export default function WaysDrop({ sport, modes, playWord, fallback = 'career' }
       <h2 className="ag-ways-label">MORE WAYS TO PLAY</h2>
       {row()}
       {open && box && createPortal(
-        <div className={`wd-layer ag-home--${sport}${reduced() ? ' is-still' : ''}`}>
-          <div className="wd-scrim" onPointerDown={e => { e.preventDefault(); close() }} aria-hidden="true" />
-          <div className="wd-panel" style={{ top: box.top, left: box.left, width: box.width }}>
+        <div className={`wd-layer ag-home--${sport}${reduced() ? ' is-still' : ''}${box.up ? ' is-up' : ''}`} data-s={phase}>
+          <div className="wd-scrim" onPointerDown={e => { e.preventDefault(); if (phase !== 'out') close() }} aria-hidden="true" />
+          <div className="wd-panel" style={box.up ? { bottom: box.bottom, left: box.left, width: box.width } : { top: box.top, left: box.left, width: box.width }}>
             <div className="wd-scale" style={box.z !== 1 ? { zoom: box.z } : undefined}>
             {row(true)}
             <div className="wd-list" ref={listRef} role="listbox" aria-label="Game modes" style={{ maxHeight: box.list }}>
