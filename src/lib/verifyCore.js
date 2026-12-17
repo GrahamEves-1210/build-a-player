@@ -33,7 +33,7 @@ import { NBA_TEAMS } from '../data/nba-teams'
 import { QB_SAL_POOL, QB_SAL_COLS } from '../data/qb-salary'
 import { FB_SAL } from '../data/fb-salary'
 import { BUCKET_SAL_POOL, SAL_COLS, salTypesFor, playerPosGroup } from '../data/nba-salary'
-import { salaryKit, TIERS, TIER_BANDS, BUDGET_OPTIONS, RECENT_PENALTY, budgetForDateStr, yesterdaySeedOf } from './salaryCore'
+import { salaryKit, TIERS, TIER_BANDS, BUDGET_OPTIONS, budgetForDateStr } from './salaryCore'
 
 // ── The Daily Challenge (lib/progress.js uses these too) ─────────────────────
 // Everyone gets the same seeded spins each day; the sport, position and mode follow the
@@ -164,8 +164,7 @@ export function checkDaily(day, sent) {
 
 // ── Salary Cap: picks off a real board, inside the budget, at the score they make ──────
 // A play sends its five picks ({ name, price } per column, in column order). A daily play
-// must be dealable from that day's board (lib/salaryCore.js; or the copy the day froze,
-// when it checks out), with at most one shuffle (a column's five players reordered and
+// must be dealable from the board the day froze (only ever that one), with at most one shuffle (a column's five players reordered and
 // repriced, or one price tier's five players moved across columns); an Infinite play
 // (a board nobody kept) must put every player at the price their ratings earn, with the
 // same one-shuffle allowance. The score is worked out here, the way the game works it out.
@@ -212,27 +211,46 @@ function legalInfinite(S, picks, real) {
   }
   return false
 }
-// The day's frozen copy, as the game accepts it (QBSalaryCap.jsx trustedFrozen): real players
-// at real ratings, at most 2 legends, and no star in a tier far cheaper than their rank
-function trustedFrozen(S, frozen, date) {
-  if (!Array.isArray(frozen) || frozen.length !== S.cols.length || !frozen.every(c => Array.isArray(c) && c.length === TIERS.length)) return false
-  const recent = S.kit.getPickedNamesForSeed(yesterdaySeedOf(date), S.cols, S.pool)
-  const regulars = S.pool.filter(p => !p.legend)
+// The day's board is frozen once, by the live server (live/src/salaryBoard.js), and stays the board
+// even if a player on it is re-rated later. This only checks it's a board at all: five columns of
+// five cells at the tiers' prices, every player a real one, at most two legends
+export function boardOk(S, frozen) {
+  if (!S || !Array.isArray(frozen) || frozen.length !== S.cols.length || !frozen.every(c => Array.isArray(c) && c.length === TIERS.length)) return false
   let legends = 0
-  for (let ci = 0; ci < frozen.length; ci++) {
-    const col = S.cols[ci]
-    const ranked = regulars.map(p => [p.name, S.kit.catScore(p, col) - (recent.has(p.name) ? RECENT_PENALTY : 0)]).sort((x, y) => y[1] - x[1]).map(x => x[0])
+  for (const col of frozen) {
     for (let ti = 0; ti < TIERS.length; ti++) {
-      const cell = frozen[ci][ti]
-      if (!cell || cell.price !== TIERS[ti] || typeof cell.name !== 'string') return false
-      const real = S.pool.find(p => p.name === cell.name && p.team === cell.team) ?? S.pool.find(p => p.name === cell.name)
-      if (!real || Object.entries(cell.attrs || {}).some(([k, v]) => v !== (real.attrs?.[k] ?? 5))) return false
-      if (real.legend) { if (++legends > 2) return false; continue }
-      if (ranked.indexOf(real.name) / Math.max(1, ranked.length) < TIER_BANDS[ti][0] - 0.2) return false
+      const cell = col[ti]
+      if (!cell || Number(cell.price) !== TIERS[ti] || typeof cell.name !== 'string') return false
+      const real = S.pool.find(p => p.name === cell.name)
+      if (!real) return false
+      if (real.legend && ++legends > 2) return false
     }
   }
   return true
 }
+// A player's ratings as the board froze them: the whole card (fullAttrs), or, on an older board that only
+// kept the column's traits, those over today's ratings. Anything that isn't a rating falls back to today's
+const okAttrs = a => !!a && typeof a === 'object' && !Array.isArray(a) && Object.values(a).every(v => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100)
+export function frozenAttrs(cell, real) {
+  if (okAttrs(cell?.fullAttrs)) return cell.fullAttrs
+  return { ...(real?.attrs ?? {}), ...(okAttrs(cell?.attrs) ? cell.attrs : {}) }
+}
+// which board a play is on: sport 'nfl' | 'bucket' | 'soccer' | 'baseball'; pos the app's position
+function salFor(sport, pos, infinite) {
+  const own = sport === 'baseball' ? `baseball-${pos === 'pit' ? 'pit' : 'bat'}` : sport === 'bucket' || sport === 'soccer' ? sport : null
+  const fbPos = !own && pos && pos !== 'qb' && pos !== 'guard' ? pos : null
+  if (fbPos && (!infinite || !SAL[`nfl-${fbPos}`])) return { error: 'unknown position' }
+  const S = SAL[own ?? (fbPos ? `nfl-${fbPos}` : 'nfl')]
+  return S ? { S } : { error: 'unknown sport' }
+}
+// The day's board as the server first freezes it (live/src/salaryBoard.js): the shared generator on
+// that day's ratings, kept whole (each card's full ratings in fullAttrs) so the board never moves again
+export function makeDailyBoard(sport, date, pos) {
+  const { S } = salFor(sport, pos, false)
+  if (!S || !/^\d{4}-\d{2}-\d{2}$/.test(String(date))) return null
+  return S.kit.dailyGrid(S.cols, S.pool, date).map(col => col.map(({ catScore, photo, teamColor, teamColor2, ...cell }) => cell))   // eslint-disable-line no-unused-vars
+}
+export const salaryBoardCheck = (sport, frozen, pos) => { const { S } = salFor(sport, pos, false); return boardOk(S, frozen) }
 const clampN = (v, lo, hi) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Math.max(lo, Math.min(hi, Number(v))) : null)
 // sport 'nfl' | 'bucket' | 'soccer'; pos: the app's position (basketball scores a big's or a guard's
 // traits); frozen: the day's frozen board if there is one; sent: what the phone reported
@@ -241,11 +259,9 @@ export function checkSalaryCap({ sport, date, infinite = false, picks, pos = 'gu
   // football: QB (no pos, or 'qb') plays the daily board and Infinite; any other position Infinite only
   // (soccer: the striker, 'st', its only board)
   // (baseball: batters only, the 'baseball-bat' kit from lib/baseballKits.js; a pitcher's play finds no kit and is turned away)
-  const own = sport === 'baseball' ? `baseball-${pos === 'pit' ? 'pit' : 'bat'}` : sport === 'bucket' || sport === 'soccer' ? sport : null
-  const fbPos = !own && pos && pos !== 'qb' && pos !== 'guard' ? pos : null
-  if (fbPos && (!infinite || !SAL[`nfl-${fbPos}`])) return { error: 'unknown position' }
-  const S = SAL[own ?? (fbPos ? `nfl-${fbPos}` : 'nfl')]
-  if (!S) return { error: 'unknown sport' }
+  const found = salFor(sport, pos, infinite)
+  if (found.error) return found
+  const S = found.S
   if (!Array.isArray(picks) || picks.length !== S.cols.length) return { error: 'five picks' }
   const real = []
   for (let ci = 0; ci < picks.length; ci++) {
@@ -258,7 +274,16 @@ export function checkSalaryCap({ sport, date, infinite = false, picks, pos = 'gu
   const spent = picks.reduce((s, p) => s + Number(p.price), 0)
   if (spent > (infinite ? Math.max(...BUDGET_OPTIONS) : budgetForDateStr(date))) return { error: 'over the budget' }
   if (infinite) { if (!legalInfinite(S, picks, real)) return { error: 'not off a board' } }
-  else if (!legalOn(S.kit.dailyGrid(S.cols, S.pool, date), picks) && !(frozen && trustedFrozen(S, frozen, date) && legalOn(frozen, picks))) return { error: "not on the day's board" }
+  else {
+    // the day's frozen board and nothing else (never one made again from today's ratings): the picks
+    // as dealt or with the one shuffle, each one scored at the ratings the board froze
+    if (!boardOk(S, frozen)) return { error: 'no board for the day' }
+    if (!legalOn(frozen, picks)) return { error: "not on the day's board" }
+    for (let ci = 0; ci < real.length; ci++) {
+      const cell = frozen.flat().find(c => c.name === picks[ci].name)
+      real[ci] = { ...real[ci], attrs: frozenAttrs(cell, real[ci]) }
+    }
+  }
   // the board shows each pick's card: its photo (only the game's own headshots), colors, number
   const okPhoto = u => typeof u === 'string' && /^(https:\/\/cdn\.jsdelivr\.net\/gh\/GrahamEves-1210\/build-a-player@main\/public\/headshots\/|\/headshots\/)[\w./-]+$/.test(u) ? u : null
   const okColor = c => (typeof c === 'string' && /^#[0-9a-f]{3,8}$/i.test(c) ? c : null)

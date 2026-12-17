@@ -14,6 +14,7 @@ import { checkDaily, checkSeason, checkSalaryCap } from '../../src/lib/verifyCor
 import '../../src/lib/soccerKits.js'
 // baseball's season kit (its rosters and OVR, per position) the same way
 import '../../src/lib/baseballKits.js'
+import { ensureBoard, SAL_TABLES } from './salaryBoard.js'
 import { soccerModeOf } from '../../src/lib/soccerAwards.js'
 import { baseballModeOf } from '../../src/lib/baseballAwards.js'
 
@@ -51,7 +52,7 @@ async function insert(env, table, row, uid) {
 }
 
 // today or yesterday (a run that finished just after midnight), New York time like the game
-const nyDay = (offset = 0) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(Date.now() + offset * 86400000))
+export const nyDay = (offset = 0) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(Date.now() + offset * 86400000))
 // what a build is saved as: who and which team per trait (the server's own ratings)
 const slim = (build, extra = () => ({})) => Object.fromEntries(Object.entries(build).map(([t, c]) => [t, { qb: c.qbFull, team: c.team, val: c.val, ...extra(t) }]))
 
@@ -97,25 +98,24 @@ export async function handleSubmit(req, env, kind) {
   }
 
   // Salary Cap: a daily play (today's board, or yesterday's just after midnight) or an
-  // Infinite one; the day's frozen board is read here and only trusted if it checks out
+  // Infinite one. A daily play is checked against the day's frozen board only (salaryBoard.js
+  // freezes it here if nobody has opened the board yet)
   if (kind === 'salary') {
     const { sport, infinite, date, picks, pos, sent } = body
     const bucket = sport === 'bucket', soccer = sport === 'soccer', baseball = sport === 'baseball'
     // each sport's own tables (soccer: supabase/soccer_salary.sql; baseball: supabase/baseball_salary.sql, batters only)
     // (a baseball play other than a batter's is turned away: there is no pitcher board)
     if (baseball && pos !== 'bat') return json({ error: 'unknown position' }, 422, cors)
-    const T = baseball ? { grids: 'baseball_salary_cap_grids', daily: 'baseball_salary_cap_plays', infinite: 'baseball_salary_infinite_plays' }
-      : soccer ? { grids: 'soccer_salary_cap_grids', daily: 'soccer_salary_cap_plays', infinite: 'soccer_salary_infinite_plays' }
-      : bucket ? { grids: 'salary_cap_grids', daily: 'salary_cap_plays', infinite: 'salary_infinite_plays' }
-      : { grids: 'qb_salary_cap_grids', daily: 'qb_salary_cap_plays', infinite: 'qb_salary_infinite_plays' }
+    const key = baseball ? 'baseball' : soccer ? 'soccer' : bucket ? 'bucket' : 'nfl'
+    const T = SAL_TABLES[key]
     if (!infinite && date !== nyDay(0) && date !== nyDay(-1)) return json({ error: 'not today\'s board' }, 422, cors)
     let frozen = null
     if (!infinite) {
-      const g = await fetch(`${env.SUPABASE_URL}/rest/v1/${T.grids}?date_str=eq.${date}&select=grid&limit=1`, { headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` } }).catch(() => null)
-      frozen = g?.ok ? ((await g.json().catch(() => null))?.[0]?.grid ?? null) : null
+      frozen = await ensureBoard(env, key, date)
+      if (!frozen) return json({ ok: false, code: 'board', error: 'board unavailable' }, 503, cors)
     }
     // football's position: QB, or another one's Infinite board (verifyCore.js checks it; the row carries it)
-    const r = checkSalaryCap({ sport: baseball ? 'baseball' : soccer ? 'soccer' : bucket ? 'bucket' : 'nfl', date, infinite: !!infinite, picks, pos: baseball ? 'bat' : soccer ? 'st' : bucket ? (pos === 'big' ? 'big' : 'guard') : (typeof pos === 'string' ? pos : 'qb'), frozen, sent: sent || {} })
+    const r = checkSalaryCap({ sport: key, date, infinite: !!infinite, picks, pos: baseball ? 'bat' : soccer ? 'st' : bucket ? (pos === 'big' ? 'big' : 'guard') : (typeof pos === 'string' ? pos : 'qb'), frozen, sent: sent || {} })
     if (r.error) return json({ error: r.error }, 422, cors)
     const table = infinite ? T.infinite : T.daily
     const res = await insert(env, table, { ...r.row, user_id: user.id, ...(infinite ? {} : { date_str: date }) }, user.id)

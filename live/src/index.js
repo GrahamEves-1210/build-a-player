@@ -37,6 +37,7 @@ import { NBA_BIG_PLAYERS, VERSUS_BIG_TYPES } from '../../src/data/nba-bigs.js'
 import { bookRatings, bookVs } from './rating.js'
 import { bookStreaks, seatStreak, blacktopResults, cleanStreak } from './streak.js'
 import { handleSubmit } from './submit.js'
+import { handleSalaryBoard } from './salaryBoard.js'
 import { whoIs } from './auth.js'
 import { handleReset } from './reset.js'
 import { countPoster, ONE_PER_DEVICE } from './queue.js'
@@ -124,6 +125,8 @@ export default {
     // results for the boards, checked before they're saved (submit.js)
     const sub = url.pathname.match(/^\/api\/submit\/([a-z]+)$/)
     if (sub) return handleSubmit(req, env, sub[1])
+    // the day's Salary Cap board, made and frozen here (salaryBoard.js); anyone, no sign-in
+    if (url.pathname === '/api/salary-board') return handleSalaryBoard(req, env, url)
     // forgot password: the reset link goes to the account's contact email (reset.js)
     if (url.pathname === '/api/reset-request') return handleReset(req, env)
     // friend challenges: a build in, scored here, the result and the ratings when both are in (challenge.js)
