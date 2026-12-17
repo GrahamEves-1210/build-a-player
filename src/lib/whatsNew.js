@@ -36,19 +36,21 @@ const DEC_17 = {
       ],
     },
     {
+      name: 'Career: Custom Rosters',
+      items: [
+        'Play a football or basketball career in a league you build yourself. In Career, pick Custom Roster instead of 1966, 1995 or today',
+        'Start from the template: 4 to 40 teams, their colours and players, every rating a grade from F to S. Save it, export it and send it to a friend',
+        'Browse the rosters other players have shared, most downloaded first, and start a career on one in a tap. Sign in to share up to 20 of your own',
+        'Every team plays as strong as the players on it, and in basketball the three-point shooting follows the shooters you put in the league',
+      ],
+    },
+    {
       name: 'GOAT Counter',
       image: { src: '/patch/goat-counter.webp', alt: 'The Profile showcase: the gold GOAT trophy beside a big 4, GOATS, 3 seasons and 1 career, and View the builds', w: 240, h: 144 },
       items: [
         'Finish No. 1 all-time in Simulate Season, or take No. 1 on Career\'s legacy board, to earn a gold GOAT trophy',
         'Your GOAT count leads the showcase on your Profile. Tap it to see the build behind each one',
         'The all-time list weighs the whole build and the season now. Nothing under 98 overall reaches No. 1, and Sandbox builds don\'t count',
-      ],
-    },
-    {
-      name: 'Custom Rosters',
-      items: [
-        'Custom leagues play by their own ratings now. Each team is as strong as the players on it, where before every team played like a league-average one',
-        'In a custom basketball league, three-point shooting follows the shooters you put in it',
       ],
     },
     {
