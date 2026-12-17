@@ -7,7 +7,7 @@ import { loadHardware, loadBestBuilds, loadTrophySeasons, seasonPos, modeName, s
 import { sfx, haptic } from '../../lib/juice'
 import { TrophyArt, TrophyDefs } from './TrophyArt'
 import { GoatShowcase } from './GoatTrophy'
-import { IconClose, IconFootball, IconBasketball, IconSoccer, IconBaseball, IconRing } from './icons'
+import { IconClose, IconFootball, IconBasketball, IconSoccer, IconBaseball, IconRing, IconCaret } from './icons'
 import { HEADSHOT_BASE, nflHeadshot, valToGrade } from '../../utils/simulation'
 import HEADSHOTS from '../../data/headshots.json'
 import NBA_HEADSHOTS from '../../data/nba-headshots.json'
@@ -248,7 +248,7 @@ export default function TrophyCase({ user }) {
     <section className="tc" aria-labelledby="tc-title">
       <TrophyDefs />
       {/* the GOAT counter heads the showcase (owner 12-17): every No. 1 all-time finish, the gold statue */}
-      <GoatShowcase goats={p.goats} />
+      <GoatShowcase goats={p.goats} onOpen={() => tap({ goats: true })} />
       <div className="tc-head">
         <h2 className="tc-title" id="tc-title">TROPHY CASE</h2>
         {hw && <span className="tc-count" aria-label={`${won} of ${all.length} trophies`}><b>{won}</b>/{all.length}</span>}
@@ -332,6 +332,8 @@ export default function TrophyCase({ user }) {
 
       {open?.trophy && <TrophySheet uid={uid} t={open.trophy} onClose={() => setOpen(null)} />}
       {open?.build && <BuildSheet row={open.build} onClose={() => setOpen(null)} />}
+      {open?.goats && <GoatListSheet goats={p.goats} onPick={g => tap({ goat: g })} onClose={() => setOpen(null)} />}
+      {open?.goat && <GoatBuildSheet g={open.goat} onBack={() => tap({ goats: true })} onClose={() => setOpen(null)} />}
     </section>
   )
 }
@@ -464,19 +466,97 @@ function BuildSheet({ row, onClose }) {
         </span>
       </div>
       <div className="tc-sub-head tc-sub-head--sheet"><span className="ag-eyebrow">BUILD</span><small>{traits.length} TRAITS</small></div>
-      <div className="tc-traits">
-        {traits.map((t, i) => (
-          <div key={t.type} className="tc-trait">
-            <Face name={t.name} team={t.team} sport={pos.sport} size={34} />
-            <span className="tc-trait-main">
-              <small>{traitLabel(pos.key, t.type)}</small>
-              <b>{t.name}</b>
-            </span>
-            {t.team && <span className="tc-trait-team">{t.team}</span>}
-            {t.val != null && <span className={`tc-trait-val${t.val === top ? ' is-top' : ''}`} style={{ color: gradeColor(t.val) }} aria-label={`Grade ${valToGrade(t.val)}`}>{valToGrade(t.val)}</span>}
-          </div>
-        ))}
+      <TraitList traits={traits} pos={pos} top={top} />
+    </Sheet>
+  )
+}
+
+// a build, trait by trait: the face, the trait, who it came from, his team, the grade
+function TraitList({ traits, pos, top }) {
+  return (
+    <div className="tc-traits">
+      {traits.map(t => (
+        <div key={t.type} className="tc-trait">
+          <Face name={t.name} team={t.team} sport={pos.sport} size={34} />
+          <span className="tc-trait-main">
+            <small>{traitLabel(pos.key, t.type)}</small>
+            <b>{t.name}</b>
+          </span>
+          {t.team && <span className="tc-trait-team">{t.team}</span>}
+          {t.val != null && <span className={`tc-trait-val${t.val === top ? ' is-top' : ''}`} style={{ color: gradeColor(t.val) }} aria-label={`Grade ${valToGrade(t.val)}`}>{valToGrade(t.val)}</span>}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+// ── The GOATs (owner 12-17: "allow you to click and view the goat builds that you have") ──────────────────────────
+// Each one as it was won (lib/goatSnap.js snapshot on the GOAT, lib/progress.js goats), newest first. A GOAT from
+// before the snapshots shows its row with what is known.
+const GOAT_POS = { qb: 'QB', rb: 'RB', wr: 'WR', te: 'TE', db: 'DB', dl: 'DL', lb: 'LB', ol: 'OL', k: 'K', guard: 'GUARD', big: 'BIG', st: 'ATTACKER', bat: 'BATTER', pit: 'PITCHER' }
+const goatPos = g => ({ key: g.pos ?? 'qb', label: GOAT_POS[g.pos] ?? String(g.pos ?? '').toUpperCase(), sport: g.sport ?? 'nfl' })
+const goatList = goats => Object.entries(goats || {}).map(([key, v]) => ({ key, ...(v || {}) }))
+  .sort((a, b) => (a.at ?? 0) - (b.at ?? 0)).map((g, i) => ({ ...g, no: i + 1 })).reverse()
+const goatDate = g => (g.at > 1000 ? seasonDate(new Date(g.at).toISOString()) : null)
+const goatKind = g => (g.from === 'career' ? 'CAREER' : 'SEASON')
+// the snapshot's build in the shape the build pieces read (traitsOf)
+const goatTraits = g => traitsOf({ build: Object.fromEntries(Object.entries(g.s?.build || {}).map(([t, [name, team, val]]) => [t, { qb: name, team, val }])) }).sort((a, b) => n0(b.val) - n0(a.val))
+
+function GoatListSheet({ goats, onPick, onClose }) {
+  const list = goatList(goats)
+  return (
+    <Sheet label="GOAT trophies" eyebrow={`${list.length} ${list.length === 1 ? 'GOAT' : 'GOATS'}, NEWEST FIRST`} onClose={onClose}>
+      <div className="gt-list">
+        {list.map(g => {
+          const pos = goatPos(g), s = g.s
+          return (
+            <button key={g.key} type="button" className="gt-row" onClick={() => onPick(g)}
+              aria-label={`GOAT No. ${g.no}: ${goatKind(g).toLowerCase()}, ${pos.label}${s?.name ? `, ${s.name}` : ''}`}>
+              <span className="gt-row-no"><small>NO.</small><b>{g.no}</b></span>
+              <span className="gt-row-main">
+                <span className="gt-row-top"><SportIcon sport={pos.sport} size={13} tint />{pos.label}, {goatKind(g)}</span>
+                <span className="gt-row-who">{[s?.name, s?.team].filter(Boolean).join(', ') || 'No build on file'}</span>
+                {s?.line && <span className="gt-row-line">{s.line}</span>}
+              </span>
+              <span className="gt-row-end">
+                {s?.ovr != null && <span className="gt-row-ovr"><b>{s.ovr}</b><small>OVR</small></span>}
+                {goatDate(g) && <small>{goatDate(g)}</small>}
+              </span>
+            </button>
+          )
+        })}
       </div>
+    </Sheet>
+  )
+}
+
+function GoatBuildSheet({ g, onBack, onClose }) {
+  const pos = goatPos(g), s = g.s
+  const traits = s ? goatTraits(g) : []
+  const top = Math.max(0, ...traits.map(t => n0(t.val)))
+  const career = g.from === 'career'
+  const facts = !s ? [] : career
+    ? [['Seasons', s.seasons], ['Legacy points', s.legacy], ['Titles', s.rings], ['Awards', s.awards], ['Height', s.ht], ['Weight', s.wt]]
+    : [['Record', s.rec], ['Title', s.champ ? 'Champions' : 'No'], ['Award', s.award], ['Height', s.ht], ['Weight', s.wt]]
+  return (
+    <Sheet label={`GOAT No. ${g.no}`} eyebrow={`GOAT NO. ${g.no}, ${goatKind(g)}`} onClose={onClose}>
+      <button type="button" className="gt-back" onClick={onBack}><IconCaret dir="left" size={14} /> ALL GOATS</button>
+      <div className="tc-bhero gt-bhero" style={{ '--bc': SPORT_TINT[pos.sport] }}>
+        {s?.ovr != null && <span className="tc-bhero-ovr"><b>{s.ovr}</b><small>OVR</small></span>}
+        <span className="tc-bhero-id">
+          <span className="tc-bhero-pos"><SportIcon sport={pos.sport} size={14} tint />{pos.label}, {goatKind(g)}</span>
+          <span className="gt-sheet-who">{[s?.name, s?.team].filter(Boolean).join(', ')}</span>
+          {goatDate(g) && <span className="gt-sheet-date">{goatDate(g)}</span>}
+        </span>
+      </div>
+      {s?.line && <p className="gt-sheet-line">{s.line}</p>}
+      {!s && <p className="tc-note">Won before each GOAT kept its build, so the build is not on file.</p>}
+      {s && <Stats rows={facts.filter(([, v]) => v != null && v !== '').map(([k, v]) => [k, typeof v === 'number' ? fmt(v) : v])} />}
+      {s?.stats?.length > 0 && <div className="gt-sheet-stats">{s.stats.map(([v, l]) => <span key={l}><b>{typeof v === 'number' ? fmt(v) : v}</b><small>{l}</small></span>)}</div>}
+      {traits.length > 0 && <>
+        <div className="tc-sub-head tc-sub-head--sheet"><span className="ag-eyebrow">{career ? 'BUILD WHEN HE TOOK NO. 1' : 'BUILD'}</span><small>{traits.length} TRAITS</small></div>
+        <TraitList traits={traits} pos={pos} top={top} />
+      </>}
     </Sheet>
   )
 }

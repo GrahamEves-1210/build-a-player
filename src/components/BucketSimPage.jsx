@@ -37,6 +37,7 @@ import { useOnLeave } from './simFlow'
 import { GoatMoment, useGoatWin } from './app/GoatTrophy'
 import { seasonGoatKey } from '../lib/progress'
 import { nbaGoatRank, isSandboxBuild } from '../lib/goatRank'
+import { seasonSnap, nbaSeasonStats } from '../lib/goatSnap'
 import { spectrumColor } from '../lib/gradeColors'
 import { buildSpot } from '../lib/hoopSpot'
 import { IconClose } from './app/icons'
@@ -932,7 +933,11 @@ function ScreenGOAT({ result, awards, onNext, userName = 'Guest', iqPhoto = null
   const [phase,       setPhase]      = useState('checking')
   // No. 1 on the list: a GOAT (lib/progress.js earnGoat; a Sandbox build's seasons don't count, as for coins)
   const pos = result.position === 'big' ? 'big' : 'guard'
-  const [goat, closeGoat] = useGoatWin(playerRank === 1 && !sandbox, useMemo(() => seasonGoatKey('bucket', pos, result), [pos, result]), { from: 'season', sport: 'bucket', pos }, phase === 'revealed')
+  const goatLine = 'Ranked first among the top 75 players of all time'
+  const goatAward = [awards?.mvp?.isPlayer && 'Most Valuable Player', awards?.dpoy?.isPlayer && 'Defensive Player of the Year'].filter(Boolean).join(', ') || null
+  // (the snapshot: what the GOAT was won with, for the Profile showcase's list, lib/goatSnap.js)
+  const [goat, closeGoat] = useGoatWin(playerRank === 1 && !sandbox, useMemo(() => seasonGoatKey('bucket', pos, result), [pos, result]),
+    { from: 'season', sport: 'bucket', pos, s: seasonSnap({ name: userName, result, build, award: goatAward, line: goatLine, stats: nbaSeasonStats(result) }) }, phase === 'revealed')
   const [tickerRank,  setTickerRank] = useState(76)
   const listRef = useRef(null)
 
@@ -987,7 +992,7 @@ function ScreenGOAT({ result, awards, onNext, userName = 'Guest', iqPhoto = null
         {rows && <>{key}<RankList rows={rows} listRef={listRef} />{key}</>}
       </GoatScreen>
       {goat && <GoatMoment goat={goat} name={userName} eyebrow="GOAT status" whoSub={team?.name ?? null}
-        deck="Ranked first among the top 75 players of all time" onClose={closeGoat} />}
+        deck={goatLine} onClose={closeGoat} />}
     </SimGrid>
   )
 }

@@ -26,6 +26,7 @@ import { NFL_GOAT } from '../data/nfl-goat'
 import { GoatMoment, useGoatWin } from './app/GoatTrophy'
 import { seasonGoatKey } from '../lib/progress'
 import { nflGoatRank, isSandboxBuild, NFL_GOAT_N } from '../lib/goatRank'
+import { seasonSnap, nflSeasonStats } from '../lib/goatSnap'
 import RBFigureOverlay from './RBFigureOverlay'
 import WRFigureOverlay from './WRFigureOverlay'
 import DBFigureOverlay from './DBFigureOverlay'
@@ -681,7 +682,7 @@ function goatRows({ withYou, rank, byRank, team, userName, buildPhoto }) {
   })
 }
 
-function ScreenGOAT({ kind, result, wonAward, onNext, userName = 'Guest', buildPhoto = null, build = null, sandboxed = false }) {
+function ScreenGOAT({ kind, result, wonAward, onNext, userName = 'Guest', buildPhoto = null, build = null, sandboxed = false, body = null }) {
   const sandbox = sandboxed || isSandboxBuild(build)
   const byRank = useMemo(() => Object.fromEntries((NFL_GOAT[kind] ?? []).map(g => [g.rank, g])), [kind])
   const playerRank = useMemo(() => nflGoatRank(kind, result, wonAward, build, sandbox), [kind, result, wonAward, build, sandbox])
@@ -689,7 +690,11 @@ function ScreenGOAT({ kind, result, wonAward, onNext, userName = 'Guest', buildP
   const team = result.team
   const [phase, setPhase] = useState('checking')
   // No. 1 on the list: a GOAT (lib/progress.js earnGoat; a Sandbox build's seasons don't count, as for coins)
-  const [goat, closeGoat] = useGoatWin(playerRank === 1 && !sandbox, useMemo(() => seasonGoatKey('nfl', kind, result), [kind, result]), { from: 'season', sport: 'nfl', pos: kind }, phase === 'revealed')
+  const goatLine = `Ranked first among the top ${GOAT_N} ${String(GOAT_POS[kind] ?? 'players').toLowerCase().replace(/^qbs$/, 'quarterbacks')} of all time`
+  const goatAward = wonAward ? (kind === 'ol' ? 'Protector of the Year' : kind === 'k' ? 'First-Team All-Pro' : (kind === 'db' || kind === 'dl' || kind === 'lb') ? 'Defensive Player of the Year' : (kind === 'wr' || kind === 'te' || kind === 'rb') ? 'Offensive Player of the Year' : 'Most Valuable Player') : null
+  // (the snapshot: what the GOAT was won with, for the Profile showcase's list, lib/goatSnap.js)
+  const [goat, closeGoat] = useGoatWin(playerRank === 1 && !sandbox, useMemo(() => seasonGoatKey('nfl', kind, result), [kind, result]),
+    { from: 'season', sport: 'nfl', pos: kind, s: seasonSnap({ name: userName, result, build, award: goatAward, line: goatLine, stats: nflSeasonStats(kind, result), ht: body?.heightStr ?? null, wt: body?.weightLbs ?? null }) }, phase === 'revealed')
   const [tick, setTick] = useState(GOAT_N + 1)
   const listRef = useRef(null)
 
@@ -733,7 +738,7 @@ function ScreenGOAT({ kind, result, wonAward, onNext, userName = 'Guest', buildP
         {rows && <>{key}<RankList rows={rows} listRef={listRef} />{key}</>}
       </GoatScreen>
       {goat && <GoatMoment goat={goat} name={userName} eyebrow="GOAT status" whoSub={team?.name ?? null}
-        deck={`Ranked first among the top ${GOAT_N} ${String(GOAT_POS[kind] ?? 'players').toLowerCase().replace(/^qbs$/, 'quarterbacks')} of all time`} onClose={closeGoat} />}
+        deck={goatLine} onClose={closeGoat} />}
     </SimGrid>
   )
 }
@@ -961,7 +966,7 @@ export default function SimPage({ result: baseResult, build, types = TYPES, onBa
       plate={build ? <OvrPlate ovr={baseResult.ovr} pos={POS_LONG[position]} title={archOf(position, baseResult.ovr, build, types)} stats={[[body.heightStr, 'HT'], [body.weightLbs, 'WT']]} /> : null} />,
     <ScreenPlayoffs key="playoffs" result={result} onNext={next} onPreSuperBowl={handlePreSuperBowl} adsDisabled={adsDisabled} nextLabel="GOAT status" />,
     // where the season ranks among the all-time top 25 at the position
-    <ScreenGOAT key="goat" kind={position} result={result} wonAward={isOL ? protWon : mvpWon} onNext={next} userName={userName} buildPhoto={buildPhoto} build={build} sandboxed={sandbox} />,
+    <ScreenGOAT key="goat" kind={position} result={result} wonAward={isOL ? protWon : mvpWon} onNext={next} userName={userName} buildPhoto={buildPhoto} build={build} sandboxed={sandbox} body={body} />,
     <ScreenFinal    key="final"    result={result} startOvr={baseResult.ovr} build={build} types={types} kind={position} onReset={handleReset} onBack={handleBack} mvpWon={mvpWon} protWon={protWon || !!result.award?.protector?.userWins} userName={userName} isSalaryMode={isSalaryMode} sandboxed={sandbox} />,
   ]
   // a steered season can't be backed out of: going back would replay the year and its decisions

@@ -3,6 +3,7 @@ import { AwardCard } from '../sim/SimKit'
 import { reducedMotion } from '../simFlow'
 import { sfx, haptic } from '../../lib/juice'
 import { earnGoat } from '../../lib/progress'
+import { IconCaret } from './icons'
 import './goat-trophy.css'
 
 // The GOAT counter's trophy (owner 12-17): the brand goat cast in gold on a plinth (scripts/brand/goat-trophy.mjs).
@@ -71,18 +72,23 @@ export function GoatMoment({ goat, name, eyebrow, deck, whoSub = null, onClose }
 // one is won in a line.
 // goats: the progress store's map (event key → { from: 'season' | 'career', … })
 // (count: a friend's profile, where only the number is public: accounts.cos.goats)
-export function GoatShowcase({ goats = {}, count = null, friend = false }) {
+// (onOpen: the trophy and the count are one button, to the list of GOATs and the builds behind them)
+export function GoatShowcase({ goats = {}, count = null, friend = false, onOpen = null }) {
   const all = Object.values(goats || {}), n = count ?? all.length, won = n > 0
   const seasons = all.filter(g => g?.from !== 'career').length, careers = n - seasons
   const split = [seasons ? `${seasons} ${seasons === 1 ? 'SEASON' : 'SEASONS'}` : null, careers ? `${careers} ${careers === 1 ? 'CAREER' : 'CAREERS'}` : null].filter(Boolean).join(', ')
+  const tap = won && onOpen
+  const Tag = tap ? 'button' : 'section'
   return (
-    <section className={`gt-show${won ? '' : ' is-none'}${friend ? ' gt-show--friend' : ''}`} aria-label={won ? `GOAT trophies: ${n}` : 'GOAT trophies: none yet'}>
+    <Tag {...(tap ? { type: 'button', onClick: onOpen } : {})} className={`gt-show${won ? '' : ' is-none'}${friend ? ' gt-show--friend' : ''}${tap ? ' is-tap' : ''}`}
+      aria-label={won ? `GOAT trophies: ${n}${tap ? '. View the builds' : ''}` : 'GOAT trophies: none yet'}>
       <GoatTrophyArt size={friend ? 'sm' : 'lg'} dim={!won} shine={won} className="gt-art--show" />
       <div className="gt-show-txt">
         <span className="gt-show-n">{won ? n : 0}</span>
         <span className="gt-show-l">{n === 1 ? 'GOAT' : 'GOATS'}</span>
         {won ? (split && count == null ? <span className="gt-show-split">{split}</span> : null) : friend ? null : <p className="gt-show-how">Finish No. 1 all-time in a season or a career</p>}
+        {tap && <span className="gt-show-go">VIEW THE BUILDS <IconCaret dir="right" size={13} /></span>}
       </div>
-    </section>
+    </Tag>
   )
 }

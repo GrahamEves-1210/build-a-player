@@ -33,6 +33,7 @@ import { SkCards } from './Skeleton'
 import { useProgress, spendBoost } from '../../lib/progress'
 import { MomentCard, NowCard, RecordOverlay, HonorOverlay } from './AppSeasonPlus'
 import { GoatMoment, useGoatWin } from './GoatTrophy'
+import { careerSnap } from '../../lib/goatSnap'
 import Silhouette from '../Silhouette'
 import { getUsername } from '../../lib/discord'
 import { romanOf } from '../../lib/mg/kit'
@@ -1307,9 +1308,17 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
     if (!c || !ready || c.sandbox || c.phase === 'college' || c.phase === 'draft') return null
     try { const L = legacyOf(c); return L.ranked && L.rank === 1 ? L : null } catch { return null }
   }, [c, ready])
-  const [goat, closeGoat] = useGoatWin(!!goatTop, c?.seed ? `career:${c.sport}:${c.seed}` : null, { from: 'career', sport: c?.sport, pos: c?.pos }, !recHit && !honor)
+  const goatLine = goatTop ? (goatTop.below ? `Passes ${goatTop.below.name} for No. 1 on the all-time board` : 'No. 1 on the all-time board') : null
+  // (the snapshot: what the GOAT was won with, for the Profile showcase's list, lib/goatSnap.js; worked out once it counts)
+  const goatInfo = useMemo(() => {
+    if (!goatTop) return null
+    let t = null
+    try { t = careerTotals(c) } catch { t = null }
+    return { from: 'career', sport: c.sport, pos: c.pos, s: careerSnap({ c, totals: t, legacy: goatTop.score, line: goatLine, teamName: c.fit?.name ?? null }) }
+  }, [!!goatTop]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [goat, closeGoat] = useGoatWin(!!goatTop, c?.seed ? `career:${c.sport}:${c.seed}` : null, goatInfo ?? { from: 'career', sport: c?.sport, pos: c?.pos }, !recHit && !honor)
   const goatEl = goat && goatTop ? <GoatMoment goat={goat} name={c.name || 'Guest'} eyebrow="All-time board" whoSub={`${goatTop.score} legacy pts`}
-    deck={goatTop.below ? `Passes ${goatTop.below.name} for No. 1 on the all-time board` : 'No. 1 on the all-time board'} onClose={closeGoat} /> : null
+    deck={goatLine} onClose={closeGoat} /> : null
   if (c && sportIn && (eraGone || eraSt.failed)) return <EraGate c={c} missing={eraGone} onRetry={eraSt.retry} onExit={onExit} setCareer={setCareer} />
   if (c && sportIn && !eraSt.ready) return <div className="ag-screen ag-screen--wait" />
   if (!c || !ready) return null
