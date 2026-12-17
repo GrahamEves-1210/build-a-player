@@ -1655,7 +1655,8 @@ export function eraLens(S) {
   if (E.lens) return E.lens
   const y = E.season, g = 1 / K.gk, has = k => eraHas(S, k)
   const T = S.isBucket ? {
-    per: 1, fg: K.fg, ft: K.ft, three: K.three ? clamp(K.tp, 0.7, 1.1) : false, astTov: has('turnovers') ? null : false, tov: has('turnovers') ? 1 : false,   // (turnovers were first kept in 1977-78) stocks: has('steals') ? null : false,
+    per: 1, fg: K.fg, ft: K.ft, three: K.three ? clamp(K.tp, 0.7, 1.1) : false, astTov: has('turnovers') ? null : false, tov: has('turnovers') ? 1 : false,   // (turnovers were first kept in 1977-78)
+    stocks: has('steals') ? null : false,   // (steals and blocks from 1973-74: before it, no row, never a 0.0 graded below average)
   } : {
     rating: { add: -(NOW_RATING - eraLeagueRating(S)) }, sackPct: K.SK / K.A, ya: K.P / K.A, cmp: K.C, tdPct: K.T / K.A, intPct: K.I / K.A,
     scrimG: K.R, touchG: K.RA, ypTouch: K.Y, recG: K.AC, ypc: K.Y, fp: y >= 1990 ? null : false,
