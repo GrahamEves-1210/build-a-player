@@ -2461,6 +2461,7 @@ export default function BucketApp() {
           onFinal={(IS_APP || APP_LOOK) && gameMode !== 'salarycap' ? commitBucketSeason : null}
           pool={currentPool}
           userName={getUsername(user) || 'Guest'}
+          sandbox={sandboxTainted.current || isBucketCustomMode}
         />
         </Suspense>
       </>

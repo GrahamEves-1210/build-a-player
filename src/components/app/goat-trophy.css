@@ -1,0 +1,65 @@
+/* The GOAT trophy (GoatTrophy.jsx): the gold statue, the moment one is won (on the kit's awards graphic) and the head
+   of the Profile showcase. The metal is in the picture; the page adds one light sweep when it shows, then rests. */
+
+.gt-art { position: relative; display: block; line-height: 0; }
+.gt-art > img { display: block; width: 100%; height: auto; filter: drop-shadow(0 14px 22px rgba(0,0,0,.55)); }
+/* none won: the statue dark, its shape only */
+.gt-art.is-dim > img { filter: grayscale(1) brightness(.32) contrast(1.1); opacity: .9; }
+/* the sweep: a band of light across the statue only (the picture is its mask), once */
+.gt-sweep {
+  position: absolute; inset: 0; pointer-events: none;
+  -webkit-mask: var(--gt-src) center / 100% 100% no-repeat; mask: var(--gt-src) center / 100% 100% no-repeat;
+  background: linear-gradient(105deg, transparent 38%, rgba(255,250,225,.75) 49%, rgba(255,255,255,.9) 50%, rgba(255,250,225,.75) 51%, transparent 62%) no-repeat;
+  background-size: 260% 100%; background-position: 130% 0;
+  mix-blend-mode: soft-light;
+  animation: gt-sweep 1.5s cubic-bezier(.35, .1, .25, 1) .55s 1 both;
+}
+@keyframes gt-sweep { from { background-position: 130% 0; } to { background-position: -40% 0; } }
+html.bap-reduce-motion .gt-sweep { display: none; }
+@media (prefers-reduced-motion: reduce) { .gt-sweep { display: none; } }
+
+/* the moment (AwardCard, look gt-moment) */
+.gt-art--moment { width: 196px; }
+@media (min-width: 900px) { .gt-art--moment { width: 236px; } }
+@media (max-height: 700px) { .gt-art--moment { width: 150px; } }
+.gt-moment .sk-aw-art { margin-top: 16px; }
+.gt-moment .sk-aw-title { color: var(--bap-gold, #f7cf55); }
+.gt-step { display: inline-block; }
+.gt-step.is-up { color: var(--bap-gold, #f7cf55); animation: gt-up .45s cubic-bezier(.2, .9, .25, 1.3) both; }
+@keyframes gt-up { from { transform: translateY(8px) scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+.sk-aw.is-still .gt-step.is-up { animation: none; }
+
+/* Profile → Showcase: the statue first and large, the count in the display type beside it */
+.gt-show {
+  display: grid; grid-template-columns: minmax(0, 46%) minmax(0, 1fr); align-items: center; gap: 6px 16px;
+  margin: 0 0 12px; padding: 18px 16px 16px;
+  border-radius: var(--bap-r-1, 5px);
+  background: radial-gradient(80% 70% at 28% 42%, rgba(247, 207, 85, .10), transparent 70%), #0b0d0c;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bap-gold, #f7cf55) 30%, transparent);
+  color: var(--bap-text-1, #fff); font-family: var(--bap-body);
+}
+.gt-show.is-none { grid-template-columns: 104px minmax(0, 1fr); padding: 12px 14px; background: var(--bap-s1, #0b0d0c); box-shadow: inset 0 0 0 1px var(--bap-hair, rgba(255,255,255,.08)); }
+/* none yet: a compact row, not a big empty box */
+.gt-show.is-none .gt-show-txt { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 10px; }
+.gt-show.is-none .gt-show-n { font-size: 48px; }
+.gt-show.is-none .gt-show-l { font-size: 22px; margin: 0; }
+.gt-show.is-none .gt-show-how { grid-column: 1 / -1; margin-top: 6px; }
+.gt-art--show { width: 100%; max-width: 240px; justify-self: center; }
+.gt-show-txt { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.gt-show-n { font-family: var(--bap-display); font-size: 92px; line-height: .86; color: var(--bap-gold, #f7cf55); font-variant-numeric: tabular-nums; }
+.gt-show.is-none .gt-show-n { color: var(--bap-text-3); }
+.gt-show-l { margin-top: 6px; font-family: var(--bap-label); font-size: 26px; line-height: 1; letter-spacing: 4px; color: #fff; }
+.gt-show-split { margin-top: 10px; font-family: var(--bap-label); font-size: 15px; line-height: 1.15; letter-spacing: 2px; color: var(--bap-text-3); }
+.gt-show-how { margin: 10px 0 0; font-size: 14px; font-weight: 600; line-height: 1.35; color: var(--bap-text-2); }
+@media (min-width: 900px) {
+  .gt-show { grid-template-columns: 260px minmax(0, 1fr); padding: 22px 26px 20px; gap: 8px 28px; }
+  .gt-show-n { font-size: 120px; }
+  .gt-show-l { font-size: 30px; }
+  .gt-show.is-none { grid-template-columns: 120px minmax(0, 1fr); padding: 14px 20px; }
+  .gt-show.is-none .gt-show-n { font-size: 56px; }
+}
+/* a friend's profile: the same piece, smaller */
+.gt-show--friend { grid-template-columns: 120px minmax(0, 1fr); padding: 12px 14px; }
+.gt-show--friend .gt-show-n { font-size: 64px; }
+.gt-show--friend .gt-show-l { font-size: 20px; }
+.gt-moment .sk-aw-deck { text-wrap: balance; }

@@ -223,6 +223,9 @@ const blank = () => ({
   // season, final: the season's XP once it ended, f / p: free / premium tiers claimed }
   pass: {},
   inv: {},                    // boosts (BOOSTS): device id → { got: { kind: n }, used: { kind: n } }
+  // the GOAT counter (owner 12-17: a counter, not an achievement): event key → { at, from, sport, pos }, one per
+  // No. 1 all-time finish (a Simulate Season result, a career's first time at the top of the legacy board)
+  goats: {},
 })
 const BLANK_STATS = {
   seasons: 0, rings: 0, spins: 0, best: 0,
@@ -335,6 +338,37 @@ export const getProgress = () => (snap ??= makeSnap())
 export function useProgress() {
   return useSyncExternalStore(fn => { listeners.add(fn); return () => listeners.delete(fn) }, getProgress)
 }
+// ── The GOAT counter ─────────────────────────────────────────────────────────
+// One for every No. 1 all-time finish: a Simulate Season result at the top of the GOAT status list (SimPage /
+// BucketSimPage ScreenGOAT), or a career's first time at No. 1 on the legacy board (AppCareer). Not an achievement:
+// a count, the head of the Profile showcase (GoatTrophy.jsx). Each is keyed by its event (the season's fingerprint,
+// the career's seed), so a re-render, a reload, a second device or the account merge never counts one twice.
+export const goatCount = (p = S) => Object.keys(p?.goats || {}).length
+// this one's number (No. 1 is the first ever won), or null if it isn't counted
+export function goatNo(key, p = S) {
+  const g = p?.goats || {}
+  if (!g[key]) return null
+  return Object.entries(g).sort((a, b) => (a[1]?.at ?? 0) - (b[1]?.at ?? 0) || (a[0] < b[0] ? -1 : 1)).findIndex(([k]) => k === key) + 1
+}
+// count it (once): { no, n, fresh } (fresh: counted just now, so the screen celebrates it)
+export function earnGoat(key, info = {}) {
+  if (!key) return null
+  if (S.goats?.[key]) return { no: goatNo(key), n: goatCount(), fresh: false }
+  S.goats = { ...(S.goats || {}), [key]: { at: Date.now(), ...info } }
+  ev('goat', info)
+  emit()
+  return { no: goatNo(key), n: goatCount(), fresh: true }
+}
+// a season's fingerprint: what it was (sport, spot, team, OVR, record) and how it went, game by game
+export function seasonGoatKey(sport, pos, r) {
+  const games = (r?.games ?? []).map(g => typeof g !== 'object' || !g ? String(g) : [g.mySc ?? g.myScore ?? g.pts ?? '', g.oppSc ?? g.oppScore ?? '', g.won ? 1 : 0].join('-')).join(',')
+  const po = (r?.playoffRounds ?? []).map(x => [x.round ?? '', x.mySc ?? '', x.oppSc ?? '', x.won ? 1 : 0, x.wins ?? '', x.losses ?? ''].join('-')).join(',')
+  const str = [sport, pos, r?.team?.short ?? '', r?.ovr ?? '', r?.wins ?? '', r?.losses ?? '', games, po, ...['seasonPassYds', 'seasonRushYds', 'seasonRecYds', 'seasonTackles', 'seasonSacks', 'seasonINTs', 'ppg', 'rpg', 'apg'].map(k => r?.[k] ?? '')].join('|')
+  let h = 2166136261
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) }
+  return `season:${sport}:${pos}:${(h >>> 0).toString(36)}`
+}
+
 // Toasts raised before the toast layer mounts (the login streak on launch) wait here
 const toastQueue = []
 const toast = detail => { toastQueue.push(detail); window.dispatchEvent(new CustomEvent('bap:toast')) }
@@ -1148,6 +1182,11 @@ function switchUser(u) {
     for (const [k, v] of Object.entries(guestCards)) if (!S.cards[k]) S.cards[k] = v
     S.mergedGuest = true
   }
+  // a guest's GOATs come along to the account once, the way the binder does (each keyed by its event: never twice)
+  if (id && guest?.goats && Object.keys(guest.goats).length) {
+    S.goats = { ...guest.goats, ...(S.goats || {}) }
+    try { localStorage.setItem(keyFor(null), JSON.stringify({ ...guest, goats: {}, goatsMovedTo: id })) } catch {}
+  }
   if (id && guest && !S.mergedGuestStats && !guest.statsMovedTo && (guest.stats?.seasons || guest.stats?.btGames || guest.stats?.spins)) {
     mergeStats(S.stats, guest.stats)
     S.stats = fixStats(S.stats)
@@ -1657,7 +1696,7 @@ export function claimAch(id) {
 // Last change wins; items and achievements are merged, never lost.
 // ═════════════════════════════════════════════════════════════════════════════
 // potdPaid, dc, day and sets ride along so clearing the device (or a second one) can't pay a reward twice
-const WALLET_KEYS = ['coins', 'coinsEarned', 'owned', 'equip', 'ach', 'achClaimed', 'stats', 'shopFree', 'levelPaid', 'discordPaid', 'feedbackPaid', 'retired', 'potdPaid', 'dc', 'day', 'sets', 'salInf', 'streak', 'unlocks', 'cards', 'pass', 'inv', 'cupPaid', 'cupWon', 'rushUntil', 'xpUntil']
+const WALLET_KEYS = ['coins', 'coinsEarned', 'owned', 'equip', 'ach', 'achClaimed', 'stats', 'shopFree', 'levelPaid', 'discordPaid', 'feedbackPaid', 'retired', 'potdPaid', 'dc', 'day', 'sets', 'salInf', 'streak', 'unlocks', 'cards', 'pass', 'inv', 'cupPaid', 'cupWon', 'rushUntil', 'xpUntil', 'goats']
 // A save reads and rewrites the whole wallet, so at most one every 30 seconds: changes in
 // between ride along with the next one (it saves what's current when it runs). Every change
 // 2.5 s later, for every player, wore the database out at launch. Leaving (tab hidden or
@@ -1744,7 +1783,7 @@ function pushCos(id = uid) {
   // today's tally: this device's plus the account's other devices' (Players of the Day)
   const others = Object.values(S.todayOther || {}).filter(v => v?.d === S.today?.d)
   const today = S.today ? { ...S.today, xp: S.today.xp + others.reduce((a, v) => a + (v.xp || 0), 0), g: S.today.g + others.reduce((a, v) => a + (v.g || 0), 0) } : null
-  const cos = { ...myCosmetics(), level: levelInfo(totalXp()).level, rating: o?.played ? o.rating : null, today, yday: S.prevDay ?? null }, key = id + JSON.stringify(cos)
+  const cos = { ...myCosmetics(), level: levelInfo(totalXp()).level, rating: o?.played ? o.rating : null, today, yday: S.prevDay ?? null, goats: goatCount(S) }, key = id + JSON.stringify(cos)
   if (key === cosSent) return
   cosSent = key
   supabase.from('accounts').update({ cos }).eq('id', id).then(({ error }) => { if (error) cosSent = '' }, () => { cosSent = '' })
@@ -1844,6 +1883,8 @@ function mergeRemote(w) {
       freezes: a.last === b.last ? Math.max(a.freezes || 0, b.freezes || 0) : (keep.freezes || 0) }
   }
   S.unlocks = { ...(w.unlocks || {}), ...(S.unlocks || {}) }
+  // GOATs: every one counted on either side (keyed by the event, so the same No. 1 is never counted twice)
+  if (w.goats && typeof w.goats === 'object') S.goats = { ...w.goats, ...(S.goats || {}) }
   S.rushUntil = Math.max(S.rushUntil || 0, +w.rushUntil || 0)   // a Coin Rush started on any device
   S.xpUntil = Math.max(S.xpUntil || 0, +w.xpUntil || 0)         // and a 2x XP hour
   // the Builder Pass: the lowest starting XP any device saw, tiers claimed on either side

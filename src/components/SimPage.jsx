@@ -23,6 +23,9 @@ import { K_ATTR, KS, K_TYPES, K_SILHOUETTE } from '../data/ks'
 import { K_LEGENDS } from '../data/k-legends'
 import HEADSHOTS from '../data/headshots.json'
 import { NFL_GOAT } from '../data/nfl-goat'
+import { GoatMoment, useGoatWin } from './app/GoatTrophy'
+import { seasonGoatKey } from '../lib/progress'
+import { nflGoatRank, isSandboxBuild, NFL_GOAT_N } from '../lib/goatRank'
 import RBFigureOverlay from './RBFigureOverlay'
 import WRFigureOverlay from './WRFigureOverlay'
 import DBFigureOverlay from './DBFigureOverlay'
@@ -655,34 +658,10 @@ function ScreenPlayoffs({ result, onNext, onPreSuperBowl, adsDisabled = false, n
 // ─── GOAT Status: where this season ranks among the all-time top 25 ──────────
 // (football's version of basketball's GOAT screen; the lists are data/nfl-goat.js)
 const GOAT_POS = { qb: 'QBs', rb: 'Running Backs', wr: 'Wide Receivers', te: 'Tight Ends', db: 'Defensive Backs', dl: 'Defensive Linemen', lb: 'Linebackers', ol: 'Offensive Linemen', k: 'Kickers' }
-const GOAT_N = 25
+const GOAT_N = NFL_GOAT_N
 
-// Your season's spot: OVR sets it (90 just makes the list, 99 is near the top), a
-// monster stat line moves it up a few, the season award and a ring more. The top
-// spots need the hardware: no ring, no top 4; #1 takes a 99, the award and a ring.
-function nflGoatRank(kind, result, wonAward) {
-  const { ovr = 0, sbResult } = result
-  if (ovr < 90) return null
-  const ring = !!sbResult?.won
-  const r = result
-  const pts = (v, steps) => steps.filter(x => (v ?? 0) >= x).length
-  const stat = kind === 'qb' ? pts(r.seasonPassYds, [4500, 5200]) + pts(r.seasonTDs, [38, 48])
-    : kind === 'rb' ? pts(r.seasonRushYds, [1600, 2000]) + pts((r.seasonRushTDs ?? 0) + (r.seasonRecTDs ?? 0), [16, 22]) + pts(r.seasonRecYds, [600])
-    : kind === 'wr' ? pts(r.seasonRecYds, [1500, 1800]) + pts(r.seasonRecTDs, [13, 17])
-    : kind === 'te' ? pts(r.seasonRecYds, [1200, 1500]) + pts(r.seasonRecTDs, [11, 15])
-    : kind === 'lb' ? pts(r.seasonTackles, [150, 170]) + pts(r.seasonINTs, [4, 6]) + pts(r.seasonSacks, [6]) + pts(r.seasonFF, [4])
-    : kind === 'k' ? pts(r.seasonFGPct, [92, 96]) + pts(r.season50M, [8, 12]) + pts(r.seasonGW, [3])
-    : kind === 'ol' ? pts(4 - (r.seasonSacksAllowed ?? 9), [2, 4]) + pts(r.seasonGrade, [88, 92]) + pts(r.seasonPancakes, [55])
-    : kind === 'dl' ? pts(r.seasonSacks, r.spot === 'DT' ? [12, 16] : [16, 20]) + pts(r.seasonTFL, [22, 28]) + pts(r.seasonFF, [5])
-    : pts(r.seasonINTs, [7, 10]) + pts(r.seasonPickSixes, [2]) + pts(r.seasonPBUs, [18])
-  let rank = Math.round(GOAT_N - ((ovr - 90) / 9) * 21) - Math.min(4, stat) - (wonAward ? 3 : 0) - (ring ? 2 : 0)
-  if (!ring) rank = Math.max(rank, 5)
-  if (rank <= 3 && !(ring && ovr >= 97)) rank = 4
-  if (rank <= 2 && !(ring && wonAward && ovr >= 97)) rank = 3
-  if (rank <= 1 && !(ring && wonAward && ovr >= 99)) rank = 2
-  rank = Math.max(1, rank)
-  return rank <= GOAT_N ? rank : null
-}
+// Your season's spot: lib/goatRank.js (the build and the season as one score; nothing under 98 OVR is No. 1, a Sandbox
+// build is never ranked)
 
 const NFL_TEAM = Object.fromEntries(TEAMS.map(t => [t.short, t]))
 
@@ -702,12 +681,15 @@ function goatRows({ withYou, rank, byRank, team, userName, buildPhoto }) {
   })
 }
 
-function ScreenGOAT({ kind, result, wonAward, onNext, userName = 'Guest', buildPhoto = null }) {
+function ScreenGOAT({ kind, result, wonAward, onNext, userName = 'Guest', buildPhoto = null, build = null, sandboxed = false }) {
+  const sandbox = sandboxed || isSandboxBuild(build)
   const byRank = useMemo(() => Object.fromEntries((NFL_GOAT[kind] ?? []).map(g => [g.rank, g])), [kind])
-  const playerRank = useMemo(() => nflGoatRank(kind, result, wonAward), [kind, result, wonAward])
+  const playerRank = useMemo(() => nflGoatRank(kind, result, wonAward, build, sandbox), [kind, result, wonAward, build, sandbox])
   const qualified = playerRank != null
   const team = result.team
   const [phase, setPhase] = useState('checking')
+  // No. 1 on the list: a GOAT (lib/progress.js earnGoat; a Sandbox build's seasons don't count, as for coins)
+  const [goat, closeGoat] = useGoatWin(playerRank === 1 && !sandbox, useMemo(() => seasonGoatKey('nfl', kind, result), [kind, result]), { from: 'season', sport: 'nfl', pos: kind }, phase === 'revealed')
   const [tick, setTick] = useState(GOAT_N + 1)
   const listRef = useRef(null)
 
@@ -746,10 +728,12 @@ function ScreenGOAT({ kind, result, wonAward, onNext, userName = 'Guest', buildP
           <GoatTicker rank={Math.min(tick, GOAT_N)} onSkip={() => setPhase('revealed')} name={tickEntry?.name ?? '…'} sub={tickEntry?.team ?? ''}
             avatar={<QBAvatar photo={tickEntry ? nflHeadshot(tickEntry.headshot ?? HEADSHOTS[tickEntry.name]) : null} team={tickEntry?.team} color={NFL_TEAM[tickEntry?.team]?.color} size={120} who={tickEntry} />} />
         )}
-        {phase === 'miss' && <GoatMiss ovr={result.ovr} />}
+        {phase === 'miss' && <GoatMiss ovr={result.ovr} {...(sandbox ? { title: 'Not ranked', note: 'Sandbox builds are not ranked' } : {})} />}
         {phase === 'revealed' && <GoatBanner who={<><NameTag name={userName} self /> is ranked</>} rank={playerRank} />}
         {rows && <>{key}<RankList rows={rows} listRef={listRef} />{key}</>}
       </GoatScreen>
+      {goat && <GoatMoment goat={goat} name={userName} eyebrow="GOAT status" whoSub={team?.name ?? null}
+        deck={`Ranked first among the top ${GOAT_N} ${String(GOAT_POS[kind] ?? 'players').toLowerCase().replace(/^qbs$/, 'quarterbacks')} of all time`} onClose={closeGoat} />}
     </SimGrid>
   )
 }
@@ -776,7 +760,7 @@ const bestLine = (kind, b) => kind === 'k' ? `${b.fgm}/${b.fga} FG${b.long ? `, 
   : (kind === 'wr' || kind === 'te') ? `${b.rec} rec, ${b.recYds} yds${b.recTDs > 0 ? `, ${b.recTDs} TD` : ''}`
   : `${b.passYds} yds, ${b.tds} TD, ${b.ints} INT${b.rushYds > 0 ? `, ${b.rushYds} rush yds` : ''}${b.rushTDs > 0 ? `, ${b.rushTDs} rush TD` : ''}, ${b.rating} RTG`
 
-function ScreenFinal({ result, startOvr, build, types, kind, onReset, onBack, mvpWon = false, protWon = false, userName = 'Guest', isSalaryMode = false }) {
+function ScreenFinal({ result, startOvr, build, types, kind, onReset, onBack, mvpWon = false, protWon = false, userName = 'Guest', isSalaryMode = false, sandboxed = false }) {
   const { ovr, wins, losses, playoffs, sbResult, bestGame, team } = result
   const champion = sbResult?.won
   const [sharing, setSharing] = useState(false)
@@ -801,7 +785,7 @@ function ScreenFinal({ result, startOvr, build, types, kind, onReset, onBack, mv
     ...(kind === 'ol' && protWon ? [{ key: 'prot', award: 'Protector of the Year', his: true, name: <NameTag name={userName} self />, line: 'NFL award winner', avatar: <img src="/mvp.png" alt="" /> }] : []),
     ...(mvpWon ? [{ key: 'mvp', award: awardName, his: true, name: <NameTag name={userName} self />, line: (kind === 'ol' || kind === 'k') ? 'AP All-Pro selection' : 'NFL award winner', avatar: <img src="/mvp.png" alt="" /> }] : []),
   ]
-  const goat = build ? nflGoatRank(kind, result, kind === 'ol' ? protWon : mvpWon) : null
+  const goat = build ? nflGoatRank(kind, result, kind === 'ol' ? protWon : mvpWon, build, sandboxed) : null
   const changed = startOvr != null && startOvr !== ovr
   return (
     <>
@@ -876,7 +860,7 @@ function ScreenFinal({ result, startOvr, build, types, kind, onReset, onBack, mv
 const STAGE_KEYS = ['start', 'season', 'playoffs', 'goat', 'final']
 const STAGE_WORDS = ['Start', 'Season', 'Playoffs', 'Legacy', 'Report']
 
-export default function SimPage({ result: baseResult, build, types = TYPES, onBack, onReset, replay = false, adsDisabled = false, isRB = false, isWR = false, isTE = false, isDB = false, isDL = false, isLB = false, isOL = false, isK = false, onMVPWon, simFn = null, onFinal = null, pool = null, userName = 'Guest', isSalaryMode = false, live: kept = null }) {
+export default function SimPage({ result: baseResult, build, types = TYPES, onBack, onReset, replay = false, adsDisabled = false, isRB = false, isWR = false, isTE = false, isDB = false, isDL = false, isLB = false, isOL = false, isK = false, onMVPWon, simFn = null, onFinal = null, pool = null, userName = 'Guest', isSalaryMode = false, live: kept = null, sandbox = false }) {
   // a replay opens on the final report (after the GOAT screen; OL has none), and so does coming back
   // to a season that was already played and booked (it has its story): never a second run at it
   // a season kept on the device (lib/seasonLive.js) opens on the screen it was left on: the booked season from there
@@ -977,8 +961,8 @@ export default function SimPage({ result: baseResult, build, types = TYPES, onBa
       plate={build ? <OvrPlate ovr={baseResult.ovr} pos={POS_LONG[position]} title={archOf(position, baseResult.ovr, build, types)} stats={[[body.heightStr, 'HT'], [body.weightLbs, 'WT']]} /> : null} />,
     <ScreenPlayoffs key="playoffs" result={result} onNext={next} onPreSuperBowl={handlePreSuperBowl} adsDisabled={adsDisabled} nextLabel="GOAT status" />,
     // where the season ranks among the all-time top 25 at the position
-    <ScreenGOAT key="goat" kind={position} result={result} wonAward={isOL ? protWon : mvpWon} onNext={next} userName={userName} buildPhoto={buildPhoto} />,
-    <ScreenFinal    key="final"    result={result} startOvr={baseResult.ovr} build={build} types={types} kind={position} onReset={handleReset} onBack={handleBack} mvpWon={mvpWon} protWon={protWon || !!result.award?.protector?.userWins} userName={userName} isSalaryMode={isSalaryMode} />,
+    <ScreenGOAT key="goat" kind={position} result={result} wonAward={isOL ? protWon : mvpWon} onNext={next} userName={userName} buildPhoto={buildPhoto} build={build} sandboxed={sandbox} />,
+    <ScreenFinal    key="final"    result={result} startOvr={baseResult.ovr} build={build} types={types} kind={position} onReset={handleReset} onBack={handleBack} mvpWon={mvpWon} protWon={protWon || !!result.award?.protector?.userWins} userName={userName} isSalaryMode={isSalaryMode} sandboxed={sandbox} />,
   ]
   // a steered season can't be backed out of: going back would replay the year and its decisions
   const canBack = screen > 0 && screen < screens.length - 1 && !(director && screen <= 2)

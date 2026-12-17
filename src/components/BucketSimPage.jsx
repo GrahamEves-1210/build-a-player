@@ -34,6 +34,9 @@ import { savePos } from '../lib/seasonLive'
 import { rampAdd, useRailOn, rampNoLeftRail } from '../lib/ads'
 import { useCountUp as countUp } from '../lib/useCountUp'
 import { useOnLeave } from './simFlow'
+import { GoatMoment, useGoatWin } from './app/GoatTrophy'
+import { seasonGoatKey } from '../lib/progress'
+import { nbaGoatRank, isSandboxBuild } from '../lib/goatRank'
 import { spectrumColor } from '../lib/gradeColors'
 import { buildSpot } from '../lib/hoopSpot'
 import { IconClose } from './app/icons'
@@ -901,46 +904,9 @@ function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime =
 }
 
 // ─── Screen 4: GOAT Status ────────────────────────────────────────────────────
-function computeGoatRank(result, awards) {
-  const { ovr, ppg = 0, rpg = 0, apg = 0, spg = 0, bpg = 0, champion = false } = result
-  if (ovr < 92) return null
-
-  const wonMVP  = !!(awards?.mvp?.isPlayer)
-  const wonDPOY = !!(awards?.dpoy?.isPlayer)
-
-  // Base rank from OVR — 92→75, 95→46, 97→26, 99→7 (before floors)
-  const baseRank = Math.round(75 - ((ovr - 92) / 7) * 68)
-
-  // Stats nudge — capped at 8 positions total
-  const statScore =
-    Math.max(0, ppg - 24) * 0.5 +
-    Math.max(0, rpg - 9)  * 0.4 +
-    Math.max(0, apg - 7)  * 0.4 +
-    Math.max(0, spg - 1.8) * 0.8 +
-    Math.max(0, bpg - 1.8) * 0.8
-  const statBoost = Math.min(8, Math.round(statScore * 1.2))
-
-  // Accolades — ring worth less than MVP; #1 still requires 99 OVR + MVP + ring
-  const champBoost = champion ? 2 : 0
-  const mvpBoost   = wonMVP  ? 4 : 0
-  const dpoyBoost  = wonDPOY ? 2 : 0
-
-  let rank = baseRank - statBoost - champBoost - mvpBoost - dpoyBoost
-
-  // Very hard to crack top 10 without a championship (rank 10 possible with elite build)
-  if (!champion) rank = Math.max(rank, 10)
-
-  // Rank 3 requires championship + 97+ OVR (MVP not required)
-  if (rank <= 3 && !(champion && ovr >= 97)) rank = 4
-
-  // Rank 2 requires MVP + championship + 97+ OVR
-  if (rank <= 2 && !(wonMVP && champion && ovr >= 97)) rank = 3
-
-  // #1 requires MVP + championship + 99 OVR
-  if (rank <= 1 && !(wonMVP && champion && ovr >= 99)) rank = 2
-
-  return Math.max(1, Math.min(75, rank))
-}
+// the season's place: lib/goatRank.js (the build and the season as one score; nothing under 98 OVR is No. 1, a Sandbox
+// build is never ranked)
+const computeGoatRank = (result, awards, build, sandbox = false) => nbaGoatRank(result, awards, build, sandbox)
 
 // When player inserts at playerRank, everyone at playerRank+ shifts down one
 function getEffectiveEntry(displayRank, playerRank) {
@@ -958,11 +924,15 @@ function GoatAvatar({ entry, isPlayer, playerTeam, playerTeamColor, size = 56, p
   return <QBAvatar photo={photo} team={teamShort} color={color} size={size} logoDir="/logos/nba/" who={isPlayer ? null : entry} />
 }
 
-function ScreenGOAT({ result, awards, onNext, userName = 'Guest', iqPhoto = null }) {
+function ScreenGOAT({ result, awards, onNext, userName = 'Guest', iqPhoto = null, build = null, sandboxed = false }) {
   const { ovr, team } = result
-  const playerRank   = computeGoatRank(result, awards)
+  const sandbox      = sandboxed || isSandboxBuild(build)
+  const playerRank   = computeGoatRank(result, awards, build, sandbox)
   const qualified    = playerRank !== null
   const [phase,       setPhase]      = useState('checking')
+  // No. 1 on the list: a GOAT (lib/progress.js earnGoat; a Sandbox build's seasons don't count, as for coins)
+  const pos = result.position === 'big' ? 'big' : 'guard'
+  const [goat, closeGoat] = useGoatWin(playerRank === 1 && !sandbox, useMemo(() => seasonGoatKey('bucket', pos, result), [pos, result]), { from: 'season', sport: 'bucket', pos }, phase === 'revealed')
   const [tickerRank,  setTickerRank] = useState(76)
   const listRef = useRef(null)
 
@@ -1012,10 +982,12 @@ function ScreenGOAT({ result, awards, onNext, userName = 'Guest', iqPhoto = null
           <GoatTicker rank={tickerRank} onSkip={() => setPhase('revealed')} name={tickerEntry?.name ?? '…'} sub={tickerEntry?.team ?? ''}
             avatar={<GoatAvatar entry={tickerEntry ?? {}} isPlayer={false} size={120} />} />
         )}
-        {phase === 'miss' && <GoatMiss ovr={ovr} />}
+        {phase === 'miss' && <GoatMiss ovr={ovr} {...(sandbox ? { title: 'Not ranked', note: 'Sandbox builds are not ranked' } : {})} />}
         {phase === 'revealed' && qualified && <GoatBanner who={<><NameTag name={userName} self /> is ranked</>} rank={playerRank} />}
         {rows && <>{key}<RankList rows={rows} listRef={listRef} />{key}</>}
       </GoatScreen>
+      {goat && <GoatMoment goat={goat} name={userName} eyebrow="GOAT status" whoSub={team?.name ?? null}
+        deck="Ranked first among the top 75 players of all time" onClose={closeGoat} />}
     </SimGrid>
   )
 }
@@ -1927,12 +1899,12 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
 }
 
 // ─── Screen 3: Final Report ───────────────────────────────────────────────────
-function ScreenFinal({ result, startOvr = null, awards, build, types, attrMap, onReset, onBack, isSalaryMode = false, isAllTime = false, userName = 'Guest' }) {
+function ScreenFinal({ result, startOvr = null, awards, build, types, attrMap, onReset, onBack, isSalaryMode = false, isAllTime = false, userName = 'Guest', sandboxed = false }) {
   const {
     ovr, wins, losses, champion, madePlayoffs, playoffRounds = [],
     ppg, rpg, apg, spg, bpg, tov, fgPct, threePct, ftPct, per, bestGame, team,
   } = result
-  const goatRank = computeGoatRank(result, awards)
+  const goatRank = computeGoatRank(result, awards, build, sandboxed)
   const [sharing, setSharing] = useState(false)
 
   // the season as a share card (Share Season); the awards as this report shows them. The report's nameplate and the
@@ -2168,7 +2140,7 @@ function TeamStarters({ teamShort, teamColor, isBig, iqPhoto, isAllTime = false,
 }
 
 // ─── Main BucketSimPage ───────────────────────────────────────────────────────
-export default function BucketSimPage({ result: baseResult, build, types, position, onBack, onReset, adsDisabled = false, isSalaryMode = false, initialScreen = 0, gameMode = null, simFn = null, onFinal = null, pool = null, userName = 'Guest', live: kept = null }) {
+export default function BucketSimPage({ result: baseResult, build, types, position, onBack, onReset, adsDisabled = false, isSalaryMode = false, initialScreen = 0, gameMode = null, simFn = null, onFinal = null, pool = null, userName = 'Guest', live: kept = null, sandbox = false }) {
   const tapGuard = useTapGuard()
   // a season already played and booked (it has its story) opens on its final report: never a second run at it
   // (a season kept on the device opens on the screen it was left on: lib/seasonLive.js)
@@ -2213,8 +2185,8 @@ export default function BucketSimPage({ result: baseResult, build, types, positi
     <ScreenSeason   key="season"   result={result} awards={awards} onNext={advancePage} adsDisabled={adsDisabled} isAllTime={isAllTime} director={director} onFinal={handleFinal} pool={pool} userName={userName} live={kept} momentsPill={momentsPillFor(1)}
       plate={baseResult?.team ? <OvrPlate ovr={baseResult.ovr} pos={baseResult.position === 'big' ? 'Big' : 'Guard'} title={(() => { try { return baseResult.position === 'big' ? getBucketBigArchetype(baseResult.ovr, build, simTypes) : getBucketGuardArchetype(baseResult.ovr, build, simTypes) } catch { return null } })()} /> : null} />,
     <ScreenPlayoffs key="playoffs" result={result} onNext={advancePage} isAllTime={isAllTime} adsDisabled={adsDisabled} />,
-    <ScreenGOAT     key="goat"     result={result} awards={awards} onNext={advancePage} userName={userName} iqPhoto={build?.basketballIQ?.photo ?? null} />,
-    <ScreenFinal    key="final"    result={result} startOvr={baseResult?.ovr ?? null} awards={awards} build={build} types={simTypes} attrMap={simAttrMap} onReset={handleReset} onBack={handleBack} isSalaryMode={isSalaryMode} isAllTime={isAllTime} userName={userName} />,
+    <ScreenGOAT     key="goat"     result={result} awards={awards} onNext={advancePage} userName={userName} iqPhoto={build?.basketballIQ?.photo ?? null} build={build} sandboxed={sandbox} />,
+    <ScreenFinal    key="final"    result={result} startOvr={baseResult?.ovr ?? null} awards={awards} build={build} types={simTypes} attrMap={simAttrMap} onReset={handleReset} onBack={handleBack} isSalaryMode={isSalaryMode} isAllTime={isAllTime} userName={userName} sandboxed={sandbox} />,
   ]
 
   const team      = result?.team

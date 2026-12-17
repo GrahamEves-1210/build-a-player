@@ -150,6 +150,7 @@ export async function loadPublicProfile(id) {
   return {
     username: acct?.username ?? null,
     seasons, rings, awards, level, rating,
+    goats: Number.isFinite(acct?.cos?.goats) ? acct.cos.goats : 0,   // the GOAT counter, as their game shares it (progress.js pushCos)
     best,
     vsWins: vs.filter(r => r.result === 'win').length,
     vsLosses: vs.filter(r => r.result === 'loss' || r.result === 'forfeit').length,

@@ -2260,6 +2260,7 @@ export default function App() {
           pool={displayPool}
           userName={getUsername(user) || 'Guest'}
           isSalaryMode={gameMode === 'salarycap'}
+          sandbox={sandboxTainted.current || isCustomMode}
         />
         {saveToast && (
           <div className={`save-toast save-toast--${saveToast.type}`} onClick={() => setSaveToast(null)}>

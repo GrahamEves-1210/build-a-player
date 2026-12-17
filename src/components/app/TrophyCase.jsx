@@ -6,6 +6,7 @@ import { useProgress, tierFor, tierIndex } from '../../lib/progress'
 import { loadHardware, loadBestBuilds, loadTrophySeasons, seasonPos, modeName, seasonAwards, seasonDate, seasonRecord } from '../../lib/trophies'
 import { sfx, haptic } from '../../lib/juice'
 import { TrophyArt, TrophyDefs } from './TrophyArt'
+import { GoatShowcase } from './GoatTrophy'
 import { IconClose, IconFootball, IconBasketball, IconSoccer, IconBaseball, IconRing } from './icons'
 import { HEADSHOT_BASE, nflHeadshot, valToGrade } from '../../utils/simulation'
 import HEADSHOTS from '../../data/headshots.json'
@@ -246,6 +247,8 @@ export default function TrophyCase({ user }) {
   return (
     <section className="tc" aria-labelledby="tc-title">
       <TrophyDefs />
+      {/* the GOAT counter heads the showcase (owner 12-17): every No. 1 all-time finish, the gold statue */}
+      <GoatShowcase goats={p.goats} />
       <div className="tc-head">
         <h2 className="tc-title" id="tc-title">TROPHY CASE</h2>
         {hw && <span className="tc-count" aria-label={`${won} of ${all.length} trophies`}><b>{won}</b>/{all.length}</span>}

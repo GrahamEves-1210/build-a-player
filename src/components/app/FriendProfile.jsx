@@ -6,6 +6,7 @@ import { IconClose, IconStar, IconRing, IconMedal, IconVersus, IconTrophy } from
 import { loadPublicProfile, removeFriend, modeLabel } from '../../lib/friends'
 import { tierFor } from '../../lib/progress'
 import { TrophyShelf } from './TrophyArt'
+import { GoatShowcase } from './GoatTrophy'
 import { seasonRecord } from '../../lib/trophies'
 import { BASEBALL_LIVE } from '../../lib/baseballLive'
 import './friends.css'
@@ -110,6 +111,7 @@ export default function FriendProfile({ me, friend, isBucket = false, onClose, o
                 <span><IconVersus size={15} /><b>{data.vsWins}-{data.vsLosses}</b>1V1</span>
               </div>
 
+              {data.goats > 0 && <GoatShowcase count={data.goats} friend />}
               <TrophyShelf uid={friend.id} />
 
               {BASEBALL_LIVE && <Suspense fallback={null}><BaseballFriendCard uid={friend.id} /></Suspense>}

@@ -32,6 +32,7 @@ import { sfx, haptic, victory } from '../../lib/juice'
 import { SkCards } from './Skeleton'
 import { useProgress, spendBoost } from '../../lib/progress'
 import { MomentCard, NowCard, RecordOverlay, HonorOverlay } from './AppSeasonPlus'
+import { GoatMoment, useGoatWin } from './GoatTrophy'
 import Silhouette from '../Silhouette'
 import { getUsername } from '../../lib/discord'
 import { romanOf } from '../../lib/mg/kit'
@@ -1299,11 +1300,21 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
   const retrySave = () => { if (cRef.current) setSaveBad(!saveCareer(cRef.current)) }
   useEffect(() => { if (!saveBad) return; const t = setInterval(retrySave, 8000); return () => clearInterval(t) }, [saveBad]) // eslint-disable-line
   useEffect(() => { if (ready && c?.phase === 'season' && c.active && !D.current) D.current = resumeSeason(c) }, [c?.phase, ready]) // eslint-disable-line
+  // The GOAT counter (owner 12-17): the first time this career stands No. 1 on the all-time legacy board, one GOAT
+  // (lib/progress.js earnGoat, keyed by the career: once a career, however long he stays there). A Sandbox career
+  // doesn't count, as it earns no coins. Its moment waits for the season's own (a record, an award) to close.
+  const goatTop = useMemo(() => {
+    if (!c || !ready || c.sandbox || c.phase === 'college' || c.phase === 'draft') return null
+    try { const L = legacyOf(c); return L.ranked && L.rank === 1 ? L : null } catch { return null }
+  }, [c, ready])
+  const [goat, closeGoat] = useGoatWin(!!goatTop, c?.seed ? `career:${c.sport}:${c.seed}` : null, { from: 'career', sport: c?.sport, pos: c?.pos }, !recHit && !honor)
+  const goatEl = goat && goatTop ? <GoatMoment goat={goat} name={c.name || 'Guest'} eyebrow="All-time board" whoSub={`${goatTop.score} legacy pts`}
+    deck={goatTop.below ? `Passes ${goatTop.below.name} for No. 1 on the all-time board` : 'No. 1 on the all-time board'} onClose={closeGoat} /> : null
   if (c && sportIn && (eraGone || eraSt.failed)) return <EraGate c={c} missing={eraGone} onRetry={eraSt.retry} onExit={onExit} setCareer={setCareer} />
   if (c && sportIn && !eraSt.ready) return <div className="ag-screen ag-screen--wait" />
   if (!c || !ready) return null
   const S = sportOf(c), logoFor = S.logo
-  const bad = saveBad && <SaveBad signedIn={!!c.uid} onRetry={retrySave} />
+  const bad = <>{saveBad && <SaveBad signedIn={!!c.uid} onRetry={retrySave} />}{goatEl}</>
   if (c.phase === 'college') return <>{bad}<Suspense fallback={<div className="ag-screen ag-screen--wait" />}>{c.sport === 'bucket' ? <CareerCollegeHoops c={c} setCareer={setCareer} onExit={onExit} /> : <CareerCollege c={c} setCareer={setCareer} onExit={onExit} />}</Suspense></>
   if (c.phase === 'draft') return <>{bad}<Draft c={c} setCareer={setCareer} /></>
   // the comeback (BAP Pro): back into the offseason he retired in, on the season tab
