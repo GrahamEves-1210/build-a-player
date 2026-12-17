@@ -263,7 +263,7 @@ function load(id) {
 
 // Items taken out of the shop: owners get the coins back, once per account (the
 // flag syncs with the wallet), and anything equipped goes back to the default
-const RETIRED = { 'snd-roar': 400, 'snd-sax': 5400, 'snd-pro-anthem': 18000, 'snd-pizzi': 1400, 'ct-patchwork': 1900, 'snd-riser': 6000, 'snd-bassdrop': 21500, 'snd-rise': 15500 }   // Stadium Roar (a crowd), Sax Solo, Pro Anthem, String Section, the Patchwork court, Synth Riser, Bass Drop, The Big Rise
+const RETIRED = { 'snd-roar': 400, 'snd-sax': 5400, 'snd-pro-anthem': 18000, 'snd-pizzi': 1400, 'ct-patchwork': 1900, 'snd-riser': 6000, 'snd-bassdrop': 21500, 'snd-rise': 15500, 'snd-horn': 0 }   // Air Horn (the old default, free; owner 12-17), Stadium Roar (a crowd), Sax Solo, Pro Anthem, String Section, the Patchwork court, Synth Riser, Bass Drop, The Big Rise
 function retireItems(st) {
   st.retired = st.retired || {}
   for (const [id, refund] of Object.entries(RETIRED)) {

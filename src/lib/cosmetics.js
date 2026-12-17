@@ -42,7 +42,8 @@ export const RARITY = [
   { id: 3, name: 'Legendary', color: '#f2c94c' },
 ]
 // What everyone starts with (free, always owned)
-export const DEFAULTS = { avatar: null, nameColor: null, nameFx: null, plate: null, winFx: 'fx-confetti', winSound: 'snd-horn', court: 'ct-blacktop', reel: null, entrance: null, stage: 'stg-blueprint' }
+export const DEFAULTS = { avatar: null, nameColor: null, nameFx: null, plate: null, winFx: 'fx-confetti', winSound: 'snd-badge',   /* (Badge Pop, owner 12-17: the Air Horn was everyone's default and is retired) */
+   court: 'ct-blacktop', reel: null, entrance: null, stage: 'stg-blueprint' }
 
 const it = (slot, id, name, rarity, price, extra = {}) => ({ slot, id, name, rarity, price, ...extra })
 
@@ -208,13 +209,12 @@ const WF = [
 
 // ── Victory sounds ───────────────────────────────────────────────────────────
 const WS = [
-  it('winSound', 'snd-horn',      'Air Horn',      0, 0, { free: true }),
   it('winSound', 'snd-fanfare',   'Brass Fanfare', 1, 1600),
   it('winSound', 'snd-drumline',  'Drumline', 1, 1900),
   it('winSound', 'snd-organ',     'Organ Charge', 1, 2000),
   it('winSound', 'snd-cannon',    'Cannon Blast', 2, 7200),
   it('winSound', 'snd-train',     'Train Horn', 2, 7800),
-  it('winSound', 'snd-badge',     'Badge Pop', 0, 550),
+  it('winSound', 'snd-badge',     'Badge Pop', 0, 0, { free: true }),   // everyone's victory sound until another is equipped (owner 12-17)
   it('winSound', 'snd-zoom',      'Zoom By', 1, 1700),
   it('winSound', 'snd-shutter',   'Photo Finish', 1, 1800),
   it('winSound', 'snd-strike',    'Strike', 1, 2200),
