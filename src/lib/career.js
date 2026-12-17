@@ -625,6 +625,8 @@ export const SPORT = {
       const gp = s?.stats?.gp ?? 0, ppg = s?.stats?.ppg ?? 0
       // (an old era: the man who really led the league that season, his average on today's scale: past it, the title)
       const R = c.era ? eraRealLine(eraTableFor({ ...c, season: s?.season ?? c.season, phase: 'season' }) ?? sportOf(c), 'scoring') : null
+      // (to 1968-69 the title was the most points, not the best average: Bing's 2,142 over Robertson's 29.2 in 65 games)
+      if (R && (R.y ?? 9999) <= 1969) return ppg * gp > R.ppg * R.gp
       if (R) return gp >= 58 && ppg > R.ppg
       // (an imported league: its own scoring leader's bar, customHoopBars)
       const lift = barsFor(c)?.ppg ?? 0

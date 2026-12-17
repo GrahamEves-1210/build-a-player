@@ -297,26 +297,34 @@ const LEAD = {
   wr: { k: 8, mine: 'recYds', title: 'RECEIVING YARDS', unit: 'YDS' },
   te: { k: 8, mine: 'recYds', title: 'RECEIVING YARDS', unit: 'YDS' },
 }
+// (basketball to 1968-69: the scoring title went to the man with the most points, not the best average: Dave Bing's
+// 2,142 in 1967-68 over Oscar Robertson's 29.2 a game in 65. Those seasons rank by points, games beside the average)
+const MOST_POINTS_TO = 1969
 function leadersOf(c, s, T, y, top = 5) {
-  const L0 = LEAD[c.sport === 'bucket' ? 'bucket' : c.pos], D = T.era.data, lines = D.lines?.[y]
-  if (!L0 || !lines) return null
-  const G = T.era.format?.games ?? (c.sport === 'bucket' ? 82 : 14), minG = c.sport === 'bucket' ? Math.ceil(58 * G / 82) : 0
+  const L00 = LEAD[c.sport === 'bucket' ? 'bucket' : c.pos], D = T.era.data, lines = D.lines?.[y]
+  if (!L00 || !lines) return null
+  const tot = c.sport === 'bucket' && y <= MOST_POINTS_TO
+  const L0 = tot ? { ...L00, title: 'SCORING, MOST POINTS', unit: '' } : L00
+  const G = T.era.format?.games ?? (c.sport === 'bucket' ? 82 : 14), minG = c.sport === 'bucket' && !tot ? Math.ceil(58 * G / 82) : 0
   const teamOf = new Map((D.seasons[y] ?? []).map(r => [r[0], r[1]]))
   // (1966-69: his own league's leaders; a quarterback's own club's real passer was the job he had)
   const lg = leagueOf(T, s.team), inLg = i => !lg || leagueOf(T, teamOf.get(i)) === lg
   const ownQb = i => c.pos === 'qb' && teamOf.get(i) === s.team
   const rows = Object.entries(lines).filter(([i, l]) => (l?.[0] ?? 0) >= minG && typeof l[L0.k] === 'number' && l[L0.k] > 0 && inLg(Number(i)) && !ownQb(Number(i)))
-    .map(([i, l]) => ({ name: D.nameIn(Number(i), y), team: teamOf.get(Number(i)) ?? null, v: l[L0.k] }))
-    .sort((a, b) => b.v - a.v)
+    .map(([i, l]) => ({ name: D.nameIn(Number(i), y), team: teamOf.get(Number(i)) ?? null, v: l[L0.k], gp: l[0] ?? 0 }))
+    .map(x => (tot ? { ...x, by: x.v * x.gp } : { ...x, by: x.v }))
+    .sort((a, b) => b.by - a.by)
   const v = s.stats?.[L0.mine], gp = c.sport === 'bucket' ? s.stats?.gp ?? 0 : 99
   if (!rows.length) return null
   const fmt = x => (L0.dec ? (Math.round(x * 10) / 10).toFixed(1) : Math.round(x).toLocaleString('en-US'))
+  const said = (x, g) => (tot ? `${fmt(x)} PPG, ${g} G` : fmt(x))
   const code = t => (t ? T.teamOf(t)?.code ?? t : null)
-  const out = rows.map(x => ({ name: x.name, team: code(x.team), val: fmt(x.v), v: x.v }))
+  const out = rows.map(x => ({ name: x.name, team: code(x.team), val: said(x.v, x.gp), v: x.by }))
   let me = null
   if (typeof v === 'number' && v > 0 && gp >= minG) {
-    const at = out.findIndex(x => x.v < v), rank = at < 0 ? out.length + 1 : at + 1
-    me = { name: c.name, team: code(s.team), val: fmt(v), rank, me: true }
+    const by = tot ? (s.stats?.pts ?? v * gp) : v
+    const at = out.findIndex(x => x.v < by), rank = at < 0 ? out.length + 1 : at + 1
+    me = { name: c.name, team: code(s.team), val: said(v, gp), rank, me: true }
     out.splice(rank - 1, 0, me)
   }
   const ranked = out.map((x, i) => ({ rank: i + 1, name: x.name, team: x.team, val: x.val, ...(x.me ? { me: true } : {}) }))

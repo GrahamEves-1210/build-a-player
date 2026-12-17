@@ -1389,7 +1389,7 @@ export function eraRealLine(S, key) {
   for (const g of S.groups) { p = (S.pool[g] ?? []).find(x => x.i === i); if (p) break }
   const t = p ? S.teams.find(x => x.short === p.team) : null, g = t ? (t.w ?? 0) + (t.l ?? 0) : 0
   const r1 = x => Math.round(x * 10) / 10, big = !!p && (S.pool.big ?? []).includes(p)
-  return { name: D.nameIn(i, E.season), big, ppg: r1(l[2] / K.pts), rpg: r1(l[3] / (big ? K.rebBig : K.reb)), apg: r1(l[4] / K.ast), gp: clamp(Math.round((l[0] ?? 0) * NOW.bucket.games / eraGames(S)), 0, NOW.bucket.games), w: g ? Math.round(NOW.bucket.games * (t.w ?? 0) / g) : 41 }
+  return { name: D.nameIn(i, E.season), y: E.season, big, ppg: r1(l[2] / K.pts), rpg: r1(l[3] / (big ? K.rebBig : K.reb)), apg: r1(l[4] / K.ast), gp: clamp(Math.round((l[0] ?? 0) * NOW.bucket.games / eraGames(S)), 0, NOW.bucket.games), w: g ? Math.round(NOW.bucket.games * (t.w ?? 0) / g) : 41 }
 }
 
 // ── what existed when ────────────────────────────────────────────────────────
