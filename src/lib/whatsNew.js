@@ -22,7 +22,7 @@ const DEC_17 = {
     },
     {
       name: 'Career Eras',
-      image: { src: '/patch/career-eras.webp', alt: 'A basketball career in the 1998-99 season, in the 90s look: the season in a purple score bug over the player\'s name, his team, contract and overall', w: 240, h: 356 },
+      image: { src: '/patch/career-eras.webp', alt: 'A basketball career in the 1998-99 season, in the 90s look: the season in a purple score bug over the player\'s name, his team, contract and overall', w: 240, h: 365 },
       items: [
         'Start a football or basketball career in 1966, 1995 or today',
         'Play against the real stars and dynasties of each era, on the teams they actually played for',

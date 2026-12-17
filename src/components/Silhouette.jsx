@@ -412,6 +412,8 @@ const BUCKET_FIG_W = 936
 const BUCKET_FIG_H = 897
 // Head center in bucket figure space (calibrated to basketballsilhouetteheadless.png)
 const BUCKET_HEAD    = { ax: 468, ay: 74,  r: 54 }
+// the drawn Career head's square, figure px: its head (a third of the drawing) about the figure's own head (BUCKET_HEAD r 54)
+const DRAWN_HEAD = 290
 const BUCKET_COLLAR_AY = 140  // SVG y where jersey collar meets shoulder (left stripe ends ~143)
 
 const BUCKET_ZONES = [
@@ -1195,6 +1197,24 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
               left={`${50 + ((fx + FIG_NECK.x * scale) / W * 100 - 50) * bucketScale}%`}
               top={`${50 + ((fy + FIG_NECK.y * scale) / H * 100 - 50) * bucketScale}%`} />
           )
+          // a Career player's drawn head (headUrl, lib/careerFace.js; owner 12-17: framed like a photo in a small circle
+          // it came out small, a hair left of the neck and cut flat on top). Placed by its neck instead: the drawing's
+          // collar (x .5, y .666 of its square) on the top of the figure's V-neck, sized to the figure (DRAWN_HEAD figure
+          // px square), cut to the column ear to ear and down past the V's tip so its shoulders never show beside the chest
+          if (headUrl) {
+            const u = scale * bucketScale, sz = DRAWN_HEAD * u
+            return (
+              <div key={bucketPhoto} style={{
+                position: 'absolute', zIndex: 1, pointerEvents: 'none', width: `${sz}px`, height: `${sz}px`,
+                left: `${50 + ((fx + FIG_NECK.x * scale) / W * 100 - 50) * bucketScale}%`,
+                top: `${50 + ((fy + FIG_NECK.y * scale) / H * 100 - 50) * bucketScale}%`,
+                transform: 'translate(-50%, -66.6%)',
+                clipPath: 'inset(0 29% 11% 29% round 0 0 35% 35%)',
+              }}>
+                <img src={bucketPhoto} alt="" draggable={false} style={{ display: 'block', width: '100%', height: '100%' }} />
+              </div>
+            )
+          }
           const hxRaw    = (fx + BUCKET_HEAD.ax    * scale) / W * 100
           const collarYRaw = (fy + BUCKET_COLLAR_AY * scale) / H * 100
           const hx       = 50 + (hxRaw     - 50) * bucketScale

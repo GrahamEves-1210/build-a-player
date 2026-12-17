@@ -366,7 +366,8 @@ export default function BucketFigureOverlay({ build, logoDir = null, nickOf = nu
             </clipPath>
           </defs>
           <path d={beltPathD} fill="rgba(0,0,0,0.03)" />
-          {has('speed') && (
+          {/* (no team on the slot, e.g. an era Career's kit: no buckle badge, not a broken /logos/nba/undefined.png, 12-17) */}
+          {has('speed') && build['speed'].team && (
             <image
               href={beltLogo(`${logoDir ?? '/logos/nba/'}${build['speed'].team}.png`)}
               x="455.6" y="262.6"

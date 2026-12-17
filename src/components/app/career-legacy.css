@@ -430,3 +430,8 @@ html.bap-reduce-motion .cr-sv-slot { animation: none; }
   .cr-ps-ovr b { font-size: 104px; }
   .cr-ps-ovr--tw b { font-size: 64px; }
 }
+/* (basketball: the figure's frame no longer cuts the top of his drawn head, owner 12-17; the head is placed by its
+   neck, Silhouette.jsx DRAWN_HEAD, and stands a little above the art's box) */
+.cr-ps .cr-model--bucket .cr-ps-body .field-center { overflow: visible; }
+.cr-ps > .cr-model--bucket.cr-ps-fig { margin-top: 18px; }
+@media (min-width: 900px) { .cr-ps > .cr-model--bucket.cr-ps-fig { margin-top: 10px; } }
