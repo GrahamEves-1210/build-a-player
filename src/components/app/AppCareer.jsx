@@ -45,7 +45,7 @@ import { Foot, FootSlot, useFootSlot } from './ovh-modes/Foot'
 import ModeSheet from './ovh-modes/ModeSheet'
 import SubSeg from './ovh-modes/SubSeg'
 import { runEnd } from '../../lib/careerPath'
-import { CAREER_PATH_LIVE } from '../../lib/careerPathLive'   // (Career's path: the one switch back to the hub as it was)
+import { CAREER_HUB_V2, MAP_ON } from '../../lib/careerPathLive'   // (Career's path: the map and its flow, and the hub's new pieces)
 import { PathSeason, PathRoad, PathLead, WrapIf } from './CareerPath'
 import { CFB_LIVE } from '../../lib/cfbLive'
 import { CBB_LIVE } from '../../lib/cbbLive'
@@ -742,7 +742,7 @@ function LegacyMeter({ c, slim = false, onOpen = null }) {
   const pct = L.next ? Math.min(100, Math.round(((L.score - tierMin) / (L.next.at - tierMin)) * 100)) : 100
   // (soccer's hub: one thin strip over the tabs, the whole meter on the CAREER tab)
   // (the path: the strip over the tabs is the new strip in one line: the tier, the points and the next tier on the bar)
-  if (slim && CAREER_PATH_LIVE) return (
+  if (slim && CAREER_HUB_V2) return (
     <button type="button" className="cr-lgs cr-lgs--top" onClick={onOpen} aria-label={`Legacy: ${L.tier}, ${L.score} points. Open the career tab`}>
       <span className="cr-lgs-row">
         <b className="cr-lgs-tier" style={{ color: legacyColor(c) }}>{L.tier.toUpperCase()}</b>
@@ -1408,7 +1408,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
   // soccer's hub leads with the season: the tabs and the primary action first (START THE SEASON above the fold on a
   // phone); the model and the traits are the PLAYER tab, the legacy meter the CAREER tab. Football and basketball keep
   // the original order (owner 11-30: back from design wave 2): the legacy, the model and the traits, key moments, then the tabs
-  const lead = CAREER_PATH_LIVE || !!S.isSoccer || fit   // (the path: every sport leads with it; the model is the PLAYER tab's)
+  const lead = MAP_ON || !!S.isSoccer || fit   // (the path: every sport leads with it; the model is the PLAYER tab's)
   const canSpend = c.phase !== 'season' && c.dev.points > 0
   const model = <>
     <Model c={c} devPick={canSpend ? t => { setCareer(t === '__body' ? bodyWork(c) : spendDev(c, t)); sfx('claim'); haptic('success') } : null} />
@@ -1417,7 +1417,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
 
   const pickTab = id => { setTab(id); sfx('tap'); haptic('light'); if (fit) scrollFitTop() }
   // (the path: the award race, the table and the schedule leave the season's screen for the LEAGUE tab)
-  const leagueNow = CAREER_PATH_LIVE && c.phase === 'season' && a ? <>{!a.po && <AwardRace c={c} games={played} />}{S.isSoccer && <Suspense fallback={null}><SoccerTable c={c} games={played} /></Suspense>}{a.bye && <Schedule c={c} />}{c.era && (() => { const news = eraInSeason(c, a.k, total); return news.length > 0 && <div className="cr-feed cr-feed--league">{[...news].reverse().map((e, i) => <div key={`${e.k}-${i}`} className="cr-feed-moment is-note"><span className="ag-eyebrow">{e.k ? `${S.gameWord} ${weekOfGame(c, e.k)}, ` : ''}{e.noteKind}</span><b>{e.note}</b></div>)}</div> })()}</> : null
+  const leagueNow = MAP_ON && c.phase === 'season' && a ? <>{!a.po && <AwardRace c={c} games={played} />}{S.isSoccer && <Suspense fallback={null}><SoccerTable c={c} games={played} /></Suspense>}{a.bye && <Schedule c={c} />}{c.era && (() => { const news = eraInSeason(c, a.k, total); return news.length > 0 && <div className="cr-feed cr-feed--league">{[...news].reverse().map((e, i) => <div key={`${e.k}-${i}`} className="cr-feed-moment is-note"><span className="ag-eyebrow">{e.k ? `${S.gameWord} ${weekOfGame(c, e.k)}, ` : ''}{e.noteKind}</span><b>{e.note}</b></div>)}</div> })()}</> : null
   const legacyTop = lead ? <LegacyMeter c={c} slim onOpen={() => pickTab('career')} /> : <>
     <LegacyMeter c={c} />
     {model}
@@ -1431,10 +1431,10 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
   // different, just the button"); PLAYER, TEAM and CAREER stay the sliding-pill tab row
   const tabbar = (
     <div className="cr-tabbar" role="tablist">
-      <button role="tab" aria-selected={tab === 'season'} className={`cr-tab-season${tab === 'season' ? ' is-on' : ''}`} onClick={() => pickTab('season')}>{CAREER_PATH_LIVE ? 'PATH' : c.phase === 'offseason' ? 'OFFSEASON' : 'SEASON'}</button>
+      <button role="tab" aria-selected={tab === 'season'} className={`cr-tab-season${tab === 'season' ? ' is-on' : ''}`} onClick={() => pickTab('season')}>{MAP_ON ? 'PATH' : c.phase === 'offseason' ? 'OFFSEASON' : 'SEASON'}</button>
       <div className={`ag-seg cr-tabs${tab === 'season' ? ' is-off' : ''}`} role="presentation">
-        <span className="ag-seg-pill cr-tabs-pill" style={{ '--i': Math.max(0, (CAREER_PATH_LIVE ? ['player', 'career', 'team'] : ['player', 'team', 'career']).indexOf(tab)) }} aria-hidden="true" />
-        {(CAREER_PATH_LIVE ? [['player', 'PLAYER'], ['career', 'CAREER'], ['team', 'LEAGUE']] : [['player', 'PLAYER'], ['team', 'TEAM'], ['career', 'CAREER']]).map(([id, label]) => (
+        <span className="ag-seg-pill cr-tabs-pill" style={{ '--i': Math.max(0, (MAP_ON ? ['player', 'career', 'team'] : ['player', 'team', 'career']).indexOf(tab)) }} aria-hidden="true" />
+        {(MAP_ON ? [['player', 'PLAYER'], ['career', 'CAREER'], ['team', 'LEAGUE']] : [['player', 'PLAYER'], ['team', 'TEAM'], ['career', 'CAREER']]).map(([id, label]) => (
           <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'is-on' : ''} onClick={() => pickTab(id)}>{label}{lead && id === 'player' && canSpend && <i className="cr-tab-n" aria-label={`${c.dev.points} development points to spend`}>{c.dev.points}</i>}</button>
         ))}
       </div>
@@ -1458,7 +1458,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
             <span className="cr-head-edit">EDIT</span>
           </button>
           {/* the team, the player (his name, not the account's look), then where he is in it */}
-          <div className={`cr-head-txt${CAREER_PATH_LIVE ? ' cr-head-txt--go' : ''}`} onClick={CAREER_PATH_LIVE ? () => pickTab('player') : undefined}>
+          <div className={`cr-head-txt${CAREER_HUB_V2 ? ' cr-head-txt--go' : ''}`} onClick={CAREER_HUB_V2 ? () => pickTab('player') : undefined}>
             <h1 className="ag-h1 cr-head-name" style={{ fontSize: fit ? ((c.name ?? '').length > 17 ? 18 : (c.name ?? '').length > 13 ? 21 : (c.name ?? '').length > 11 ? 24 : 28) : (c.name ?? '').length > 14 ? 26 : (c.name ?? '').length > 10 ? 31 : 36 }}>{c.name}{!fit && <> <small>{posTag(c)}</small></>}</h1>
             {/* the build's body (the Size chip's player), where a roster card puts it: after the age */}
             {S.isSoccer
@@ -1466,12 +1466,13 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
               : <span className="cr-head-meta">{headTeam}{fit ? `${posTag(c)}, ` : ''}YEAR{NB}{c.year + 1}, AGE{NB}{c.age}, {careerBody(c) && !fit ? `${bodyText(careerBody(c), ' ')}, ` : ''}{seasonText(c, c.season)}{headSb}</span>}
             {cb && <span className="cr-head-cb">{cb.done ? 'COMEBACK, ALL SEASONS PLAYED' : `COMEBACK, YEAR ${cb.n} OF ${cb.of}`}</span>}
             {/* (the path: his number and his deal in a few words; the line, like his name, opens PLAYER) */}
-            {CAREER_PATH_LIVE && c.contract && <span className="cr-head-deal">{jerseyOf(c) != null ? `NO.${NB}${jerseyOf(c)}, ` : ''}{(S.isSoccer ? pay(c, c.contract.perYear).replace(/ a week$/i, '/wk') : cash(c, c.contract.perYear)).toUpperCase()}, {c.contract.left}{NB}{c.contract.left === 1 ? 'YR' : 'YRS'}{NB}LEFT</span>}
+            {CAREER_HUB_V2 && c.contract && <span className="cr-head-deal">{jerseyOf(c) != null ? `NO.${NB}${jerseyOf(c)}, ` : ''}{(S.isSoccer ? pay(c, c.contract.perYear).replace(/ a week$/i, '/wk') : cash(c, c.contract.perYear)).toUpperCase()}, {c.contract.left}{NB}{c.contract.left === 1 ? 'YR' : 'YRS'}{NB}LEFT</span>}
           </div>
-          {CAREER_PATH_LIVE && <button type="button" className="cr-head-ovr" onClick={() => pickTab('player')} aria-label={`${c.ovr} overall, the player page`}><b>{c.ovr}</b><small>OVR</small></button>}
+          {CAREER_HUB_V2 && lead && <button type="button" className="cr-head-ovr" onClick={() => pickTab('player')} aria-label={`${c.ovr} overall, the player page`}><b>{c.ovr}</b><small>OVR</small></button>}
         </div>
-        {/* (the path, on a phone: the overall has its own place under the keys, clear of his face and his name) */}
-        <WrapIf on={CAREER_PATH_LIVE} className="cr-head-side" tail={<button type="button" className="cr-head-ovr2" onClick={() => pickTab('player')} aria-label={`${c.ovr} overall, the player page`}><b>{c.ovr}</b><small>OVR</small></button>}>
+        {/* (the path, on a phone: the overall has its own place under the keys, clear of his face and his name. Only where the
+            model isn't on the hub's top: the website's football and basketball hub already shows the overall big over the figure) */}
+        <WrapIf on={CAREER_HUB_V2 && lead} className="cr-head-side" tail={<button type="button" className="cr-head-ovr2" onClick={() => pickTab('player')} aria-label={`${c.ovr} overall, the player page`}><b>{c.ovr}</b><small>OVR</small></button>}>
         {IS_APP ? <div className="cr-head-keys">
           {fit && <button className="ag-round-btn" onClick={() => { setGamesOpen(true); sfx('tap') }} aria-label="Key moments settings"><IconGear size={16} /></button>}
           <button className="ag-round-btn" onClick={onExit} aria-label="Home"><IconClose size={16} /></button>
@@ -1481,9 +1482,9 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
       {fit && <div className="ovh-top cr-top">{tab !== 'career' && legacyTop}{clash}{tabbar}</div>}
       <div className={`ag-screen-body${fit ? ' ovh-scroll' : ''}`}>
         {!fit && <>{legacyTop}{clash}{tabbar}</>}
-        {lead && !CAREER_PATH_LIVE && tab === 'season' && canSpend && <button type="button" className="cr-devnote cr-devnote--go ag-pop" onClick={() => { pickSub('player', 'traits'); pickTab('player') }}><IconStar size={14} /> <span><b>{c.dev.points}</b> development {c.dev.points === 1 ? 'point' : 'points'} to spend on the traits</span><em>PLAYER <IconArrow size={12} /></em></button>}
+        {lead && !CAREER_HUB_V2 && tab === 'season' && canSpend && <button type="button" className="cr-devnote cr-devnote--go ag-pop" onClick={() => { pickSub('player', 'traits'); pickTab('player') }}><IconStar size={14} /> <span><b>{c.dev.points}</b> development {c.dev.points === 1 ? 'point' : 'points'} to spend on the traits</span><em>PLAYER <IconArrow size={12} /></em></button>}
 
-        <PathLead on={CAREER_PATH_LIVE && tab === 'season' && c.phase === 'preseason'} c={c} face={<CareerFace c={c} size={36} />}>
+        <PathLead on={MAP_ON && tab === 'season' && c.phase === 'preseason'} c={c} face={<CareerFace c={c} size={36} />}>
         {tab === 'season' && c.phase === 'preseason' && (
           <section className="ag-card cr-sec ag-pop">
             <div className="ag-card-head"><span className="ag-eyebrow">SEASON {twoYear(S) ? seasonOf(c.season) : c.season}, {(S.x?.isDown?.(c) ? S.x.tier2Name(c.team) : c.fit.status).toUpperCase()}</span></div>
@@ -1534,7 +1535,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
             )}
           </>
           const advanceUI = <>
-            {!a.moment && !a.injury && !seasonOver && !a.po && !byeNow(c) && !aswOpen(c) && !soccerStop && <Foot><button className="ag-btn ag-btn--gold tk-intro-go cr-advance" onClick={advance}>{S.isSoccer ? (Math.min(total, a.k + S.step) > a.k + 1 ? `PLAY MATCHES ${a.k + 1}–${Math.min(total, a.k + S.step)}` : `PLAY MATCH ${a.k + 1}`) : S.step > 1 ? `PLAY GAMES ${a.k + 1}–${CAREER_PATH_LIVE ? runEnd(c) : Math.min(total, a.k + S.step)}` : `ADVANCE WEEK ${weekOfGame(c, a.k + 1)}`} <IconArrow size={16} /></button></Foot>}
+            {!a.moment && !a.injury && !seasonOver && !a.po && !byeNow(c) && !aswOpen(c) && !soccerStop && <Foot><button className="ag-btn ag-btn--gold tk-intro-go cr-advance" onClick={advance}>{S.isSoccer ? (Math.min(total, a.k + S.step) > a.k + 1 ? `PLAY MATCHES ${a.k + 1}–${Math.min(total, a.k + S.step)}` : `PLAY MATCH ${a.k + 1}`) : S.step > 1 ? `PLAY GAMES ${a.k + 1}–${CAREER_HUB_V2 ? runEnd(c) : Math.min(total, a.k + S.step)}` : `ADVANCE WEEK ${weekOfGame(c, a.k + 1)}`} <IconArrow size={16} /></button></Foot>}
           </>
           const endUI = <>
             {a.po && <Playoffs c={c} setCareer={setCareer} onBook={book} />}
@@ -1551,7 +1552,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
               </div>
             )}
           </>
-          if (CAREER_PATH_LIVE) {
+          if (MAP_ON) {
             // he's at a stop (its screen sits with the map) when anything but the next game is waiting on him
             const busy = !!(a.injury || a.moment || canDeadlineTrade(c) || (a.deadline && a.deadline.k === a.k) || brkOn || (S.isSoccer && a.brk?.done && a.k === a.brk.k) || janOn || byeNow(c) || (a.bye?.done && a.k === a.bye.wk - 1) || aswOpen(c) || (a.asw?.done && !a.asw.skipped && a.k === a.asw.at && (a.asw.res?.three || a.asw.res?.dunk)) || a.po || seasonOver)
             return <PathSeason c={c} fit={fit} face={<CareerFace c={c} size={36} />} busy={busy} cards={<>{stopCards}{endUI}</>} extra={hotUI} action={advanceUI}
@@ -1806,7 +1807,7 @@ function Offseason({ c, setCareer, last, setTab, user }) {
   const showActions = isLast || (steps[idx][0] === 'contract' && forced)
   // (the step's one key; the path's recap holds it under the road, lib/careerPathLive.js)
   const nextKey = !isLast && !unsigned ? <Foot><button className="ag-btn ag-btn--gold tk-intro-go" onClick={() => go(nextStep[0])}>NEXT: {c.sport === 'soccer' ? ({ contract: 'THE WINDOW', moves: 'THE SQUAD', camp: 'PRE-SEASON' })[nextStep[0]] ?? nextStep[1] : nextStep[1]} <IconArrow size={16} /></button></Foot> : null
-  const onRoad = CAREER_PATH_LIVE && steps[idx][0] === 'recap'
+  const onRoad = MAP_ON && steps[idx][0] === 'recap'
   return (
     <section className="cr-sec">
       <div className="cr-steps ag-pop" role="tablist" aria-label="Offseason">
@@ -2709,7 +2710,7 @@ function Legacy({ c, setCareer, user, onUnretire, onNewBuild, onExit }) {
           </section>
         )}
 
-        {CAREER_PATH_LIVE && <section className="ag-card cl-in cl-road" style={st()}>
+        {MAP_ON && <section className="ag-card cl-in cl-road" style={st()}>
           <span className="ag-eyebrow cl-label">THE ROAD</span>
           <PathRoad c={c} face={null} className="cp-box--short" />
         </section>}
