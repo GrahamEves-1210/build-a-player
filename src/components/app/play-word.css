@@ -1,0 +1,7 @@
+/* PLAY in the Build-A-Player lettering (AppHome.jsx PlayWord): the picture stands where the typed word stood, the
+   height of its capitals, so the key keeps its size; its own shadow carries it on the blue fill */
+.play-word { display: inline-flex; align-items: center; line-height: 0; }
+.play-word > img { display: block; height: 1.02em; width: auto; }
+/* (the line beside it, QB, CURRENT, sits on the lettering's foot, not on a typed baseline the picture doesn't have) */
+.ag-start:has(> .play-word) { align-items: flex-end; }
+.ag-start:has(> .play-word) > small { line-height: 1; margin-bottom: .2em; }

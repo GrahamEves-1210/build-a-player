@@ -37,6 +37,12 @@ import FranchiseCard, { NbaFranchiseCard } from '../franchise2/FranchiseCard'   
 import Wordmark from '../Wordmark'
 import GoatLockup from '../GoatLockup'
 import { NEW_WORDMARK } from '../../lib/wordmark'
+import './play-word.css'
+// PLAY in the Build-A-Player lettering, cut from the wordmark (owner 12-16; scripts/brand/play-word.mjs). Where the new
+// wordmark shows (NEW_WORDMARK: the website); the app keeps its typed PLAY, as it keeps its own wordmark
+const PlayWord = () => NEW_WORDMARK
+  ? <b className="play-word"><img src="/brand/wordmark/play-120.webp" srcSet="/brand/wordmark/play-120.webp 120w, /brand/wordmark/play-240.webp 240w, /brand/wordmark/play-360.webp 360w, /brand/wordmark/play.webp 453w" sizes="120px" width="453" height="145" alt="PLAY" draggable={false} /></b>
+  : <b>PLAY</b>
 import AppHero from './AppHero'
 import { BonusBall, DropButton, PassRing, PotdButton, HomeSheet, markSeen, PassPanel, DailyPanel } from './ovh-home-delight'
 import './ovh-home.css'
@@ -1098,7 +1104,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   const startEl = (
       <>
         <button className={`ag-start${pool === 'all-time' ? ' is-gold' : ''}`} onClick={() => start(pool)}>
-          <b>PLAY</b>
+          <PlayWord />
           <small>{posShort}, {isSoccer ? SOCCER_POOL[pool === 'all-time' ? 'alltime' : 'current'].label : pool === 'all-time' ? 'ALL-TIME' : 'CURRENT'}</small>
         </button>
 
@@ -1115,7 +1121,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
         <b>{poolName}</b>
         <span className="apl-swap" aria-hidden="true">CHANGE</span>
       </button>
-      <button className="apl-play" onClick={() => start(pool)}><b>PLAY</b></button>
+      <button className="apl-play" onClick={() => start(pool)}><PlayWord /></button>
       <button className="apl-lvl" onClick={() => { sfx('tap'); nav('profile') }} aria-label={`Level ${prog.lvl.level}`}>
         <span className="apl-lvl-ring"><b>{prog.lvl.level}</b></span>
         <small>{prog.lvl.into.toLocaleString()}/{prog.lvl.need.toLocaleString()}</small>
@@ -1171,7 +1177,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
               <ModeLine line={modeLine} />
               <IconCaret dir="up" size={14} />
             </button>
-            <button className="ap2-play" onClick={() => { sfx('tap'); haptic('medium'); mode.run?.() }}><b>PLAY</b></button>
+            <button className="ap2-play" onClick={() => { sfx('tap'); haptic('medium'); mode.run?.() }}><PlayWord /></button>
           </div>
         </div>
         <BonusBall sport={sport} />
