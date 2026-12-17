@@ -648,7 +648,11 @@ export const SPORT = {
   },
 }
 // (an old era's MVP vote: the real winner's case is this far ahead of his line, the voters' notice of the day)
-const HOOP_REAL_EDGE = 2, HOOP_REAL_FLOOR = 48
+// (the floor: a season this good on a winner beats a year that was won on the boards and the defense, Unseld's 1969,
+// Reed's 1970, Cowens's 1973, Walton's 1978. 2026-12-16: was 48, which a 98 guard's 25-9-8 on 58 wins (about 44) never
+// reached: a great build went 15 seasons in the 60s and 70s without an MVP. The great years stay out of reach: Wilt's
+// 1966-68, Kareem's 1971-72, Jordan's 1996)
+const HOOP_REAL_EDGE = 2, HOOP_REAL_FLOOR = 42
 // (basketball's All-Star / All-NBA vote: see SPORT.bucket.proBowl)
 // (an imported league: read against its own bar, lib/era.js customHoopBars; today's and an old era's: as it always was)
 const barsFor = c => (c?.era ? customHoopBars(sportOf(c)) : null)
