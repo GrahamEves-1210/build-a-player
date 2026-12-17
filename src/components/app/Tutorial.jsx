@@ -610,7 +610,7 @@ function goatTour(sport, name) {
   const fc = sport === 'soccer', nba = sport === 'bucket'
   const team = fc ? 'club' : 'team'
   return [
-    { id: 'welcome', sel: [], text: `${name ? `${name}. ` : ''}I'm the Goat. You spin, a real player comes up, and you take one thing off him. Do that till the build's full. Then a season tells you if it's any good.` },
+    { id: 'welcome', sel: [], text: `${name ? `${name}. ` : ''}Every slot on this build comes off a real player. Spin, take the one thing he does best, spin again. Fill it up and the season shows you what you made.` },
     { id: 'sport', sel: ['.sp-nav', '.ag-sport'], text: `${SOCCER_LIVE ? 'Three' : 'Two'} sports up here, and they don't share anything. Own rosters, own leaderboards. Switch whenever you want.` },
     { id: 'main', parts: [
       { sel: '.ag-positions', say: fc ? 'Every build here is a striker.' : nba ? 'Guard or Big, pick one.' : 'Pick a position first.' },
