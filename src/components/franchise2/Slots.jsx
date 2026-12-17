@@ -35,8 +35,9 @@ export function Slots({ owner, onOpen, onHome, onSquad = null, lg = null }) {
   return (
     <div className="fk-root fsu fsu-slots">
       <div className="fsu-top">
-        <button type="button" className="fsu-x" onClick={onHome} aria-label="Home"><IconClose size={16} /></button>
         <span className="fsu-slots-gm">GM {owner.toUpperCase()}</span>
+        {/* the way out: the X at the top right, as on every mode's screen */}
+        <button type="button" className="fsu-x" onClick={onHome} aria-label="Home"><IconClose size={16} /></button>
       </div>
       <div className="fsu-body">
         <div>

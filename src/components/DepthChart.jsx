@@ -1,5 +1,6 @@
 import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react'
 import { NameTag } from './app/NameTag'
+import { IconClose } from './app/icons'
 import { getPlayerPhoto, pickThreeFrom, QB_POOL, RB_POOL, WR_POOL } from '../data/depth-chart-players'
 import { supabase } from '../lib/supabase'
 import { TEAMS } from '../data/nfl-teams'
@@ -444,12 +445,6 @@ export default function DepthChart({ onBack, user }) {
 
       {/* ── Top bar ─────────────────────────────────────────────────── */}
       <div className="dc-topbar">
-        <button className="dc-back-btn" onClick={onBack}>
-          <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M19 12H5M12 5l-7 7 7 7"/>
-          </svg>
-        </button>
-
         <div className="dc-title-block">
           <div className="dc-title">THE DEPTH CHART</div>
         </div>
@@ -462,6 +457,8 @@ export default function DepthChart({ onBack, user }) {
           </button>
           {showLB && <LeaderboardDropdown onClose={() => setShowLB(false)} />}
         </div>
+        {/* the way out: the X at the top right, as on every mode's screen */}
+        <button className="ag-round-btn dc-x" onClick={onBack} aria-label="Home"><IconClose size={16} /></button>
       </div>
 
       {/* ── Streak bar ──────────────────────────────────────────────── */}

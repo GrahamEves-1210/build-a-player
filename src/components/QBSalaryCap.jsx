@@ -58,6 +58,7 @@ import { getUsername } from '../lib/discord'
 import { QB_SAL_POOL as ALL_PLAYERS, QB_SAL_COLS } from '../data/qb-salary'
 import { FB_SAL, FB_SAL_POS, fbSalFor } from '../data/fb-salary'
 import './app/ovh-cap.css'
+import { IconClose } from './app/icons'
 export { QB_SAL_COLS }
 
 // Change Position: the daily board is QB's; every other position plays Infinite. The pick
@@ -1028,8 +1029,6 @@ export default function QBSalaryCap({ onConfirm, onBack, user, initialDateStr })
   return (
     <div className="sc-screen">
       <div className="sc-header">
-        {/* the way back, at the top like every screen (the app look; the classic site keeps its Back at the bottom) */}
-        <button type="button" className="sc-head-back bap-iconbtn" onClick={onBack} aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="15 5 8 12 15 19" /></svg></button>
         {/* the board's position is the title; its mode (the day, or Infinite) the label under it */}
         <div className="sc-title-block">
           <div className="sc-title">{S.label} <span style={{ color: '#a855f7' }}>SALARY</span></div>
@@ -1148,6 +1147,8 @@ export default function QBSalaryCap({ onConfirm, onBack, user, initialDateStr })
             onInfinite={handleInfinite}
           />
         )}
+        {/* the way out, the X at the top right like every mode's screen (the app look; the classic site keeps its Back at the bottom) */}
+        <button type="button" className="sc-head-back bap-iconbtn" onClick={onBack} aria-label="Home"><IconClose size={16} /></button>
       </div>
 
       {mode === 'daily' && alreadyPlayed && (

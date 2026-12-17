@@ -9,6 +9,7 @@ import { supabase } from '../lib/supabase'
 import { valToGrade, HEADSHOT_BASE } from '../utils/simulation'
 import { getUsername } from '../lib/discord'
 import './baseball-salary.css'
+import { IconClose } from './app/icons'
 
 // ═════════════════════════════════════════════════════════════════════════════
 // SALARY CAP (baseball): the parallel of BucketSalaryCap.jsx and SoccerSalaryCap.jsx. Batters only: one daily
@@ -662,9 +663,6 @@ export default function BaseballSalaryCap({ onConfirm, onBack, user, initialDate
   return (
     <div className="sc-screen sc-screen--baseball" data-sport="baseball">
       <div className="sc-header">
-        {/* the way back, at the top like the other sports' boards (the app look hides the classic Back at the bottom,
-            and this board had none in its header: the only way out was the tab bar, audit 12-15) */}
-        <button type="button" className="sc-head-back bap-iconbtn" onClick={onBack} aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="15 5 8 12 15 19" /></svg></button>
         <div className="sc-title">BUILD<span style={{ color: ACCENT }}>-A-</span>PLAYER <span style={{ color: ACCENT }}>SALARY</span></div>
         <div className="sc-footer-icons">
           {(effectiveShufflesLeft > 0 || effectiveScoutsLeft > 0) && (mode === 'infinite' || !alreadyPlayed) && (
@@ -766,6 +764,8 @@ export default function BaseballSalaryCap({ onConfirm, onBack, user, initialDate
           mode={mode}
           onInfinite={handleInfinite}
         />
+        {/* the way out, the X at the top right like every mode's screen (the app look hides the classic Back at the bottom) */}
+        <button type="button" className="sc-head-back bap-iconbtn" onClick={onBack} aria-label="Home"><IconClose size={16} /></button>
       </div>
 
       {mode === 'daily' && alreadyPlayed && (

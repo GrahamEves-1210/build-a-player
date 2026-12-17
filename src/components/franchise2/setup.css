@@ -237,7 +237,7 @@
 html.bap-reduce-motion :is(.fsu-body, .fsu-div, .fsu-empty, .fsu-line, .fsu-line-v b, .fsu-opt, .fsu-cc, .fsu-cc-line) { animation: none !important; }
 
 /* ── The slots ─────────────────────────────────────────────────────────── */
-.fsu-slots-gm { font-size: 15px; letter-spacing: 0.6px; color: var(--fk-mute); }
+.fsu-slots-gm { flex: 1; min-width: 0; font-size: 15px; letter-spacing: 0.6px; color: var(--fk-mute); }   /* (the X after it, at the right) */
 .fsu-hero { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
 /* the trophy turning (TrophyTurn.jsx): a square the hero's height, in the middle of the still, on the same black */
 .fsu-hero-box { position: relative; width: min(100%, 210px); margin: 4px auto 6px; }   /* (the football smaller, owner 11-18) */

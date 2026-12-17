@@ -6124,6 +6124,13 @@ html.app-look:not(.is-app) .dc-screen { padding-bottom: calc(var(--web-rail, 0px
   html.app-look:not(.is-app) .sc-back-btn { height: 42px; }
   html.app-look:not(.is-app) .sc-confirm-btn { padding-top: 11px; padding-bottom: 11px; }
 }
+/* a small phone (375): with the X at the end of the header row, the position menu takes its short form (POS, as in
+   the app) so the title keeps its room */
+@media (max-width: 389px) {
+  html.app-look:not(.is-app) .sc-pos-btn { padding: 0 9px; }
+  html.app-look:not(.is-app) .sc-pos-btn-label { font-size: 0; letter-spacing: 0; }
+  html.app-look:not(.is-app) .sc-pos-btn-label::after { content: "POS"; font-size: 16px; letter-spacing: 1.2px; }
+}
 
 /* The build screen's right panel has the left panel's background: its own 18px lines over the page's 80px ones read as a jumble */
 html:is(.is-app, .app-look) .right-panel-wrap::before {

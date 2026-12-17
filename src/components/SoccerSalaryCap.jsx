@@ -12,6 +12,7 @@ import { supabase } from '../lib/supabase'
 import { valToGrade, HEADSHOT_BASE } from '../utils/simulation'
 import { getUsername } from '../lib/discord'
 import './app/ovh-cap.css'
+import { IconClose } from './app/icons'
 
 // ═════════════════════════════════════════════════════════════════════════════
 // SALARY CAP (soccer): the parallel of BucketSalaryCap.jsx. A daily board of five columns ×
@@ -676,8 +677,6 @@ export default function SoccerSalaryCap({ onConfirm, onBack, user, initialDateSt
   return (
     <div className="sc-screen sc-screen--soccer">
       <div className="sc-header">
-        {/* the way back, at the top like every screen (the app look; the classic site keeps its Back at the bottom) */}
-        <button type="button" className="sc-head-back bap-iconbtn" onClick={onBack} aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="15 5 8 12 15 19" /></svg></button>
         <div className="sc-title">BUILD<span style={{ color: '#a855f7' }}>-A-</span>PLAYER <span style={{ color: '#a855f7' }}>SALARY</span></div>
         <div className="sc-footer-icons">
           {(effectiveShufflesLeft > 0 || effectiveScoutsLeft > 0) && (mode === 'infinite' || !alreadyPlayed) && (
@@ -778,6 +777,8 @@ export default function SoccerSalaryCap({ onConfirm, onBack, user, initialDateSt
           mode={mode}
           onInfinite={handleInfinite}
         />
+        {/* the way out, the X at the top right like every mode's screen (the app look; the classic site keeps its Back at the bottom) */}
+        <button type="button" className="sc-head-back bap-iconbtn" onClick={onBack} aria-label="Home"><IconClose size={16} /></button>
       </div>
 
       {mode === 'daily' && alreadyPlayed && (

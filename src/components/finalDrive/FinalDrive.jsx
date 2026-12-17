@@ -20,6 +20,7 @@ import { lineup, nextRoute, withConcept, conceptName, throwOf, callOfThrow, thro
 import { teamName, teamColor, clockText, ordinal, spotText, downText, eventLines, banner } from '../../lib/finalDrive/say'
 import FieldView, { badgeSrc } from './FieldView'
 import { DriveHero, Stats, EffectBars } from './DriveHero'
+import { IconClose, IconArrow } from '../app/icons'
 import { formation, choreograph, HASH, FIELD_W } from '../../lib/finalDrive/sim22'
 import { liveRoller, livePlay } from '../../lib/finalDrive/live22'
 import { kickFormation, kickChoreograph, puntPlay } from '../../lib/finalDrive/kick22'
@@ -543,9 +544,10 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     return (
       <div className="fd fd--menu">
         <div className="fd-top">
-          <button className="fd-topbtn" onClick={() => { sfx('back'); onHome?.() }}>HOME</button>
-          <h1 className="fd-title">THE 2M DRILL</h1>
           <span className="fd-topbtn fd-topbtn--ghost" aria-hidden="true" />
+          <h1 className="fd-title">THE 2M DRILL</h1>
+          {/* the way out: the X at the top right, as on every mode's screen */}
+          <button className="ag-round-btn fd-x" onClick={() => { sfx('back'); onHome?.() }} aria-label="Home"><IconClose size={16} /></button>
         </div>
         <div className="fd-dailybar">DAILY DRIVE NO. {daily.no}, {dayLabel(today)}</div>
         <div className="fdm-grid">
@@ -578,7 +580,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     return (
       <div className="fd fd--intro">
         <div className="fd-top">
-          <button className="fd-topbtn" onClick={() => { sfx('back'); setView('menu') }}>BACK</button>
+          <button className="bap-iconbtn fd-back-key" onClick={() => { sfx('back'); setView('menu') }} aria-label="Back to the menu"><IconArrow size={18} style={{ transform: 'rotate(180deg)' }} /></button>
           <h1 className="fd-title fd-title--sm">{`DAILY DRIVE NO. ${run.no}`}</h1>
           <span className="fd-topbtn fd-topbtn--ghost" aria-hidden="true" />
         </div>
@@ -605,7 +607,7 @@ export default function FinalDrive({ user, built = null, onBuild, onBuiltTaken, 
     return (
       <div className="fd fd--end">
         <div className="fd-top">
-          <button className="fd-topbtn" onClick={() => { sfx('back'); setView('menu') }}>MENU</button>
+          <button className="bap-iconbtn fd-back-key" onClick={() => { sfx('back'); setView('menu') }} aria-label="Back to the menu"><IconArrow size={18} style={{ transform: 'rotate(180deg)' }} /></button>
           <h1 className="fd-title fd-title--sm">{`DAILY DRIVE NO. ${run.no}`}</h1>
           <span className="fd-topbtn fd-topbtn--ghost" aria-hidden="true" />
         </div>
