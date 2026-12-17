@@ -225,6 +225,7 @@ export function BonusBall({ sport = 'nfl' }) {
     if (caught.current) return
     caught.current = true
     e.currentTarget.classList.add('is-caught')
+    e.currentTarget.closest('.ovh-ball')?.classList.add('is-caught-in')   // (the ball holds still while its hit pops: ovh-home.css)
     sfx('tap'); haptic('medium')
     setNote('')
     setTimeout(() => { setFlight(null); setOffer(true) }, reduced() ? 0 : 260)

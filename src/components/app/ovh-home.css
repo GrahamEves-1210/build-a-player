@@ -223,8 +223,10 @@ html.is-app .ovh-sheet--potd :is(.ag-potd-empty, .ag-potd-mine) { font-size: 16.
 /* caught: it stops and pops */
 .ovh-ball-hit.is-caught { animation: ovh-catch .26s cubic-bezier(.3,.7,.3,1) forwards; }
 @keyframes ovh-catch { 40% { transform: scale(1.25); } 100% { transform: scale(.4); opacity: 0; } }
-.ovh-ball:has(.is-caught), .ovh-ball:has(.is-caught) * { animation-play-state: paused; }
-.ovh-ball:has(.is-caught) .ovh-ball-hit.is-caught { animation-play-state: running; }
+/* (.is-caught-in: the ball's own mark, set with the catch in ovh-home-delight.jsx. It read .ovh-ball:has(.is-caught) *, and
+   a :has() with a whole subtree after it had Chrome restyle every element on the page at each class change anywhere) */
+.ovh-ball.is-caught-in, .ovh-ball.is-caught-in * { animation-play-state: paused; }
+.ovh-ball.is-caught-in .ovh-ball-hit.is-caught { animation-play-state: running; }
 /* Reduce Motion: no flight; it shows in one spot, still, and goes */
 .ovh-ball.is-still { left: auto; right: 64px; animation: ovh-fade 6s linear forwards; }
 .ovh-ball.is-still * { animation: none !important; }
