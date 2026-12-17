@@ -1,0 +1,13 @@
+/* The website footer, cleaner (SiteFooter.jsx, owner 12-16): the lettering alone on the left; three columns, Play,
+   Help and Follow; the headings in the quiet grey of the page's small caps, not the accent; one short legal line on the
+   base bar beside the studio's mark, Privacy, Terms and the ad partner's badge */
+.sft .sft-head.sft-head { color: var(--bap-text-3, rgba(238, 243, 240, .55)); }
+.sft .sft-follow--col { display: flex; flex-direction: column; margin: 0; }
+.sft .sft-follow--col .sft-keys { flex-direction: row; gap: 8px; }
+.sft .sft-cols.sft-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sft .sft-legal { max-width: 520px; }
+@media (max-width: 560px) {
+  .sft .sft-cols.sft-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* (the lettering stands alone now: no rule beside it, the rule was for the old mark next to it) */
+.sft .sft-lockup .sft-wm { padding-left: 0; border-left: 0; }

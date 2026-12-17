@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import './footer-v2.css'
 import { supabase } from '../lib/supabase'
 import FeedbackModal from './FeedbackModal'
 import { track } from '../lib/track'
@@ -107,36 +108,31 @@ export default function SiteFooter({ sport = 'nfl', onWiki, home = false }) {
             {!NEW_WORDMARK && <img className="sft-mark" src="/bap-mark.webp" alt="" width="800" height="345" loading="lazy" decoding="async" draggable={false} />}
             <span className="sft-wm"><Wordmark tail={isBucket ? <>B<HoopU />CKET</> : null} /></span>
           </a>
-          <p className="sft-blurb">{BLURB[sport] ?? BLURB[isBucket ? 'bucket' : 'nfl']}</p>
-          <Follow where="brand" />
+          {/* (owner 12-16, a cleaner footer: the sport's disclaimer under the lettering is folded into the one short
+              legal line at the foot; the follow keys are their own column) */}
         </div>
         <nav className="sft-cols" aria-label="Site">
           <div className="sft-col">
-            <div className="sft-head">Other Games</div>
+            <div className="sft-head">Play</div>
             <a className="sft-link" href="https://32-0game.com" {...EXT}>32-0</a>
             <a className="sft-link" href="https://whosthatprospect.com" {...EXT}>Who's That Prospect</a>
             {/* Depth Chart left Home for Final Drive (owner 11-30): it lives here, under Who's That Prospect */}
             <a className="sft-link" href="/depth-chart" onClick={e => { if (window.__bapPage?.sport === 'nfl') { e.preventDefault(); window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'depth-chart' })) } }}>Depth Chart</a>
           </div>
           <div className="sft-col">
-            <div className="sft-head">Learn</div>
+            <div className="sft-head">Help</div>
             <a className="sft-link" href="/wiki" onClick={onWiki ? e => { e.preventDefault(); onWiki() } : undefined}>Wiki</a>
             <a className="sft-link" href="/?about">About</a>
-          </div>
-          <div className="sft-col">
-            <div className="sft-head">Contact</div>
-            <a className="sft-link" href="mailto:buildaplayer@outlook.com">buildaplayer@<wbr />outlook.com</a>
-            <a className="sft-link" href="mailto:contact@playmkr.net">contact@<wbr />playmkr.net</a>
             <button type="button" className="sft-link sft-link--btn" onClick={openFeedback}>Send Feedback</button>
-            <a className="sft-link" href={DISCORD_URL} {...EXT}>Discord</a>
+            <a className="sft-link" href="mailto:buildaplayer@outlook.com">buildaplayer@<wbr />outlook.com</a>
           </div>
-          <Follow where="grid" />
+          <Follow where="col" />
         </nav>
       </div>
       {/* (the partner offer is Home's alone, owner 12-01) */}
       <div className="sft-base">
         <a className="sft-maker-link" href="https://playmkr.net" {...EXT} aria-label="Playmkr, the studio behind Build-A-Player"><img className="sft-maker" src="/playmkr.png" alt="Playmkr" width="1272" height="283" loading="lazy" draggable={false} /></a>
-        <p className="sft-legal">{`© ${new Date().getFullYear()} Playmaker Games LLC. An independent fan project. Not affiliated with or endorsed by any professional sports league, team or players' association${SOCCER_LIVE ? ', by FIFA or UEFA,' : ','} or by the NCAA, any college conference or any university.`}</p>
+        <p className="sft-legal">{`© ${new Date().getFullYear()} Playmaker Games LLC. A fan project, not affiliated with or endorsed by any league, team, players' association${SOCCER_LIVE ? ', FIFA' : ''} or college.`}</p>
         <div className="sft-base-end">
           <nav className="sft-legal-links" aria-label="Legal">
             <a href="/privacy">Privacy Policy</a>
