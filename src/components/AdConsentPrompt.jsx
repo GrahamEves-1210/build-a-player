@@ -11,7 +11,7 @@ const SEEN = 'bap_adconsent_seen'
 const seenThisSession = () => { try { return sessionStorage.getItem(SEEN) === '1' } catch { return false } }
 const markSeen = () => { try { sessionStorage.setItem(SEEN, '1') } catch {} }
 // anything else open over the page: wait for it to go
-const BUSY = '[role="dialog"]:not(.adc-modal), [aria-modal="true"]:not(.adc-modal), .auth-overlay:not(.adc-overlay), .ag-menu-overlay, .sh-sheet-overlay, .bt-sheet-overlay, .tut-tour, .tut-coach, .ag-levelup, .ag-ring, .modal-overlay, .share-overlay, .htp-overlay'
+const BUSY = '[role="dialog"]:not(.adc-modal), [aria-modal="true"]:not(.adc-modal), .auth-overlay:not(.adc-overlay), .ag-menu-overlay, .sh-sheet-overlay, .bt-sheet-overlay, .tut-tour, .tut-coach, .ag-levelup, .ag-ring, .modal-overlay, .share-overlay, .htp-overlay, .ag-screen'
 
 export default function AdConsentPrompt({ user }) {
   const [open, setOpen] = useState(false)
