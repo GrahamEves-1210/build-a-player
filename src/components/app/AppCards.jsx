@@ -185,7 +185,9 @@ function Card({ c, data, color, i, small = false }) {
   const team = (data.teamBy ??= new Map(data.teams.map(t => [t.short, t]))).get(player.team)
   const c1 = player.color || team?.color || color || '#2a3038', c2 = player.color2 || team?.color2 || '#000000'
   return (
-    <div className={`ag-ct ag-rar-${rank}${owned ? '' : ' is-locked'}`} style={{ '--tc': c1, '--tc2': c2 }}>
+    // (his drawn jersey tile, lib/noPhoto.js: a square picture with his team's badge and his position on it, shown whole,
+    //  owner 12-17 "the cards look a little off": it was cut to the photo's shorter frame, the collar cropped off the top)
+    <div className={`ag-ct ag-rar-${rank}${owned ? '' : ' is-locked'}${/\/headshots\/x\//.test(String(photo)) ? ' is-tile' : ''}`} style={{ '--tc': c1, '--tc2': c2 }}>
       <div className="ag-ct-photo">
         {owned && player.number != null && <span className="ag-ct-num">{player.number}</span>}
         <img className="ag-ct-logo" src={data.logo(player.team)} alt="" loading="lazy" draggable={false} onError={e => { e.currentTarget.style.display = 'none' }} />
