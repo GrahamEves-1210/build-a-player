@@ -141,11 +141,12 @@ const GoatSays = forwardRef(function GoatSays({ text, onNext, onBack, onSkip, wa
 
   const shownText = text.slice(0, n), restText = text.slice(n)
   return (
-    <div ref={root} className={`gs gs--${dock}${big ? ' gs--big' : ''}${wait ? ' is-turn' : ''}${complete ? ' is-said' : ''}`}
+    <div ref={root} className={`gs gs--${dock} gs--big${wait ? ' is-turn' : ''}${complete ? ' is-said' : ''}`}
       style={lift ? { '--gs-lift': `${Math.round(lift)}px` } : undefined}>
       <i ref={probeB} className="gs-probe gs-probe--b" aria-hidden="true" />
       <i ref={probeT} className="gs-probe gs-probe--t" aria-hidden="true" />
-      <Portrait kind={big ? 'body' : 'head'} open={open && !complete} />
+      {/* (all of him on every line, as on the welcome: owner 12-17 "just show how it is at the start the whole way") */}
+      <Portrait kind="body" open={open && !complete} />
       <div className="gs-box" onClick={advance}>
         <span className="gs-name" aria-hidden="true">THE GOAT</span>
         <p className="gs-line" aria-hidden="true"><span className="gs-typed">{shownText}</span><span className="gs-untyped">{restText}</span></p>
