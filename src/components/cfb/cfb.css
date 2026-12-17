@@ -309,3 +309,16 @@ html.app-look:not(.is-app) .cfb-nav .nav-pos-trigger .nav-pos-name { display: in
 .cfbu-rule tr.is-on td { color: #fff; font-weight: 700; }
 .cfbu-rule tr.is-on td.is-g { color: var(--cfb-gold); }
 @media (max-width: 520px) { .cfbu .cfbu-traits { grid-template-columns: 1fr; } }
+
+/* the college career's stats (CFBCareerStats): the row on the entry that opens it, then Career's season table */
+.cfb-career-link { width: 100%; border: 0; border-bottom: 1px solid var(--cfb-line); background: transparent; color: var(--cfb-white); text-align: left; cursor: pointer; font: inherit; }
+.cfb-career-link .cfb-past-main small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cfb-career-link .cfb-past-main { min-width: 0; }
+.cfb-career-chev { color: var(--cfb-muted); }
+@media (hover: hover) and (pointer: fine) { .cfb-career-link:hover .cfb-past-main b { color: var(--ag-a1, #62E29F); } }
+.cfb-career-link:focus-visible { outline: 2px solid var(--ag-a1, #62E29F); outline-offset: 2px; }
+.cfb-career .cr-seasons :is(thead, tbody, tfoot) th:first-child { background: var(--bap-s1); }
+.cfb-career .cr-seasons tbody th small { margin-left: 6px; font-size: 13px; color: var(--cfb-muted); }
+.cfb-career .cr-seasons-team small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1px; color: var(--cfb-muted); }
+.cfb-career-honors li { grid-template-columns: 84px 1fr; align-items: start; }
+.cfb-career-honors .cfb-past-tags { flex-wrap: wrap; }

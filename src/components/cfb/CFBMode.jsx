@@ -19,7 +19,7 @@ import { collegeHint } from '../../lib/teamHint'
 import { HEADSHOT_BASE, calcOVR, calcOVRRB, calcOVRWR, calcOVRTE, calcOVRDL, calcOVRDB, calcOVRLB, calcOVROL, getArchetype, getArchetypeRB, getArchetypeWR, getArchetypeTE, getArchetypeDL, getArchetypeDB, getArchetypeLB, getArchetypeOL } from '../../utils/simulation'
 import { collegeOVR } from '../../utils/cfbOvr'
 import { useDropMode, useDropSheet, DropBar, DropSheet, BuildComplete } from '../app/AppBuildTray'
-import { IconClose, IconPlay, IconSpin } from '../app/icons'
+import { IconClose, IconPlay, IconSpin, IconArrow } from '../app/icons'
 import { IconChevron } from '../Navbar'
 import { collegeArch } from '../../lib/collegeArch'
 import { TW_TYPES, TW_ATTR, TW_LABEL, TW_DB_ONLY, dbBuildOf, collegeDefense, collegePoints, twoWayDefOpt } from '../../lib/twoWay'
@@ -37,6 +37,7 @@ import { Stars, OfferBoard, CommitBar } from './CFBOffers'
 import CFBSimPage from './CFBSimPage'
 import CFBDraft from './CFBDraft'
 import CFBOffseason from './CFBOffseason'
+import CFBCareerStats, { seasonEntry, careerOf } from './CFBCareerStats'
 import { CLASSES, CLASS_NAME, classAt, seasonsFrom, canDeclare, canComeBack, isUnder, classAge, draftAge, upgradePoints, backupSeason } from './cfbClass'
 import { randomName } from '../../lib/playerNames'
 import './cfb.css'
@@ -155,7 +156,7 @@ function CFBNav({ pos, onHome, grades, era = 'current', onSwitch = null, user = 
 }
 
 // The way in: which position, plus where things stand (a build or a season to pick back up, the last few seasons)
-function CFBEntry({ data, progress, seasons, era, onEra, onPick, onResume, onClose }) {
+function CFBEntry({ data, progress, seasons, userName, era, onEra, onPick, onResume, onClose }) {
   // (phone, app overhaul: the pool and the positions on one screen; the conferences and the recent seasons are sections under them)
   const fit = usePhoneFit()
   const poolTag = progress && poolOf(progress.pool) === 'alltime' ? ', All-Time' : ''
@@ -164,6 +165,10 @@ function CFBEntry({ data, progress, seasons, era, onEra, onPick, onResume, onClo
   // simulated, so the home card used to show the final record before he'd played it: the owner, 2026-11-12)
   const playing = !!progress?.result && !progress.off?.open && progress.stage !== 'final'
   const past = playing ? seasons.slice(1) : seasons
+  // the college career on this save, season by season (CFBCareerStats): the row opens it once a season is over
+  const career = useMemo(() => careerOf(progress), [progress])
+  const [stats, setStats] = useState(false)
+  const name = progress?.playerName?.trim() || userName
   const resumeLine = progress && (progress.result
     ? `${progress.twoWay ? TW_LABEL : CFB_POS[progress.pos].label}${poolTag}${clsTag}, ${progress.result.team?.school ?? progress.result.team?.name ?? ''}${playing ? '' : ` ${progress.result.cfb?.record?.final ?? `${progress.result.wins}-${progress.result.losses}`}`}`
     : `${progress.twoWay ? TW_LABEL : CFB_POS[progress.pos].label}${poolTag}, ${Object.values(progress.build ?? {}).filter(Boolean).length} of ${progress.twoWay ? TW_TYPES.length : POS[progress.pos].types.length} traits`)
@@ -199,9 +204,16 @@ function CFBEntry({ data, progress, seasons, era, onEra, onPick, onResume, onClo
           ))}
         </div>
         {/* (the conferences strip is gone from the menu, owner 12-16; the recent seasons are the only thing under the positions) */}
-        {past.length > 0 && (
+        {(past.length > 0 || career.length > 0) && (
           <section className="cfb-past" aria-label="Recent seasons">
             <h2 className="cfb-label">RECENT SEASONS</h2>
+            {career.length > 0 && (
+              <button type="button" className="cfb-past-row cfb-career-link" onClick={() => { sfx('tap'); setStats(true) }}>
+                <img src={cfbLogoDark(career[career.length - 1].school)} alt="" loading="lazy" onError={e => { e.currentTarget.style.visibility = 'hidden' }} />
+                <span className="cfb-past-main"><b>Career stats</b><small>{name}, {progress.twoWay ? TW_LABEL : CFB_POS[progress.pos]?.label}, {career.length} {career.length === 1 ? 'season' : 'seasons'}, {[...new Set(career.map(s => s.schoolName ?? s.school))].join(', ')}</small></span>
+                <IconArrow size={14} className="cfb-career-chev" />
+              </button>
+            )}
             {past.slice(0, 5).map(s => (
               <div key={s.at} className="cfb-past-row">
                 <img src={cfbLogoDark(s.team)} alt="" loading="lazy" onError={e => { e.currentTarget.style.visibility = 'hidden' }} />
@@ -213,6 +225,7 @@ function CFBEntry({ data, progress, seasons, era, onEra, onPick, onResume, onClo
         )}
         <Disclaimer sport="cfb" className="cfb-disclaimer" />
       </div>
+      {stats && <CFBCareerStats name={name} pos={progress.pos} twoWay={!!progress.twoWay} seasons={career} onClose={() => setStats(false)} />}
     </div>
   )
 }
@@ -332,6 +345,7 @@ export default function CFBMode({ user, onHome, onCareer }) {
   const [spinPhase, setSpinPhase] = useState('idle')
   const [picker, setPicker] = useState(false)
   const [drafting, setDrafting] = useState(false)
+  const [statsOpen, setStatsOpen] = useState(false)   // the college career's stats, from the season report
   const [seasons, setSeasons] = useState(seasonsLocal)
   // Sandbox: on for this mode, the ratings it edits, Starters Only for this build
   // (Sandbox here is a 5,000-coin unlock, sandbox-cfb: AppSandbox asks to buy it; on only once it's owned)
@@ -544,16 +558,9 @@ export default function CFBMode({ user, onHome, onCareer }) {
   // with the offseason's upgrades on the build, from the pre-season page, booked like any season
   const another = useCallback(team => {
     if (!result || !team) return
-    const a = result.cfb?.awards ?? {}
-    const rec = result.cfb?.record?.final ?? `${result.wins}-${result.losses}`
     const earned = twoPts(upgradePoints(result, pos))
-    const prior = [...history, {
-      cls, role: result.role === 'backup' ? 'backup' : 'starter', pts: earned.pts,
-      w: +String(rec).split('-')[0], l: +String(rec).split('-')[1], cfp: !!result.cfb?.cfpSeed, title: !!result.champion, confChamp: !!result.cfb?.confChamp,
-      school: result.team?.short, schoolName: result.team?.school ?? result.team?.name, record: result.cfb?.record?.final ?? `${result.wins}-${result.losses}`,
-      heisman: a.heisman?.userWon ? 'won' : a.heisman?.userFinalist ? 'finalist' : null, allAmerica: a.allAmerica?.user ?? null,
-      totals: Object.fromEntries(Object.entries(result.cfb?.totals?.full ?? {}).filter(([, x]) => typeof x === 'number')),
-    }]
+    // (the season's line, OVR and honors stay with it: the career stats read them, CFBCareerStats)
+    const prior = [...history, { ...seasonEntry(result, { cls, pos }), pts: earned.pts }]
     // (the offseason's upgrades go on the build now; the points he didn't spend stay in the bank)
     const next = off?.build ?? build
     setBuild(next); setBank(off ? off.left : bank + earned.pts); setOff(null)
@@ -599,7 +606,7 @@ export default function CFBMode({ user, onHome, onCareer }) {
   }, [moving, data, result, nextBuild, P, history.length, pos, buildKey, confOf, canReturn, cls0])
 
   if (phase === 'pick') {
-    return <CFBEntry data={data} progress={progress} seasons={seasons} era={pickEra} onEra={setPickEra} onPick={p => start(p, pickEra)} onResume={resume} onClose={close} />
+    return <CFBEntry data={data} progress={progress} seasons={seasons} userName={userName} era={pickEra} onEra={setPickEra} onPick={p => start(p, pickEra)} onResume={resume} onClose={close} />
   }
   if (!data || (era === 'alltime' && !legends)) {
     return (
@@ -668,7 +675,9 @@ export default function CFBMode({ user, onHome, onCareer }) {
           onReturn={canReturn ? () => openOff('return') : null}
           nextNote={canReturn ? (canDeclare(cls) ? null : `${CLASS_NAME[classAt(cls0, history.length + 1)]} year is next. Draft-eligible after the junior season.`) : 'Out of eligibility: the NFL Draft is next.'}
           onTransfer={canReturn ? () => openOff('transfer') : null}
+          onStats={history.length ? () => setStatsOpen(true) : null}
           onHome={close} />
+        {statsOpen && <CFBCareerStats name={who} pos={pos} twoWay={twoWay} seasons={careerOf({ result, history, cls0, stage: 'final', pos })} onClose={() => setStatsOpen(false)} />}
         {drafting && (
           <CFBDraft build={build} types={PT} twoWay={twoWay} pos={pos} result={result} user={user} userName={userName} playerName={who} sandbox={!!result.sandbox}
             cls={cls} age={draftAge(cls)} history={history}
