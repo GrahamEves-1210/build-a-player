@@ -417,6 +417,9 @@ const BUCKET_FIG_H = 897
 const BUCKET_HEAD    = { ax: 468, ay: 74,  r: 54 }
 // the drawn Career head's square, figure px: its head (a third of the drawing) about the figure's own head (BUCKET_HEAD r 54)
 const DRAWN_HEAD = 228
+// the filler head on the lit basketball figure sits this much higher (figure px): on its neck it read low, the chin on
+// the collar (owner 12-17)
+const FILLER_LIFT_3D = 4
 const BUCKET_COLLAR_AY = 140  // SVG y where jersey collar meets shoulder (left stripe ends ~143)
 
 const BUCKET_ZONES = [
@@ -971,7 +974,10 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
       const m = {}
       zones.forEach(z => {
         const r = wrap.querySelector(`.cz-type-${z.type} .sla-plate`)?.getBoundingClientRect()
-        if (r?.width) m[z.type] = [+(((z.side === 'left' ? r.right : r.left) - wr.left) / wr.width * 100).toFixed(2), +((r.top + r.height / 2 - wr.top) / wr.height * 100).toFixed(2)]
+        const c = wrap.querySelector(`.cz-type-${z.type}`)?.getBoundingClientRect() ?? r
+        const X = v => +((v - wr.left) / wr.width * 100).toFixed(2), Y = v => +((v - wr.top) / wr.height * 100).toFixed(2)
+        // [inner edge x, middle y, and the card's left, right, top (its label included) and bottom]
+        if (r?.width) m[z.type] = [X(z.side === 'left' ? r.right : r.left), Y(r.top + r.height / 2), X(r.left), X(r.right), Y(c.top), Y(c.bottom)]
       })
       setAnch(a => (JSON.stringify(a) === JSON.stringify(m) ? a : m))
     }
@@ -1187,7 +1193,7 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
           if (fitsFiller(bucketPhoto)) return (
             <FillerHead key={bucketPhoto} src={bucketPhoto} unit={scale * bucketScale} skin={warmSkin(build['basketballIQ']?.skinColor || DEFAULT_SKIN, -40)}
               left={`${50 + ((fx + FIG_NECK.x * scale) / W * 100 - 50) * bucketScale}%`}
-              top={`${50 + ((fy + FIG_NECK.y * scale) / H * 100 - 50) * bucketScale}%`} />
+              top={`${50 + ((fy + (FIG_NECK.y - (fig3d ? FILLER_LIFT_3D : 0)) * scale) / H * 100 - 50) * bucketScale}%`} />
           )
           // a Career player's drawn head (headUrl, lib/careerFace.js; owner 12-17: framed like a photo in a small circle
           // it came out small, a hair left of the neck and cut flat on top). Placed by its neck instead: the drawing's
@@ -1357,7 +1363,14 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
             // one straight line, from the middle of the card's inner edge to the dot (owner 12-16: it ran straight out of
             // the card, then turned toward the dot; a top card's left from its top edge). The striker's comes made (p.d)
             void anchorX; void anchorY
-            const from = anch?.[zone.type] ?? [p.lineX, p.cardY]
+            // (a dot above its card, not out past its inner edge: the line comes off the card's top under the dot, so it never
+            //  runs back across the card: owner 12-17, Passing and Handles overlapped their cards)
+            const a = anch?.[zone.type]
+            //  (only where the way up is clear: a card under another keeps its line off the inner edge)
+            const topX = a && Math.min(a[3] - 1.5, Math.max(a[2] + 1.5, p.dotX))
+            const clear = a && !Object.entries(anch).some(([k, o]) => k !== zone.type && o[5] <= a[4] && o[5] > p.dotY && topX > o[2] && topX < o[3])
+            const over = a && clear && (zone.side === 'left' ? p.dotX < a[0] : p.dotX > a[0]) && p.dotY < a[4]
+            const from = !a ? [p.lineX, p.cardY] : over ? [topX, a[4]] : [a[0], a[1]]
             const d = p.d ? p.d : `M ${from[0]} ${from[1]} L ${p.dotX} ${p.dotY}`
             return (
               <g key={zone.type} style={{ opacity: hidden ? 0 : 1, transition: 'opacity .22s' }}>
