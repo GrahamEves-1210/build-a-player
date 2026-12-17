@@ -10,7 +10,7 @@ import { standings, finishOf } from './standings'
 import { rngOf, clamp, r1 } from './rng'
 import { fbCase, honorsOf } from '../teamSeason'
 import { ovrOf, TYPES_OF } from '../squadSeason'
-import { makeClass } from './draft'
+import { makeClass, seenPk } from './draft'
 import { leagueUnderCap, restructureMine, streetKeep } from './market'
 import { signRookie, cutCost, cutMan, marketValue, termFor, capSheet, cutRoom, restructurable } from './contracts'
 import { addNews } from './news'
@@ -97,7 +97,7 @@ function signUDFAs(F, R) {
       if (n >= 3) break
       const room = t.r.filter(p => p.p === x.p)
       const worst = room.reduce((m, p) => Math.min(m, p.o), 99)
-      if (room.length >= MIN[x.p] && x.o < worst - 1 && x.pk - (x.hb ?? 0) < worst + 6) continue   // (what the teams can see)
+      if (room.length >= MIN[x.p] && x.o < worst - 1 && seenPk(x) < worst + 6) continue   // (what the teams can see: draft.js seenPk)
       const p = { i: F.nid++, n: x.n, p: x.p, ...(x.s && { s: x.s }), o: x.o, ag: x.ag, pk: x.pk, rk: F.year + 1, c: x.col, a: x.a, nu: x.nu, ...(x.hb && { hb: x.hb }) }
       signRookie(p, 262, F.year + 1); p.y = 3; p.g = 0
       t.r.push(p)

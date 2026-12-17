@@ -82,6 +82,19 @@ export const KIND_LABEL = { p: 'PHYSICAL', s: 'SKILL', m: 'MENTAL' }
 // 2 a high-character worker (+2), 1 nothing to note, 0 concerns (-4: he won't reach what his body says he could)
 const ROOM = ag => (ag <= 20 ? 13 : ag === 21 ? 11.5 : ag === 22 ? 9.5 : ag === 23 ? 7.5 : 5.5)
 const CH_EFF = [-4, 0, 2]
+// HOW HE DEVELOPS (2026-12-16, players: "the draft is a cake walk, by year 10 you are winning everything"): the part of
+// where a man is headed that nobody can see on draft day, not the media, not the 32 teams, not our own scouts with every
+// rating on him known: what he does with an NFL weight room and an NFL coaching staff. Some outgrow every projection,
+// some never get past what they were in college, the way real classes go (a top-ten pick who never starts, a
+// fourth-rounder who becomes a Pro Bowler). About three OVR points either way, one man in three; it was a point and a
+// half, so a man whose tape was read through became exactly what the scouts said, and a GM who filmed the middle rounds
+// took starters there every year.
+const UP_SD = 3.2
+// what anyone can see him headed for: his ratings now, the years he has to grow, his character (the room's part of
+// pk); how he'll develop and a late bloomer's extra are what's left (a sandbox build: his pk is his projection)
+export const projOf = x => (x.b != null ? x.pk : clamp(x.o, 99, Math.round(x.o + ROOM(x.ag) + CH_EFF[x.ch ?? 1])))
+// the band our grade carries for that (the screens' range on a man: never one grade, however much is known)
+export const DEV_BAND = 3
 export const CHAR_TEXT = ['CONCERNS', 'CLEAN', 'HIGH CHARACTER']
 
 // ── The class ────────────────────────────────────────────────────────────────
@@ -159,7 +172,7 @@ function makeProspect(F, R, pos, id, q = 0, nm = {}) {
   const gem = pk >= 72 && pk <= 80 && R.u() < GEM_P ? Math.round(90 + R.u() * 5 + (R.u() < 0.15 ? 3 : 0)) : 0
   const ag = R.wpick([0.03, 0.32, 0.45, 0.2]) + 20
   const ch = R.wpick([0.12, 0.7, 0.18])
-  const up = r1(R.n() * 1.4)   // what nobody can see: some men just grow more
+  const up = r1(R.n() * UP_SD)   // what nobody can see: how he develops (UP_SD)
   const target = clamp(50, 88, Math.round(pk - ROOM(ag) - CH_EFF[ch] - up))
   // his ratings: a shape (what he's good at), lifted to where his OVR is now
   const shape = T.map(() => R.n() * 1.5)
@@ -179,7 +192,7 @@ function makeProspect(F, R, pos, id, q = 0, nm = {}) {
   const [lo, hi] = ranges[R.int(0, ranges.length - 1)]
   const col = schoolFor(R, pk, nm.cols)   // (a hidden gem: his pk is still a backup's here, so is his school)
   const cl = ag <= 20 ? 0 : ag === 21 ? (R.u() < 0.7 ? 1 : 2) : ag === 22 ? (R.u() < 0.6 ? 3 : 2) : 4   // RS-SO, JR, RS-JR, SR, RS-SR
-  return { i: id, n: fakeName(R, s ?? pos, nm), p: pos, ...(s && { s }), ag, o, pk, col, ht, wt, nu: R.int(lo, hi), a: enc(a), k: '0'.repeat(T.length), kc: 0, ch, z, sv: 0, cl, ...(hb && { pk: pk + hb, hb }) }
+  return { i: id, n: fakeName(R, s ?? pos, nm), p: pos, ...(s && { s }), ag, o, pk, col, ht, wt, nu: R.int(lo, hi), a: enc(a), k: '0'.repeat(T.length), kc: 0, ch, z, sv: 0, cl, ...(hb && { pk: pk + hb, hb }), dv: 1 }
 }
 export const CLASS_LABEL = ['RS-SO', 'JR', 'RS-JR', 'SR', 'RS-SR']   // (three years out of high school: a true sophomore can't declare)
 const isSenior = x => x.cl >= 3
@@ -477,20 +490,34 @@ export function runCombine(F) {
 // Their projection of a man (an OVR he's headed for): their read of his ratings and his age, moved by his Saturdays
 // (a good game, a bad one), drawn toward the truth as the season goes, and after the combine by what he ran.
 const BUZZ = new Map()
-// The media's read of each rating: their error on the whole man is `miss` OVR points (up or down alike, about 5),
+// The media's read of each rating: their error on the whole man is `miss` OVR points (up or down alike, about 4),
 // each rating a little off besides. Drawn from his own seed, so it's never saved.
-// what a man is headed for as everybody but our scouts can see it (a late bloomer's extra hidden)
-export const seenPk = x => x.pk - (x.hb ?? 0)
-// our people found him: a second look at his tape and a visit
-export const foundGem = x => !!x.hb && filmDone(x) && !!x.kc
+// (2026-12-16: about 5 before, a class made since carries dv. The boards missed a man by a grade and a half, so the men
+// a GM's scouts read right and the board didn't fell three rounds every year; a real consensus board is closer.)
+const MEDIA_MISS = x => (x.dv ? 4 : 5.2)
+// what a man is headed for as everybody can see it: his projection (projOf; how he develops and a late bloomer's extra
+// hidden). The media drift toward it, the league's teams draft off it.
+export const seenPk = x => projOf(x)
+// THE FLASH ON TAPE: a late bloomer shows something on film the box score doesn't. So do some men who aren't one: an
+// area scout falls for a man every year, and the tape can't say which is which (2026-12-16: the flash only ever came on
+// a real late bloomer, so a GM who filmed the middle rounds found a future star in every class, sure of him). About one
+// flash in two is real. A false one (fakeFlash) is a man in the same band, drawn from his own seed (never saved): our
+// scouts grade him the same way, the reveal after the pick says what he is.
+const FAKE_FLASH = 0.02
+const fakeFlash = x => (!x.hb && x.b == null && x.p !== 'k' && x.z != null && h01(x.z, 611) < FAKE_FLASH && projOf(x) >= 72 && projOf(x) <= 80
+  ? Math.max(4, Math.round(90 + h01(x.z, 612) * 5) - projOf(x)) : 0)
+// the extra the tape suggests (a real late bloomer's hb, or the one a false flash makes our scouts believe in)
+export const flashOf = x => x.hb || fakeFlash(x)
+// our people believe in him: a second look at his tape and a visit
+export const foundGem = x => !!flashOf(x) && filmDone(x) && !!x.kc
 const MEDIA = new Map()
 export function mediaOf(x) {
   if (x.b != null) return dec(x.a)
-  const k = `${x.p}|${x.z}|${x.a}`
+  const k = `${x.p}|${x.z}|${x.a}|${x.dv ?? 0}`
   let m = MEDIA.get(k)
   if (!m) {
     const a = dec(x.a), o = ovrV(x.p, a)
-    m = fitVals(x.p, a.map((v, j) => v + g01(x.z, 40 + j) * 0.8), clamp(45, 95, o + Math.round(g01(x.z, 39) * 5.2)))
+    m = fitVals(x.p, a.map((v, j) => v + g01(x.z, 40 + j) * 0.8), clamp(45, 95, o + Math.round(g01(x.z, 39) * MEDIA_MISS(x))))
     if (MEDIA.size > 4000) MEDIA.clear()
     MEDIA.set(k, m)
   }
@@ -521,7 +548,9 @@ export function buzzOf(F, x, t = weeksIn(F), cmb = F.sc?.cmb ?? 0) {
 // real draft goes: quarterbacks first, then pass rushers, tackles, receivers, corners and interior pass rushers; a
 // guard, a centre, a running back or a safety needs a star's grade to go in the top 10. (Kickers: the media's
 // projection of one is already a late-round one, kSeen; a front office takes his whole grade down instead.)
-export const POS_V = { qb: 3.5, edge: 2.3, ot: 1.9, wr: 0.25, cb: 1.2, dt: -0.6, lb: -2.8, s: -3.4, te: -2.9, rb: -3.2, og: -3.4, c: -4, k: -14 }
+// (2026-12-16: guards and centres a little lower, og -3.4 to -4 and c -4 to -4.6: with the league's clubs reading the
+// class closer, an elite guard was going top ten most years)
+export const POS_V = { qb: 3.5, edge: 2.3, ot: 1.9, wr: 0.25, cb: 1.2, dt: -0.6, lb: -2.8, s: -3.4, te: -2.9, rb: -3.2, og: -4, c: -4.6, k: -14 }
 const gKey = x => (x.p === 'ol' ? (x.s === 'LT' || x.s === 'RT' ? 'ot' : x.s === 'C' ? 'c' : 'og') : groupOf(x))
 const mediaV = x => (x.p === 'k' ? 0 : POS_V[gKey(x)] ?? 0)
 // the consensus board: everyone by the media's projection and what his position is worth
@@ -660,11 +689,13 @@ export function viewOf(F, x) {
   // (what we haven't seen ourselves we take from the consensus: the media's read as it stands now)
   const unseen = traits.filter(e => e.k === 0).length / T.length
   const lean = x.b != null ? 0 : (buzzOf(F, x) - mediaBase(x)) * unseen
-  const found = foundGem(x), flash = !!x.hb && !!(x.sv & 1)
-  const my = Math.round(clamp(55, 99, est + room + chE + lean + (found ? x.hb : 0)))
+  const fl = flashOf(x), found = foundGem(x), flash = !!fl && !!(x.sv & 1)
+  const my = Math.round(clamp(55, 99, est + room + chE + lean + (found ? fl : 0)))
+  // (the range: what we haven't pinned of his ratings and character, and how he'll develop, which nobody can pin)
+  const band = x.b != null ? 0 : DEV_BAND
   return {
     traits, known, seen, all: T.length, now: est,
-    my, lo: Math.round(clamp(55, 99, lo + room + lean + (kc ? chE : CH_EFF[0]) + (found ? x.hb : 0))), hi: Math.round(clamp(55, 99, hi + room + lean + (kc ? chE : CH_EFF[2]) + (found || flash ? x.hb : 0))),
+    my, lo: Math.round(clamp(55, 99, lo + room + lean + (kc ? chE : CH_EFF[0]) + (found ? fl : 0) - band)), hi: Math.round(clamp(55, 99, hi + room + lean + (kc ? chE : CH_EFF[2]) + (found || flash ? fl : 0) + band)),
     grade: gradeOf(my), kc, sleeper: found,
   }
 }
@@ -778,7 +809,7 @@ export function reportOf(F, x, v = viewOf(F, x)) {
     lines.push({ good: true, t: mid.t, text: say(x.p, mid.t, true).replace(/\.$/, '') + ', when he\'s at his best.' })
   }
   // the late bloomer: the tape shows more than his ratings; with a visit our people are sure of it
-  if (x.hb && (x.sv & 1)) lines.unshift({ good: true, t: 'gem', text: v.sleeper ? 'Our area scout grades him as a future starter. Nobody else has him there.' : "Flashes on tape that the box score doesn't show. Worth a second look." })
+  if (flashOf(x) && (x.sv & 1)) lines.unshift({ good: true, t: 'gem', text: v.sleeper ? 'Our area scout grades him as a future starter. Nobody else has him there.' : "Flashes on tape that the box score doesn't show. Worth a second look." })
   const pool = CHAR_LINES[x.ch]
   return {
     lines,
@@ -892,9 +923,14 @@ export const TAG_TEXT = { G: 'GEM', B: 'BUST', S: 'SOLID' }
 // pick can be a bust and a team can go years without finding its quarterback.
 // (a badly run club's misses are bigger, but it still drafts off the same board as everyone: a man every board grades
 // a backup doesn't go in the top 15 because one team's scouts loved him)
+// (2026-12-16: it drafts off his projection, seenPk, never where he'll really end up; a flash on tape, real or not, is
+// seen by some clubs' area scouts too, a well-run club's likelier, and they believe it the way ours do)
 function cpuValue(F, s, x, ctx) {
-  const bad = 1 - foOf(F, s)
-  const seen = seenPk(x) + (finalBuzz(F, x) - seenPk(x)) * (0.35 + bad * 0.45) + g01(strHash(s), x.z) * (0.8 + bad * 2.2)
+  const fo = foOf(F, s), bad = 1 - fo
+  const fl = flashOf(x), tip = fl && h01(strHash(s) ^ 0x2f17, x.z) < 0.08 + 0.25 * fo ? fl * 0.8 : 0
+  // (2026-12-16: a league club's scouts lean less on the media than they did, 25-65% of its miss, not 35-80, and miss
+  // less on their own: a club scouts every man in the class the way the GM's department can)
+  const seen = seenPk(x) + (finalBuzz(F, x) - seenPk(x)) * (0.25 + bad * 0.4) + g01(strHash(s), x.z) * (0.6 + bad * 1.8) + tip
   return pickWorth(x, seen, { ...ctx, rank: boardRank(F).get(x.i), care: 0.7 + bad * 0.6 })
 }
 // the consensus board as it stood when the draft started (draft night's CONSENSUS NO. is a man's place on that board,
@@ -1034,7 +1070,9 @@ export const pickLabel = at => `RD ${roundOf(at)}, NO. ${at + 1}`
 // ── After the draft ──────────────────────────────────────────────────────────
 // How good our scouting was: our grade on each man we took against the truth, and the media's against it.
 // The league's gems and busts, where they went.
-const SCOUT_GRADE = [[1.6, 'A+'], [2.4, 'A'], [3.2, 'A-'], [4, 'B+'], [4.8, 'B'], [5.6, 'B-'], [6.5, 'C+'], [7.5, 'C'], [99, 'D']]
+// (2026-12-16: how a man develops is nobody's to see, UP_SD, so even a department that read every rating right misses
+// by two or three points; the scale moved up by that, so a perfect read is still an A+)
+const SCOUT_GRADE = [[2.6, 'A+'], [3.2, 'A'], [3.8, 'A-'], [4.5, 'B+'], [5.2, 'B'], [6, 'B-'], [6.9, 'C+'], [7.9, 'C'], [99, 'D']]
 export function draftReview(F) {
   const picks = F.dr.picks
   const tag = p => tagOf(p.pk, p.bz, p.at, p.p)
@@ -1100,6 +1138,7 @@ export const heightText = h => `${Math.floor(h / 12)}-${h % 12}`
 
 // ── Saving the class ─────────────────────────────────────────────────────────
 // (o is read back from his ratings; the media's read is drawn from z)
-const DK = ['i', 'n', 'p', 's', 'ag', 'pk', 'col', 'ht', 'wt', 'nu', 'a', 'k', 'kc', 'ch', 'z', 'sv', 'cl', 'b', 'hb', 'od']
+// (dv: a class made under the 2026-12-16 draft rules, UP_SD and MEDIA_MISS; an older save's class has none)
+const DK = ['i', 'n', 'p', 's', 'ag', 'pk', 'col', 'ht', 'wt', 'nu', 'a', 'k', 'kc', 'ch', 'z', 'sv', 'cl', 'b', 'hb', 'od', 'dv']
 export const packClass = dc => (dc ?? []).map(x => { const a = DK.map(k => x[k] ?? null); while (a.length && a[a.length - 1] === null) a.pop(); return a })
 export const unpackClass = rows => (rows ?? []).map(a => { const x = {}; DK.forEach((k, j) => { if (a[j] != null) x[k] = a[j] }); x.o = ovrV(x.p, dec(x.a)); return x })
