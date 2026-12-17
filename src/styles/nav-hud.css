@@ -1,0 +1,75 @@
+/* ═══ The website's build and sim top bar as Home's top (owner 12-17: "center the buildaplayer txt logo and remove the
+   position toggle drop down thing, add the coins thing from menu and the profile thing from menu on left side so its
+   basically the homes top area with the logo in middle"). Navbar.jsx / NavHud.jsx: .navbar--hud is the website's bar
+   only (the app's and the classic look's keep theirs). Home's player chip on the left, the wordmark centred on the
+   screen, Home's coins and the sound + settings key on the right. ════════════════════════════════════════════════ */
+html.app-look:not(.is-app) .navbar.navbar--hud { padding: 0 30px; gap: 10px; }
+html.app-look:not(.is-app) .navbar--hud > .logo {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: auto; margin: 0; z-index: 1;
+}
+/* the player chip as Home draws it: no box, the avatar on its soft square, the name over the XP bar */
+.navbar--hud .nav-me { flex: 1 1 0; min-width: 0; display: flex; align-items: center; }
+.navbar--hud .nav-me .ag-player-chip {
+  flex: 0 1 auto; max-width: 100%; gap: 10px;
+  padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+}
+.navbar--hud .nav-me .ag-avatar { width: 40px; height: 40px; border-radius: var(--bap-r-1, 5px); background: rgba(255,255,255,.08); color: #fff; box-shadow: none; }
+.navbar--hud .nav-me .avb { width: 40px !important; height: 40px !important; --avs: 40px !important; }   /* (signed in: his avatar, the guest square's size) */
+.navbar--hud .nav-me .ag-player-title { display: none; }
+.navbar--hud .nav-me .ag-xpbar { width: 84px; max-width: 84px; }
+.navbar--hud .nav-me .ag-player-sub { white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { html.app-look .navbar--hud .nav-me .ag-player-chip:hover { filter: brightness(1.12); } }
+/* the right: Home's coins pill at Home's size, then the key */
+.navbar--hud .nav-right { flex: 1 1 0; min-width: 0; justify-content: flex-end; margin-left: 0; }
+.navbar--hud .nav-right .nav-grades { margin-left: 0; }
+.navbar--hud .nav-coins { flex: 0 0 auto; height: 36px; font-size: 16px; padding: 0 10px 0 5px; margin-right: 2px; }
+.navbar--hud .nav-coins .coin-ico { width: 22px; height: 22px; font-size: 10.5px; }
+
+/* a phone (the website's phone build bar): Home's phone top is the avatar, the name and the gear; here the wordmark takes
+   the middle, so the chip is its avatar alone, no coins (Home's phone top has none), and the grades switch and the gear
+   on the right (the sound is in More on a phone's build, as before) */
+@media (max-width: 768px) {
+  html.app-look:not(.is-app) .navbar.navbar--hud { padding: 0 12px; gap: 6px; }
+  .navbar--hud .nav-me .ag-player-txt { display: none; }
+  .navbar--hud .nav-me .ag-avatar { width: 36px; height: 36px; }
+  .navbar--hud .nav-me .ag-avatar svg { width: 19px; height: 19px; }
+  .navbar--hud .nav-me .avb { width: 36px !important; height: 36px !important; --avs: 36px !important; }
+  .navbar--hud .nav-coins { display: none; }
+  html.app-look:not(.is-app) .navbar--hud:has(.nav-grades) .logo-text.logo-text--small.logo-text--small { font-size: 15.2px; }   /* (a size down beside the grades switch; the sim's bar keeps the full size) */
+  .navbar--hud .nav-right .nav-grades { padding: 0 9px; letter-spacing: 1px; }
+}
+@media (max-width: 380px) {
+  html.app-look:not(.is-app) .navbar--hud:has(.nav-grades) .logo-text.logo-text--small.logo-text--small { font-size: 13px; }
+  .navbar--hud .nav-right .nav-grades { padding: 0 8px; }
+  html.app-look .navbar--hud .nav-right .nav-more-btn { width: 36px; height: 36px; }
+}
+
+/* ═══ Sound and settings as one key, wherever a menu's top shows the two side by side (owner 12-17: "make the joined
+   buttons the same on menus where they are joined"): the build and sim bar, Home's top (football, basketball, soccer),
+   the classic Home's and the college modes' bars. Two halves of one bordered tile split by a hairline: the sound's right
+   corners square with no right border, the gear pulled up against it so its own left border is the split ═════════ */
+@media (min-width: 769px) {
+  html.app-look .navbar .nav-right .nav-sound-btn.nav-sound-btn { margin-right: 0; border-radius: 12px 0 0 12px; border-right-width: 0; }
+  html.app-look .navbar .nav-right .nav-sound-btn + .nav-more-btn { margin-left: -6px; border-radius: 0 12px 12px 0; }   /* (the group's 6px gap closed) */
+}
+/* Home's top: its bare glyphs become the same key as the bar's (40px halves, the panel fill, the hairline ring and the
+   top light the bar's keys wear: styles/top-light.css) */
+html.app-look .ag-home .ag-hud .ag-hud-sound.ag-icon-btn,
+html.app-look .ag-home .ag-hud .ag-hud-sound + .ag-icon-btn {
+  width: 40px; height: 40px;
+  border: 1.5px solid var(--ag-line); background-color: var(--ag-panel);
+  background-image: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0) 50%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2);
+}
+html.app-look .ag-home .ag-hud .ag-hud-sound.ag-icon-btn { margin-right: 0; border-radius: 12px 0 0 12px; border-right-width: 0; }
+html.app-look .ag-home .ag-hud .ag-hud-sound + .ag-icon-btn { margin-left: -8px; border-radius: 0 12px 12px 0; }   /* (the hud's 8px gap closed) */
+html.app-look .ag-home .ag-hud .ag-hud-sound + .ag-icon-btn svg { width: 21px; height: 21px; }
+@media (hover: hover) and (pointer: fine) {
+  html.app-look .ag-home .ag-hud :is(.ag-hud-sound.ag-icon-btn, .ag-hud-sound + .ag-icon-btn):hover { border-color: var(--ag-line-hi); background-color: color-mix(in srgb, var(--ag-a1) 10%, var(--ag-panel)); }
+}
+/* the classic Home's top (its keys are tiles already): the same join, on desktop where it shows the sound */
+@media (min-width: 769px) {
+  html.app-look .ag-home--classic .agc-hud .ag-hud-sound.ag-icon-btn { margin-right: 0; border-radius: 13px 0 0 13px !important; border-right-width: 0 !important; }
+  html.app-look .ag-home--classic .agc-hud .ag-hud-sound + .ag-icon-btn { margin-left: -8px; border-radius: 0 13px 13px 0 !important; }
+}

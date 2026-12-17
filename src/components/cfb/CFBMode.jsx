@@ -19,13 +19,13 @@ import { collegeHint } from '../../lib/teamHint'
 import { HEADSHOT_BASE, calcOVR, calcOVRRB, calcOVRWR, calcOVRTE, calcOVRDL, calcOVRDB, calcOVRLB, calcOVROL, getArchetype, getArchetypeRB, getArchetypeWR, getArchetypeTE, getArchetypeDL, getArchetypeDB, getArchetypeLB, getArchetypeOL } from '../../utils/simulation'
 import { collegeOVR } from '../../utils/cfbOvr'
 import { useDropMode, useDropSheet, DropBar, DropSheet, BuildComplete } from '../app/AppBuildTray'
-import { IconGear, IconClose, IconPlay, IconSpin } from '../app/icons'
+import { IconClose, IconPlay, IconSpin } from '../app/icons'
 import { IconChevron } from '../Navbar'
 import { collegeArch } from '../../lib/collegeArch'
 import { TW_TYPES, TW_ATTR, TW_LABEL, TW_DB_ONLY, dbBuildOf, collegeDefense, collegePoints, twoWayDefOpt } from '../../lib/twoWay'
 // (the reload's build page is gone back to once a page load: lib/buildSave.js)
 const resumedAtLoad = {}
-import SoundToggle from '../app/SoundToggle'
+import { NavMe, NavKeys } from '../NavHud'
 import { IS_APP } from '../../lib/platform'
 import { sfx } from '../../lib/juice'
 import { owns } from '../../lib/progress'
@@ -96,7 +96,7 @@ function GradesSwitch() {
 // The build page's top bar: football's navbar, with the mode in place of the position menu
 // onSwitch: the pill opens the other positions, and a pick starts a new build there (as football's does). 2026-11-19:
 // the pill looked like football's menu but did nothing, so a new build couldn't change position
-function CFBNav({ pos, onHome, grades, era = 'current', onSwitch = null }) {
+function CFBNav({ pos, onHome, grades, era = 'current', onSwitch = null, user = null }) {
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
   useEffect(() => {
@@ -111,7 +111,7 @@ function CFBNav({ pos, onHome, grades, era = 'current', onSwitch = null }) {
     <span className="nav-pos-name">{era === 'alltime' ? 'All-Time' : 'College'} {CFB_POS[pos].name}</span>
   </>
   return (
-    <header className="navbar cfb-nav">
+    <header className={`navbar cfb-nav${IS_APP ? '' : ' navbar--hud'}`}>
       {/* the app on a phone: the same back key the pro build's bar has (Navbar.jsx), out of the build the way the
           logo goes. This bar had none, and the only way off the build was the tab bar (audit 12-15) */}
       {IS_APP && (
@@ -119,6 +119,8 @@ function CFBNav({ pos, onHome, grades, era = 'current', onSwitch = null }) {
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="15 5 8 12 15 19" /></svg>
         </button>
       )}
+      {/* the website: Home's top with the wordmark in the middle, no position menu (owner 12-17, as Navbar.jsx) */}
+      {!IS_APP && <NavMe user={user} />}
       <div className="logo" onClick={onHome} style={{ cursor: 'pointer' }}>
         <div className="logo-text-stack">
           <img src="/bap-mark.webp" alt="Build-A-Player" className="logo-img-full" draggable={false} />
@@ -127,7 +129,7 @@ function CFBNav({ pos, onHome, grades, era = 'current', onSwitch = null }) {
           </div>
         </div>
       </div>
-      <div className="nav-pos-dropdown" ref={ref}>
+      {IS_APP && <div className="nav-pos-dropdown" ref={ref}>
         {onSwitch ? (
           <button className="tab-pill tab-pill-qb active nav-pos-trigger cfb-nav-pill" onClick={() => { sfx('tap'); setOpen(o => !o) }} aria-expanded={open}>
             {pill}<IconChevron up={open} />
@@ -143,16 +145,10 @@ function CFBNav({ pos, onHome, grades, era = 'current', onSwitch = null }) {
             ))}
           </div>
         )}
-      </div>
+      </div>}
       {grades && IS_APP && <GradesSwitch />}
       <div className="nav-right">
-        {!IS_APP && (
-          <>
-            {grades && <GradesSwitch />}
-            <SoundToggle className="nav-sound-btn" />
-            <button className="ag-icon-btn nav-more-btn" onClick={() => window.dispatchEvent(new CustomEvent('bap:menu'))} aria-label="Settings and more"><IconGear size={21} /></button>
-          </>
-        )}
+        {!IS_APP && <NavKeys grades={grades ? <GradesSwitch /> : null} />}
       </div>
     </header>
   )
@@ -658,7 +654,7 @@ export default function CFBMode({ user, onHome, onCareer }) {
         {/* football's season page, page for page (the navbar over it, as App.jsx puts football's) */}
         <CFBSimPage result={result} build={build} types={PT} attrMap={PA} pos={pos} userName={who} teams={teamsBy}
           archetype={P.arch(P.ovr(build, P.types), build, P.types)}
-          nav={<CFBNav pos={pos} onHome={close} grades={false} era={era} />}
+          nav={<CFBNav user={user} pos={pos} onHome={close} grades={false} era={era} />}
           stage={stage} onStage={setStage}
           story={story} onStory={setStory} photoOf={photoOf}
           key={result.seed}
@@ -718,7 +714,7 @@ export default function CFBMode({ user, onHome, onCareer }) {
   // in #root, its flex column: a wrapper here cut that chain and the page couldn't scroll)
   const page = (
     <>
-      <CFBNav pos={pos} onHome={close} grades={drop} era={era} onSwitch={p => start(p)} />
+      <CFBNav user={user} pos={pos} onHome={close} grades={drop} era={era} onSwitch={p => start(p)} />
       <div className="game-page-scroll">
         {drop && <DropBar open={dropOpen} setOpen={setDropOpen} build={vBuild} types={V.types} attrMap={V.attr}
           waiting={spin?.selectedQB?.name ?? null} complete={complete} />}
