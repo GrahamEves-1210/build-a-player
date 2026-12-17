@@ -1,0 +1,116 @@
+/* The goat talks (components/app/GoatSays.jsx): his portrait on the corner of a dialogue box whose line types out.
+   The game's own look: the slate panel, the site's rounded corners and top light, the sport's accent on his nameplate
+   and the next marker. Nothing loops: the box comes in once, the marker bobs a few times and rests. */
+
+.gs {
+  --gs-ink: var(--ag-a1, var(--fb-green, #62E29F));
+  --gs-on: var(--ag-on, #06120d);
+  --gs-head: 152px;                  /* his head's width: big enough that the mouth is seen to move */
+  --gs-rise: 106px;                  /* how far it stands above the box's top edge (his beard just over the lip) */
+  --gs-b: calc(max(var(--gs-lift, 0px), var(--web-rail, 0px)) + max(12px, env(safe-area-inset-bottom, 0px)));
+  --gs-t: calc(max(10px, env(safe-area-inset-top, 0px)) + 4px);
+  position: fixed; z-index: 5; left: 50%; transform: translateX(-50%);
+  width: min(640px, calc(100vw - 16px));
+  padding-top: var(--gs-rise);
+  pointer-events: none;
+  font-family: var(--ag-body, 'Outfit', system-ui, sans-serif);
+  animation: gs-in .22s cubic-bezier(.2, .8, .2, 1) both;
+}
+html.is-app .gs { --gs-b: calc(max(var(--gs-lift, 0px), var(--app-bottom, 90px)) + 8px); }
+/* soccer's accent is a deep blue that can't be read on the dark: its lighter ink (as the tutorial's ring) */
+html.is-soccer .gs { --gs-ink: #8C91FF; --gs-on: #06071c; }
+.gs--bottom { bottom: var(--gs-b); }
+.gs--top { top: var(--gs-t); animation-name: gs-in-top; }
+/* the two insets, measured by the script to choose a side (never seen) */
+.gs-probe { position: fixed; left: 0; top: 0; width: 0; visibility: hidden; pointer-events: none; }
+.gs-probe--b { height: var(--gs-b); }
+.gs-probe--t { height: var(--gs-t); }
+
+.gs-box {
+  position: relative; pointer-events: auto; cursor: pointer;
+  padding: 24px 15px 6px;
+  border-radius: 12px;
+  background: var(--bap-s1, #121416);
+  border: 1px solid var(--bap-line-hi, rgba(255, 255, 255, .28));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 10px 26px rgba(0, 0, 0, .55);
+  color: var(--ag-text, #fff);
+  -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+}
+html.is-bucket .gs-box { background: #16110d; }
+
+/* his head: on the box's top-left corner, looking across the line */
+.gs-goat { position: absolute; z-index: 1; left: 8px; top: 0; width: var(--gs-head); aspect-ratio: 471 / 387; pointer-events: none; }
+.gs-goat-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* the welcome: all of him, standing on the box */
+.gs--big { --gs-rise: 196px; }
+.gs-goat--body { left: 2px; width: 232px; aspect-ratio: 765 / 665; top: 2px; }
+
+/* his nameplate, on the box's top edge beside him */
+.gs-name {
+  position: absolute; left: calc(var(--gs-head) + 14px); top: -13px;
+  padding: 3px 10px 1px; border-radius: 6px;
+  background: var(--gs-ink); color: var(--gs-on);
+  font-family: var(--ag-font, 'Bebas Neue', Impact, sans-serif); font-size: 17px; line-height: 1.25; letter-spacing: 1.6px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4);
+}
+.gs--big .gs-name { left: 236px; }
+
+/* what he says: four rows are always kept on a phone (three on a wide screen), so the box is one height from beat to
+   beat; the letters still to come hold their place unseen, so a word never jumps to the next row as it lands */
+.gs-line {
+  margin: 0; min-height: calc(4 * 1.36em);
+  font-size: 16px; line-height: 1.36; font-weight: 500; letter-spacing: 0;
+  color: var(--ag-text, #fff);
+  text-wrap: pretty;
+}
+.gs-untyped { visibility: hidden; }
+.gs-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.gs-foot { display: flex; align-items: center; gap: 14px; min-height: 32px; margin-top: 2px; }
+.gs-skip, .gs-back {
+  border: 0; background: none; padding: 8px 2px; margin: 0 -2px; cursor: pointer;
+  font-family: var(--ag-font, 'Bebas Neue', Impact, sans-serif); font-size: 15px; letter-spacing: 1.6px; line-height: 1;
+  color: var(--bap-text-3, rgba(255, 255, 255, .6));
+}
+@media (hover: hover) and (pointer: fine) { .gs-skip:hover, .gs-back:hover { color: var(--ag-text, #fff); } }
+.gs-skip:focus-visible, .gs-back:focus-visible, .gs-next:focus-visible { outline: 2px solid var(--gs-ink); outline-offset: 2px; border-radius: 4px; }
+
+/* the next marker: there only when the line is whole */
+.gs-next {
+  margin-left: auto; min-width: 44px; min-height: 32px; padding: 0 2px; border: 0; background: none; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; color: var(--gs-ink);
+}
+.gs-next-word { font-family: var(--ag-font, 'Bebas Neue', Impact, sans-serif); font-size: 17px; letter-spacing: 1.8px; line-height: 1; padding-top: 2px; }
+.gs-next-mark { display: block; fill: currentColor; animation: gs-bob .8s ease-in-out 5; }
+
+/* the player's turn: what to tap, where the marker would be */
+.gs-turn {
+  margin-left: auto; padding: 5px 10px 3px; border-radius: 6px;
+  font-family: var(--ag-font, 'Bebas Neue', Impact, sans-serif); font-size: 17px; letter-spacing: 1.6px; line-height: 1.15;
+  color: var(--gs-ink); box-shadow: inset 0 0 0 1.5px var(--gs-ink);
+  animation: gs-turn-in .22s ease-out both;
+}
+
+@media (min-width: 700px) {
+  .gs { --gs-head: 176px; --gs-rise: 124px; }
+  .gs-box { padding: 28px 22px 10px; }
+  .gs-line { font-size: 19px; min-height: calc(3 * 1.36em); }
+  .gs--big { --gs-rise: 244px; }
+  .gs-goat--body { width: 288px; }
+  .gs--big .gs-name { left: 292px; }
+}
+/* a short window (a phone on its side): he is smaller, and the welcome is his head like the rest */
+@media (max-height: 520px) {
+  .gs { --gs-head: 96px; --gs-rise: 64px; }
+  .gs-line { min-height: calc(2 * 1.36em); }
+}
+
+@keyframes gs-in { from { opacity: 0; transform: translate(-50%, 10px); } }
+@keyframes gs-in-top { from { opacity: 0; transform: translate(-50%, -10px); } }
+@keyframes gs-bob { 50% { transform: translateY(4px); } }
+@keyframes gs-turn-in { from { opacity: 0; transform: translateY(4px); } }
+
+@media (prefers-reduced-motion: reduce) { .gs, .gs-next-mark, .gs-turn { animation: none; } }
+html.bap-reduce-motion .gs, html.bap-reduce-motion .gs-next-mark, html.bap-reduce-motion .gs-turn { animation: none; }
+/* (the marker's key holds the keyboard from the first letter, but there is nothing in it to ring until the line is whole) */
+.gs-next:empty:focus-visible { outline: none; }

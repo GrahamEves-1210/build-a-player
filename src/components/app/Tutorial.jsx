@@ -9,6 +9,9 @@ import { liveLock, setLiveLock } from '../../lib/liveLock'
 import { sfx, haptic } from '../../lib/juice'
 import QuitConfirm from './QuitConfirm'
 import { NEW_WORDMARK, WM_LINE } from '../../lib/wordmark'
+import { supabase } from '../../lib/supabase'
+import { getUsername } from '../../lib/discord'
+import GoatSays from './GoatSays'
 import './tutorial.css'
 
 // First-run tutorial for the new UI (app + APP_LOOK website).
@@ -21,6 +24,12 @@ import './tutorial.css'
 // unmounts for the game. Home mounts <Tutorial> (first-run check + how to start
 // the guided game); anything can replay it with startTutorial() or the
 // 'bap:tutorial' window event. Tests skip it with localStorage bap_tutorial_done=1.
+//
+// Who tells it (owner 12-16): the goat. Every prompt is the mascot talking in a dialogue box whose line types out
+// (GoatSays.jsx): a tap finishes the line, the next tap goes on, and a step that needs the player to do something
+// (spin, take a trait, start the season) waits for that instead of a tap. The spotlight and the real guided build
+// are the same as before. GOAT_TUTORIAL = false brings back the old prompt cards (Tour / Coach below, untouched).
+export const GOAT_TUTORIAL = true
 
 export const TUTORIAL_KEY = 'bap_tutorial_done'
 export const TUTORIAL_EVENT = 'bap:tutorial'
@@ -156,8 +165,8 @@ function TutorialHost() {
   const s = useSyncExternalStore(subscribe, getState)
   return (
     <>
-      {s.phase === 'tour' && <Tour key={s.run} sport={s.sport} />}
-      {s.phase === 'coach' && <Coach key={s.run} sport={s.sport} />}
+      {s.phase === 'tour' && (GOAT_TUTORIAL ? <GoatTour key={s.run} sport={s.sport} /> : <Tour key={s.run} sport={s.sport} />)}
+      {s.phase === 'coach' && (GOAT_TUTORIAL ? <GoatCoach key={s.run} sport={s.sport} /> : <Coach key={s.run} sport={s.sport} />)}
       <QuitConfirm open={!!s.ask && s.phase !== 'idle'} title="Quit the tutorial?"
         body={<>The build in progress stays where it is. Run it again any time from <b>Settings → Replay the tutorial</b>.</>}
         onStay={keepGoing} onLeave={quit} />
@@ -570,6 +579,229 @@ function Coach({ sport }) {
               : <button type="button" className="tut-bubble-ok" onClick={() => { sfx('tap'); haptic('light'); setHidden(h => ({ ...h, [step]: true })) }} aria-label="Got it, hide this tip">GOT IT</button>}
           </div>
         </div>
+      ) : step !== 'gone' && (
+        <button type="button" className={`tut-skip tut-skip--pill${pill ? ' is-over-build' : ''}`} style={pill} onClick={() => askQuit()}>Quit tutorial</button>
+      )}
+    </div>
+  )
+}
+
+// ══ The goat tells it (GOAT_TUTORIAL) ═════════════════════════════════════════
+// The same tour and the same guided game, said by the goat (GoatSays.jsx): a veteran who has seen every kind of build,
+// dry and a bit blunt, talking the way a player talks in a locker room. A box holds two or three short sentences (170
+// letters at most, so nothing scrolls in it). He uses the player's username when there is one and no name when there isn't.
+
+// the signed-in player's username; null for a guest; undefined until it's known (asked once, the tour waits a moment)
+function usePlayerName() {
+  const [name, setName] = useState(undefined)
+  useEffect(() => {
+    let live = true
+    const t = setTimeout(() => { if (live) setName(n => (n === undefined ? null : n)) }, 500)
+    try { supabase?.auth?.getSession?.()?.then(({ data }) => { if (live) setName(getUsername(data?.session?.user) || null) }).catch(() => { if (live) setName(null) }) } catch { setName(null) }
+    return () => { live = false; clearTimeout(t) }
+  }, [])
+  return name
+}
+
+// The script. Each beat is one box: two or three short sentences, and one tap. A beat with `parts` lights every part
+// that is on this Home as one cut-out and says only those parts' sentences (Franchise isn't in the app, Blacktop is
+// basketball's, Squad Builder is soccer's), so he never talks about something that isn't there.
+function goatTour(sport, name) {
+  const fc = sport === 'soccer', nba = sport === 'bucket'
+  const team = fc ? 'club' : 'team'
+  return [
+    { id: 'welcome', sel: [], text: `${name ? `${name}. ` : ''}I'm the Goat. You spin, a real player comes up, and you take one thing off him. Do that till the build's full. Then a season tells you if it's any good.` },
+    { id: 'sport', sel: ['.sp-nav', '.ag-sport'], text: `${SOCCER_LIVE ? 'Three' : 'Two'} sports up here, and they don't share anything. Own rosters, own leaderboards. Switch whenever you want.` },
+    { id: 'main', parts: [
+      { sel: '.ag-positions', say: fc ? 'Every build here is a striker.' : nba ? 'Guard or Big, pick one.' : 'Pick a position first.' },
+      { sel: '.ag-modes', say: fc ? "One side is today's clubs. The other is nations across history, and that's where a build gets scary."
+        : "Current is guys playing right now. All-Time is the legends, and that's where a build gets scary." },
+      { sel: '.ag-start', say: 'PLAY starts one.' },
+    ] },
+    { id: 'ways', parts: [
+      { sel: '.ag-way--career', say: fc ? "Career is one striker's whole run, academy to retirement." : "Career is one player's whole run, draft night to retirement." },
+      { sel: '.ag-way--auction', say: "Trait Auction is online: everybody gets $20 and you bid on traits. Don't blow it on one slot." },
+    ] },
+    { id: 'more', parts: [
+      { sel: '.ag-way--blacktop', say: 'Blacktop is live, against real people.' },
+      { sel: '.ag-way--quick', say: nba || fc ? "Salary Cap's a daily puzzle on a budget." : "Salary Cap's a daily budget puzzle, and the 2M Drill is one two-minute drive." },
+      { sel: '.ag-mc--cfb', one: true, say: `College ${nba ? 'Basketball' : 'Football'}, same game, school rosters.` },
+      { sel: '.ag-way--squad', say: `Squad Builder puts a few builds on one real ${team} for a season.` },
+      { sel: '.ag-mc--fr, .ag-squad--fr', one: true, say: 'Franchise is the long haul. You run a real team.' },
+    ] },
+    { id: 'coins', sel: ['.ovh-tabbar', '.ag-dock', '.ag-hud-coins'], text: "Every game pays coins. They buy name colors and avatars in the Shop. Doesn't make the build better. Looks good on a leaderboard, though." },
+    { id: 'go', sel: ['.ag-start'], last: true, text: `That's enough talk. First build's a ${fc ? 'striker' : nba ? 'guard' : 'quarterback'}. I'll be standing right here, so don't embarrass me.` },
+  ]
+}
+// a beat's parts that are on the page, as one rectangle (and the first of them, to scroll by)
+function partsHit(step) {
+  const hits = step.parts.flatMap(p => { const all = [...document.querySelectorAll(p.sel)].map(el => ({ el, r: shown(el) })).filter(x => x.r); return p.one ? all.slice(0, 1) : all })
+  if (!hits.length) return null
+  const top = Math.min(...hits.map(h => h.r.top)), left = Math.min(...hits.map(h => h.r.left))
+  const right = Math.max(...hits.map(h => h.r.right)), bottom = Math.max(...hits.map(h => h.r.bottom))
+  return { el: hits[0].el, r: { top, left, right, bottom, width: right - left, height: bottom - top } }
+}
+const beatHit = step => (step.parts ? partsHit(step) : step.sel.length ? findTarget(step) : null)
+
+function GoatTour({ sport }) {
+  const name = usePlayerName()
+  const [steps, setSteps] = useState(null)
+  const [i, setI] = useState(0)
+  const goat = useRef(null)
+  const scrolledFor = useRef(-1)
+  const lastRect = useRef(null)     // the outline holds here until the next section is measured
+  // wait for Home (and a moment for the player's name), then keep the beats whose section is on it
+  useEffect(() => {
+    if (name === undefined) return
+    let n = 0
+    const t = setInterval(() => {
+      if (document.querySelector('.ag-home')) {
+        clearInterval(t)
+        // (a beat's words are settled here, from what is on this Home; a beat with nothing on it drops out)
+        setSteps(goatTour(sport, name).map(s => (s.parts ? { ...s, text: s.parts.filter(p => firstShown(p.sel)).map(p => p.say).join(' ') } : s))
+          .filter(s => (s.parts ? s.text : !s.sel.length || findTarget(s))))
+      } else if (++n > 40) { clearInterval(t); finish() }
+    }, 100)
+    return () => clearInterval(t)
+  }, [sport, name])
+  const step = steps?.[i]
+  const view = useTracked(() => (step ? { key: step.id, hit: beatHit(step) } : null), [step?.id])
+  // bring each section into the part of the screen the goat's box leaves free
+  useEffect(() => {
+    if (!step || scrolledFor.current === i) return
+    scrolledFor.current = i
+    const hit = beatHit(step)
+    if (!hit) return
+    // (scrolled by its first piece, with margins out to the whole section and down past his box, so the section's
+    // middle lands in the middle of what's left above him)
+    const el = hit.el, er = el.getBoundingClientRect(), was = [el.style.scrollMarginTop, el.style.scrollMarginBottom]
+    el.style.scrollMarginTop = `${Math.max(0, er.top - hit.r.top)}px`
+    el.style.scrollMarginBottom = `${Math.max(0, hit.r.bottom - er.bottom) + (goat.current?.span() ?? 240)}px`
+    el.scrollIntoView({ block: 'center', behavior: 'auto' })
+    el.style.scrollMarginTop = was[0]; el.style.scrollMarginBottom = was[1]
+  }, [i, step])
+  if (!steps?.length || !step) return <div className="tut-tour"><div className="tut-dim" /></div>
+  const next = () => (step.last || i >= steps.length - 1 ? launchGuided() : setI(i + 1))
+  const back = i === 0 ? null : () => setI(i - 1)
+  const spot = !!step.parts || step.sel.length > 0
+  if (!spot) lastRect.current = null   // the outline starts fresh at the first section
+  const fresh = spot && view.key === step.id ? view.r : null
+  if (fresh) lastRect.current = fresh
+  const r = spot ? fresh ?? lastRect.current : null
+  const pad = 8
+  const floor = view.floor ?? window.innerHeight
+  return (
+    <div className="tut-tour tut-tour--goat" role="dialog" aria-modal="true" aria-label="Tutorial">
+      {/* the page underneath stays put: a tap anywhere is a tap on the goat's box */}
+      <div className="tut-catch" onClick={() => goat.current?.advance()} />
+      {r
+        ? <div key="hole" className="tut-hole" aria-hidden="true" style={{ transform: `translate(${r.left - pad}px, ${r.top - pad}px)`, width: r.width + pad * 2, height: r.height + pad * 2, ...(view.animate ? {} : { transition: 'none' }) }} />
+        : <div key="dim" className="tut-dim" />}
+      <GoatSays ref={goat} text={step.text} onNext={next} onBack={back} onSkip={() => askQuit()} modal paused={!!state.ask}
+        big={!spot && window.innerHeight > 600} avoid={fresh} lift={window.innerHeight - floor} />
+    </div>
+  )
+}
+
+// the guided game's lines; `hint` is what the box asks for when it is the player's turn
+const GOAT_COPY = sport => {
+  const fc = sport === 'soccer'
+  return {
+    spin: { lines: [fc ? 'Hit SPIN. A club comes up, then one player off its squad. Could be a star. Could be a guy off the bench.'
+      : 'Hit SPIN. A team comes up, then one player off its roster. Could be a star. Could be a guy off the bench.'], hint: 'TAP SPIN', dim: true },
+    pick: { lines: ["Now the part people get wrong. You only get one trait off him, and that slot's gone after. Take what he's actually great at."], hint: 'TAP A TRAIT', dim: true },
+    more: { lines: ["One down. Same thing till every slot's filled. A bad spin still has to go somewhere, so put it where it hurts least."], hint: 'TAP SPIN' },
+    sim: { lines: ["That's a full build. Looks fine on paper. Everybody's does. Put it in a season and find out."], hint: 'START THE SEASON', dim: true },
+    team: { lines: [`It needs a ${fc ? 'club' : 'team'}. Spin for one or pick your own. Wherever it lands, that's where the season gets played.`], hint: fc ? 'PICK A CLUB' : 'PICK A TEAM' },
+    season: { end: true, lines: [
+      fc ? 'The grades set the overall, and the overall plays the matches. League phase first, then the knockouts.'
+        : 'The grades set the overall, and the overall plays the games. Leave Key Moments on and the season stops for its biggest plays.',
+      "I'm done talking. Play it out, see where the build comes up short, then make a better one. That's the whole game.",
+    ] },
+  }
+}
+
+function GoatCoach({ sport }) {
+  const copy = GOAT_COPY(sport)
+  const mem = useRef({ t0: Date.now(), seen: false, chips: false, picks: 0, scrolled: {} })
+  const [pressed, setPressed] = useState(null)
+  const [line, setLine] = useState({ step: null, li: 0 })     // which of the step's lines he is on
+  const [said, setSaid] = useState(null)                       // the step whose turn line has landed (the outline pulses once)
+  useEffect(() => {
+    const down = e => setPressed(e.target instanceof Element ? e.target : null)
+    window.addEventListener('pointerdown', down, true)
+    return () => window.removeEventListener('pointerdown', down, true)
+  }, [])
+  const view = useTracked(() => {
+    const m = mem.current
+    const { step, a } = readStep(m)
+    // (between the team picker closing and the season page arriving there can be a moment with neither on screen:
+    // the game counts as left only once that has lasted, so the season's lines are never lost to it)
+    if (step === 'gone') {
+      m.goneAt = m.goneAt || Date.now()
+      if (Date.now() - m.goneAt < 1500) return { key: 'quiet' }
+      setTimeout(finish, 0); return { key: 'gone' }
+    }
+    m.goneAt = 0
+    if (a && !m.scrolled[step]) {   // bring the target into view once per step
+      m.scrolled[step] = true
+      const floor = floorY()
+      if (a.union) { const er = a.el.getBoundingClientRect(); if (er.top < 70 || er.bottom > floor - 30) a.el.scrollIntoView({ block: 'nearest', behavior: 'auto' }) }
+      else if (a.r.top < 70 || a.r.bottom > floor - 30) a.el.scrollIntoView({ block: 'center', behavior: 'auto' })
+    }
+    return { key: step, hit: a }
+  }, [])
+  const step = view.key
+  useEffect(() => { setPressed(null) }, [step])
+  // the dock, More and anything else that leaves the game ask first (lib/liveLock.js); Back too. Off once the season
+  // is on screen: the tutorial has done its job by then
+  const guarded = step !== 'season' && step !== 'gone'
+  useEffect(() => {
+    if (!guarded || (liveLock() && !liveLock().tutorial)) return
+    setLiveLock({ tutorial: true, soft: true, ownBack: true, ask: go => askQuit(go) })
+    const trap = () => {
+      if (state.ask) keepGoing()
+      else askQuit(() => window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'home' })))
+    }
+    backTrap = trap
+    return () => { if (backTrap === trap) backTrap = null; if (liveLock()?.tutorial) setLiveLock(null) }
+  }, [guarded])
+  const c = copy[step]
+  const li = c ? Math.min(line.step === step ? line.li : 0, c.lines.length - 1) : 0
+  const lastLine = !!c && li === c.lines.length - 1
+  const turn = !!c && !c.end && lastLine          // the player's turn: the box waits for the tap on the page
+  const r = c ? view.r : null
+  const pad = 6
+  const floor = view.floor ?? window.innerHeight
+  // the app's spin lives in a sheet: while it's closed the bar's own button is the one to tap
+  const viaBar = !!view.hit?.el?.classList?.contains('drop-bar-spin')
+  const hint = !c ? null : viaBar ? (step === 'pick' ? 'TAP PICK' : 'TAP SPIN') : c.hint
+  // where the hand points (app only): as before
+  const hit = step === 'pick' ? (document.querySelector('.drop-sheet:not(.is-open)') ? view.hit : firstShown('.attr-chip'))
+    : step === 'team' ? (firstShown('.tpm-card .spin-btn:not([disabled])') ?? firstShown('.tpm-team-btn'))
+    : (step === 'spin' || step === 'more' || step === 'sim') ? view.hit : null
+  const tapped = pressed && ((step === 'pick' && pressed.closest?.('.attr-chip')) || (hit?.el && (hit.el === pressed || hit.el.contains(pressed) || pressed.contains(hit.el))))
+  const handR = tapped ? null : hit?.el === view.hit?.el ? r : hit?.r ?? null
+  // the quit key while he has nothing to say: clear of the build's OVR panel and its key (tutorial.css .is-over-build)
+  const foot = shown(document.querySelector('.rcf'))
+  const pill = IS_APP && foot && foot.top > window.innerHeight * 0.45 ? { bottom: Math.round(window.innerHeight - foot.top + 8) } : undefined
+  const next = () => {
+    if (!c) return
+    if (!lastLine) { setLine({ step, li: li + 1 }); return }
+    if (c.end) { sfx('chime'); haptic('success'); finish() }
+  }
+  return (
+    <div className="tut-coach tut-coach--goat">
+      {c && r && (
+        <div className={`tut-hole tut-hole--coach${c.dim ? '' : ' tut-hole--clear'}`} aria-hidden="true"
+          style={{ transform: `translate(${r.left - pad}px, ${r.top - pad}px)`, width: r.width + pad * 2, height: r.height + pad * 2, ...(view.animate ? {} : { transition: 'none' }) }}>
+          {turn && said === step && <i className="tut-ring" />}
+        </div>
+      )}
+      <Hand r={handR} step={step} />
+      {c ? (
+        <GoatSays key={step} text={c.lines[li]} onNext={next} onSkip={() => askQuit()} wait={turn} hint={hint} last={!!c.end && lastLine}
+          avoid={r} lift={window.innerHeight - floor} paused={!!state.ask} onLineDone={() => setSaid(step)} />
       ) : step !== 'gone' && (
         <button type="button" className={`tut-skip tut-skip--pill${pill ? ' is-over-build' : ''}`} style={pill} onClick={() => askQuit()}>Quit tutorial</button>
       )}
