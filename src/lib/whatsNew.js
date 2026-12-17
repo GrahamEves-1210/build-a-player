@@ -101,7 +101,8 @@ const DEC_17 = {
     {
       name: 'Trait Auction',
       items: [
-        'Win two players from the same team and both of their slots play a grade higher. That team chemistry now shows under your slots, and a card that would make a pair says so while it\'s up for bid',
+        'Team chemistry: two players from the same team both play a grade higher',
+        'Cards that would make a pair are marked while they\'re up for bid',
         'The daily tournament now starts between 10 AM and 5 PM ET',
       ],
     },
