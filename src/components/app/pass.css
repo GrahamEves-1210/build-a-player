@@ -209,9 +209,10 @@ html.is-app .ag-pro-plan span { text-wrap: balance; }   /* (no "42%" alone on a 
   .bp-cell.is-ready:active, .bp-card:active, .pro-card:active, .ag-pro-plan:active { transform: none; }
 }
 
-.bp-art--rush { position: relative; background: none; }
-.bp-art--rush .coin-ico { width: 20px; height: 20px; }
-.bp-art--rush i { position: absolute; right: 0; bottom: 0; font-style: normal; font-family: var(--ag-display); font-size: 13px; color: var(--bap-gold); text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+.bp-art--rush { position: relative; background: none; display: inline-flex; align-items: center; justify-content: center; gap: 2px; }
+.bp-art--rush .coin-ico { width: 20px; height: 20px; flex: none; }
+/* (the 2x beside the coin, not on it: owner 12-17, it overlapped the coin's BAP on a phone) */
+.bp-art--rush i { position: static; font-style: normal; font-family: var(--ag-display); font-size: 14px; line-height: 1; color: var(--bap-gold); text-shadow: 0 1px 2px rgba(0,0,0,.8); }
 .bp-art--hot { color: #ff8a3d; background: none; }
 .bp-art--heal { color: #6ee7b7; background: none; }
 .bp-art--heal b { font-family: var(--ag-display); font-weight: 400; font-size: 24px; line-height: 1; }
