@@ -607,7 +607,7 @@ export const NBA_GUARD_PLAYERS = [
     attrs: { jumpShot: 5, finishing: 7, passing: 4, handles: 5, perimeterDefense: 4, speed: 5, bounce: 4, size: 6, basketballIQ: 7, clutch: 7 } },
   { name: 'Rui Hachimura', short: 'Hachimura', team: 'DEN', starter: false, captain: false, number: 28, height: 80, weight: 230, wingspan: 86, skin: '#8b5639', position: 'SF', faceCenter: [50, 42],
     attrs: { jumpShot: 7, finishing: 5, passing: 3, handles: 4, perimeterDefense: 2, speed: 5, bounce: 6, size: 10, basketballIQ: 2, clutch: 4 } },
-  { name: 'Derrick Jones Jr.', short: 'Jones Jr.', team: 'DEN', starter: false, captain: false, number: 5, height: 79, weight: 210, wingspan: 84, skin: '#9c694e', position: 'SF', faceCenter: [50, 37],
+  { name: 'Derrick Jones Jr.', short: 'Jones Jr.', team: 'DEN', starter: false, captain: false, number: 55, height: 79, weight: 210, wingspan: 84, skin: '#9c694e', position: 'SF', faceCenter: [50, 37],
     attrs: { jumpShot: 7, finishing: 7, passing: 2, handles: 2, perimeterDefense: 7, speed: 8, bounce: 10, size: 7, basketballIQ: 3, clutch: 3 } },
   { name: 'Kris Dunn', short: 'Dunn', team: 'DEN', starter: false, captain: false, number: 8, height: 76, weight: 210, wingspan: 82, skin: '#8d5c44', position: 'PG', faceCenter: [50, 39],
     attrs: { jumpShot: 4, finishing: 3, passing: 4, handles: 4, perimeterDefense: 6, speed: 5, bounce: 4, size: 6, basketballIQ: 4, clutch: 3 } },

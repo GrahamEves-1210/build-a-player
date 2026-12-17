@@ -136,7 +136,7 @@ export const NBA_BIG_PLAYERS = [
     attrs: { jumpShot: 4, finishing: 5, rebounding: 5, playmaking: 2, interiorDefense: 6, speed: 4, bounce: 5, size: 7, basketballIQ: 4, clutch: 3 } },
   { name: 'Aaron Gordon', short: 'Gordon', team: 'LAC', starter: true, captain: false, number: 32, height: 80, weight: 235, wingspan: 84, skin: '#a36f59', position: 'PF', faceCenter: [50, 47], faceAdjust: { dx: 0, dy: -1, scale: 1.1 },
     attrs: { jumpShot: 5, finishing: 8, rebounding: 4, playmaking: 5, interiorDefense: 5, speed: 6, bounce: 6, size: 5, basketballIQ: 7, clutch: 6 } },
-  { name: 'Zeke Nnaji', short: 'Nnaji', team: 'LAC', starter: false, captain: false, number: 22, height: 83, weight: 240, wingspan: 86, skin: '#8e5b3f', position: 'PF', faceCenter: [49, 44],
+  { name: 'Zeke Nnaji', short: 'Nnaji', team: 'LAC', starter: false, captain: false, number: 12, height: 83, weight: 240, wingspan: 86, skin: '#8e5b3f', position: 'PF', faceCenter: [49, 44],
     attrs: { jumpShot: 3, finishing: 5, rebounding: 5, playmaking: 2, interiorDefense: 6, speed: 3, bounce: 3, size: 7, basketballIQ: 3, clutch: 3 } },
 
   // ─── LAL ───────────────────────────────────────────────────────
