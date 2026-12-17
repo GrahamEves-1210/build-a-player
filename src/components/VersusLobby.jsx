@@ -797,7 +797,7 @@ export default function VersusLobby({ onJoin, position, gameMode, onBack, onLead
           <div className="vlf-panel">
             <div className="vlf-header">
               <span className="vlf-header-title">LEADERBOARD</span>
-              <button className="vlf-close" onClick={() => setLbOpen(false)}>×</button>
+              <button className="vlf-close" onClick={() => setLbOpen(false)} aria-label="Close"><IconClose size={18} /></button>
             </div>
             <div className="vlf-body">
               {lbLoading ? (
@@ -836,7 +836,7 @@ export default function VersusLobby({ onJoin, position, gameMode, onBack, onLead
           <div className="vlf-panel">
             <div className="vlf-header">
               <span className="vlf-header-title">FRIENDS</span>
-              <button className="vlf-close" onClick={() => setFriendsOpen(false)}>×</button>
+              <button className="vlf-close" onClick={() => setFriendsOpen(false)} aria-label="Close"><IconClose size={18} /></button>
             </div>
 
             <div className="vlf-body">

@@ -7,6 +7,7 @@ import { ScoutNote, LastLine, money, yrs } from './dealbits'
 import { revOf } from './perf'
 import './deals.css'
 import './trades.css'
+import { IconClose } from '../app/icons'
 
 // FREE AGENTS (lib/franchise2/street.js): who's available, all year. In the season and after the market's three days
 // it's the street: the men still unsigned, each one a one-year deal away (signStreet). While the deals that are up
@@ -143,7 +144,7 @@ function SignPanel({ F, owner, row, side = false, onBack, sign, setPage }) {
   const lastName = String(p.n).split(' ').slice(-1)[0]
   return (
     <section className={`dl-offer${side ? ' is-side' : ''}`}>
-      {side ? <Chyron tone="ink" size="s" title="SIGN HIM" right={<button type="button" className="fk-x dl-x" onClick={onBack} aria-label="Close">✕</button>} /> : <BackBar label="Free agents" title="Sign a free agent" onBack={onBack} />}
+      {side ? <Chyron tone="ink" size="s" title="SIGN HIM" right={<button type="button" className="fk-x dl-x" onClick={onBack} aria-label="Close"><IconClose size={18} /></button>} /> : <BackBar label="Free agents" title="Sign a free agent" onBack={onBack} />}
       <Man F={F} p={p} s={F.team} owner={owner} size={side ? 'm' : 'l'} line={`AGE ${p.ag}`} onClick={() => setPage(p.i)} />
       <div className="dl-about"><ScoutNote p={p} /><LastLine F={F} p={p} /></div>
       <div className="dl-facts">

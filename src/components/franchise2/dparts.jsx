@@ -28,6 +28,7 @@ import './fd2.css'
 import { teamKit } from '../../lib/franchise2/kits'
 import { ScoutNote, LastLine, ExtTalks } from './dealbits'
 import { memoF, warmKey } from './perf'
+import { IconClose } from '../app/icons'
 
 // D's parts: a man's face (a real man's photo, a build's own face, a made-up man's drawn face), a man as a
 // lower-third on any of D's screens, the cap bar, a man's page (his ratings as grades, his deal, his seasons).
@@ -142,7 +143,7 @@ export function PlayerPage({ F, id, owner, act, onClose }) {
   return createPortal(
     <div className="fd-sheet-bg" onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="fd-sheet fk" role="dialog" aria-modal="true" aria-label={p.n}>
-        <div className="fd-sheet-top"><b>{s ? TEAM[s].name : 'Free agent'}</b><button className="fk-x" onClick={onClose} aria-label="Close">✕</button></div>
+        <div className="fd-sheet-top"><b>{s ? TEAM[s].name : 'Free agent'}</b><button className="fk-x" onClick={onClose} aria-label="Close"><IconClose size={18} /></button></div>
         <Man F={F} p={p} s={s ?? F.team} owner={owner} size="l" line={s ? TEAM[s].nick.toUpperCase() : 'FREE AGENT'} />
         <div className="fd-facts">
           <Fact v={p.ag} label="AGE" />

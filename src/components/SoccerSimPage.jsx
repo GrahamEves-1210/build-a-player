@@ -51,6 +51,7 @@ const wcName = (season, fifa = false) => (season === 'All-Time' ? 'All-Time Worl
 const LOGO = { current: '/logos/soccer/', alltime: '/logos/nations/' }
 const teamOf = (short, pool) => (pool === 'alltime' ? NATION_MAP : CLUB_MAP)[short] ?? null
 import { savePos, saveStop } from '../lib/seasonLive'
+import { IconClose } from './app/icons'
 const BOOKED = new WeakSet()   // a season is booked once, however often its page opens
 const GRADES = ['F', 'D', 'C-', 'C', 'C+', 'B-', 'B', 'B+', 'A-', 'A', 'A+', 'S']
 
@@ -167,7 +168,7 @@ export function SoccerTeamSpin({ pool = 'current', isCustomMode, onTeamSelected,
   return (
     <div className="tpm-overlay" onClickCapture={tapGuard.onClickCapture}>
       <div className={`tpm-card${mode === 'pick' ? ' tpm-card-pick' : ''}`} style={style}>
-        {onClose && !result && phase === 'idle' && <button type="button" className="tpm-x" onClick={onClose} aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>}
+        {onClose && !result && phase === 'idle' && <button type="button" className="tpm-x" onClick={onClose} aria-label="Close"><IconClose size={18} /></button>}
         <div className="tpm-eyebrow">{eyebrow ?? (pool === 'alltime' ? 'The World Cup' : 'Simulate Season')}</div>
         <div className="tpm-heading">{mode === 'pick' ? `Pick a ${word}` : `Spin a ${word}`}</div>
         <div className="tpm-mode-tabs">

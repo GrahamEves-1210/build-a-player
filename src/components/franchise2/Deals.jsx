@@ -12,6 +12,7 @@ import { Man, PlayerPage } from './dparts'
 import { ScoutNote, LastLine, Terms, CapLine, money } from './dealbits'
 import './deals.css'
 import { spotOf } from '../../lib/franchise2/news'
+import { IconClose } from '../app/icons'
 
 // RE-SIGN and FREE AGENCY (the offseason's second and third stops). The engine: lib/franchise2/deals.js (the talks,
 // what a deal is worth to a man), market.js (the market, the offers, the day's end), contracts.js (the cap).
@@ -378,7 +379,7 @@ function OfferPanel({ F, act, owner, p, V, side = false, onBack, setPage }) {
   const c = F.coach?.r
   return (
     <section className={`dl-offer${side ? ' is-side' : ''}`}>
-      {side ? <Chyron tone="ink" size="s" title="MAKE AN OFFER" right={<button type="button" className="fk-x dl-x" onClick={onBack} aria-label="Close">✕</button>} /> : <BackBar label="Free agency" title="Make an offer" onBack={onBack} />}
+      {side ? <Chyron tone="ink" size="s" title="MAKE AN OFFER" right={<button type="button" className="fk-x dl-x" onClick={onBack} aria-label="Close"><IconClose size={18} /></button>} /> : <BackBar label="Free agency" title="Make an offer" onBack={onBack} />}
       <Man F={F} p={p} s={F.team} owner={owner} size={side ? 'm' : 'l'} line={`AGE ${p.ag}`} onClick={() => setPage?.(p.i)} />
       <div className="dl-about"><ScoutNote p={p} /><LastLine F={F} p={p} /></div>
       <div className="dl-facts">

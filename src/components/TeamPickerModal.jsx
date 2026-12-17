@@ -3,6 +3,7 @@ import { useRef, useEffect, useLayoutEffect, useMemo, useCallback, useState } fr
 import { NFL_TEAMS } from '../data/nfl-teams'
 import { useTapGuard } from '../lib/tapGuard'
 import { teamSpinSig, readTeamSpin, dealTeamSpin } from '../lib/teamSpin'
+import { IconClose } from './app/icons'
 
 const ITEM_H  = 44
 const CENTER  = 2
@@ -234,7 +235,7 @@ export default function TeamPickerModal({ onSelect, isPlus = false, build = {}, 
   return (
     <div className="tpm-overlay" onClickCapture={tapGuard.onClickCapture}>
       <div className={`tpm-card${mode === 'pick' ? ' tpm-card-pick' : ''}`} style={cardStyle}>
-                {onClose && !result && phase === 'idle' && <button type="button" className="tpm-x" onClick={onClose} aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>}
+                {onClose && !result && phase === 'idle' && <button type="button" className="tpm-x" onClick={onClose} aria-label="Close"><IconClose size={18} /></button>}
         <div className="tpm-eyebrow">{eyebrow}</div>
         <div className="tpm-heading">{mode === 'pick' ? 'Pick a Team' : 'Spin a Team'}</div>
 

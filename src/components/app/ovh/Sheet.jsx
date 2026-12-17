@@ -29,9 +29,10 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useSheetDrag, sheetMotion, overlayMotion } from '../Sheet'
 import { haptic } from '../../../lib/juice'
 import '../ovh-kit.css'
+import { IconClose } from '../icons'
 
 const cx = (...a) => a.filter(Boolean).join(' ')
-const X = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+const X = <IconClose size={18} />
 
 function Inner({ onClose: close, title, eyebrow, footer, height, closeKey, className, children }) {
   const onClose = () => { haptic('light'); close() }

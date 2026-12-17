@@ -33,6 +33,7 @@ import { getUsername } from '../lib/discord'
 import { spectrumColor } from '../lib/gradeColors'
 import { OLD_OVR_PANEL } from '../lib/ovrLook'
 import BuildFooter from './BuildFooter'
+import { IconClose } from './app/icons'
 
 function fmtHeight(inches) { return `${Math.floor(inches / 12)}'${inches % 12}"` }
 
@@ -217,9 +218,7 @@ export function ShareModal({ ovr, arch, build, types, onClose, isBucket = false,
       <div className="share-modal" onClick={e => e.stopPropagation()}>
 
         <button className="share-modal-close" onClick={onClose} aria-label="Close">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-          </svg>
+          <IconClose size={18} />
         </button>
 
         <div className="share-modal-title">Share the Build</div>

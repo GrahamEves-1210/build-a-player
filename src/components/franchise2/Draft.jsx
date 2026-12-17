@@ -28,6 +28,7 @@ import { sfx, haptic } from '../../lib/juice'
 import { Chyron, KLogo, BigNum, Stamp, Go, Tag, Flip, fkVars, reduced, splitName, ActionBar } from './kit'
 import './draft.css'
 import { teamKit, schoolKit } from '../../lib/franchise2/kits'
+import { IconClose } from '../app/icons'
 
 // SCOUTING AND THE DRAFT (engine: lib/franchise2/draft.js).
 //   DraftBoard  the scouting room, a sheet over the hub: this week's college games, the class, our board, the mock
@@ -126,7 +127,7 @@ function ProspectCard({ F, act, id, onClose, onDraft, draftLabel }) {
           <span className="dr-hero-num" aria-hidden="true">{x.nu}</span>
           <img className="dr-hero-face" src={faceFor(F, x, colKit(x.col))} alt="" draggable={false} />
           <span className="dr-hero-logo"><CollegeLogo col={x.col} size={46} /></span>
-          <button type="button" className="dr-x" onClick={() => { onClose(); tap() }} aria-label="Close">✕</button>
+          <button type="button" className="dr-x" onClick={() => { onClose(); tap() }} aria-label="Close"><IconClose size={18} /></button>
         </div>
         <div className="dr-hero-bar">
           <span className="dr-hero-name"><small>{first}</small><b>{last}</b></span>
@@ -465,7 +466,7 @@ export default function DraftBoard({ F, act, onClose }) {
     <div className="dr-room fk" style={fkVars(F.team)}>
       <header className="dr-head">
         <Chyron team={F.team} title="SCOUTING" tag={F.year + 1} size="l" sub={`${F.year + 1} NFL DRAFT, ${F.dc.length} PROSPECTS`} />
-        <button type="button" className="dr-close" onClick={() => { onClose(); tap() }} aria-label="Close">✕</button>
+        <button type="button" className="dr-close" onClick={() => { onClose(); tap() }} aria-label="Close"><IconClose size={18} /></button>
       </header>
       <div className="dr-body"><ScoutRoom F={F} act={act} /></div>
     </div>,

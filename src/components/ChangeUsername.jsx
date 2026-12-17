@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { supabase } from '../lib/supabase'
 import { getUsername } from '../lib/discord'
 import { nameProblem, nextRename, renameDate, RENAME_DAYS } from '../../functions/api/_usernameRules'
+import { IconClose } from './app/icons'
 
 // Profile → ACCOUNT: the account's username, and CHANGE (owner 12-02). The sheet checks the name as it's typed
 // (the sign-up rules, then whether another account has it) and saves through functions/api/change-username.js,
@@ -84,7 +85,7 @@ export default function ChangeUsername({ user }) {
         <div className="auth-overlay un-overlay" onClick={e => e.target === e.currentTarget && close()}>
           <div className="auth-modal cu-sheet" role="dialog" aria-labelledby="cu-title">
             <button className="auth-close" onClick={close} aria-label="Close">
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M1 1l12 12M13 1L1 13" /></svg>
+              <IconClose size={18} />
             </button>
             <div className="auth-logo" id="cu-title">Change username</div>
             <p className="un-sub">Once every {RENAME_DAYS} days.{loginName ? ' You\'ll sign in with the new name.' : ''} Leaderboards and friends show it right away.</p>

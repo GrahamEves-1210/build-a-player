@@ -18,6 +18,7 @@ import OfferSteppers from './OfferSteppers'
 import { teamWords } from '../../../lib/franchise2/nba/news'
 import { setManRating } from '../../../lib/franchise2/nba/builds'
 import { GradePick, useGradeEdit } from '../GradePick'
+import { IconClose } from '../../app/icons'
 
 // THE ROSTERS: the GM's rotation (the order, the starters, the minutes he wants for a man), any team's roster, a
 // man's page (his ratings, his contract year by year, his career) and the GM's schedule, the whole season of it.
@@ -150,7 +151,7 @@ export function PlayerSheet({ F, act, id, owner, onClose }) {
   return createPortal(
     <div className="ss-overlay nb-sheet-ov" onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="fk fk-root nb-sheet" role="dialog" aria-label={p.n} style={fkVars(kit)}>
-        <div className="nb-sheet-top"><b>{head}</b><button className="fk-x" onClick={onClose} aria-label="Close">✕</button></div>
+        <div className="nb-sheet-top"><b>{head}</b><button className="fk-x" onClick={onClose} aria-label="Close"><IconClose size={18} /></button></div>
         {/* (no second line on the card: at phone width it wraps under the position; the facts carry it) */}
         <LowerThird name={p.n} pos={p.p} num={p.num} ovr={p.o} photo={manPhoto(F, p)} team={kit} size="l" mine={p.b != null ? owner : null} />
         <div className="nb-facts">
@@ -298,7 +299,7 @@ function RetiredSheet({ F, r, owner, onClose }) {
   return createPortal(
     <div className="ss-overlay nb-sheet-ov" onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="fk fk-root nb-sheet" role="dialog" aria-label={r.n} style={fkVars(kit)}>
-        <div className="nb-sheet-top"><b>Retired</b><button className="fk-x" onClick={onClose} aria-label="Close">✕</button></div>
+        <div className="nb-sheet-top"><b>Retired</b><button className="fk-x" onClick={onClose} aria-label="Close"><IconClose size={18} /></button></div>
         <LowerThird name={r.n} ovr={r.o} photo={r.b == null ? photoOf(r.n) : null} team={kit} size="l" mine={r.b != null ? owner : null} />
         <div className="nb-facts">
           <span><small>Retired at</small><b>{r.ag ?? '-'}</b></span>
@@ -572,7 +573,7 @@ export function NbaSchedule({ F, owner, onClose }) {
   return createPortal(
     <div className="ss-overlay nb-sheet-ov" onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="fk fk-root nb-sheet nb-sched" role="dialog" aria-label="Schedule" style={fkVars(F.team)}>
-        <div className="nb-sheet-top"><b>{seasonText(F.year)} schedule</b><button className="fk-x" onClick={onClose} aria-label="Close">✕</button></div>
+        <div className="nb-sheet-top"><b>{seasonText(F.year)} schedule</b><button className="fk-x" onClick={onClose} aria-label="Close"><IconClose size={18} /></button></div>
         <p className="nb-sec-note">{recText(r)}, {G.filter(g => g.hs == null).length} games left, {b2b} back-to-backs</p>
         {months.map(([m, gs]) => (
           <section key={m} className="nb-sch-mon">

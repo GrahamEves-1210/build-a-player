@@ -5,7 +5,7 @@ import { POS_OPTIONS, hsUrl, StackedSilhouette, SPLASH_ATTRS } from '../SplashSc
 import { teamHint } from '../../lib/teamHint'
 import { getUsername } from '../../lib/discord'
 import { useProgress, fetchPlayersOfDay, cachedPlayersOfDay, myToday, msToReset, POTD_COINS } from '../../lib/progress'
-import { IconProfile, IconGear, IconBaseball, IconPlay, IconCoin, IconTrophy, IconRing, IconMedal, IconLock, IconCaret, IconFlame } from './icons'
+import { IconProfile, IconClose, IconGear, IconBaseball, IconPlay, IconCoin, IconTrophy, IconRing, IconMedal, IconLock, IconCaret, IconFlame } from './icons'
 import { sfx, haptic } from '../../lib/juice'
 import SoundToggle from './SoundToggle'
 import Tutorial, { startTutorial } from './Tutorial'
@@ -1260,7 +1260,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
             <header className="ap2-pick-head">
               <h2>GAME MODES</h2>
               <button className="ap2-pick-x" onClick={() => { sfx('tap'); closePicker() }} aria-label="Close">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                <IconClose size={18} />
               </button>
             </header>
             <div className="ap2-pick-body">

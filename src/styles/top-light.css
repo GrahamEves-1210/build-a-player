@@ -117,15 +117,32 @@ html:is(.is-app, .app-look) .attr-chip::before {
 /* (owner 12-16: "top light looks a little strange here": a straight line drawn 1px under a rounded key's top edge floats
    as a stripe of its own. The light is an inset line now, which follows the key's corners and thins out down its
    sides, over the same faint sheen) */
-html:is(.is-app, .app-look) :is(.ag-icon-btn:not(.apt-icon), .ag-round-btn) {
+html:is(.is-app, .app-look) .ag-icon-btn:not(.apt-icon) {
   background-image: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0) 50%);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.2);
 }
 html:is(.is-app, .app-look) .ag-home .ag-icon-btn { background-image: none; box-shadow: none; }   /* (Home's are bare glyphs, no tile) */
-/* every other close X that is a square tile (owner 12-16: "not all X buttons got the new toplight treatment"): the
-   sheets', the team picker's, sign-in's, share's, the trophy case's, Franchise's and the draft's, and the X keys whose
-   own background rule was wiping the line (Blacktop's lobby, the auction). Round ones and bare glyphs stay as they are */
-html:is(.is-app, .app-look) :is(.ss-close, .tpm-x, .auth-close, .tc-close, .share-modal-close, .ovh-sheet-x, .cr-close, .fk-x, .fsu-x, .dr-x, .dr-close, .sq-picker-x, .btl .ag-round-btn.btl-x, .btl-sheet .ag-round-btn.btl-x, .au-screen .ag-round-btn) {
+
+/* ── The X key: one key for every close X in the corner of a screen, sheet, pop-up or modal (owner 12-16: "not all the
+   corner X buttons look the same, it's kinda messy"). The kit's square icon key (bap-ui.css .bap-iconbtn, the More
+   sheet's X): a 44px tile with the site's 10px corner, the raised panel fill, a 1px hairline ring with the top light
+   over its top edge and a faint sheen, and the one white X (app/icons.jsx IconClose) at 18px. Only the look is set
+   here: each key keeps its own place, size of tap area and handler. The square icon keys that sit beside an X in the
+   same title bar (back, help, settings on .ag-round-btn / .bap-iconbtn) are the same key, so a pair never mismatches.
+   Not here: Blacktop's live game bar X (.btg-x, a flush segment of the score bar, same size and glyph), the X's that
+   take one thing off a list (a squad row, a trade chip) and the small dismiss on a one-line hint ── */
+html:is(.is-app, .app-look) :is(.ag-round-btn:not(.btg-x), .bap-iconbtn, .ss-close, .tpm-x, .auth-close, .tc-close, .share-modal-close, .ovh-sheet-x, .cr-close, .fk-x, .fsu-x, .dr-x, .dr-close, .ap2-pick-x, .inf-x, .fr-sheet-head .fr-icon-btn, .vlf-close, .sxm-x, .sxsheet-x, .sxb-leave, .sxg-leave) {
+  display: grid; place-items: center;
+  box-sizing: border-box !important; flex: none;
+  width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important;
+  padding: 0 !important; border: 0 !important; border-radius: 10px !important;
+  background-color: var(--bap-s2, #141b19) !important;
   background-image: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0) 50%) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.2) !important;   /* (the light follows the rounded corners, as the sound and settings keys') */
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), inset 0 0 0 1px var(--bap-hair, rgba(255,255,255,.1)) !important;
+  color: #fff !important; opacity: 1 !important;
+  font-size: 18px !important; line-height: 1 !important;
+}
+html:is(.is-app, .app-look) :is(.ag-round-btn:not(.btg-x), .bap-iconbtn, .ss-close, .tpm-x, .auth-close, .tc-close, .share-modal-close, .ovh-sheet-x, .cr-close, .fk-x, .fsu-x, .dr-x, .dr-close, .ap2-pick-x, .inf-x, .fr-sheet-head .fr-icon-btn, .vlf-close, .sxm-x, .sxsheet-x, .sxb-leave, .sxg-leave) > svg { width: 18px !important; height: 18px !important; }
+@media (hover: hover) and (pointer: fine) {
+  html:is(.is-app, .app-look) :is(.ag-round-btn:not(.btg-x), .bap-iconbtn, .ss-close, .tpm-x, .auth-close, .tc-close, .share-modal-close, .ovh-sheet-x, .cr-close, .fk-x, .fsu-x, .dr-x, .dr-close, .ap2-pick-x, .inf-x, .fr-sheet-head .fr-icon-btn, .vlf-close, .sxm-x, .sxsheet-x, .sxb-leave, .sxg-leave):hover { background-color: var(--bap-s3, #182220) !important; }
 }

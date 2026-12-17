@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { supabase } from '../lib/supabase'
 import { IS_APP, APP_PLATFORM } from '../lib/platform'
+import { IconClose } from './app/icons'
 
 // Feedback goes straight into the `feedback` table (supabase/feedback.sql) —
 // read it in the Supabase dashboard. Players can send but never read rows.
@@ -72,9 +73,7 @@ export default function FeedbackModal({ user, isBucket, position, onClose }) {
     <div className="auth-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="auth-modal">
         <button className="auth-close" onClick={onClose} aria-label="Close">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <path d="M1 1l12 12M13 1L1 13"/>
-          </svg>
+          <IconClose size={18} />
         </button>
 
         <div className="auth-logo">Send <em>Feedback</em></div>

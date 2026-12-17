@@ -580,7 +580,7 @@ function ScoutRow({ F, act }) {
       {open && createPortal(
         <div className="ss-overlay nb-sheet-ov" onClick={e => e.target === e.currentTarget && setOpen(false)}>
           <div className="fk fk-root nb-sheet" role="dialog" aria-label="Draft board" style={fkVars(F.team)}>
-            <div className="nb-sheet-top"><b>{F.year + 1} big board, {F.sp ?? 0} reports</b><button className="fk-x" onClick={() => setOpen(false)} aria-label="Close">✕</button></div>
+            <div className="nb-sheet-top"><b>{F.year + 1} big board, {F.sp ?? 0} reports</b><button className="fk-x" onClick={() => setOpen(false)} aria-label="Close"><IconClose size={18} /></button></div>
             <p className="nb-sec-note">{`Reports on the ${F.year + 1} class.`}</p>
             <div className="nb-board">{(F.dc ?? []).slice(0, 40).map(p => <Prospect key={p.i} F={F} p={p} act={act} />)}</div>
           </div>
