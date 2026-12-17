@@ -711,7 +711,8 @@ export function Ceremony({ kind = 'ring', team = null, eyebrow, title, line = nu
 // player's name and team on a slab with the season's numbers beside it. kicker: the short name over the title (DPOY);
 // deck: a line under it; stats: [[value, label]] (a plain `line` string when it isn't numbers); art: the trophy.
 // Subtle motion only: it fades up once, the hairline draws; nothing loops, and none of it with reduced motion.
-export function AwardCard({ eyebrow, kicker = null, title, deck = null, art = null, who, whoSub = null, stats = null, line = null, edge = null, cta = 'Continue', onClose, auto = 0, sound = false }) {
+// (look: extra classes on the card's root, a Career in another era's: AppCareer.jsx eraLook)
+export function AwardCard({ eyebrow, kicker = null, title, deck = null, art = null, who, whoSub = null, stats = null, line = null, edge = null, cta = 'Continue', onClose, auto = 0, sound = false, look = '' }) {
   useEffect(() => {
     if (sound) victory({ big: true })
     if (!auto) return undefined
@@ -724,7 +725,7 @@ export function AwardCard({ eyebrow, kicker = null, title, deck = null, art = nu
     return () => window.removeEventListener('keydown', k)
   }, [onClose])
   return createPortal(
-    <div className={cx('sk-cer sk-aw', reducedMotion() && 'is-still')} style={edge ? { '--aw-edge': edge } : undefined} onClick={onClose} role="dialog" aria-modal="true" aria-label={title}>
+    <div className={cx('sk-cer sk-aw', reducedMotion() && 'is-still', look.trim() || null)} style={edge ? { '--aw-edge': edge } : undefined} onClick={onClose} role="dialog" aria-modal="true" aria-label={title}>
       <div className="sk-aw-in" onClick={e => e.stopPropagation()}>
         <div className="sk-aw-top"><i className="sk-aw-rule" /><span className="sk-aw-eyebrow">{eyebrow}</span><i className="sk-aw-rule" /></div>
         {art && <div className="sk-aw-art">{art}</div>}

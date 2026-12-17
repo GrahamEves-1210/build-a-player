@@ -39,6 +39,7 @@ import { sellsHere, onStorefront } from '../../lib/storefront'
 import { IS_APP } from '../../lib/platform'
 import { IconClose, IconArrow, IconFlame, IconTrophy, IconStar, IconCrown, IconMedal, IconRing, IconCheck, IconShield, IconHelmet, IconSpin, IconCaret, IconGear } from './icons'
 import './career-legacy.css'
+import './career-era-look.css'
 import './ovh-modes.css'
 import { usePhoneFit, scrollFitTop } from './ovh-modes/fit'
 import { Foot, FootSlot, useFootSlot } from './ovh-modes/Foot'
@@ -160,6 +161,9 @@ const feeText = (n, short) => sx().feeText(n, short)
 const earned = (c, n) => (c?.sport === 'soccer' ? feeText(n, c.team) : c?.era ? earningsText(c) : money(n))
 // a season on a card: football's and basketball's year, soccer's 2026-27 (seasonOf, below)
 const twoYear = S => !!S && (S.isSoccer || (S.isBucket && !!S.era && !S.era.custom))
+// A career in the 60s or the 90s wears its decade on every Career screen (career-era-look.css): the root's class, and the
+// season in the era's own type at the top of the hub. Today's careers and imported rosters: nothing.
+const eraLook = c => (c?.era === '60s' || c?.era === '90s' ? ` cr-eralook cr-eralook--${c.era}` : '')
 const seasonText = (c, y) => (c?.sport === 'soccer' || (c?.sport === 'bucket' && c?.era && !String(c.era).startsWith('custom')) ? seasonOf(y) : y)
 // his frame in the sport's own units: feet, inches and pounds; a footballer's in centimetres and kilos
 const cmOf = inches => Math.round(inches * 2.54), kgOf = lbs => Math.round(lbs * 0.45359)
@@ -969,7 +973,7 @@ function Draft({ c, setCareer }) {
   const landed = shown >= picks.length
   return (
     <FootSlot.Provider value={F.el}>
-    <div className={`ag-screen ${S.screen} cr cr--team${F.cls}`} style={landed ? teamVars(c.fit) : undefined}>
+    <div className={`ag-screen ${S.screen} cr cr--team${F.cls}${eraLook(c)}`} style={landed ? teamVars(c.fit) : undefined}>
       <div className="ag-screen-head"><div><span className="ag-eyebrow">DRAFT DAY</span><h1 className="ag-h1">{landed ? (mine?.udfa ? 'Signed' : 'Drafted') : 'On the clock'}</h1></div></div>
       <div className="ag-screen-body">
         <div className="cr-ticker ag-pop">
@@ -1447,10 +1451,10 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
   return (
     <>{bad}
     <FootSlot.Provider value={fit ? footEl : null}>
-    <div className={`ag-screen ${S.screen} cr cr-hub cr--team${lead ? ' cr-hub--lead' : ''}${fit ? ' ovh-fit cr-fit' : ''}`} style={teamVars(c.fit)}>
+    <div className={`ag-screen ${S.screen} cr cr-hub cr--team${lead ? ' cr-hub--lead' : ''}${fit ? ' ovh-fit cr-fit' : ''}${eraLook(c)}`} style={teamVars(c.fit)}>
       {recHit && <RecordOverlay record={recHit} name={c.name || 'Guest'} onClose={() => setRecHit(null)} />}
       {faceOpen && <FaceSheet c={c} setCareer={setCareer} onClose={() => setFaceOpen(false)} onDone={face => { setCareer({ ...c, face }); setFaceOpen(false); sfx('claim') }} />}
-      {honor && !recHit && <HonorOverlay honor={honor} name={c.name || 'Guest'} onClose={() => setHonor(null)} />}
+      {honor && !recHit && <HonorOverlay honor={honor} name={c.name || 'Guest'} onClose={() => setHonor(null)} look={eraLook(c)} />}
       {gamesOpen && <ModeSheet eyebrow="CAREER SETTINGS" title="Key moments" onClose={() => setGamesOpen(false)} className="cr-games-sheet"><GamesSwitch c={c} setCareer={setCareer} /></ModeSheet>}
       <div className="ag-screen-head">
         <div className="cr-head">
@@ -1462,11 +1466,12 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
           </button>
           {/* the team, the player (his name, not the account's look), then where he is in it */}
           <div className={`cr-head-txt${CAREER_HUB_V2 ? ' cr-head-txt--go' : ''}`} onClick={CAREER_HUB_V2 ? () => pickTab('player') : undefined}>
+            {eraLook(c) && <span className="cr-era-mark">{seasonText(c, c.season)}</span>}
             <h1 className="ag-h1 cr-head-name" style={{ fontSize: fit ? ((c.name ?? '').length > 17 ? 18 : (c.name ?? '').length > 13 ? 21 : (c.name ?? '').length > 11 ? 24 : 28) : (c.name ?? '').length > 14 ? 26 : (c.name ?? '').length > 10 ? 31 : 36 }}>{c.name}{!fit && <> <small>{posTag(c)}</small></>}</h1>
             {/* the build's body (the Size chip's player), where a roster card puts it: after the age */}
             {S.isSoccer
               ? <><span className="cr-head-meta">{headTeam}{fit ? `${posTag(c)}, ` : ''}YEAR{NB}{c.year + 1}, AGE{NB}{c.age}, {seasonOf(c.season)}{headSb}</span>{careerBody(c) && !fit && <span className="cr-head-meta">{bodyLine(c)}</span>}</>
-              : <span className="cr-head-meta">{headTeam}{fit ? `${posTag(c)}, ` : ''}YEAR{NB}{c.year + 1}, AGE{NB}{c.age}, {careerBody(c) && !fit ? `${bodyText(careerBody(c), ' ')}, ` : ''}{seasonText(c, c.season)}{headSb}</span>}
+              : <span className="cr-head-meta">{headTeam}{fit ? `${posTag(c)}, ` : ''}YEAR{NB}{c.year + 1}, AGE{NB}{c.age}{[careerBody(c) && !fit ? bodyText(careerBody(c), ' ') : null, eraLook(c) ? null : seasonText(c, c.season)].filter(Boolean).map(t => `, ${t}`).join('')}{headSb}</span>}
             {cb && <span className="cr-head-cb">{cb.done ? 'COMEBACK, ALL SEASONS PLAYED' : `COMEBACK, YEAR ${cb.n} OF ${cb.of}`}</span>}
             {/* (the path: his number and his deal in a few words; the line, like his name, opens PLAYER) */}
             {CAREER_HUB_V2 && c.contract && <span className="cr-head-deal">{jerseyOf(c) != null ? `NO.${NB}${jerseyOf(c)}, ` : ''}{(S.isSoccer ? pay(c, c.contract.perYear).replace(/ a week$/i, '/wk') : cash(c, c.contract.perYear)).toUpperCase()}, {c.contract.left}{NB}{c.contract.left === 1 ? 'YR' : 'YRS'}{NB}LEFT</span>}
@@ -2647,7 +2652,7 @@ function Legacy({ c, setCareer, user, onUnretire, onNewBuild, onExit }) {
   let n = 0
   const st = () => ({ '--i': n++ })
   return (
-    <div className={`ag-screen ${S.screen} cr cr-legacy-screen cr--team cl`} style={teamVars(c.fit)}>
+    <div className={`ag-screen ${S.screen} cr cr-legacy-screen cr--team cl${eraLook(c)}`} style={teamVars(c.fit)}>
       {askBack && <AskSheet eyebrow="BAP PRO" title={`Bring ${c.name} back?`} body={`Out of retirement for up to ${COMEBACK_SEASONS} more seasons, a year older. Once per career: the legacy and the Hall of Fame vote are redone when he retires for good.`} yes="UNRETIRE" no="STAY RETIRED" onYes={() => { setAskBack(false); onUnretire() }} onNo={() => setAskBack(false)} />}
       <div className="ag-screen-head cl-in" style={st()}>
         <div className="cl-head">
@@ -2963,7 +2968,7 @@ function AsgNote({ c, e, box, head }) {
     <div className="cr-feed-moment is-note">
       <span className="ag-eyebrow">{head}</span><b>{e.note}</b>
       <button type="button" className="cr-asg-box" onClick={() => { setOpen(true); sfx('tap') }}>Box score</button>
-      {open && <AsgBox box={box} year={c.season != null ? c.season + 1 : null} onClose={() => setOpen(false)} />}
+      {open && <AsgBox box={box} year={c.season != null ? c.season + 1 : null} onClose={() => setOpen(false)} look={eraLook(c)} />}
     </div>
   )
 }

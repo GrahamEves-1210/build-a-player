@@ -8,13 +8,14 @@ import './asgbox.css'
 // each conference's twelve, the five starters first, in the box score sheet's look (SquadSeason.jsx BoxSheet: .bx-t). His row is
 // lit; the MVP is marked. box: { E, W, e, w, win, mvp }; owner: his name on the page (the build's name)
 const CONF = { E: 'East', W: 'West' }
-export default function AsgBox({ box, year, onClose }) {
+// (look: a Career in another era hands in its root's era classes, AppCareer.jsx eraLook: the sheet is portaled out of it)
+export default function AsgBox({ box, year, onClose, look = '' }) {
   const [tab, setTab] = useState(() => ((box.E ?? []).some(x => x.me) ? 'E' : (box.W ?? []).some(x => x.me) ? 'W' : box.win ?? 'E'))
   useEffect(() => { const k = e => { if (e.key === 'Escape') onClose() }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [onClose])
   const rows = box[tab] ?? []
   const sides = box.win === 'W' ? ['W', 'E'] : ['E', 'W']
   return createPortal(
-    <div className="ss-overlay sq-box-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
+    <div className={`ss-overlay sq-box-overlay${look}`} onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="ss-sheet sq-box" role="dialog" aria-modal="true" aria-labelledby="asg-box-title">
         <div className="ss-head">
           <span className="bx-where" id="asg-box-title">{`${year ? `${year} ` : ''}NBA All-Star Game`}</span>

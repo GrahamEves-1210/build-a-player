@@ -138,13 +138,13 @@ const pieceOf = t => {
 }
 // An award or a title: the league's awards-show graphic (owner 12-02). A short name (DPOY) sits over the award's full
 // name; a long one (SUPER BOWL CHAMPIONS) is the title itself, its line under it. The player's name plain, no cosmetics.
-export function HonorOverlay({ honor, name, onClose }) {
+export function HonorOverlay({ honor, name, onClose, look = '' }) {
   const short = String(honor.title ?? '').length <= 8 && !!honor.sub
   return (
     <AwardCard eyebrow={`${honor.season} season`} kicker={short ? honor.title : null} title={short ? honor.sub : honor.title} deck={short ? null : honor.sub}
       art={<span className="sk-aw-piece"><TrophyDefs /><TrophyArt kind={pieceOf(honor.title)} /></span>}
       who={name} whoSub={honor.team || null} stats={statPairs(honor.line)} line={honor.line} edge={honor.colors?.[0] ?? null}
-      sound auto={6500} onClose={onClose} />
+      sound auto={6500} onClose={onClose} look={look} />
   )
 }
 
