@@ -74,7 +74,7 @@ const head = talk => {
 // hangs below it, is kept whole.
 const FIG = { s: 0.9, x: 14, y: 8 }
 const ARC = 'M0 0H765V556Q440 624 0 556Z'
-const BALL = `<ellipse cx="${14 + 117 * .9}" cy="${8 + 556 * .9}" rx="${100 * .9}" ry="${118 * .9}" transform="rotate(28 ${14 + 117 * .9} ${8 + 556 * .9})"/>`
+const BALL = `<ellipse cx="${14 + 117 * .9}" cy="${8 + 556 * .9}" rx="${116 * .9}" ry="${140 * .9}" transform="rotate(28 ${14 + 117 * .9} ${8 + 556 * .9})"/>`
 const figSvg = talk => `<svg xmlns="http://www.w3.org/2000/svg" width="765" height="665" viewBox="0 0 765 665">${defs(talk)}<defs><clipPath id="cut"><path d="${ARC}"/>${BALL}</clipPath></defs><g clip-path="url(#cut)"><g transform="translate(${FIG.x} ${FIG.y}) scale(${FIG.s})">${body(talk)}</g></g></svg>`
 // His head and horns on the head cut's 471x387 frame: as large as fits, standing on the frame's foot (his units: the
 // head spans x 143..636, y 0..397)
