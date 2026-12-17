@@ -4,12 +4,12 @@
    picture, nothing that moves. */
 .stage-blueprint {
   position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background-color: #16283f;   /* (a little lighter and paler: owner 12-16; it was #0a1320) */
+  background-color: #22374f;   /* (lighter and paler again: owner 12-16; #16283f before, #0a1320 first) */
   background-image:
-    linear-gradient(rgba(150, 190, 255, .17) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(150, 190, 255, .17) 1px, transparent 1px),
-    linear-gradient(rgba(150, 190, 255, .075) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(150, 190, 255, .075) 1px, transparent 1px);
+    linear-gradient(rgba(175, 205, 255, .2) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(175, 205, 255, .2) 1px, transparent 1px),
+    linear-gradient(rgba(175, 205, 255, .09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(175, 205, 255, .09) 1px, transparent 1px);
   background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
   background-position: center center;
   -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 48%, #000 45%, rgba(0, 0, 0, .35) 80%, transparent 100%);
