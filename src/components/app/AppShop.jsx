@@ -652,7 +652,7 @@ function AppShopApp({ onClose, tab: initialTab = 'featured' }) {
             <section className="s2-block">
               <header className="s2-head"><h2>EARNING COINS</h2><button className="s2-link" onClick={() => nav('achievements')}>ACHIEVEMENTS <IconArrow size={12} /></button></header>
               <div className="s2-pay">
-                <span><b>{COINS.season}+</b><small>A SEASON</small></span>
+                <span><b>+{COINS.season}</b><small>A SEASON</small></span>
                 <span><b>+{COINS.playoffs}</b><small>PLAYOFFS</small></span>
                 <span><b>+{COINS.ring}</b><small>TITLE</small></span>
                 <span><b>+{COINS.award}</b><small>AWARD</small></span>
@@ -829,7 +829,7 @@ function AppShopWeb({ onClose, tab: initialTab = 'featured' }) {
             <section className="s2-block">
               <header className="s2-head"><h2>EARNING COINS</h2><button className="s2-link" onClick={() => nav('achievements')}>ACHIEVEMENTS <IconArrow size={12} /></button></header>
               <div className="s2-pay">
-                <span><b>{COINS.season}+</b><small>A SEASON</small></span>
+                <span><b>+{COINS.season}</b><small>A SEASON</small></span>
                 <span><b>+{COINS.playoffs}</b><small>PLAYOFFS</small></span>
                 <span><b>+{COINS.ring}</b><small>TITLE</small></span>
                 <span><b>+{COINS.award}</b><small>AWARD</small></span>
