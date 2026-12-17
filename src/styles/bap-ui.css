@@ -527,3 +527,9 @@ html.cb {
 /* Career's NOW WITH ERAS tag on Home's mode card (and the website's How it plays card): the Build-A-Player blue with
    white type, not the gold the other mode tags wear (owner 12-16) */
 .ag-mc-tag.ag-mc-tag--eras.ag-mc-tag--eras { background: var(--bap-blue); color: var(--bap-on-blue); }
+/* ...and the other tags of that family on Home's mode cards: UPDATED, POPULAR, the tournament card's sport (owner 12-16:
+   "there are more chips like the Eras one"). COMING SOON keeps its chalk; Pro's gold keys stay gold */
+.ag-mc-tag.ag-mc-tag:not(.ag-mc-tag--soon), html .tn-ev-head.tn-ev-head em { background: var(--bap-blue); color: var(--bap-on-blue); }
+/* the tag on a small mode card (THE 2M DRILL's and Blacktop's UPDATED) a size up, near the big cards' (owner 12-16:
+   "updated chip on 2min drill card larger"; it was 13px) */
+html .ag-home .ag-mc.is-small .ag-mc-tag.ag-mc-tag:not(.ag-mc-tag--soon) { font-size: 16px; padding: 4px 9px 2px; }
