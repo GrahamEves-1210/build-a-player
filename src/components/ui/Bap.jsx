@@ -30,7 +30,7 @@ export function TitleBar({ eyebrow, title, onBack, backLabel = 'Back', end, as: 
 // "MORE WAYS TO PLAY ———": the name, its rule, then a count or a link
 export function SectionHead({ children, count, end, small = false, as: H = 'h2', className = '' }) {
   return (
-    <H className={cx('bap-sechead', small && 'bap-sechead--sm', className)}>
+    <H className={cx('bap-sechead', small && 'bap-sechead--sm', end && 'bap-sechead--end', className)}>
       <span>{children}</span>
       {count != null && <b>{count}</b>}
       {end && <span className="bap-sechead-end">{end}</span>}
