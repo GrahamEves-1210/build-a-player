@@ -5,3 +5,7 @@
   font-family: var(--bap-label, var(--ag-font, 'BAP Bebas', 'Bebas Neue', Impact, sans-serif)); font-weight: 400;
   font-size: 15px; letter-spacing: 1.5px; color: var(--bap-gold, #f7cf55);
 }
+
+/* Ranks: No. 1's trophy in the rank column (AppLeaderboards Row), the name keeps its room; rows tighter on a phone (owner 12-17: names cut too soon) */
+.lbd-rank .gt-badge > img { height: 26px; max-height: 26px; }
+@media (max-width: 480px) { .lbd-row.lbd-row { column-gap: 7px; } }

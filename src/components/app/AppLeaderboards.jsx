@@ -177,11 +177,11 @@ function Standing({ boardId, board, unit, p, sport, boardSport }) {
 function Row({ r, i, me, style, tierSub, prizes, line }) {
   return (
     <div className={`lbd-row lbd-row--${Math.min(i + 1, 4)}${r.uid && r.uid === me ? ' is-me' : ''}${line ? ' has-line' : ''}`} style={style}>
-      <span className="lbd-rank">{i + 1}</span>
+      {/* (No. 1: the trophy stands in the rank's spot, so it never takes the name's room, owner 12-17) */}
+      <span className="lbd-rank">{i === 0 ? <GoatBadge title="No. 1" /> : i + 1}</span>
       <AvatarBadge name={r.name} uid={r.uid} size={32} className="lbd-av" />
       <span className="lbd-name">
         <NameTag name={r.name || 'Guest'} uid={r.uid} />
-        {i === 0 && <GoatBadge title="No. 1" />}
         {r.pro && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
       </span>
       {prizes
