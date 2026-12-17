@@ -206,7 +206,7 @@
 .avb-init { font-family: var(--ag-display, Impact, sans-serif); font-size: calc(var(--avs) * .48); line-height: 1; color: var(--avb-ink, #07120a); }
 .avb svg { filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
 .avb-lvl { position: absolute; right: -6px; bottom: -6px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; display: grid; place-items: center; font-family: var(--ag-font, sans-serif); font-size: 14px; line-height: 1; color: #07120a; background: var(--ag-gold-hi, #f2d675); border: 2px solid #050705; }
-.avp-none { --avb-ink: #07120a; }
+.avp-none { --avb-ink: var(--btn-txt, #07120a); }   /* (the plain avatar takes the keys' fill, so their label colour: white on the blue, owner 12-16) */
 /* a rendered avatar (cosmetics `img`: public/avatars, Blender renders): the picture fills the badge */
 .avb-img { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
 .avb-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -401,7 +401,7 @@
 
 /* ═══ Achievements ═════════════════════════════════════════════════════════ */
 .ach-summary { margin: 0 var(--bap-gut) var(--bap-stack, 12px); padding: 14px; border-radius: var(--bap-r-1, 5px); border: 0; background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-hair); display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; }
-.ach-ring { --p: 0; width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--bap-accent) calc(var(--p) * 1%), var(--bap-fill-hi) 0); }
+.ach-ring { --p: 0; width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--bap-meter) calc(var(--p) * 1%), var(--bap-fill-hi) 0); }
 .ach-ring span { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; background: var(--bap-s1); font-family: var(--ag-display); font-size: 20px; font-variant-numeric: tabular-nums; }
 .ach-summary b { font-family: var(--ag-display); font-weight: 400; font-size: var(--bap-d-3, 22px); letter-spacing: .4px; display: block; text-transform: uppercase; }
 .ach-summary small { display: block; margin-top: 6px; font-family: var(--ag-body); font-size: 13.5px; font-weight: 500; color: var(--bap-text-3); }
@@ -426,7 +426,7 @@
 .ach-title { display: block; font-family: var(--ag-display); font-size: 17px; letter-spacing: .3px; line-height: 1.05; text-transform: uppercase; }
 .ach-desc { display: block; font-family: var(--ag-body); font-size: 13.5px; font-weight: 500; color: var(--bap-text-3); line-height: 1.35; margin-top: 4px; }
 .ach-bar { margin-top: 8px; height: 5px; border-radius: 1px; background: var(--bap-fill-hi); overflow: hidden; }
-.ach-bar span { display: block; height: 100%; border-radius: 0; background: var(--bap-accent); transition: width .6s ease; }
+.ach-bar span { display: block; height: 100%; border-radius: 0; background: var(--bap-meter); transition: width .6s ease; }
 .ach-reward { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.2px; color: var(--bap-text-3); white-space: nowrap; }
 .ach-reward b { color: var(--bap-text-1); font-weight: 400; }
 /* a guest's SIGN IN under a goal's count is a button now (it opens the sign-in sheet); it keeps the label's look */

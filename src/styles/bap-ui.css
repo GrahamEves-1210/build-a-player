@@ -24,10 +24,19 @@
   --fb-hover: color-mix(in srgb, var(--fb-green) 90%, #fff);      /* a green key's hover */
   --fb-soft: color-mix(in srgb, var(--fb-green) 70%, #fff);       /* the older pastel role (index.css --accent) */
   --fb-pale: color-mix(in srgb, var(--fb-green) 40%, #fff);       /* pale green type on a green tint */
+  /* ── THE BUILD-A-PLAYER BLUE (owner 12-16: "replace all 4 with the new buildaplayer blue"). The one place to change
+     it. In every sport, football included, it is: 1. the primary keys (PLAY, SPIN, SIMULATE SEASON, Kick off / Next
+     game / Advance, a sheet's confirm), 2. the meters and progress fills, 3. the account screens' accent (Profile,
+     Ranks, Shop, Daily, Settings, sign-in: the ACCOUNT SCREENS block below). The sport's own colour (--bap-accent)
+     keeps the dock, Home's picked card, the position chip, the sport screens' headings and the wheels. Flat fills:
+     white type on the blue reads 7.1:1; the ink is the blue as a word or a hairline on the dark page. ── */
+  --bap-blue: #004bd4;
+  --bap-on-blue: #ffffff;
+  --bap-blue-ink: #3d7bff;
+  --bap-btn-fill: var(--bap-blue);      /* a primary key's fill ... */
+  --bap-btn-on: var(--bap-on-blue);     /* ... and its label */
+  --bap-meter: var(--bap-blue);         /* a meter's fill */
   /* ── type ── */
-  /* the primary button's fill: football keeps the identity gradient (owner 12-15: jade green, its top and bottom stops mixed from --fb-green);
-     the other sports' accents fill flat */
-  --bap-btn-fill: linear-gradient(135deg, var(--fb-btn-top) 0%, var(--fb-btn-bot) 100%);
   --bap-display: 'BAP Anton', 'Anton', Impact, 'Arial Narrow Bold', sans-serif;   /* numbers, names, titles */
   --bap-label: 'BAP Bebas', 'Bebas Neue', 'BAP Anton', Impact, sans-serif;          /* caps labels, buttons, tabs */
   --bap-body: 'Outfit', system-ui, -apple-system, sans-serif;                       /* sentences only */
@@ -126,32 +135,27 @@
 
 /* basketball: Home's orange */
 html.is-bucket, [data-sport="bucket"], .bap-sport--bucket {
-  --bap-btn-fill: var(--bap-accent);
   --bap-accent: #f97316; --bap-on-accent: #1c0a02; --bap-accent-ink: #fb923c;
   --bap-bg: #0b0806; --bap-s1: #1a1410; --bap-s2: #1d1612; --bap-s3: #241c16;
 }
 /* soccer: chalk on ink */
 html.is-soccer, [data-sport="soccer"], .bap-sport--soccer {
-  --bap-btn-fill: var(--bap-accent);
   --bap-accent: #f2f2ee; --bap-on-accent: #0b0c0e; --bap-accent-ink: #f2f2ee;
   --bap-bg: #08090b; --bap-s1: #131416; --bap-s2: #141518; --bap-s3: #1a1b1e;
 }
 /* baseball (hidden while BASEBALL_LIVE is off): red on night navy */
 html.is-baseball, [data-sport="baseball"], .bap-sport--baseball {
-  --bap-btn-fill: var(--bap-accent);
   --bap-accent: #c8102e; --bap-on-accent: #fbf7ee; --bap-accent-ink: #ff5a6e;
   --bap-bg: #090d16; --bap-s1: #10151f; --bap-s2: #121825; --bap-s3: #141a27;
 }
-/* college football: NCAA blue on navy, gold for trophies (cfb.css). Off while a dock screen is over the mode */
+/* college football: NCAA blue as its accent, gold for trophies (cfb.css), on the common slate page like every other
+   sport (owner 12-16: it was the one sport with a page colour of its own, navy). Off while a dock screen is over the mode */
 html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
-  --bap-btn-fill: var(--bap-accent);
   --bap-accent: #1a5fd1; --bap-on-accent: #ffffff; --bap-accent-ink: #9fc1ff;
-  --bap-bg: #061634; --bap-s1: #0b2350; --bap-s2: #102c63; --bap-s3: #16367a;
   --bap-text-3: rgba(214,226,255,.72); --bap-gold: #e8c766;
 }
 /* the football default, to force it inside another sport's page (the reference sheet, a mixed screen) */
 .bap-sport--nfl {
-  --bap-btn-fill: linear-gradient(135deg, var(--fb-btn-top) 0%, var(--fb-btn-bot) 100%);
   --bap-accent: var(--fb-green); --bap-on-accent: var(--fb-on); --bap-accent-ink: var(--fb-ink);
   --bap-bg: #070b0a; --bap-s1: #111816; --bap-s2: #141b19; --bap-s3: #182220;
 }
@@ -297,12 +301,11 @@ html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
 
 /* a meter: flat, square-ended (Home's banner meter, a season's progress) */
 .bap-meter { display: block; height: var(--h, 6px); border-radius: 1px; background: var(--bap-fill-hi); overflow: hidden; }
-.bap-meter > i { display: block; height: 100%; width: calc(var(--v, 0) * 1%); background: var(--c, var(--bap-accent)); transition: width .5s cubic-bezier(.22, 1, .36, 1); }
+.bap-meter > i { display: block; height: 100%; width: calc(var(--v, 0) * 1%); background: var(--c, var(--bap-meter)); transition: width .5s cubic-bezier(.22, 1, .36, 1); }
 
 /* ═══ BUTTONS ════════════════════════════════════════════════════════════════════════════════════════════════
-   One primary per screen. Primary = SIMULATE (the sport's button colours, --btn-start → --btn-end, so the Plus
-   themes, college's flat blue and soccer's chalk come along). Play = Home's white PLAY, for the hero action on
-   a hub. Secondary = Share's square key. Ghost = a word in the accent. */
+   One primary per screen. Primary = SIMULATE: the Build-A-Player blue with a white label in every sport
+   (--bap-btn-fill / --bap-btn-on, owner 12-16). Play = Home's PLAY, for the hero action on a hub. Secondary = Share's square key. Ghost = a word in the accent. */
 .bap-btn {
   position: relative; box-sizing: border-box;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -319,7 +322,7 @@ html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
 @media (hover: hover) and (pointer: fine) { .bap-btn:not(:disabled):hover { background: var(--bap-fill-hi); } }
 .bap-btn--primary {
   border: 0;
-  color: var(--btn-txt, #07120a);
+  color: var(--bap-btn-on);
   background: var(--bap-btn-fill);
   box-shadow: var(--bap-key);
 }
@@ -339,19 +342,19 @@ html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
   cursor: default; filter: none; transform: none;
   color: var(--bap-text-3); background: rgba(255,255,255,.035); border: 0; box-shadow: inset 0 0 0 1px var(--bap-rule);
 }
-/* Home's PLAY: the one big solid thing on a hub. White, Anton, the line of what it starts at the right */
+/* Home's PLAY: the one big solid thing on a hub. The Build-A-Player blue (owner 12-16; it was white), Anton, the line of what it starts at the right */
 .bap-play {
   box-sizing: border-box; display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
   width: 100%; margin: 0; padding: 13px 16px 11px;
   border: 0; border-radius: var(--bap-r-1);
-  background: #fff; color: #07100c; text-align: left; cursor: pointer;
-  transition: transform .1s ease-out;
+  background: var(--bap-btn-fill); color: var(--bap-btn-on); text-align: left; cursor: pointer;
+  transition: transform .1s ease-out, filter .15s ease;
 }
 .bap-play > b { font-family: var(--bap-display); font-weight: 400; font-size: var(--bap-d-1); line-height: 1; letter-spacing: 1px; text-transform: uppercase; }
 .bap-play > small { font-family: var(--bap-body); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
 .bap-play:active { transform: scale(.985); }
 .bap-play:focus-visible { outline: 3px solid var(--bap-accent); outline-offset: 2px; }
-@media (hover: hover) and (pointer: fine) { .bap-play:hover { background: var(--bap-accent); color: var(--bap-on-accent); } }
+@media (hover: hover) and (pointer: fine) { .bap-play:hover { filter: brightness(1.08); } }
 /* a square key with an icon: back, close, settings (44px, a block not a bubble) */
 .bap-iconbtn {
   flex: none; box-sizing: border-box; display: inline-grid; place-items: center;
@@ -484,10 +487,25 @@ html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
 /* ═══ SLATE PAGE (owner 11-30: a dark blue slate instead of black, flat, no grain) ══════════════════════════════
    The panels step up from it so they still sit above the page. Delete this block to go back to black. */
 :root { --bap-bg: #080c14; --bap-s1: #10161f; --bap-s2: #141b27; --bap-s3: #192230; }
-/* every sport (college keeps its navy) */
+/* every sport, college included (owner 12-16) */
 .bap-sport--nfl, html.is-bucket, [data-sport="bucket"], .bap-sport--bucket, html.is-soccer, [data-sport="soccer"], .bap-sport--soccer { --bap-bg: #080c14; --bap-s1: #10161f; --bap-s2: #141b27; --bap-s3: #192230; }
 /* a head on its own, no rule and no count (owner 12-01: the sim's "The build ———— 9") */
 .bap-sechead.is-bare::after { display: none; }
+
+/* ═══ ACCOUNT SCREENS (owner 12-16): Profile, Ranks, Shop, Daily, Settings, sign-in and the screens, sheets and popups
+   they open (the Locker, the Builder Pass, Cards, Achievements, a player's profile) are not about a sport, so their
+   accent is the Build-A-Player blue whichever sport they were opened from: lit tabs, picked blocks, accent words, keys.
+   html.ag-acct is on while one of them is the screen (AppTabBar.jsx); the sheets they open hang off <body>. The dock
+   is not inside any of these, so its lit tab keeps the sport's colour. Every accent name is set here once, the older
+   ones too (--ag-*, the first site's --accent / --btn-*). Football's own --fb-* greens are left alone: here they are
+   things with a meaning (a card's rarity, the Rookie tier, a mint avatar, an OK mark), not the accent. */
+html.ag-acct :is(.ag-screen, .prf-page), html.ag-acct body > :not(#root), .ag-menu-overlay, .auth-overlay, .fr-overlay {
+  --bap-accent: var(--bap-blue); --bap-on-accent: var(--bap-on-blue); --bap-accent-ink: var(--bap-blue-ink);
+  --ag-a1: var(--bap-blue); --ag-a2: var(--bap-blue); --ag-grad: var(--bap-blue); --ag-on: var(--bap-on-blue);
+  --ag-accent: var(--bap-blue-ink); --ag-a1-ink: var(--bap-blue-ink);
+  --accent: var(--bap-blue-ink); --accent-hi: color-mix(in srgb, var(--bap-blue-ink) 55%, #fff); --accent-dk: var(--bap-blue); --accent-lo: color-mix(in srgb, var(--bap-blue) 14%, transparent);
+  --btn-start: var(--bap-blue); --btn-end: var(--bap-blue); --btn-txt: var(--bap-on-blue); --btn-glow: transparent;
+}
 
 /* Colorblind mode (lib/gradeColors.js applyColorblind): win/loss and the good/bad accents blue against orange */
 html.cb {

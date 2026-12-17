@@ -56,6 +56,11 @@ const routeScreenOf = s => ['daily', 'shop', 'cards', 'achievements', 'locker', 
 // the dock's order, for which way a screen slides in (Home is PLAY, in the middle)
 const TAB_ORDER = { shop: 0, daily: 1, play: 2, leaderboard: 3, profile: 4, locker: 4, cards: 4, achievements: 4 }
 const DOCK_TABS = new Set(['shop', 'daily', 'leaderboard'])
+// The account screens: not about a sport, so their accent is the Build-A-Player blue whichever sport they were opened
+// from (html.ag-acct; styles/bap-ui.css ACCOUNT SCREENS; owner 12-16). Every dock screen but the two that are ways to
+// play (Online, Practice), and the Profile and Ranks pages.
+const PLAY_SCREENS = new Set(['online', 'mglab'])
+const ACCT_PAGES = new Set(['profile', 'leaderboard', 'pvp-leaderboard'])
 
 // The website's dock (as before the app overhaul): outline when it's not lit, filled when it is. art: something in the
 // icon's place (the player's own avatar on PROFILE). badge: what's waiting there (red); tag: what the tab knows when
@@ -217,6 +222,7 @@ export default function AppTabBar() {
   // (the sign-in sheet and a player's profile sheet count too: they are the game's own, over whatever mode is open,
   // and College Football's blue stays off them: cfb.css)
   useEffect(() => { document.documentElement.classList.toggle('ag-screen-open', !!screen || authOpen || !!player) }, [screen, authOpen, player])
+  useEffect(() => { document.documentElement.classList.toggle('ag-acct', screen ? !PLAY_SCREENS.has(screen) : ACCT_PAGES.has(state.page)) }, [screen, state.page])
   // (Website: the bottom ad rail is measured into --web-rail by lib/railWatch.js, started in main.jsx: the dock,
   // screens and sheets sit above it)
   // Website: the app-look pages (home, profile) take the app's page styling

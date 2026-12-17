@@ -20,7 +20,6 @@ html.is-baseball, [data-sport="baseball"] {
   --g400:#8b91a1;--g500:#6a7081;--g600:#4a5062;--g700:#262c3a;--g800:#111724;
   --bg:#d8d4cb;--surface:#0d121c;--card:#171d2a;
   --accent: #f3eee3; --accent-hi: #ffffff; --accent-lo: rgba(200,16,46,.1); --accent-dk: #c8102e;
-  --btn-start: #c8102e; --btn-end: #c8102e; --btn-glow: rgba(0,0,0,.25); --btn-txt: #fbf7ee;
   --text: #f3eee3; --text-2: #d9d4c8; --text-3: #a3a8b5; --text-4: #6a7081;
   --border: rgba(243,238,227,.1); --border-hi: rgba(243,238,227,.24);
   --ag-stitch: #c8102e;   /* the ball icon's seams (components/app/icons.jsx IconBaseball) */
@@ -165,7 +164,6 @@ html:is(.is-app, .app-look).is-baseball .spin-respin-half { font-size: 15px !imp
 [data-sport="baseball"] .share-build-btn { border-color: #c8102e; background: #c8102e; color: #fbf7ee; box-shadow: none; }
 @media (hover: hover) and (pointer: fine) { [data-sport="baseball"] .share-build-btn:hover { background: #d91d3b; border-color: #d91d3b; box-shadow: none; } }
 [data-sport="baseball"] .ovr-number.lit { text-shadow: none; }
-[data-sport="baseball"] .drop-bar-spin:not(.is-pick) { background: #c8102e; color: #fbf7ee; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
 [data-sport="baseball"] .nav-ghost-btn { border-color: rgba(243,238,227,.18); }
 @media (hover: hover) and (pointer: fine) { [data-sport="baseball"] .nav-ghost-btn:hover { border-color: rgba(243,238,227,.42); background: rgba(243,238,227,.08); } }
 [data-sport="baseball"] .nav-ghost-btn.nav-ghost-active { background: rgba(243,238,227,.12); border-color: rgba(243,238,227,.42); }
@@ -179,7 +177,7 @@ html:is(.is-app, .app-look).is-baseball .spin-respin-half { font-size: 15px !imp
 [data-sport="baseball"] .wm-htp-num { background: rgba(200,16,46,.3); border-color: rgba(200,16,46,.6); }
 [data-sport="baseball"] .wm-about-disclaimer { border-top-color: rgba(243,238,227,.14); }
 /* sign-in keeps the main app's colours, as on basketball and soccer */
-[data-sport="baseball"] .auth-modal { --accent: var(--fb-soft); --accent-hi: var(--fb-pale); --btn-start: var(--fb-btn-top); --btn-end: var(--fb-btn-bot); --btn-glow: color-mix(in srgb, var(--fb-btn-top) 30%, transparent); --btn-txt: #07120a; --text: #D8F3DC; --text-2: var(--fb-soft); --text-3: var(--fb-btn-bot); --text-4: #2D6A4F; }
+[data-sport="baseball"] .auth-modal { --accent: var(--fb-soft); --accent-hi: var(--fb-pale); --text: #D8F3DC; --text-2: var(--fb-soft); --text-3: var(--fb-btn-bot); --text-4: #2D6A4F; }
 /* the about page and the old sim results */
 [data-sport="baseball"] .about-header { border-bottom-color: rgba(243,238,227,.2); }
 [data-sport="baseball"] .about-coming-card.active { border-color: rgba(200,16,46,.6); background: rgba(200,16,46,.08); }
@@ -247,7 +245,7 @@ html.is-baseball .tut-bubble--above .tut-bubble-arrow { background: rgb(15,20,31
 
 
 /* the season page's button on the shared sim frame, and the report card's bats / throws beside height and weight */
-html:is(.is-app, .app-look)[data-sport="baseball"] .simp-cta { background: #c8102e; color: #fbf7ee; box-shadow: none; }
+html:is(.is-app, .app-look)[data-sport="baseball"] .simp-cta { background: var(--bap-btn-fill); color: var(--bap-btn-on); box-shadow: none; }
 .ohm-stat--hands .ohm-val { letter-spacing: .5px; }
 /* the report card's BATS/THROWS line under the archetype (ReportCard ovr-arch-hands; a phone shows B/T beside HT and WT) */
 .ovr-arch-hands { margin-top: 4px; font-family: var(--ag-font, 'Bebas Neue', sans-serif); font-size: 13px; letter-spacing: 1.6px; color: var(--text-3, #a3a8b5); text-align: center; }

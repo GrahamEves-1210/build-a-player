@@ -51,7 +51,7 @@
 .fd-today-done span { font-family: var(--fd-lab); font-size: 16px; letter-spacing: .15em; color: var(--fd-t3); }
 .fd-today-done b { font-family: var(--fd-disp); font-size: 40px; line-height: 1; color: var(--fd-acc); }
 .fd-today-done small { font-size: 13px; color: var(--fd-t2); }
-.fd-cta { display: block; width: 100%; height: 54px; border: 0; border-radius: 10px; background: var(--bap-btn-fill, var(--fb-green)); color: var(--fd-on-acc) !important; font-family: var(--fd-lab) !important; font-size: 23px; letter-spacing: .12em; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 0 rgba(0,0,0,.35); transition: transform .12s; }
+.fd-cta { display: block; width: 100%; height: 54px; border: 0; border-radius: 10px; background: var(--bap-btn-fill, var(--fb-green)); color: var(--bap-btn-on, #fff) !important; font-family: var(--fd-lab) !important; font-size: 23px; letter-spacing: .12em; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 0 rgba(0,0,0,.35); transition: transform .12s; }
 .fd-cta:active { transform: translateY(1px) scale(.99); }
 .fd-cta--2 { background: var(--fd-s2); color: var(--fd-t1) !important; border: 0; box-shadow: inset 0 0 0 1px var(--fd-rule); }
 .fd-how { padding: 4px 2px 0; }

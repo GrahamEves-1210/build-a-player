@@ -26,7 +26,7 @@ html.is-app .ap2-me-txt > b .nt, html.is-app .ap2-me-txt > b > * { font: inherit
 html.is-app .ap2-lvl { display: flex; align-items: center; gap: 9px; }
 html.is-app .ap2-lvl small { font-family: var(--ag-font); font-size: 17px; letter-spacing: 1.2px; line-height: 1; color: var(--fb-green); white-space: nowrap; }
 html.is-app .ap2-bar { display: block; width: 112px; height: 7px; border-radius: 4px; background: rgba(0, 0, 0, .5); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); overflow: hidden; }
-html.is-app .ap2-bar i { display: block; height: 100%; background: var(--fb-green); }
+html.is-app .ap2-bar i { display: block; height: 100%; background: var(--bap-meter); }
 html.is-app .ag-home--bucket .ap2-lvl small { color: #f48a3c; }
 html.is-app .ag-home--bucket .ap2-bar i { background: #f48a3c; }
 /* the coins: a slanted plate */
@@ -90,10 +90,10 @@ html.is-app .ap2-mode svg { position: absolute; right: 14px; top: 50%; margin-to
 html.is-app .ap2-mode:active { filter: brightness(1.15); }
 html.is-app .ap2-play {
   border-radius: var(--app-r, 10px);
-  background: linear-gradient(180deg, var(--fb-btn-top, #86ECBA), var(--fb-btn-bot, #2FCB7E));
+  background: var(--bap-btn-fill);
   box-shadow: var(--tl-hi, inset 0 1px 0 rgba(255, 255, 255, .45)), inset 0 -4px 0 rgba(0, 0, 0, .18), 0 3px 0 rgba(0, 0, 0, .3);
 }
-html.is-app .ap2-play b { font-family: var(--ag-font); font-weight: 400; font-style: italic; font-size: 50px; letter-spacing: 2px; line-height: 1; color: var(--fb-on, #06140c); }
+html.is-app .ap2-play b { font-family: var(--ag-font); font-weight: 400; font-style: italic; font-size: 50px; letter-spacing: 2px; line-height: 1; color: var(--bap-btn-on); }
 html.is-app .ap2-play:active { transform: translateY(2px) scale(.985); }
 html.is-app .ap2-go.is-gold .ap2-play { background: linear-gradient(180deg, #ffe08a, #e0a820); }
 html.is-app .ap2-go.is-gold .ap2-play b { color: #2a1d00; }

@@ -122,11 +122,10 @@ html.is-bucket .tut-bubble--above .tut-bubble-arrow { background: rgb(18,12,8); 
 .qc-sheet .ll-title { font-family: var(--ag-display, 'Anton', Impact, sans-serif); text-transform: uppercase; font-size: 34px; letter-spacing: .4px; }
 .qc-sheet .ll-body { color: rgba(238,248,241,.74); font-family: var(--ag-body, 'Outfit', system-ui, sans-serif); }
 .qc-sheet .ll-body b { color: #fff; font-weight: 700; }
-.qc-sheet .ag-cta { margin-top: 2px; background: linear-gradient(135deg, var(--fb-btn-top), var(--fb-btn-bot)); color: var(--fb-on, #06120d); font-family: var(--ag-font, 'Bebas Neue', Impact, sans-serif); }
+.qc-sheet .ag-cta { margin-top: 2px; background: var(--bap-btn-fill); color: var(--bap-btn-on); font-family: var(--ag-font, 'Bebas Neue', Impact, sans-serif); }
 .qc-leave { border-color: rgba(255,255,255,.18); background: transparent; color: #fff; font-family: var(--ag-font, 'Bebas Neue', Impact, sans-serif); }
 .qc-leave:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 html.is-bucket .qc-sheet { background: #120d09; border-top-color: var(--ag-a1, #f97316); }
-html.is-bucket .qc-sheet .ag-cta { background: linear-gradient(135deg, #fdba74, #ea580c); color: #1c0a02; }
 @media (min-width: 700px) { .qc-sheet { border: 1.5px solid var(--ag-a1, var(--fb-green)); } }
 
 /* the pointing hand (Tutorial.jsx Hand): under the button to tap, fingertip on it; comes in, taps twice, rests,

@@ -241,7 +241,7 @@ html.is-app .ovh-sheet--potd :is(.ag-potd-empty, .ag-potd-mine) { font-size: 16.
 .ovh-bonus-note { margin: -6px 0 12px; font-family: var(--ag-body); font-size: 14px; font-weight: 600; color: #fca5a5; }
 .ovh-bonus-go {
   display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 56px;
-  border: 0; border-radius: 10px; background: linear-gradient(135deg, var(--fb-btn-top), var(--fb-btn-bot)); color: var(--fb-on, #06110d);
+  border: 0; border-radius: 10px; background: var(--bap-btn-fill); color: var(--bap-btn-on);
   font-family: var(--ag-font); font-size: 22px; letter-spacing: 2px; cursor: pointer; transition: transform .1s ease-out;
 }
 .ovh-bonus-go:active { transform: scale(.98); }
@@ -340,11 +340,12 @@ html.is-app .apl.is-gold .apl-pool b { color: #ffd66b; }
 html.is-app .apl-swap { font-size: 14px; color: rgba(226, 236, 231, .55); line-height: 1; }
 html.is-app .apl-play {
   clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%);
-  background: linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot));
+  background: var(--bap-btn-fill);
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35);
 }
 html.is-app .apl.is-gold .apl-play { background: linear-gradient(180deg, #ffe08a, #e0a820); }
-html.is-app .apl-play b { font-family: var(--ag-font); font-weight: 400; font-size: 42px; letter-spacing: 2px; color: var(--fb-on, #06140c); line-height: 1; }
+html.is-app .apl-play b { font-family: var(--ag-font); font-weight: 400; font-size: 42px; letter-spacing: 2px; color: var(--bap-btn-on); line-height: 1; }
+html.is-app .apl.is-gold .apl-play b { color: #2a1d00; }
 html.is-app .apl-play:active { transform: translateY(2px) scale(.98); }
 html.is-app .apl-lvl-ring {
   display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
@@ -437,7 +438,7 @@ html.is-app .apt-coins.coin-pill, html.is-app .apt-streak {
 html.is-app .apt-panel, html.is-app .apl-pool, html.is-app .apl-lvl {
   box-shadow: none; background: var(--tl-line) top / 100% 1px no-repeat, var(--tl-sheen), linear-gradient(180deg, #24314a 0%, #172033 60%, #111827 100%);
 }
-html.is-app .apl-play { box-shadow: none; background: var(--tl-line-hi) top / 100% 1px no-repeat, var(--tl-sheen), linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot)); }
+html.is-app .apl-play { box-shadow: none; background: var(--tl-line-hi) top / 100% 1px no-repeat, var(--tl-sheen), var(--bap-btn-fill); }
 html.is-app .apl.is-gold .apl-play { background: var(--tl-line-hi) top / 100% 1px no-repeat, var(--tl-sheen), linear-gradient(180deg, #ffe08a, #e0a820); }
 html.is-app .ovh-sides .ovh-side { box-shadow: none; background: var(--tl-line) top / 100% 1px no-repeat, var(--tl-sheen), linear-gradient(180deg, #34405a 0%, #1d2638 60%, #141b29 100%); }
 html.is-app .ag-btn:not(.ag-btn--ghost):not(.ag-btn--quiet):not(.ag-btn--sm) { box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .2); background: var(--tl-line-hi) top / 100% 1px no-repeat, var(--tl-sheen), var(--ag-btn-bg, var(--bap-btn-fill, var(--ag-a1))); }
@@ -457,7 +458,7 @@ html.is-app :is(.apt-coins.coin-pill, .apt-streak) { box-shadow: var(--tl); back
 html.is-app :is(.apt-panel, .apl-pool, .apl-lvl) { box-shadow: var(--tl); background: linear-gradient(180deg, #24314a 0%, #172033 60%, #111827 100%); }
 html.is-app .apt-panel--daily { padding-left: 14px; }
 html.is-app .apl-pool { padding-right: 0; } html.is-app .apl-lvl { padding-left: 0; }
-html.is-app .apl-play { box-shadow: var(--tl-hi), 0 3px 0 rgba(0, 0, 0, .3); background: linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot)); }
+html.is-app .apl-play { box-shadow: var(--tl-hi), 0 3px 0 rgba(0, 0, 0, .3); background: var(--bap-btn-fill); }
 html.is-app .apl.is-gold .apl-play { background: linear-gradient(180deg, #ffe08a, #e0a820); }
 html.is-app .aps-btn { box-shadow: var(--tl); background: linear-gradient(180deg, #323d52 0%, #222b3b 55%, #171e2b 100%); }
 html.is-app .aps-btn.is-on { box-shadow: var(--tl-hi); background: linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot)); }

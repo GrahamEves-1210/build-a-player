@@ -25,7 +25,7 @@ html.is-app .pf2-id { grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px
 .pf2-lvl small { font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s); color: var(--bap-text-3); }
 .pf2-lvl b { font-family: var(--bap-display); font-weight: 400; font-size: 26px; color: var(--bap-text-1); }
 .pf2-xp-bar { display: block; height: 8px; border-radius: 2px; background: var(--bap-fill-hi); overflow: hidden; }
-.pf2-xp-bar > span { display: block; height: 100%; background: var(--bap-accent); }
+.pf2-xp-bar > span { display: block; height: 100%; background: var(--bap-meter); }
 .pf2-xp-txt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s); }
 .pf2-xp-txt b { font-weight: 400; color: var(--bap-text-1); }
 .pf2-xp-txt em { font-style: normal; color: var(--bap-text-3); }
@@ -53,7 +53,7 @@ html.is-app .pf2-id { grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px
 }
 @media (hover: hover) and (pointer: fine) { .pf2-key:hover { background: var(--bap-fill-hi); } }
 .pf2-key:active { transform: scale(.97); }
-.pf2-key.is-hot { color: var(--fb-on, #06120d); border-color: transparent; background: linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot)); box-shadow: var(--bap-key); }
+.pf2-key.is-hot { color: var(--bap-btn-on); border-color: transparent; background: var(--bap-btn-fill); box-shadow: var(--bap-key); }
 .pf2-key .ag-tab-badge { position: absolute; top: -7px; right: -5px; left: auto; width: auto; min-width: 18px; }
 .pf2-card .ag-cards-tile { margin-top: 0; border-radius: var(--bap-r-1); border-color: var(--bap-rule); background: var(--bap-s2); }
 .pf2-online { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0; border: 0; background: none; cursor: pointer; font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s); color: var(--bap-text-3); }

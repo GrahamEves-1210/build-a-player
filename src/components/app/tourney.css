@@ -109,7 +109,7 @@ button.tn-key:disabled { opacity: .55; cursor: default; }
 .tn-ev-bracket { grid-area: strip; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
 .tn-ev-bracket > span { display: grid; gap: 5px; min-width: 0; font-family: var(--bap-label); font-size: 13px; letter-spacing: .12em; line-height: 1; color: rgba(255,255,255,.5); white-space: nowrap; overflow: hidden; }
 .tn-ev-bracket > span > i { display: block; height: 4px; background: rgba(255,255,255,.14); }
-.tn-ev-bracket > span > i > i { display: block; width: 0; height: 100%; background: var(--bap-accent, var(--fb-green)); }
+.tn-ev-bracket > span > i > i { display: block; width: 0; height: 100%; background: var(--bap-meter, var(--fb-green)); }
 .tn-ev-bracket > .is-done { color: rgba(255,255,255,.72); }
 .tn-ev-bracket > .is-done > i > i { width: 100%; opacity: .5; }
 .tn-ev-bracket > .is-now { color: #fff; }

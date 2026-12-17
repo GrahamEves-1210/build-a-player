@@ -17,7 +17,7 @@
 .bp-hero-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .bp-hero-chips .ag-chip { display: inline-flex; align-items: center; gap: 4px; }
 .bp-bar { height: 6px; border-radius: 1px; background: var(--bap-fill-hi); overflow: hidden; }
-.bp-bar > span { display: block; height: 100%; border-radius: 0; background: var(--bap-accent); box-shadow: none; transition: width .4s ease-out; }
+.bp-bar > span { display: block; height: 100%; border-radius: 0; background: var(--bap-meter); box-shadow: none; transition: width .4s ease-out; }
 .bp-hero.is-premium .bp-bar > span { background: var(--bap-gold); box-shadow: none; }
 .bp-hero-sub { font-family: var(--ag-body); font-size: 14px; line-height: 1.45; color: var(--bap-text-3); text-wrap: pretty; }
 .bp-cta { width: 100%; }

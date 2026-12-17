@@ -72,7 +72,7 @@
   font-family: var(--bap-label); font-size: var(--bap-l-4); letter-spacing: var(--bap-track-s); color: var(--bap-on-gold); background: var(--s2-gold);
   box-shadow: var(--bap-key); transition: transform var(--bap-press);
 }
-.s2-key--accent { color: var(--fb-on, #06120d); background: linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot)); }
+.s2-key--accent { color: var(--bap-btn-on); background: var(--bap-btn-fill); }
 .s2-key:not(:disabled):active { transform: scale(.96); }
 .s2-key:disabled { color: var(--bap-text-3); background: var(--bap-fill-hi); box-shadow: none; cursor: default; }
 
@@ -186,7 +186,7 @@
 }
 @media (hover: hover) and (pointer: fine) { .s2-earn:hover { background: var(--bap-fill); } }
 .s2-earn-art { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; color: var(--bap-on-gold); background: var(--s2-gold); }
-.s2-earn--accent .s2-earn-art { color: var(--fb-on, #06120d); background: var(--bap-accent); }
+.s2-earn--accent .s2-earn-art { color: var(--bap-on-accent); background: var(--bap-accent); }
 .s2-earn--discord .s2-earn-art { color: #fff; background: #5865F2; }
 .s2-earn-txt { display: grid; gap: 2px; min-width: 0; }
 .s2-earn-txt b { font-family: var(--bap-label); font-weight: 400; font-size: var(--bap-l-3); letter-spacing: var(--bap-track-l); line-height: 1.05; }
@@ -195,7 +195,7 @@
   display: inline-flex; align-items: center; justify-content: center; min-width: 78px; height: 36px; padding: 0 12px; border-radius: var(--bap-r-btn);
   font-family: var(--bap-label); font-size: var(--bap-l-4); letter-spacing: var(--bap-track-s); color: var(--bap-on-gold); background: var(--s2-gold); box-shadow: var(--bap-key);
 }
-.s2-earn--accent .s2-earn-go { color: var(--fb-on, #06120d); background: linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot)); }
+.s2-earn--accent .s2-earn-go { color: var(--bap-btn-on); background: var(--bap-btn-fill); }
 .s2-earn--discord .s2-earn-go { color: #fff; background: #5865F2; }
 .s2-earn.is-done { cursor: default; }
 .s2-earn.is-done .s2-earn-art { color: var(--bap-text-3); background: var(--bap-fill-hi); }
@@ -207,7 +207,7 @@
   display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 0; padding: 12px 14px; margin: 0;
   border: 0; border-radius: 0; background: transparent; box-shadow: none; text-align: left;
 }
-.s2-list .sh-chest { width: 40px; height: 40px; border-radius: 50%; animation: none; box-shadow: none; background: var(--bap-accent); color: var(--fb-on, #06120d); }
+.s2-list .sh-chest { width: 40px; height: 40px; border-radius: 50%; animation: none; box-shadow: none; background: var(--bap-accent); color: var(--bap-on-accent); }
 .s2-list .sh-free-title { font-family: var(--bap-label); font-size: var(--bap-l-3); letter-spacing: var(--bap-track-l); }
 .s2-list .sh-free-sub { font-size: 13px; color: var(--bap-text-3); }
 .s2-list .sh-free-go { min-width: 78px; text-align: center; font-family: var(--bap-label); font-size: var(--bap-l-4); letter-spacing: var(--bap-track-s); border-radius: var(--bap-r-btn); padding: 10px 12px 8px; }
@@ -241,7 +241,7 @@
 .s2-pack-tag { padding: 3px 7px 2px; border-radius: var(--bap-r-chip); font-family: var(--bap-label); font-size: 13px; letter-spacing: .1em; color: var(--bap-on-gold); background: var(--bap-tag-gold); white-space: nowrap; }
 .s2-pack-price {
   display: inline-flex; align-items: center; justify-content: center; min-width: 82px; height: 38px; padding: 0 12px; border-radius: var(--bap-r-btn);
-  font-family: var(--bap-label); font-size: var(--bap-l-3); letter-spacing: .06em; color: var(--fb-on, #06120d); background: linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot)); box-shadow: var(--bap-key);
+  font-family: var(--bap-label); font-size: var(--bap-l-3); letter-spacing: .06em; color: var(--bap-btn-on); background: var(--bap-btn-fill); box-shadow: var(--bap-key);
 }
 
 /* the pass strip: its own panel, as on Home */
@@ -381,10 +381,10 @@
 .s3-pass-name em { max-width: 100%; font-style: normal; font-family: var(--bap-label); font-size: 13px; line-height: 1;   /* (the season over the name: beside it, it was cut to "OPENING …"; polish 12-02) */
   letter-spacing: var(--bap-track-s); color: var(--bap-accent-ink); overflow: hidden; text-overflow: ellipsis; }
 .s3-pass-bar { display: block; height: 6px; border-radius: 3px; background: var(--bap-fill-hi); overflow: hidden; }
-.s3-pass-bar > span { display: block; height: 100%; border-radius: 3px; background: var(--bap-accent); }
+.s3-pass-bar > span { display: block; height: 100%; border-radius: 3px; background: var(--bap-meter); }
 .s3-pass-sub { font-family: var(--bap-label); font-size: 13px; letter-spacing: var(--bap-track-s); color: var(--bap-text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .s3-pass-go { display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 12px; border-radius: var(--bap-r-btn); border: 1px solid var(--bap-rule); font-family: var(--bap-label); font-size: 15px; letter-spacing: var(--bap-track-s); color: var(--bap-text-1); white-space: nowrap; }
-.s3-pass-go.is-ready { border-color: transparent; color: var(--fb-on, #06120d); background: linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot)); box-shadow: var(--bap-key); }
+.s3-pass-go.is-ready { border-color: transparent; color: var(--bap-btn-on); background: var(--bap-btn-fill); box-shadow: var(--bap-key); }
 .s3-pass-go b { font-family: var(--bap-display); font-weight: 400; font-size: 16px; }
 
 /* a slot's items as a grid (the one list that scrolls) */

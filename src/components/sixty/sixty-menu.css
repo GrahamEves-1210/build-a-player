@@ -71,7 +71,7 @@
 .sxm-keys { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 8px; }
 .sxm-keys.is-one { grid-template-columns: minmax(0, 1fr); margin-top: -6px; }
 .sxm-key.ag-btn { min-height: 56px; padding: 0 10px; border-radius: 10px; font-size: 21px; letter-spacing: 2px; white-space: nowrap; }
-.sxm-key.ag-btn.is-go { --ag-btn-bg: linear-gradient(135deg, var(--fb-btn-top, #86ECBA) 0%, var(--fb-btn-bot, #2FCB7E) 100%); --ag-btn-on: var(--fb-on, #06140c); font-size: 23px; }
+.sxm-key.ag-btn.is-go { --ag-btn-bg: var(--bap-btn-fill); --ag-btn-on: var(--bap-btn-on); font-size: 23px; }
 .sxm-key.ag-btn--ghost { font-size: 19px; }
 .sxm-key.ag-btn:disabled { font-size: 17px; letter-spacing: 1.4px; }
 .sxm-why { margin: 0; font-size: 15px; letter-spacing: 1.3px; line-height: 1.2; color: var(--sxm-mute); text-transform: uppercase; }

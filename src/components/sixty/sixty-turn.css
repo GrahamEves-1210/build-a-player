@@ -212,7 +212,7 @@
 .sxk-opt { flex: 1; min-width: 0; height: 36px; padding: 1px 10px 0; border-radius: 10px; border: 1.5px solid rgba(255,255,255,.18); background: var(--bap-s1, #10151f); box-shadow: var(--sx-light); font-size: 15px; letter-spacing: 1.3px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sxk-opt[aria-pressed="true"] { background: var(--sx-red); border-color: var(--sx-red); color: #fff; }
 .sxk-opt:disabled { opacity: .35; }
-.sxk-lock.ag-btn { flex: 1; min-width: 0; height: 54px; flex-direction: column; gap: 3px; padding: 0 8px; border-radius: 12px; font-size: 22px; letter-spacing: 2.4px; --ag-btn-bg: linear-gradient(135deg, var(--fb-btn-top, #86ECBA) 0%, var(--fb-btn-bot, #2FCB7E) 100%); --ag-btn-on: var(--fb-on, #06140c); }
+.sxk-lock.ag-btn { flex: 1; min-width: 0; height: 54px; flex-direction: column; gap: 3px; padding: 0 8px; border-radius: 12px; font-size: 22px; letter-spacing: 2.4px; --ag-btn-bg: var(--bap-btn-fill); --ag-btn-on: var(--bap-btn-on); }
 .sxk-lock.ag-btn > span { line-height: 1; }
 .sxk-lock.ag-btn > small { max-width: 100%; font-size: 13px; letter-spacing: 1px; line-height: 1; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sxk-tog.is-spent { opacity: .45; }

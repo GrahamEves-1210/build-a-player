@@ -61,7 +61,7 @@
 /* the build's foot: PLAY BALL once both cards are in, held over the bottom */
 .sxb-foot { position: sticky; bottom: 0; z-index: 30; display: flex; justify-content: center; padding: 10px 12px calc(10px + var(--safe-bottom, 0px)); }
 .sxb-foot:has(.sxb-tip) { position: static; }
-.sxb-foot .ag-btn.btl-btn.sxb-go { max-width: 480px; color: #0b0f0c; background: var(--ag-a1, #62E29F); }
+.sxb-foot .ag-btn.btl-btn.sxb-go { max-width: 480px; color: var(--bap-btn-on); background: var(--bap-btn-fill); }
 .sxb-tip { margin: 0; max-width: 520px; text-align: center; font-family: var(--ag-body); font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--ag-muted, #9aa); }
 .sxb-wait { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; max-width: 480px; padding: 10px 12px; border-radius: 8px; background: rgba(8, 11, 14, .95); }
 .sxb-wait b { font-family: var(--ag-display); font-weight: 400; font-size: 22px; line-height: 1; }

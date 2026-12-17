@@ -58,10 +58,12 @@
   --z-dropdown:  300;
   --z-nav:       100;
 
-  --btn-start: var(--fb-btn-top);
-  --btn-end:   var(--fb-btn-bot);
-  --btn-glow:  color-mix(in srgb, var(--fb-btn-top) 30%, transparent);
-  --btn-txt:   var(--fb-on);
+  /* the primary keys' colours: the Build-A-Player blue in every sport (owner 12-16; styles/bap-ui.css --bap-blue).
+     Flat: both ends of the old gradient are the one blue, no glow. (The Plus themes below still set their own.) */
+  --btn-start: var(--bap-blue);
+  --btn-end:   var(--bap-blue);
+  --btn-glow:  transparent;
+  --btn-txt:   var(--bap-on-blue);
 }
 
 /* â”€â”€ COLOR THEMES (Plus only â€” applied via data-theme on <html>) â”€â”€ */
@@ -135,10 +137,6 @@
   --accent-hi:  #fdba74;
   --accent-lo:  rgba(251,146,60,0.10);
   --accent-dk:  #ea580c;
-  --btn-start:  #fdba74;
-  --btn-end:    #ea580c;
-  --btn-glow:   rgba(249,115,22,0.32);
-  --btn-txt:    #1c0a02;
 }
 
 :is([data-sport="bucket"], [data-sport="soccer"], [data-sport="baseball"]) .sil-wrap {
@@ -174,7 +172,6 @@
   --border:rgba(253,186,116,0.10);--border-hi:rgba(253,186,116,0.24);
   --accent:#fed7aa;--accent-hi:#ffedd5;--accent-lo:rgba(253,186,116,0.10);--accent-dk:#fb923c;
   --text:#fff7ed;--text-2:#fed7aa;--text-3:#fb923c;--text-4:#ea580c;
-  --btn-start:#fb923c;--btn-end:#9a3412;--btn-glow:rgba(234,88,12,0.42);--btn-txt:#fff7ed;
 }
 
 [data-sport="bucket"] .splash-screen {
@@ -444,10 +441,6 @@
 [data-sport="bucket"] .auth-modal {
   --accent:    var(--fb-soft);
   --accent-hi: var(--fb-pale);
-  --btn-start: var(--fb-btn-top);
-  --btn-end:   var(--fb-btn-bot);
-  --btn-glow:  color-mix(in srgb, var(--fb-btn-top) 30%, transparent);
-  --btn-txt:   #07120a;
   --text:      #D8F3DC;
   --text-2:    var(--fb-soft);
   --text-3:    var(--fb-btn-bot);
@@ -621,7 +614,7 @@ body::after {
 
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid var(--btn-start);
+  outline: 2px solid var(--bap-accent-ink, var(--btn-start));
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -4459,7 +4452,7 @@ a:focus-visible {
 .share-icon-x      { background: #000; color: #fff; }
 .share-icon-fb     { background: #1877F2; color: #fff; }
 .share-icon-reddit { background: #FF4500; color: #fff; }
-.share-icon-copy   { background: color-mix(in srgb, var(--btn-start) 15%, transparent); color: var(--btn-start); border: 1px solid color-mix(in srgb, var(--btn-start) 30%, transparent); }
+.share-icon-copy   { background: color-mix(in srgb, var(--bap-accent-ink) 15%, transparent); color: var(--bap-accent-ink); border: 1px solid color-mix(in srgb, var(--bap-accent-ink) 30%, transparent); }
 .share-icon-copied { background: rgba(22,163,74,0.2); color: #4ade80; border-color: rgba(74,222,128,0.4); }
 .share-icon-label {
   font-size: 11px;
@@ -7719,7 +7712,7 @@ html.pw-rail.pw-rail.pw-rail:not(.ads-hidden) .dc-screen {
   }
   .sim-btn:not(:disabled) {
     background: transparent !important;
-    color: var(--btn-start);
+    color: var(--bap-blue-ink);
     box-shadow: none !important;
   }
   .sim-btn:disabled {
@@ -8395,7 +8388,7 @@ html.is-x-browser .mobile-tab-bar {
   text-align: center;
   margin: 4px 0 6px;
 }
-.slr-w   { color: var(--btn-start); }
+.slr-w   { color: var(--bap-accent-ink); }
 .slr-sep { color: var(--text-4); margin: 0 6px; }
 .slr-l   { color: var(--text-3); }
 
@@ -9370,7 +9363,7 @@ html.is-x-browser .mobile-tab-bar {
   height: 50px;
   border-radius: 12px;
   border: none;
-  background: var(--team-color, linear-gradient(135deg, var(--fb-btn-top) 0%, var(--fb-btn-bot) 100%));
+  background: var(--team-color, var(--bap-btn-fill));
   color: #fff;
   font-family: var(--font);
   font-size: 14px;

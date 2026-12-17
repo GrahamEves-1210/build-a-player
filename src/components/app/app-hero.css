@@ -167,7 +167,7 @@ html.is-app .apx-m.is-t2 .apx-m-tier { color: #f4c24f; }
 html.is-app .apx-m-xp { grid-area: xp; justify-self: end; white-space: nowrap; font-family: var(--ag-font); font-size: 16.5px; letter-spacing: .6px; line-height: 1; color: rgba(226, 236, 231, .72); }
 html.is-app .apx-m-text { grid-area: text; font-family: var(--ag-body); font-size: 17px; font-weight: 700; line-height: 1.1; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html.is-app .apx-m-bar { grid-area: bar; display: block; height: 7px; background: rgba(0, 0, 0, .5); overflow: hidden; transform: skewX(-20deg); }
-html.is-app .apx-m-bar i { display: block; height: 100%; background: var(--fb-green); }
+html.is-app .apx-m-bar i { display: block; height: 100%; background: var(--bap-meter); }
 html.is-app .apx-m-n { grid-area: n; min-width: 0; text-align: right; font-family: var(--ag-font); font-size: 17px; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
 html.is-app .apx-m.is-done .apx-m-n { color: var(--fb-green); }
 html.is-app .apx-m.is-done .apx-m-text { color: rgba(226, 236, 231, .7); }

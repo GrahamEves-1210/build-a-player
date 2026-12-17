@@ -1,11 +1,12 @@
 /* ═══ College Football (components/cfb): NCAA blue, on the mode's own screens only ═══════════
    html.is-cfb is on while the mode is open (CFBMode.jsx) and off the moment it closes, so football's
-   Home and its NFL screens never see any of this. A real broadcast package: a deep navy base, NCAA
-   blue as the one accent, white type. Flat colours, hairlines, small corners: no glows, no gradients. */
+   Home and its NFL screens never see any of this. A real broadcast package: NCAA blue as the one accent,
+   white type, on the game's common slate page and panels (owner 12-16: the navy page is gone; the --cfb-navy
+   names stay and read the slate). Flat colours, hairlines, small corners: no glows, no gradients. */
 html.is-cfb {
-  --cfb-navy: #061634;
-  --cfb-navy-2: #0b2350;
-  --cfb-navy-3: #102c63;
+  --cfb-navy: var(--bap-bg);
+  --cfb-navy-2: var(--bap-s1);
+  --cfb-navy-3: var(--bap-s2);
   --cfb-blue: #0a3d91;
   --cfb-blue-hi: #1a5fd1;
   --cfb-white: #ffffff;
@@ -15,19 +16,15 @@ html.is-cfb {
   --cfb-line-hi: rgba(255,255,255,.3);
   --cfb-gold: #e8c766;
 }
-/* football's tokens, in college colours (the buttons go flat: both ends of their gradient are one blue).
+/* football's tokens, in college colours (the primary keys are the Build-A-Player blue, as in every sport: owner 12-16).
    Not while one of the dock's screens is open over the mode (html.ag-screen-open: the Shop, Cards, the Pass…):
    those are the game's own screens and keep the game's colours (the Shop opened from here was blue) */
 html.is-cfb:not(.ag-screen-open) {
   --accent: #9fc1ff; --accent-hi: #ffffff; --accent-lo: rgba(26,95,209,.14); --accent-dk: #1a5fd1;
-  --btn-start: #1a5fd1; --btn-end: #1a5fd1; --btn-glow: rgba(26,95,209,0); --btn-txt: #ffffff;
   --text: #ffffff; --text-2: #c9dafc; --text-3: #8fb0ee; --text-4: #3d68b8;
   --border: rgba(255,255,255,.1); --border-hi: rgba(255,255,255,.26);
 }
 html:is(.is-app, .app-look).is-cfb:not(.ag-screen-open) {
-  --ag-bg: #061634;
-  --ag-panel: rgba(11,35,80,.9);
-  --ag-panel-2: rgba(16,44,99,.86);
   --ag-line: rgba(255,255,255,.13);
   --ag-line-hi: rgba(255,255,255,.3);
   --ag-text: #ffffff;
@@ -36,8 +33,8 @@ html:is(.is-app, .app-look).is-cfb:not(.ag-screen-open) {
   --ag-glow: rgba(26,95,209,0);
 }
 html.is-cfb:not(.ag-screen-open) .ag-tab { color: rgba(214,226,255,.5); }
-html.is-cfb:not(.ag-screen-open) .ag-edge, html.is-cfb:not(.ag-screen-open) .ag-seam-chip { background: rgba(6,22,52,.96); }
-html.is-cfb .tpm-overlay::before { background: rgba(6,22,52,.9); }
+html.is-cfb:not(.ag-screen-open) .ag-edge, html.is-cfb:not(.ag-screen-open) .ag-seam-chip { background: color-mix(in srgb, var(--bap-bg) 96%, transparent); }
+html.is-cfb .tpm-overlay::before { background: color-mix(in srgb, var(--bap-bg) 90%, transparent); }
 html.is-cfb:not(.ag-screen-open) body { background: var(--cfb-navy); }
 
 /* ── the mode's own screens ──────────────────────────────────────────────── */
@@ -126,7 +123,7 @@ html.app-look:not(.is-app) .cfb-nav .nav-pos-trigger .nav-pos-name { display: in
 .cfbs-btn { min-height: 48px; border: 1.5px solid var(--cfb-line-hi); border-radius: 6px; background: transparent; color: #fff; font-family: var(--ag-font); font-size: 18px; letter-spacing: 2px; cursor: pointer; transition: transform .12s ease-out, border-color .15s ease-out; }
 .cfbs-btn:hover { border-color: rgba(255,255,255,.6); }
 .cfbs-btn:active { transform: scale(.98); }
-.cfbs-btn.is-main { border-color: var(--cfb-blue-hi); background: var(--cfb-blue-hi); font-size: 21px; }
+.cfbs-btn.is-main { border-color: var(--bap-btn-fill); background: var(--bap-btn-fill); color: var(--bap-btn-on); font-size: 21px; }
 
 @media (min-width: 769px) {
   .cfbs-actions { grid-column: 1 / -1; grid-template-columns: 2fr 1fr 1fr 1fr; }
@@ -143,10 +140,10 @@ html.app-look:not(.is-app) .cfb-nav .nav-pos-trigger .nav-pos-name { display: in
 
 /* the next part of the season */
 
-.cfbs-next { display: grid; justify-items: center; gap: 3px; width: 100%; min-height: 62px; padding: 10px 14px 9px; border: 0; border-radius: 6px; background: #fff; color: var(--cfb-navy); cursor: pointer; transition: transform .12s ease-out; }
+.cfbs-next { display: grid; justify-items: center; gap: 3px; width: 100%; min-height: 62px; padding: 10px 14px 9px; border: 0; border-radius: 6px; background: var(--bap-btn-fill); color: var(--bap-btn-on); cursor: pointer; transition: transform .12s ease-out; }
 .cfbs-next:active { transform: scale(.98); }
 .cfbs-next b { font-family: var(--ag-display); font-weight: 400; font-size: 23px; line-height: 1; letter-spacing: .6px; }
-.cfbs-next small { font-family: var(--ag-body); font-size: 13px; font-weight: 600; color: var(--cfb-blue); }
+.cfbs-next small { font-family: var(--ag-body); font-size: 13px; font-weight: 600; color: rgba(255,255,255,.82); }   /* (the next key is the Build-A-Player blue, owner 12-16) */
 
 /* the finish: ENTER THE NFL DRAFT first */
 .cfbs-btn small { display: block; margin-top: 2px; font-family: var(--ag-body); font-size: 12px; letter-spacing: 0; font-weight: 600; opacity: .85; }
@@ -240,7 +237,7 @@ html.app-look:not(.is-app) .cfb-nav .nav-pos-trigger .nav-pos-name { display: in
 .cfbr-commit-bar { position: sticky; z-index: 5; bottom: calc(var(--app-bottom, 16px) + var(--web-rail, 0px)); padding-top: 6px; }
 .cfbr .ag-screen-body { padding-bottom: calc(var(--app-bottom, 16px) + var(--web-rail, 0px) + 12px); }
 .cfbr-commit { margin-top: 0; min-height: 56px; align-content: center; }
-.cfbr-commit:disabled { opacity: 1; background: #8d9bb8; cursor: default; }
+.cfbr-commit:disabled { opacity: 1; background: #8d9bb8; color: #0b1220; cursor: default; }
 .cfbr-decide .cfbs-note { align-self: center; }
 @media (min-width: 769px) {
   .cfbr .ag-screen-head, .cfbr .ag-screen-body { max-width: 860px; width: 100%; margin-left: auto; margin-right: auto; }

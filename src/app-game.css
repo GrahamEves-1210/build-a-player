@@ -107,8 +107,9 @@ html.is-app .splash-features { display: none !important; }
    type and nothing changes for them (audit 12-15: PICK, CHANGE, SEASON REWARDS and Sign in were navy on near-black). */
 :is(html.is-app, html.dev-brand).is-soccer, :is(html.is-app, html.dev-brand) :is([data-sport="soccer"], .bap-sport--soccer) { --ag-a1-ink: var(--bap-accent-ink); }
 
-/* Primary: one shape everywhere (design wave 1). A flat 5px block in the sport's accent, Bebas caps, the key's
-   weight under it; no glow, no light sweep. Football's fill is the identity gradient (--bap-btn-fill). A mode sets its own colour through --ag-btn-bg/--ag-btn-on */
+/* Primary: one shape everywhere (design wave 1). A flat 5px block in the Build-A-Player blue with a white label in
+   every sport (owner 12-16: --bap-btn-fill / --bap-btn-on, styles/bap-ui.css), Bebas caps, the key's weight under
+   it; no glow, no light sweep. A mode sets its own colour through --ag-btn-bg/--ag-btn-on */
 .ag-btn {
   position: relative;
   isolation: isolate;
@@ -116,7 +117,7 @@ html.is-app .splash-features { display: none !important; }
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   border: 0;
   border-radius: var(--bap-r-1, 5px);
-  color: var(--ag-btn-on, var(--ag-on));
+  color: var(--ag-btn-on, var(--bap-btn-on));
   font-family: var(--ag-font);
   font-size: var(--bap-l-3, 19px); letter-spacing: 2px; line-height: 1;
   /* a real size by default: a button without its own height rule was collapsing to its text (20px) */
@@ -442,7 +443,7 @@ html[data-spot="holo"] .ag-avatar { background: linear-gradient(135deg, #8ff7ff,
 .ag-player-name { font-family: var(--ag-body); font-size: 15px; font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ag-player-title { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.6px; color: var(--spot1); white-space: nowrap; }
 .ag-xpbar { position: relative; height: 6px; border-radius: 1px; background: var(--bap-fill-hi); overflow: hidden; }
-.ag-xpbar > span { position: absolute; inset: 0 auto 0 0; border-radius: 0; background: var(--bap-accent); }
+.ag-xpbar > span { position: absolute; inset: 0 auto 0 0; border-radius: 0; background: var(--bap-meter); }
 .ag-player-sub { font-family: var(--ag-body); font-size: 11px; font-weight: 600; color: var(--ag-muted); }
 .ag-icon-btn {
   position: relative;
@@ -822,12 +823,12 @@ html:is(.is-app, .app-look) .spin-btn {
   height: 64px !important; min-height: 64px !important;
   border: 0 !important;
   border-radius: 14px !important;
-  color: var(--ag-on) !important;
+  color: var(--bap-btn-on) !important;
   font-family: var(--ag-display) !important;
   font-weight: 400 !important;
   font-size: 34px !important;
   letter-spacing: 6px !important;
-  background: var(--ag-grad) !important;
+  background: var(--bap-btn-fill) !important;
   box-shadow: 0 8px 20px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.4) !important;
   transition: transform var(--press), filter .15s !important;
 }
@@ -839,8 +840,8 @@ html:is(.is-app, .app-look) .spin-respin-half {
   font-family: var(--ag-font) !important;
   font-size: 17px !important;
   letter-spacing: 1.8px !important;
-  background: var(--ag-grad) !important;
-  color: var(--ag-on) !important;
+  background: var(--bap-btn-fill) !important;
+  color: var(--bap-btn-on) !important;
   box-shadow:  inset 0 1px 0 rgba(255,255,255,.3) !important;
 }
 html:is(.is-app, .app-look) .spin-respin-half:first-child { border-radius: 14px 0 0 14px !important; }
@@ -973,13 +974,13 @@ html:is(.is-app, .app-look) .sim-btn:not(:disabled) {
   height: 60px !important;
   border: 0 !important;
   border-radius: 14px !important;
-  color: var(--ag-on) !important;
+  color: var(--bap-btn-on) !important;
   font-family: var(--ag-font) !important;
   font-size: 23px !important;
   font-weight: 400 !important;
   letter-spacing: 3px !important;
   line-height: 1.05 !important;
-  background: var(--ag-grad) !important;
+  background: var(--bap-btn-fill) !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.4) !important;
 }
 html:is(.is-app, .app-look) .sim-btn:not(:disabled):active { transform: scale(.96) !important; }
@@ -1199,7 +1200,7 @@ html:is(.is-app, .app-look) .tpm-team-btn { border-radius: 12px !important; }
 .ag-mission-text { font-family: var(--ag-body); font-size: 14.5px; font-weight: 600; }
 .ag-mission.is-claimed .ag-mission-text { color: var(--bap-text-3); text-decoration: line-through; text-decoration-color: rgba(255,255,255,.25); }
 .ag-mission-bar { height: 6px; border-radius: 1px; background: var(--bap-fill-hi); overflow: hidden; }
-.ag-mission-bar > span { display: block; height: 100%; border-radius: 0; background: var(--bap-accent); transition: width .6s cubic-bezier(.2,.9,.2,1); }
+.ag-mission-bar > span { display: block; height: 100%; border-radius: 0; background: var(--bap-meter); transition: width .6s cubic-bezier(.2,.9,.2,1); }
 .ag-mission-xp { font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.5px; color: var(--bap-text-3); white-space: nowrap; }
 .ag-mission-claim { min-height: 0; height: 38px; padding: 0 12px; font-size: 16px; letter-spacing: 1.5px; --ag-btn-bg: var(--bap-gold); --ag-btn-on: var(--bap-on-gold); }
 
@@ -1232,7 +1233,7 @@ html:is(.is-app, .app-look) .tpm-team-btn { border-radius: 12px !important; }
 .ag-coll-num { font-family: var(--ag-display); font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
 .ag-coll-num small { font-size: 18px; color: var(--bap-text-3); }
 .ag-coll-bar { flex: 1; height: 6px; border-radius: 1px; background: var(--bap-fill-hi); overflow: hidden; }
-.ag-coll-bar > span { display: block; height: 100%; background: var(--bap-accent); border-radius: 0; }
+.ag-coll-bar > span { display: block; height: 100%; background: var(--bap-meter); border-radius: 0; }
 .ag-coll-rar { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 
 /* Rarity colours: Common · Rare · Epic · Legend */
@@ -1815,12 +1816,12 @@ html:is(.is-app, .app-look) .auth-submit {
   height: 54px !important;
   border: 0 !important;
   border-radius: var(--bap-r-1, 5px) !important;
-  color: var(--bap-on-accent) !important;
+  color: var(--bap-btn-on) !important;
   font-family: var(--ag-font) !important;
   font-size: 21px !important;
   font-weight: 400 !important;
   letter-spacing: 2.4px !important;
-  background: var(--bap-accent) !important;
+  background: var(--bap-btn-fill) !important;
   box-shadow: var(--bap-key) !important;
 }
 html:is(.is-app, .app-look) .auth-submit:not(:disabled):active { transform: scale(.97); }
@@ -1858,7 +1859,7 @@ html:is(.is-app, .app-look) .dc-submit-btn {
   box-shadow: none !important;
 }
 html:is(.is-app, .app-look) .dc-submit-btn:not(:disabled):active { transform: scale(.96); }
-html:is(.is-app, .app-look) .dc-submit-btn--ok  { color: var(--ag-on) !important; background: var(--ag-grad) !important; box-shadow: 0 0 22px var(--ag-glow) !important; }
+html:is(.is-app, .app-look) .dc-submit-btn--ok  { color: var(--bap-btn-on) !important; background: var(--bap-btn-fill) !important; box-shadow: 0 0 22px var(--ag-glow) !important; }
 html:is(.is-app, .app-look) .dc-submit-btn--err { background: linear-gradient(135deg, #7f1d1d, #450a0a) !important; }
 html:is(.is-app, .app-look) .dc-submit-btn--disabled { filter: saturate(.3) brightness(.65); }
 
@@ -2093,7 +2094,7 @@ html:is(.is-app, .app-look) .vr-btn {
   font-family: var(--ag-font) !important; font-size: 19px !important; font-weight: 400 !important; letter-spacing: 2.5px !important;
   border: 1.5px solid var(--ag-line-hi) !important; background: var(--ag-panel) !important; color: var(--ag-text) !important; box-shadow: none !important;
 }
-html:is(.is-app, .app-look) .vr-btn--primary { border: 0 !important; background: var(--ag-grad) !important; color: var(--ag-on) !important; box-shadow: 0 0 22px var(--ag-glow) !important; }
+html:is(.is-app, .app-look) .vr-btn--primary { border: 0 !important; background: var(--bap-btn-fill) !important; color: var(--bap-btn-on) !important; box-shadow: 0 0 22px var(--ag-glow) !important; }
 html:is(.is-app, .app-look) .vr-btn--waiting { filter: saturate(.4) brightness(.8); }
 html:is(.is-app, .app-look) .bvr-adj-label { font-family: var(--ag-font) !important; letter-spacing: 2px !important; }
 html:is(.is-app, .app-look) .bvr-adj-btn-main { font-family: var(--ag-font) !important; letter-spacing: 1.5px !important; border-radius: 10px !important; }
@@ -2447,7 +2448,7 @@ html:is(.is-app, .app-look) .cr-quick-btn, html:is(.is-app, .app-look) .cr-reset
 }
 html:is(.is-app, .app-look) .cr-add-build-btn, html:is(.is-app, .app-look) .cr-save, html:is(.is-app, .app-look) .cr-add-all-btn {
   height: 40px; border-radius: 10px; font-family: var(--ag-font); font-size: 17px; letter-spacing: 2px; font-weight: 400;
-  border: 0; color: var(--ag-on); background: var(--ag-grad); box-shadow: 0 4px 16px var(--ag-glow);
+  border: 0; color: var(--bap-btn-on); background: var(--bap-btn-fill); box-shadow: 0 4px 16px var(--ag-glow);
 }
 html:is(.is-app, .app-look) .cr-save { flex: 1; height: 48px; font-size: 20px; }
 html:is(.is-app, .app-look) .cr-footer { padding: 10px 14px 4px; border-top: 1px solid var(--ag-line); background: rgba(5,7,5,.92); gap: 8px; flex-wrap: wrap; }
@@ -2910,8 +2911,8 @@ html.app-look:not(.is-app) .ag-home { padding-bottom: calc(var(--ag-dock-h) + 20
 }
 .ag-online-btn b { display: inline-flex; align-items: center; gap: 5px; font-family: var(--ag-font); font-weight: 400; font-size: 18px; letter-spacing: 2px; }
 .ag-online-btn small { font-family: var(--ag-body); font-size: 11px; color: var(--ag-muted); }
-.ag-online-btn--main { border: 0; background: var(--ag-grad); color: var(--ag-on); box-shadow: 0 0 16px var(--ag-glow); }
-.ag-online-btn--main small { color: color-mix(in srgb, var(--ag-on) 70%, transparent); }
+.ag-online-btn--main { border: 0; background: var(--bap-btn-fill); color: var(--bap-btn-on); box-shadow: 0 0 16px var(--ag-glow); }
+.ag-online-btn--main small { color: color-mix(in srgb, var(--bap-btn-on) 70%, transparent); }
 .ag-online-btn:not(:disabled):active { transform: scale(.96); }
 
 /* ═══ COMPETE ═══════════════════════════════════════════════════════════════ */
@@ -3156,7 +3157,7 @@ html.app-look:not(.is-app) .spin-respin-half { font-size: 15px !important; lette
 .ol-goal-txt small { font-family: var(--ag-body); font-size: 11.5px; color: var(--ag-muted); }
 .ol-goal-n { font-family: var(--ag-display); font-size: 17px; color: var(--ag-a1-ink, var(--ag-a1)); }
 .ol-goal-bar { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
-.ol-goal-bar span { display: block; height: 100%; background: var(--ag-grad); }
+.ol-goal-bar span { display: block; height: 100%; background: var(--bap-meter); }
 .ol-empty { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px; border: 1px dashed var(--ag-line-hi); font-family: var(--ag-body); font-size: 13px; color: var(--ag-muted); }
 .ol-empty b { color: var(--ag-text); }
 .ol-note { margin: 0; font-family: var(--ag-body); font-size: 12.5px; color: var(--ag-muted); }
@@ -4569,11 +4570,10 @@ html.is-android .ag-toast { background: rgba(8,12,10,.97); }
 .drop-slots .ag-slot-lbl { font-size: 9.5px; letter-spacing: .3px; }
 .drop-slots .ag-slot-val { font-size: 13px; min-height: 14px; }
 .drop-slots .ag-slot.is-blind .ag-slot-lbl { color: #fff; }   /* (GRADES OFF: a filled slot in the hidden chips' grey, its name in white) */
-.drop-bar-spin { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot)); color: var(--fb-on, #04140e); font-family: var(--ag-font); font-size: 19px; letter-spacing: 2px; cursor: pointer; box-shadow: 0 4px 14px color-mix(in srgb, var(--fb-btn-bot) 35%, transparent); }
+.drop-bar-spin { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--bap-btn-fill); color: var(--bap-btn-on); font-family: var(--ag-font); font-size: 19px; letter-spacing: 2px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
 .drop-bar-spin:not(:disabled):active { transform: scale(.96); }
 .drop-bar-spin.is-pick { background: linear-gradient(180deg, #ffe39a, #f5c542); color: #1d1503; animation: drop-pick 1.6s ease-in-out infinite; }
 @keyframes drop-pick { 50% { box-shadow: 0 0 0 5px rgba(245,197,66,.25); } }
-[data-sport="bucket"] .drop-bar-spin:not(.is-pick) { background: linear-gradient(180deg, #ff9a52, #ea6a1c); color: #1a0a02; box-shadow: 0 4px 14px rgba(234,106,28,.35); }
 .drop-bar-done { flex: none; font-family: var(--ag-font); font-size: 16px; letter-spacing: 1px; color: var(--ag-muted); }
 .drop-bar-done b { color: #4ade80; font-size: 20px; }
 
@@ -5026,7 +5026,8 @@ html.ag-fan-open .ag-dock { z-index: 1170; }
   .rc-comp-switch { display: flex; gap: 4px; margin: 12px 13px 2px; padding: 3px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); flex-shrink: 0; }
   .rc-comp-switch button { flex: 1; height: 32px; border: 0; border-radius: 8px; background: transparent; color: rgba(255,255,255,.62); font-family: var(--ag-font, 'Bebas Neue', sans-serif); font-size: 15px; letter-spacing: 1.6px; cursor: pointer; transition: background .15s, color .15s; }
   @media (hover: hover) and (pointer: fine) { .rc-comp-switch button:hover:not(.is-on) { color: #fff; background: rgba(255,255,255,.06); } }
-  .rc-comp-switch button.is-on { color: var(--fb-on, #04130c); background: linear-gradient(135deg, var(--btn-start, var(--fb-btn-top)), var(--btn-end, var(--fb-btn-bot))); }
+  .rc-comp-switch button.is-on { color: var(--fb-on, #04130c); background: linear-gradient(135deg, var(--fb-btn-top), var(--fb-btn-bot)); }   /* (a picked switch, the sport's colour: not the primary keys' blue) */
+  html.is-cfb .rc-comp-switch button.is-on { color: #fff; background: #1a5fd1; }
   [data-sport="bucket"] .rc-comp-switch button.is-on { color: #1a0a02; background: linear-gradient(135deg, #ff9a52, #ea6a1c); }
   .rc-comp-switch button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .panel-right:not(.rc-view--comp) > .rc-comp { display: none; }
@@ -5761,16 +5762,16 @@ html .ag-stage .ag-live-count i { flex: none; width: 10px; height: 10px; border-
 .ag-mode:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 /* PLAY: the one big solid thing */
-.ag-start { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 14px; padding: 13px 16px 11px; border: 0; border-radius: var(--hm-r); background: #fff; color: #07100c; cursor: pointer; transition: transform .1s ease-out; }
+.ag-start { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 14px; padding: 13px 16px 11px; border: 0; border-radius: var(--hm-r); background: var(--bap-btn-fill); color: var(--bap-btn-on); cursor: pointer; transition: transform .1s ease-out; }
 .ag-start b { font-family: var(--ag-display); font-weight: 400; font-size: 36px; line-height: 1; letter-spacing: 1px; }
 .ag-start small { font-family: var(--ag-body); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
 .ag-start:active { transform: scale(.985); }
 .ag-start:focus-visible { outline: 3px solid var(--hm-a); outline-offset: 2px; }
 .ag-start.is-gold:focus-visible { outline-color: #f7cf55; }
-/* PLAY stays white; its hover is the picked pool's colour */
+/* PLAY is the Build-A-Player blue in every sport (owner 12-16; it was white); its hover is the picked pool's colour as its edge */
 @media (hover: hover) and (pointer: fine) {
-  .ag-start:hover { background: #fff; box-shadow: inset 0 0 0 3px var(--hm-a); }   /* (stays white, the sport's colour as its edge, owner 12-15) */
-  .ag-start.is-gold:hover { background: #fff; box-shadow: inset 0 0 0 3px #f0bd2e; }
+  .ag-start:hover { background: var(--bap-btn-fill); box-shadow: inset 0 0 0 3px var(--hm-a); }   /* (the sport's colour as its edge, owner 12-15) */
+  .ag-start.is-gold:hover { background: var(--bap-btn-fill); box-shadow: inset 0 0 0 3px #f0bd2e; }
 }
 
 /* continue a build: the same weight as a row */
@@ -6600,7 +6601,6 @@ html.is-soccer, [data-sport="soccer"] {
   --g400:#8b8d93;--g500:#6b6d73;--g600:#4a4c51;--g700:#2a2b2e;--g800:#111214;
   --bg:#d9d9d6;--surface:#0e0f11;--card:#18191c;
   --accent: #f2f2ee; --accent-hi: #ffffff; --accent-lo: rgba(242,242,238,.08); --accent-dk: #a6a8ad;
-  --btn-start: #f2f2ee; --btn-end: #d2d3cf; --btn-glow: rgba(242,242,238,.10); --btn-txt: #0b0c0e;
   --text: #f2f2ee; --text-2: #d6d7da; --text-3: #a6a8ad; --text-4: #6b6d73;
   --border: rgba(242,242,238,.1); --border-hi: rgba(242,242,238,.24);
 }
@@ -6676,7 +6676,6 @@ html.ag-sport-leaving .ag-home.ag-home--classic.ag-home--classic .agc-sport.agc-
 /* (the World Cup card is gold like every sport's all-time card, owner 11-25) */
 .ag-home--soccer .ag-mode--gold { background: linear-gradient(135deg, rgba(245,200,66,.2), rgba(184,134,11,.1)), #15110a; }
 .ag-home--soccer .ag-mode--gold.is-on { background: linear-gradient(135deg, #fbe28c 0%, #f0bd2e 48%, #c8920f 100%); color: #1d1503; }
-.ag-home--soccer .ag-start { background: #fff; color: #0b0c0e; }
 
 .ag-home--soccer .ag-mc--career { background: linear-gradient(100deg, rgba(8,9,11,.78) 30%, rgba(8,9,11,.12)), url('/soccerbackground-nolights.webp') center 44% / cover no-repeat, #0e0f11; }
 .ag-home--soccer .ag-mc--career.has-team { background: linear-gradient(120deg, var(--team), color-mix(in srgb, var(--team) 40%, #05090c)); }
@@ -6739,7 +6738,6 @@ html:is(.is-app, .app-look).is-soccer .spin-respin-half { font-size: 15px !impor
 [data-sport="soccer"] .share-build-btn { border-color: rgba(242,242,238,.65); background: rgba(242,242,238,.1); color: #f2f2ee; box-shadow: none; }
 @media (hover: hover) and (pointer: fine) { [data-sport="soccer"] .share-build-btn:hover { background: rgba(242,242,238,.18); border-color: #f2f2ee; box-shadow: none; } }
 [data-sport="soccer"] .ovr-number.lit { text-shadow: none; }
-[data-sport="soccer"] .drop-bar-spin:not(.is-pick) { background: #f2f2ee; color: #0b0c0e; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
 [data-sport="soccer"] .nav-ghost-btn { border-color: rgba(242,242,238,.18); }
 @media (hover: hover) and (pointer: fine) { [data-sport="soccer"] .nav-ghost-btn:hover { border-color: rgba(242,242,238,.42); background: rgba(242,242,238,.08); } }
 [data-sport="soccer"] .nav-ghost-btn.nav-ghost-active { background: rgba(242,242,238,.12); border-color: rgba(242,242,238,.42); }
@@ -6753,7 +6751,7 @@ html:is(.is-app, .app-look).is-soccer .spin-respin-half { font-size: 15px !impor
 [data-sport="soccer"] .wm-htp-num { background: rgba(242,242,238,.14); border-color: rgba(242,242,238,.3); }
 [data-sport="soccer"] .wm-about-disclaimer { border-top-color: rgba(242,242,238,.14); }
 /* sign-in keeps the main app's colours, as on basketball */
-[data-sport="soccer"] .auth-modal { --accent: var(--fb-soft); --accent-hi: var(--fb-pale); --btn-start: var(--fb-btn-top); --btn-end: var(--fb-btn-bot); --btn-glow: color-mix(in srgb, var(--fb-btn-top) 30%, transparent); --btn-txt: #07120a; --text: #D8F3DC; --text-2: var(--fb-soft); --text-3: var(--fb-btn-bot); --text-4: #2D6A4F; }
+[data-sport="soccer"] .auth-modal { --accent: var(--fb-soft); --accent-hi: var(--fb-pale); --text: #D8F3DC; --text-2: var(--fb-soft); --text-3: var(--fb-btn-bot); --text-4: #2D6A4F; }
 /* the about page and the old sim results */
 [data-sport="soccer"] .about-header { border-bottom-color: rgba(242,242,238,.2); }
 [data-sport="soccer"] .about-coming-card.active { border-color: rgba(242,242,238,.4); background: rgba(242,242,238,.06); }
@@ -8229,7 +8227,7 @@ html.bap-reduce-motion :is(.au-dcard-in, .au-deck .au-card) { animation-duration
 .au-hub-line { display: grid; gap: 3px; font-family: var(--ag-font); font-size: 15px; letter-spacing: 1.3px; line-height: 1.2; }
 .au-hub-line em { font-style: normal; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--au-amber); }
 .au-hub-line em i { width: 7px; height: 7px; border-radius: 50%; background: #3ddc84; }
-.ag-btn.au-hub-go { min-height: 58px; font-size: 24px; letter-spacing: 2.4px; border-radius: 10px; --ag-btn-on: var(--bap-on-accent); }   /* (the hub's key is the sport's fill, so its label is the sport's on-colour, not the auction's amber one: dark type on soccer's navy and baseball's red, audit 12-15) */
+.ag-btn.au-hub-go { min-height: 58px; font-size: 24px; letter-spacing: 2.4px; border-radius: 10px; --ag-btn-on: var(--bap-btn-on); }   /* (the hub's key is the sport's fill, so its label is the sport's on-colour, not the auction's amber one: dark type on soccer's navy and baseball's red, audit 12-15) */
 .au-rec { display: flex; align-items: flex-end; gap: 22px; padding: 4px 2px 0; }
 .au-rec-n { display: grid; gap: 2px; }
 .au-rec-n b { font-family: var(--ag-display); font-weight: 400; font-size: 30px; line-height: 1; color: var(--au-white); }
@@ -8605,7 +8603,7 @@ html:is(.is-app, .ag-page) .prf-actions { gap: 8px; }
 .ag-screen.ol .ol-goal-txt small { font-size: 13.5px; color: var(--bap-text-3); margin-top: 3px; }
 .ag-screen.ol .ol-goal-n { color: var(--bap-accent-ink); }
 .ag-screen.ol .ol-goal-bar { height: 5px; border-radius: 1px; background: var(--bap-fill-hi); }
-.ag-screen.ol .ol-goal-bar span { background: var(--bap-accent); }
+.ag-screen.ol .ol-goal-bar span { background: var(--bap-meter); }
 .ag-screen.ol .ol-empty { border-radius: var(--bap-r-1, 5px); border: 0; box-shadow: inset 0 0 0 1px var(--bap-hair); font-size: 14px; color: var(--bap-text-3); }
 .ag-screen.ol .ol-note { font-size: 14px; color: var(--bap-text-3); }
 .ag-screen.ol .ol-note button { color: var(--bap-accent-ink); }
@@ -8733,8 +8731,7 @@ html.bap-reduce-motion .ag-streak-flame, html.bap-reduce-motion .ag-streak-track
 .cr-hub > .ag-screen-head > .ag-round-btn { align-self: auto; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--ag-line-hi); box-shadow: none; color: var(--ag-text); background: var(--ag-panel-2); }
 /* the one primary on every Career step (ADVANCE, START THE SEASON, INTO THE PLAYOFFS, SIGN, the draft's go): the
    sport's key. (.ag-btn--gold stays the class: the flows and the checks find the step's go by it) */
-.ag-screen.cr .ag-btn--gold { --ag-btn-bg: var(--bap-btn-fill); --ag-btn-on: var(--btn-txt, var(--bap-on-accent)); }
-html.is-bucket .ag-screen.cr .ag-btn--gold, html.is-soccer .ag-screen.cr .ag-btn--gold { --ag-btn-on: var(--bap-on-accent); }
+.ag-screen.cr .ag-btn--gold { --ag-btn-bg: var(--bap-btn-fill); --ag-btn-on: var(--bap-btn-on); }
 /* a choice of a few (position, START, the key moments' mini games): the system's seg, Home's position row */
 .cr-pos { gap: 0; border-radius: var(--bap-r-1); background: var(--bap-s3); box-shadow: inset 0 0 0 1px var(--bap-hair); overflow: hidden; }
 .cr-pos button { border: 0; border-left: 1px solid var(--bap-hair); border-radius: 0; background: none; color: #eef3f0; font-size: 18px; transition: color .1s, background .12s ease-out; }
@@ -9156,7 +9153,7 @@ html body :is(.ag-home, .ag-screen.sh, .ag-screen.lbd-screen, .ag-screen.dv2, .p
 html body .ag-screen:is(.sh, .lbd-screen, .dv2) > :is(.s2-top, .dv2-top, .lbd-top, .ag-screen-head) { box-shadow: 0 0 0 100vmax var(--bap-bg) !important; clip-path: inset(0 -100vmax); }
 /* football Home's green half a shade bluer than the game's var(--fb-green) (owner 12-04; the live colour) */
 .ag-home.ag-home--nfl {
-  --bap-accent: var(--fb-green); --bap-accent-ink: var(--fb-green); --bap-btn-fill: var(--fb-green); --hm-a: var(--fb-green);
+  --bap-accent: var(--fb-green); --bap-accent-ink: var(--fb-green); --hm-a: var(--fb-green);
   --ag-a1: var(--fb-green); --ag-a2: var(--fb-green); --ag-accent: var(--fb-green); --ag-grad: var(--fb-green);
 }
 html:has(.ag-home.ag-home--nfl) body .ag-dock { --ag-a1: var(--fb-green); }
