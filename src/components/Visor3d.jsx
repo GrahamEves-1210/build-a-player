@@ -7,6 +7,9 @@ import { warmSkin } from '../utils/footballSkin'
 //                      the sky on its top edge and a streak of reflection, not shaped to the face behind it
 // `d` is the opening's outline in the figure's own units (`vb`); `keys` are the trait slots that colour the helmet.
 export const VISORS = {
+  // (rb: the model has no visor, only the face it moulded in the eye opening (owner 12-17 "the face is missing the visor,
+  //  and Blender tried to mold a face there"): a dark lens like the defence's, fitted inside the opening's bars)
+  rb: { dark: true, vb: [1148, 1730], keys: ['vision'], d: 'M373 171L584 171L582 205L580 232Q480 248 381 245L375 212Z' },
   // (ol more: the face opening as the owner drew it, all skin, painted under the light so the figure's own face shows on it)
   ol: { vb: [888, 1289], keys: ['discipline'], skin: 'blitzPickup', more: 'M393.5 188.8L505.6 188.8L505.0 207.8L500.7 224.1L489.8 233.3L465.9 236.0L435.5 230.6L413.8 226.2L401.6 220.8L394.8 210.0Z', d: 'M530.5 131.0L508.0 136.7L506.1 139.4L488.5 141.6L462.9 142.6L431.2 142.6L395.1 141.3L394.8 166.3L404.9 177.9L449.1 180.9L479.0 181.2L503.4 180.4L516.7 178.2L521.8 172.5L522.9 169.0L524.0 168.4L524.0 166.5L525.4 165.7L525.4 163.5L527.3 158.1L529.5 145.5Z',
     art: { href: '/fig3d/ol/front.webp', x: 314.76, y: 83.75, w: 245.90, h: 180.76, face: 'M530.5 131.0L508.0 136.7L506.1 139.4L488.5 141.6L462.9 142.6L431.2 142.6L395.1 141.3L394.8 166.3L404.9 177.9L449.1 180.9L479.0 181.2L503.4 180.4L516.7 178.2L521.8 172.5L522.9 169.0L524.0 168.4L524.0 166.5L525.4 165.7L525.4 163.5L527.3 158.1L529.5 145.5Z' } },
