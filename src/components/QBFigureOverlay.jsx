@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { warmSkin } from '../utils/footballSkin'
 import CaptainPatch, { captainIn } from './CaptainPatch'
 import { APP_ART } from '../lib/platform'
+import { helmetMark } from '../lib/helmetMark'
 import { figureKit, figureMarks } from '../lib/jerseyArt'
 import { NFL_CHEST_PLACE } from '../lib/teamPlace'
 import { kitOf, sleeveBands, cuffStrokes } from '../lib/kitStripes'
@@ -107,12 +108,8 @@ const HELMET_COLOR_OVERRIDE = {
   MIN: '#4F2683', // Vikings purple
 }
 
-// Teams with custom helmet markings instead of logo
-// (the app and the clean build put our team's badge on every helmet, these too: lib/appArt.js gearDecal)
-const NO_HELMET_LOGO = new Set(APP_ART ? [] : ['CLE', 'CIN', 'LAR'])
-
-// White helmets need multiply blend so the logo isn't washed out
-const WHITE_HELMET = new Set(['ARI', 'IND', 'LAC', 'TEN', 'BUF'])
+// (the helmet wears the team's letter mark, every team: lib/helmetMark.js; its own keyline reads on a white shell,
+// so no multiply blend)
 
 const helmColor = (team, fallback) => HELMET_COLOR_OVERRIDE[team] ?? fallback
 
@@ -354,21 +351,6 @@ export default function QBFigureOverlay({ build, className }) {
             style={{ transition: 'fill .5s ease' }} />
           <path d={HELMET_SHELL} fill="url(#helm-gloss)" style={{ pointerEvents: 'none' }} />
 
-          {/* Standard team logo */}
-          {has('processing') && build['processing'].team && !NO_HELMET_LOGO.has(build['processing'].team) && (
-            <g transform="rotate(-8, 262, 40)" clipPath="url(#helmet-logo-clip)" style={{ pointerEvents: 'none' }}>
-              <image
-                href={`/logos/${build['processing'].team}.png`}
-                x="210" y="-2" width="80" height="80"
-                style={{
-                  mixBlendMode: WHITE_HELMET.has(build['processing'].team) ? 'multiply' : 'normal',
-                  opacity: 1,
-                  transition: 'opacity 0.5s ease'
-                }}
-              />
-            </g>
-          )}
-
           {/* Bengals — black tiger claw stripes */}
           {!APP_ART && has('processing') && build['processing'].team === 'CIN' && (
             <g clipPath="url(#helmet-logo-clip)" style={{ pointerEvents: 'none' }}>
@@ -379,6 +361,13 @@ export default function QBFigureOverlay({ build, className }) {
               <path d="M 332 0 C 316 20 342 54 378 86 Q 381 92 385 82 C 363 52 322 14 339 0 Z" fill="#000" opacity="0.92" />
               <path d="M 372 0 C 356 18 376 52 418 91 Q 424 97 428 87 C 412 57 362 12 378 0 Z" fill="#000" opacity="0.92" />
               <path d="M 408 0 C 394 16 412 46 448 72 Q 451 78 455 68 C 439 44 395 10 415 0 Z" fill="#000" opacity="0.92" />
+            </g>
+          )}
+
+          {/* The team's letter mark (over the Bengals' stripes on the website's real-logo build) */}
+          {has('processing') && helmetMark(build['processing'].team) && (
+            <g transform="rotate(-8, 262, 40)" clipPath="url(#helmet-logo-clip)" style={{ pointerEvents: 'none' }}>
+              <image href={helmetMark(build['processing'].team)} x="218" y="4" width="72" height="72" />
             </g>
           )}
 

@@ -290,9 +290,13 @@ export function gearDecal(src) {
   if (decals.has(key)) return decals.get(key)
   let out = null
   for (const lg of LOGO_LEAGUES[(m[1] ?? '').toLowerCase()] ?? ['nfl']) {
-    const c = colorsOf(lg, m[3].toUpperCase())
-    // (just the team's own badge letters, its face and colours, no shape: owner 12-01)
-    if (c) { out = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">${badgeLetters({ league: lg, team: m[3].toUpperCase(), colors: c })}</svg>`); break }
+    const T = m[3].toUpperCase(), c = colorsOf(lg, T)
+    if (!c) continue
+    // (an NFL team or a school: its letter mark, as on the website's helmets, lib/helmetMark.js: owner 12-17 "make all
+    // the helmet logos the 3 letter logos we have for the team"; others just the team's own badge letters, owner 12-01)
+    const lm = lg === 'nfl' ? letterMarkSvg(T) : lg === 'cfb' || lg === 'cbb' ? collegeMarkSvg(T, c) : null
+    out = svgUri(lm ?? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">${badgeLetters({ league: lg, team: T, colors: c })}</svg>`)
+    break
   }
   decals.set(key, out)
   return out

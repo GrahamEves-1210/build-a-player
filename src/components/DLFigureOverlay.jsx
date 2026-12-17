@@ -4,6 +4,7 @@ import svgRaw from '../assets/dl-figure-color.svg?raw'
 import { warmSkin, warmSkinLight } from '../utils/footballSkin'
 import CaptainPatch, { captainIn } from './CaptainPatch'
 import { APP_ART } from '../lib/platform'
+import { helmetMark } from '../lib/helmetMark'
 import FigureChestMarks from './FigureChestMarks'
 import { paint3d, mask3d, lift3d } from '../lib/fig3d'
 import { figureKit } from '../lib/jerseyArt'
@@ -30,9 +31,7 @@ const IN_FRONT_D = ['right glove', 'upper right glove', 'right hand thing'].map(
 
 const SVG_STYLE = { position: 'absolute', inset: 0, width: '100%', height: '100%' }
 
-// Helmets without a standalone logo mark (same list as the DB figure)
-// (the app and the clean build put our team's badge on every helmet, these too: lib/appArt.js gearDecal)
-const NO_HELMET_LOGO = new Set(APP_ART ? [] : ['CLE', 'LAR', 'CIN', 'MIN', 'PHI'])
+// (the helmet wears the team's letter mark, every team: lib/helmetMark.js)
 
 // (the app and the clean build: the team's place, lib/teamPlace.js)
 const TEAM_NICKNAMES = APP_ART ? NFL_CHEST_PLACE : {
@@ -223,13 +222,13 @@ export default function DLFigureOverlay({ build, fig3d = null, numberNudgePx = n
         </g>
 
         {/* The team logo on each side of the shell, turned with the curve and clipped to the helmet's outline */}
-        {has(H) && helmetTeam && !NO_HELMET_LOGO.has(helmetTeam) && (
+        {has(H) && helmetMark(helmetTeam) && (
           <g clipPath="url(#dl-helmet-clip)" style={{ pointerEvents: 'none' }}>
-            <g transform="translate(428, 70) rotate(-10) scale(.6, 1)">
-              <image href={`/logos/${helmetTeam}.png`} x="-57" y="-57" width="114" height="114" style={{ opacity: 0.95, mixBlendMode: 'screen' }} />
+            <g transform="translate(446, 74) rotate(-10) scale(.5, .8)">
+              <image href={helmetMark(helmetTeam)} x="-57" y="-57" width="114" height="114" style={{ opacity: 1 }} />
             </g>
-            <g transform={`translate(650, 66) rotate(10) ${APP_ART ? 'scale(.6, 1)' : 'scale(-.6, 1)'}`}>{/* (our badge's letters read the right way round on both sides: owner 12-01) */}
-              <image href={`/logos/${helmetTeam}.png`} x="-57" y="-57" width="114" height="114" style={{ opacity: 0.95, mixBlendMode: 'screen' }} />
+            <g transform="translate(614, 70) rotate(10) scale(.5, .8)">{/* (the letters read the right way round on both sides: owner 12-01) */}
+              <image href={helmetMark(helmetTeam)} x="-57" y="-57" width="114" height="114" style={{ opacity: 1 }} />
             </g>
           </g>
         )}
