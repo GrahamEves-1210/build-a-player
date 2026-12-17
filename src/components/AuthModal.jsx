@@ -44,6 +44,19 @@ const under13 = (m, y) => {
 }
 
 export default function AuthModal({ onClose, onAuth }) {
+  // the bottom ad rail (and the taller unit Playwire sometimes stacks there) sits under the sheet while it's open, never
+  // over the form on a phone (owner 12-16). Its own inline z-index can carry !important, so it is lowered by hand and put
+  // back as it was when the sheet closes; a rail that loads while the sheet is up is caught too
+  useEffect(() => {
+    const SEL = '[id^="pw-oop-bottom_rail"], .st-adunit-ad', saved = new Map()
+    const lower = () => document.querySelectorAll(SEL).forEach(el => {
+      if (!saved.has(el)) saved.set(el, [el.style.getPropertyValue('z-index'), el.style.getPropertyPriority('z-index')])
+      el.style.setProperty('z-index', '1000', 'important')
+    })
+    lower()
+    const mo = new MutationObserver(lower); mo.observe(document.body, { childList: true })
+    return () => { mo.disconnect(); saved.forEach(([v, pr], el) => { if (v) el.style.setProperty('z-index', v, pr); else el.style.removeProperty('z-index') }) }
+  }, [])
   const [tab, setTab]                 = useState('signin')
   const [username, setUsername]       = useState('')
   const [contactEmail, setContactEmail] = useState('')

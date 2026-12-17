@@ -13,3 +13,11 @@ html .auth-modal .auth-forgot.auth-forgot--inline { margin: 0; padding: 4px 0; f
 .auth-modal .auth-switch { margin: 16px 0 0; text-align: center; font-family: var(--bap-body, 'Outfit', system-ui, sans-serif); font-size: 14px; font-weight: 500; color: rgba(238, 243, 240, .68); }
 .auth-modal .auth-switch button { border: 0; background: none; padding: 4px 2px; font: inherit; font-weight: 700; color: var(--bap-blue-ink, #3b8cf5); cursor: pointer; }
 @media (hover: hover) and (pointer: fine) { .auth-modal .auth-switch button:hover { text-decoration: underline; text-underline-offset: 3px; } }
+
+/* phones: the sign-in / create-account sheet runs over the bottom ad rail, the rail behind it (owner 12-16: "make sure
+   when signing in or creating account on phone the bottom rail is behind the popup"). Every other layer stops at the
+   rail and cuts the ad out of itself (app-game.css, html.has-rail); this one takes the whole window, and AuthModal.jsx
+   lowers the rail's own z-index under it while it's open */
+@media (max-width: 767px) {
+  html.has-rail:not(.is-app) .auth-overlay.auth-overlay { border-bottom: 0; clip-path: none; z-index: 1300; }
+}

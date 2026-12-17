@@ -7,7 +7,7 @@ html.calm-cards .ag-home .ag-mc--drive .ag-drive-bug { display: none; }
 /* phones: the Trait Auction card is exactly Career's height whatever it says (owner 12-16: "still taller on mobile than
    Career and it's the player count"): the count sits in the card's head with the title instead of adding a row */
 @media (max-width: 767px) {
-  html body .ag-home .ag-mc.ag-mc.ag-way--auction, html body .ag-home .ag-mc.ag-mc.ag-way--career { height: 124px !important; min-height: 124px !important; max-height: 124px !important; overflow: hidden; }
+  html body .ag-home .ag-mc.ag-mc.ag-way--auction, html body .ag-home .ag-mc.ag-mc.ag-way--career { height: 150px !important; min-height: 150px !important; max-height: 150px !important; overflow: hidden; }
   html .ag-home .ag-way--auction .ag-mc-head { gap: 2px; }
   html .ag-home .ag-way--auction .ag-mc-live { margin-top: 2px; }
 }
