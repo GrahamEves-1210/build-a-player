@@ -50,7 +50,13 @@ function specialsOf(c, S, total, k, a, booked) {
     out.push({ at: bk, kind: 'break', label: 'THE INTERNATIONAL BREAK', short: 'BREAK', state: booked ? 'done' : st(bk, breakNow(c) && !a?.brk?.called, !breakNow(c) || !!a?.brk?.called) })
     out.push({ at: jk, kind: 'window', label: 'THE JANUARY WINDOW', short: 'JANUARY', state: booked ? 'done' : st(jk, janOpen, !janOpen) })
   }
-  return out.sort((x, y) => x.at - y.at)
+  // (two at the same game: the one that comes first in the week. Football's deadline is the Tuesday after Week 9, so a
+  // bye in Week 9 or before comes ahead of it and a later one after it. Only the first one waiting on him is current:
+  // a Week 9 bye and the deadline both sat at game 8 and both read as now, two stops lit at once)
+  const ord = x => (x.kind === 'bye' ? (bye.wk <= 9 ? 0 : 2) : x.kind === 'deadline' ? 1 : x.kind === 'allstar' ? 1.5 : 1)
+  out.sort((x, y) => x.at - y.at || ord(x) - ord(y))
+  let lit = false
+  return out.map(x => { if (x.state !== 'now') return x; if (!lit) { lit = true; return x } return { ...x, state: 'ahead' } })
 }
 
 // The last game the next press of the button plays (a sport played in runs): S.step games, or up to the All-Star

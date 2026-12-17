@@ -115,6 +115,32 @@ for (const [sport, pos] of CASES) {
     console.log(`${tag}: ${end.stops.length} stops (${end.stops.filter(x => x.kind === 'game').length} game stops, block ${end.block}), road ${road.stops.length} stops, gates ${road.stops.filter(x => x.kind === 'gate').map(x => x.name).join('/')}, flags ${road.stops.filter(x => x.flag).map(x => x.flag).join(' | ') || '-'}`)
   } catch (e) { fail(tag, e.stack.split('\n').slice(0, 4).join(' | ')) }
 }
+// the bye and the deadline at the same game (12-17: a Week 9 bye and the deadline both sat at game 8 and both read as
+// now): one current stop, the one that comes first in the week (a Week 9 bye before the deadline, a Week 10 one after it)
+{
+  const S = C.SPORT.nfl, seen = new Set()
+  for (let t = 0; t < 80 && seen.size < 2; t++) {
+    let c = C.newCareer({ sport: 'nfl', pos: 'wr', build: buildFor(S, 'wr', seeded(`path-bye-${t}`)), name: 'Cole Norwood', owner: 'Guest', games: 'advanced', slot: 0 })
+    c = C.skipCombine(c); c = C.runDraft(c)
+    if (c.phase === 'draft' && c.team) c = { ...c, phase: 'preseason' }
+    let D; [c, D] = C.startSeason(c)
+    const wk = c.active.bye?.wk
+    if ((wk !== 9 && wk !== 10) || seen.has(wk)) continue
+    c = play(c, D, wk - 1)
+    if (c.active.k !== wk - 1 || !C.byeNow(c) || !C.canDeadlineTrade(c)) continue
+    seen.add(wk)
+    const sp = checkSeason(`bye week ${wk}`, c)
+    const now = sp.stops.filter(x => x.state === 'now')
+    const want = wk === 9 ? 'bye' : 'deadline'
+    if (now.length !== 1 || now[0].kind !== want) fail(`bye week ${wk}`, 'current', now.map(x => x.kind).join(','), 'want', want)
+    if (wk === 9) {
+      // the bye taken: the deadline is the stop now
+      const c2 = C.byeRest(c, D), sp2 = checkSeason('bye week 9, rested', c2)
+      if (sp2.stops[sp2.cur]?.kind !== 'deadline') fail('bye week 9, rested: current', sp2.stops[sp2.cur]?.kind)
+    }
+  }
+  console.log(`bye and deadline together: weeks ${[...seen].join(', ') || 'none found'}`)
+}
 // a college start: his college seasons first on the road, in their own chapter
 {
   const S = C.SPORT.nfl
