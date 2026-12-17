@@ -1,22 +1,59 @@
-/* The More sheet, cleaned up (owner 12-16: "fix more page UI too"):
-   - every row's icon in one ink, the list's own grey (it was a different colour on every row: mint, sky, red, violet,
-     orange, pink, discord blue); BAP Pro keeps its gold, as its name does
-   - the switch rows carry an icon like every other row, so the names line up without a blank gap
-   - a switch says ON or OFF by its own knob and fill: the words beside it are gone
-   - on a computer the sheet is wider and in two columns, PLAY and COMMUNITY beside SETTINGS, so it fits without scrolling */
-.ag-menu .ag-mrow:not(.ag-mrow--gold) .ag-mrow-ico { color: var(--bap-text-2); }
-.ag-menu .bap-list > .ag-row-btn > svg { color: var(--bap-text-2); }
-.ag-menu .ag-row-btn .ag-sound-switch { margin-left: auto; }
+/* The More sheet (AppMenu.jsx; owner 12-17: "clean up the MORE ui, its so busy and repetetive"), a game's settings
+   menu: plain rows in a few lists, the name at the left and the value, switch or arrow at the right. No glyphs before
+   the names, no words under them. Each thing is on it once (the Settings page inside it, which said Sound, Colorblind
+   and Discord again, is folded into the one list). Privacy, Terms and About sit quietly at the foot. */
+.ag-menu .mm-list .bap-row { --cols: minmax(0, 1fr) auto; min-height: 50px; padding: 8px 14px; }
+.ag-menu .mm-row .bap-row-title { font-size: 17px; }
+.ag-menu .mm-row--gold .bap-row-title { color: var(--bap-gold); }
+.mm-end { display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: var(--bap-text-3); }
+.mm-end small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 190px; font-family: var(--bap-label); font-size: 14px; letter-spacing: 1.5px; line-height: 1; color: var(--bap-text-3); }
+.mm-end small.is-accent { color: var(--bap-accent-ink, var(--bap-accent)); }
+.mm-end small.is-warn { color: #ffb45a; }
+.mm-end small.is-plain { text-transform: none; letter-spacing: .3px; font-family: var(--bap-body); font-size: 13px; font-weight: 600; }
+.mm-chev { flex: none; color: var(--bap-text-4, var(--bap-text-3)); }
 
-@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
-  html.app-look .ag-menu-overlay .ag-menu:not(:has(.ag-pro-view)) { max-width: 860px; width: calc(100vw - 64px); }
-  .ag-menu .ag-mcols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; align-items: start; }
-  .ag-menu .ag-mcol > .bap-sechead--sm:first-child { margin-top: 2px; }
+/* a switch: on is the accent fill with the knob at the right; off is grey with it at the left */
+.mm-switch:not(.is-on) .ag-sound-switch { background: rgba(255,255,255,.16); }
+.mm-switch:not(.is-on) .ag-sound-knob { left: 3px; }
+.mm-switch:active .ag-sound-knob { width: 26px; }
+.mm-switch.is-on:active .ag-sound-knob { left: 17px; }
+
+.ag-menu .mm-list + .bap-sechead--sm, .ag-menu .mm-col > .bap-sechead--sm { margin: 18px 0 8px; }
+.ag-menu .mm-col:first-child > .mm-list:first-child { margin-top: 2px; }
+
+/* the reset email's form, under its row */
+.mm-form { padding: 4px 14px 12px; border-top: 1px solid var(--bap-hair); }
+
+/* Help's questions: sentence case, the answer under the open one */
+.mm-q { min-width: 0; font-family: var(--bap-body); font-size: 15px; font-weight: 700; line-height: 1.3; text-align: left; color: var(--bap-text-1); }
+.mm-faq + .mm-faq { border-top: 1px solid var(--bap-hair); }
+.mm-faq .mm-end { font-size: 18px; width: 16px; justify-content: center; }
+.mm-answer { margin: 0; padding: 0 14px 14px; font-family: var(--bap-body); font-size: 14px; line-height: 1.5; color: var(--bap-text-2); }
+.mm-fan { margin: 14px 4px 0; font-family: var(--bap-body); font-size: 13px; line-height: 1.45; color: var(--bap-text-3); text-align: center; }
+
+/* the foot: Privacy · Terms · About (and Sign out), plain words */
+.mm-quiet { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 22px; margin-top: 14px; }
+.mm-quiet button {
+  min-height: 40px; padding: 0 2px; border: 0; background: none; cursor: pointer;
+  color: var(--bap-text-3); font-family: var(--bap-label); font-size: 15px; letter-spacing: 1.8px; text-transform: uppercase;
 }
-/* (the second column's head keeps the space above it on a phone, where the columns stack) */
-.ag-menu .ag-mcol + .ag-mcol > .bap-sechead--sm:first-child { margin-top: 14px; }
-/* Settings and the wiki open a page like the rows above them, so they end in the same arrow */
-.ag-menu .bap-list > .ag-row-btn > svg.ag-mchev { width: 16px; margin-left: auto; color: var(--bap-text-3); }
+.mm-delete { display: flex; flex-direction: column; align-items: center; margin-top: 2px; }
+.mm-delete .prf-delete-link { min-height: 36px; padding: 0 4px; border: 0; background: none; cursor: pointer; color: #f08a8a; font-family: var(--bap-body); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.mm-delete .prf-delete-confirm { align-self: stretch; margin-top: 6px; padding: 12px; border-radius: var(--bap-r-1, 5px); box-shadow: inset 0 0 0 1px rgba(248,113,113,.4); background: rgba(248,113,113,.06); }
+@media (hover: hover) and (pointer: fine) {
+  .mm-quiet button:hover { color: var(--bap-text-1); }
+}
+
+/* a phone: rows a touch shorter so the whole list is close to one screen */
+@media (max-width: 600px) {
+  .ag-menu .mm-list .bap-row { min-height: 48px; padding-top: 6px; padding-bottom: 6px; }
+  .ag-menu .mm-list + .bap-sechead--sm, .ag-menu .mm-col > .bap-sechead--sm { margin: 14px 0 6px; }
+  .ag-menu .mm-col + .mm-col > .bap-sechead--sm:first-child { margin-top: 14px; }
+}
+
+/* a computer: wider, in two columns (the player and the settings beside the game and support), so it fits unscrolled */
 @media (min-width: 900px) and (hover: hover) and (pointer: fine) {
-  .ag-menu .ag-mcols .ag-mcol + .ag-mcol > .bap-sechead--sm:first-child { margin-top: 2px; }
+  html.app-look .ag-menu-overlay .ag-menu:has(.mm-cols) { max-width: 860px; width: calc(100vw - 64px); }
+  .ag-menu .mm-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; align-items: start; }
+  .ag-menu .mm-col + .mm-col > .bap-sechead--sm:first-child { margin-top: 2px; }
 }
