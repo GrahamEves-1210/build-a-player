@@ -568,7 +568,7 @@ html:is(.is-app, .app-look) .bt-av.is-bot.bt-av--t1 { --tc: var(--bt-t1); }
 .btw-rank { align-self: stretch; display: grid; place-items: center; margin: -6px 0; font-family: var(--bt-num); font-weight: 400; font-size: 22px; line-height: 1; color: var(--bt-muted); background: rgba(0, 0, 0, .22); font-variant-numeric: tabular-nums; }
 .btw-row.is-top1 .btw-rank { color: var(--bt-flood); }
 .btw-name { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.btw-name .ntag { font-size: 16px; }
+.btw-name .ntag { font-size: 16px; font-weight: 600; }   /* (the Ranks list's weight, owner 12-17) */
 .btw-name small { font-family: var(--bt-cap); font-size: 13px; letter-spacing: 1px; line-height: 1; color: var(--bt-faint); }
 .btw-prize { display: inline-flex; align-items: center; gap: 4px; font-family: var(--bt-num); font-size: 15px; line-height: 1; color: #f5c84b; font-variant-numeric: tabular-nums; }
 .btw-gain { justify-self: end; font-family: var(--bt-num); font-weight: 400; font-size: 24px; line-height: 1; color: var(--bap-win, #35d07f); font-variant-numeric: tabular-nums; }
