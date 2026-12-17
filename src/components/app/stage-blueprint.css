@@ -1,0 +1,17 @@
+/* The build stage behind the figure as a drafting sheet (Silhouette.jsx STAGE_BLUEPRINT; owner 12-16: "try no images
+   behind player, just a light faded blueprint background, simple"): the page's dark slate with a faint blue grid, fine
+   lines every 16px and a stronger one every 80px, fading out toward the edges so it never reads as a box. Flat, no
+   picture, nothing that moves. */
+.stage-blueprint {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-color: #0a1320;
+  background-image:
+    linear-gradient(rgba(120, 170, 255, .13) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 170, 255, .13) 1px, transparent 1px),
+    linear-gradient(rgba(120, 170, 255, .055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 170, 255, .055) 1px, transparent 1px);
+  background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+  background-position: center center;
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 48%, #000 45%, rgba(0, 0, 0, .35) 80%, transparent 100%);
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 48%, #000 45%, rgba(0, 0, 0, .35) 80%, transparent 100%);
+}

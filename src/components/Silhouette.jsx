@@ -1,4 +1,5 @@
 ﻿import { useState, useRef, useLayoutEffect, useEffect, useCallback, useMemo } from 'react'
+import './app/stage-blueprint.css'
 import { flyChipTo, impactTilt, LAND_MS } from '../lib/chipFly'
 import { spectrumColor } from '../lib/gradeColors'
 import { ATTR, TYPES, CATEGORIES, QB_PHYSICALS } from '../data/qbs'
@@ -81,6 +82,8 @@ const BUCKET_FIGURE_SCALE = 1.10
 // are no longer cut to RICHAR… and BOGDAN…. cardH + gap: a card's box and the least room between two rows' middles:
 // a side's rows keep to the field and, where the field is too short for the drawn spacing (a 667 phone), spread evenly
 // over what there is (bottom 0.82, from 0.96, owner 12-16: four rows a side now, stacked as close as football's); they were laid over each other there and the bottom row ran under the footer on every phone)
+// the build stage's backdrop: true = a faint blueprint grid (app/stage-blueprint.css), false = the sport's photo
+export const STAGE_BLUEPRINT = true
 const APP_BKT = { scale: 0.86, cardIn: 4, cardW: 116, cardH: 49, gap: 3, top: 0.38, bottom: 0.82, stub: 8, noDotRow: 0.115 }   /* (up a hair from 0.13: owner 12-16) */   // sized like the football figure's; Size (no dot) sits top right, above the hand
 const DB_FIGURE_SCALE = 0.86
 
@@ -971,15 +974,18 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
   }, [measured, zonePosMap, zones, activeCategory, complete, build, czK])
 
   return (
-    <section className="field-center" style={isBucket ? { backgroundColor: '#090a0d' } : undefined}>
-      {isBucket && !modelOnly && (
+    <section className="field-center" style={STAGE_BLUEPRINT ? { backgroundColor: '#070d17' } : isBucket ? { backgroundColor: '#090a0d' } : undefined}>
+      {/* (a try, owner 12-16: "no images behind player, just a light faded blueprint background, simple": the stage's
+          photo gives way to a faint drafting grid, every sport. STAGE_BLUEPRINT = false puts the photos back) */}
+      {STAGE_BLUEPRINT && !modelOnly && <div className="stage-blueprint" aria-hidden="true" />}
+      {!STAGE_BLUEPRINT && isBucket && !modelOnly && (
         <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', zIndex: -1, pointerEvents: 'none' }}>
           {/* (baseball: the ballpark drawn taller from its foot, so the light towers stay above the frame: on a phone
               their haze landed on the ends of the category tabs and read as a glow on them) */}
           <div style={{ position: 'absolute', inset: '-20px', backgroundImage: isBaseball ? `url('${BASEBALL_SILHOUETTE.backdrop}')` : isSoccer ? "url('/soccerbackground.webp')" : "url('/bucketbackground.webp')", backgroundSize: isBaseball ? 'auto 135%' : 'cover', backgroundPosition: isBaseball ? 'center 100%' : 'center', filter: 'blur(4px) brightness(1.4)' }} />
         </div>
       )}
-      {!isBucket && !modelOnly && (
+      {!STAGE_BLUEPRINT && !isBucket && !modelOnly && (
         <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', zIndex: -1, pointerEvents: 'none' }}>
           {/* the new UI: the blur and the dimming are baked into the image (a live filter repainted 900px every scroll frame) */}
           {IS_APP || APP_LOOK
