@@ -1,0 +1,21 @@
+/* The dock, moving (AppTabBar.jsx useDockAway, owner 12-16): out of the way while a phone scrolls down, back on the
+   first scroll up. Website: it fades and sinks 14px, so it never crosses the ad rail under it; app: it slides off the
+   bottom. Only opacity and translate change, on the dock's own layer (cheap). Reduce Motion: it simply appears and
+   disappears. */
+.ag-dock, .ag-dock-floor, .ovh-tabbar { transition: opacity .2s ease, translate .22s ease, visibility 0s linear 0s; }
+html.dock-away .ag-dock, html.dock-away .ag-dock-floor { opacity: 0; translate: 0 14px; pointer-events: none; visibility: hidden; transition: opacity .18s ease, translate .2s ease, visibility 0s linear .2s; }
+html.dock-away .ovh-tabbar { translate: 0 calc(100% + 20px); pointer-events: none; transition: translate .22s ease; }
+html.bap-reduce-motion :is(.ag-dock, .ag-dock-floor, .ovh-tabbar) { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { :is(.ag-dock, .ag-dock-floor, .ovh-tabbar) { transition: none !important; } }
+
+/* a tab under the finger dips 2px for the press, back when it lifts (translate, apart from the tabs' own skew) */
+:is(.ag-dock .ag-tab, .ag-dock .ag-play, .ovh-tabbar .ovh-tab) { transition: translate .08s ease-out; }
+:is(.ag-dock .ag-tab, .ag-dock .ag-play, .ovh-tabbar .ovh-tab):active { translate: 0 2px; }
+
+/* the lit tab carries no top-light line (owner 12-16: "when you click them there's a brief moment where it shows this
+   top bar within it that looks messy": the line came on at once while the tile's green was still fading in, so for a
+   moment it read as a bar across a dark tile) */
+html.app-look body .ag-dock.ag-dock.ag-dock .ag-tab--on::before { box-shadow: 0 6px 14px rgba(0, 0, 0, .55) !important; }
+/* ...and the old gliding lit bar (a short strip that slid from tab to tab along the top edge on a tap) is off on this
+   dock, as the older rule meant it to be: it was the "top bar" seen for a moment inside the tile */
+html body .ag-dock .ag-tab .ag-tab-lit.ag-tab-lit { display: none !important; }

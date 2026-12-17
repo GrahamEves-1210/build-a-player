@@ -9,7 +9,8 @@ import { useProgress, getProgress, STREAK_REWARDS, missionDef, cardsOpen } from 
 import { whatsNewSeen, markWhatsNewSeen, WHATS_NEW } from '../lib/whatsNew'
 import { REVIEW_ON, initReviewAsk, majorReviewDue, firstReviewDue, markShown } from '../lib/reviewAsk'
 import { IconBag, IconProfile, IconCalendar, IconPodium, IconBagLine, IconProfileLine, IconCalendarLine, IconPodiumLine, IconHome } from './app/icons'
-import { slideIn } from '../lib/juice'
+import { slideIn, haptic } from '../lib/juice'
+import './app/dock-motion.css'
 import { startPresence } from '../lib/presence'
 import { AnimatePresence, motion } from 'motion/react'
 import { SPRING_LAYOUT } from '../lib/motion'
@@ -69,7 +70,7 @@ function WebTab({ label, Icon, Line, active, onClick, badge, tag = null, tagKind
   const Glyph = active ? Icon : Line
   const className = home ? 'ag-tab--home' : ''
   return (
-    <button className={`ag-tab${active ? ' ag-tab--on' : ''}${className ? ` ${className}` : ''}`} aria-current={active ? 'page' : undefined} onClick={onClick}>
+    <button className={`ag-tab${active ? ' ag-tab--on' : ''}${className ? ` ${className}` : ''}`} aria-current={active ? 'page' : undefined} onPointerDown={() => haptic('light')} onClick={onClick}>
       {active && <motion.span layoutId="dock-lit" className="ag-tab-lit" transition={SPRING_LAYOUT} />}
       <span className={`ag-tab-icon${art ? ' has-art' : ''}`}>{art ?? <Glyph size={23} />}</span>
       <span className="ag-tab-label">{label}</span>
@@ -85,7 +86,7 @@ function WebTab({ label, Icon, Line, active, onClick, badge, tag = null, tagKind
 function AppTab({ label, Icon, Line, active, onClick, badge, tag = null, tagKind = '', art = null, home = false }) {
   const Glyph = active ? Icon : Line
   return (
-    <button type="button" className={`ovh-tab${active ? ' is-on' : ''}${home ? ' ovh-tab--home' : ''}`} aria-current={active ? 'page' : undefined} aria-label={label} onClick={onClick}>
+    <button type="button" className={`ovh-tab${active ? ' is-on' : ''}${home ? ' ovh-tab--home' : ''}`} aria-current={active ? 'page' : undefined} aria-label={label} onPointerDown={() => haptic('light')} onClick={onClick}>
       {active && !home && <motion.span layoutId="ovh-tab-lit" className="ovh-tab-lit" transition={SPRING_LAYOUT} />}
       {/* HOME: a raised plate with cut top corners, the icon and the word on it; the side tabs are icons (owner 12-15) */}
       {home ? (
@@ -110,6 +111,34 @@ function AppTab({ label, Icon, Line, active, onClick, badge, tag = null, tagKind
 // the app gets the native bar; the website keeps its dock (the overhaul is the app's only)
 const Tab = IS_APP ? AppTab : WebTab
 
+// The dock steps out of the way while a phone scrolls down a page and comes back on the first scroll up, at the top and
+// at the very end of the page (owner 12-16, the way the big apps do it). Phones only. One passive listener for every
+// scroller (scroll events don't bubble, so it listens in the capture phase), read once a frame. html.dock-away does the
+// rest (app/dock-motion.css): on the website the dock only fades and sinks a few px, so it never crosses the ad rail
+// under it; in the app (no ads) it slides off the bottom.
+function useDockAway(key) {
+  useEffect(() => { document.documentElement.classList.remove('dock-away') }, [key])
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia?.('(max-width: 900px)').matches) return
+    const root = document.documentElement
+    let last = new WeakMap(), raf = 0, pend = null
+    const read = () => {
+      raf = 0; const el = pend; pend = null; if (!el) return
+      const top = el.scrollTop, prev = last.get(el) ?? top; last.set(el, top)
+      const d = top - prev, end = top + el.clientHeight >= el.scrollHeight - 6
+      if (top < 48 || end || d < -6) root.classList.remove('dock-away')
+      else if (d > 8 && top > 120) root.classList.add('dock-away')
+    }
+    const onScroll = e => {
+      const t = e.target, el = t === document || t === document.documentElement || t === document.body ? (document.scrollingElement || document.documentElement) : t
+      if (!(el instanceof Element) || el.closest?.('.ag-dock, .ovh-tabbar, .ag-menu, .ag-sheet')) return
+      pend = el; if (!raf) raf = requestAnimationFrame(read)
+    }
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true })
+    return () => { document.removeEventListener('scroll', onScroll, { capture: true }); if (raf) cancelAnimationFrame(raf); root.classList.remove('dock-away') }
+  }, [])
+}
+
 // Rewards waiting on the Daily screen
 function useDailyBadge() {
   const p = useProgress()
@@ -133,6 +162,7 @@ export default function AppTabBar() {
   const [shopTab, setShopTab]   = useState('featured')
   const [authOpen, setAuthOpen] = useState(false)
   const [screen, setScreen]     = useState(screenAtLoad)   // 'daily' | 'cards' | 'shop' | 'achievements' | null (a visit to /daily opens on it)
+  useDockAway(`${state.page}|${screen ?? ''}`)   // (the dock comes back on every page and screen change)
   // its address and ads (lib/routes.js: /daily, /shop… over the page; a layout effect, as the games' page reports)
   useLayoutEffect(() => { routeScreen(screen) }, [screen])
   // Back / Forward onto a screen's address opens it; off one closes it
