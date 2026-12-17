@@ -657,15 +657,9 @@ function Model({ c, devPick }) {
   const cap = captainOf(c)
   // (his figure in his face's skin, so the face and the body match: a career with a face of its own)
   const shown = useMemo(() => { const b = c.era ? figureBuild(c, jerseyOf(c), cap) : inTeamColors(c.build, c.fit, jerseyOf(c), cap); const sk = c.face?.skin; return sk && b ? Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v && typeof v === 'object' && 'skinColor' in v ? { ...v, skinColor: sk } : v])) : b }, [c.build, c.fit, c.number, c.team, c.roster, cap.on, cap.years, c.face?.skin]) // eslint-disable-line react-hooks/exhaustive-deps
-  // one rating, one row of the table (owner 12-16: rows on the page, never a grid of boxed cards). The whole row is
-  // the key: it takes a development point when it can, and says why when it can't
-  const shownTypes = tw ? c.types.filter(t => !TW_DB_ONLY.includes(t)) : c.types
-  const fromOf = ch => (c.sport === 'soccer' ? ch?.qb : null) || nick(ch?.qbFull) || ''
-  // (a build spun from one player says so once, over the table, not on every row)
-  const froms = [...shownTypes, ...(tw ? TW_DB_ONLY : [])].map(t => fromOf(c.build[t]))
-  const oneFrom = froms.length > 1 && froms[0] && froms.every(f => f === froms[0]) ? c.build[shownTypes[0]] : null
-  const spec = specialtyOf(c)?.traits ?? []
-  const Row = ({ t }) => {
+  // (owner 12-16: the ratings are the cards they were, each with its player's jersey and name; the figure and the
+  // overall stand on the page beside them)
+  const Card = ({ t }) => {
     const ch = c.build[t]
     const maxed = !!ch && maxedTrait(ch.val, ch, t)
     const canUp = !!devPick && canUpgrade(c, t)
@@ -674,7 +668,8 @@ function Model({ c, devPick }) {
     // and a trait that won't take the points has to say why before it's tapped)
     const price = !!devPick && cost > 1 && (canUp || trainable(c, t))
     // the trait's training window (the age ladder: the body first, then the technique), out
-    // in the open: train it before it shuts. Only while there's a point to spend: otherwise there's nothing to do
+    // in the open: train it before it shuts (its own line under the player's name, so a phone
+    // never cuts it off). Only while there's a point to spend: otherwise there's nothing to do
     // about it. A technique trait shows its window only as it nears the end
     const w0 = !maxed && (c.dev?.points ?? 0) > 0 ? trainWindow(c, t) : null
     const w = w0 && (w0.tier !== 'tech' || w0.left <= 4) ? w0 : null
@@ -682,72 +677,47 @@ function Model({ c, devPick }) {
     // he can win back, or held already by this offseason's work
     const work = devPick ? vetWork(c, t) : null
     const heldNow = c.phase === 'offseason' && ch?.workY === c.year + 1
-    const tag = maxed && !work && !heldNow ? <em className="cr-rt-tag is-max">MAXED</em>
-      : work ? <em className={`cr-rt-tag${work.kind === 'hold' ? ' is-last' : ''}`}>{work.kind === 'hold' ? 'DROPS THIS YEAR' : 'WIN BACK'}</em>
-      : heldNow ? <em className="cr-rt-tag">HELD THIS YEAR</em>
-      : !w ? null : !w.open ? <em className="cr-rt-tag is-closed">CLOSED</em> : w.left <= 1 ? <em className="cr-rt-tag is-last">LAST YEAR</em> : w.late ? <em className="cr-rt-tag">2× COST</em> : <em className="cr-rt-tag">TRAIN TO AGE {w.until}</em>
-    const isSpec = spec.includes(t)
-    const from = oneFrom ? '' : fromOf(ch)
+    const winTag = work ? <em className={`cr-trait-win${work.kind === 'hold' ? ' is-last' : ''}`}>{work.kind === 'hold' ? 'DROPS THIS YEAR' : 'WIN BACK'}</em> : heldNow ? <em className="cr-trait-win">HELD THIS YEAR</em> : !w ? null : !w.open ? <em className="cr-trait-win is-closed">CLOSED</em> : w.left <= 1 ? <em className="cr-trait-win is-last">LAST YEAR</em> : w.late ? <em className="cr-trait-win">2× COST</em> : <em className="cr-trait-win">TRAIN TO AGE {w.until}</em>
     return (
-      <div className={`cr-rt-row${canUp ? ' can-up' : ''}${isSpec ? ' is-spec' : ''}`} onClick={canUp ? () => devPick(t) : () => tellWhy(t)} role="button">
-        <b className="cr-rt-name">{(attr[t]?.label ?? t).replace('/', '/​')}{isSpec && <IconStar size={12} aria-label="Specialty" />}</b>
-        <span className="cr-rt-sub">{tag}{from && <span className="cr-rt-from"><TraitFace c={c} ch={ch} /><small>{from}</small></span>}</span>
-        <span className="cr-rt-d">{ch?.upgraded ? <i className="is-up">+{ch.upgraded}</i> : null}{ch?.faded ? <i className="is-down">−{ch.faded}</i> : null}</span>
-        <span className="cr-rt-g" style={{ background: gradeColor(ch?.val ?? 0) }}>{valToGrade(ch?.val ?? 0)}</span>
-        {devPick && <span className={`cr-rt-up${canUp ? ' is-on' : ''}`}>{price && <small>{cost} PTS</small>}<i aria-hidden="true">+</i></span>}
+      <div className={`cr-trait${canUp ? ' can-up' : ''}`} onClick={canUp ? () => devPick(t) : () => tellWhy(t)} role="button">
+        <TraitFace c={c} ch={ch} />
+        <span className="cr-trait-txt"><b>{(attr[t]?.label ?? t).replace('/', '/\u200b')}</b><small>{(c.sport === 'soccer' ? ch?.qb : null) || nick(ch?.qbFull) || '—'}{ch?.upgraded ? ` +${ch.upgraded}` : ''}{ch?.faded ? ` −${ch.faded}` : ''}</small>{maxed && !work && !heldNow ? <em className="cr-trait-max">MAXED</em> : winTag ?? (specialtyOf(c)?.traits?.includes(t) ? <em className="cr-trait-win">SPECIALTY</em> : null)}</span>
+        <span className="cr-trait-gc"><span className="cr-trait-g" style={{ background: gradeColor(ch?.val ?? 0) }}>{valToGrade(ch?.val ?? 0)}</span>{price && <span className="cr-trait-cost">{cost} PTS</span>}</span>
       </div>
     )
   }
-  // durability is a rating like the rest: the last row of the body's ratings (a point into it: fewer games missed).
-  // Always shown: tapped when it can't go up, it says why. A kicker is never hurt: no durability to work on
-  const bodyRow = c.pos === 'k' ? null : (() => {
-    const maxed = bodyMaxed(c), can = !!devPick && canBodyWork(c), cost = bodyCost(c)
-    return (
-      <div key="__body" className={`cr-rt-row${can ? ' can-up' : ''}`} onClick={can ? () => devPick('__body') : () => tellWhy('__body')} role="button">
-        <b className="cr-rt-name">DURABILITY</b>
-        <span className="cr-rt-sub">{maxed && <em className="cr-rt-tag is-max">MAXED</em>}</span>
-        <span className="cr-rt-d">{c.bodyWork ? <i className="is-up">+{c.bodyWork}</i> : null}</span>
-        <span className="cr-rt-g" style={{ background: gradeColor((c.durability ?? 5) * 1.1) }}>{gradeOf((c.durability ?? 5) * 1.1)}</span>
-        {devPick && <span className={`cr-rt-up${can ? ' is-on' : ''}`}>{can && cost > 1 && <small>{cost} PTS</small>}<i aria-hidden="true">+</i></span>}
-      </div>
-    )
-  })()
-  // the ratings as the game groups them (skills, physical, mental: each trait's own category), durability closing
-  // the physical ones; a position with no categories is one list, durability last
-  const cats = []
-  for (const t of shownTypes) { const k = attr[t]?.category ?? null; (cats.find(g => g.k === k) ?? cats[cats.push({ k, ts: [] }) - 1]).ts.push(t) }
-  const grouped = !tw && cats.length > 1 && cats.every(g => g.k)
-  const bodyAt = grouped ? cats.findIndex(g => /phys|body|athlet/i.test(g.k)) : -1
-  const catWord = k => (/^skill$/i.test(k) ? 'SKILLS' : String(k).toUpperCase())
-  const note = devPick ? ladderNote(c) : null
   return (
     <div className="cr-ps ag-pop">
       <div className={`cr-model cr-ps-fig${c.sport === 'bucket' || c.sport === 'soccer' || c.sport === 'baseball' ? ' cr-model--bucket' : ''}`}>
         {tw ? <span className="cr-ps-ovr cr-ps-ovr--tw"><b>{c.ovr}</b><small>WR</small><b>{dbOvrOf(c)}</b><small>DB</small></span> : <span className="cr-ps-ovr"><b>{c.ovr}</b><small>OVR</small></span>}
         <div className="cr-ps-body"><Silhouette build={shown} types={tw ? c.types.filter(t => !TW_DB_ONLY.includes(t)) : c.types} attrMap={attr} isBucket={c.sport === 'bucket'} isSoccer={c.sport === 'soccer'} {...(c.sport === 'baseball' ? { isBaseball: true, baseballPos: c.pos, logoDir: '/logos/mlb/' } : {})} isRB={c.pos === 'rb'} isWR={c.pos === 'wr'} isTE={c.pos === 'te'} isDB={c.pos === 'db'} isDL={c.pos === 'dl'} isLB={c.pos === 'lb'} isOL={c.pos === 'ol'} isK={c.pos === 'k'} {...(c.sport === 'bucket' ? { headUrl: careerFaceUrl(c) } : {})} modelOnly /></div>
       </div>
-      <div className="cr-rt">
-        <div className="cr-rt-top">
-          <b>RATINGS</b>
-          {oneFrom && <span className="cr-rt-from cr-rt-all"><TraitFace c={c} ch={oneFrom} /><small>{(c.sport === 'soccer' ? oneFrom.qb : oneFrom.qbFull) || fromOf(oneFrom)}</small></span>}
-          {devPick && <span className="cr-rt-pts"><b>{c.dev.points}</b> DEV {c.dev.points === 1 ? 'POINT' : 'POINTS'}</span>}
-        </div>
-        {tw ? <>
-          <span className="cr-rt-cat">OFFENSE, WIDE RECEIVER</span>
-          {shownTypes.map(t => <Row key={t} t={t} />)}
+      <div className="cr-ps-side">
+        <div className={`cr-traits${tw || c.types.length % 2 ? ' is-list' : ''}`}>
+          {devPick && (() => {
+            const n = ladderNote(c)
+            return n && <p className={`cr-train-note${n.last ? ' is-last' : ''}`}>{n.text}</p>
+          })()}
+          {tw && <span className="ag-eyebrow cr-tw-head">OFFENSE, WIDE RECEIVER</span>}
+          {(tw ? c.types.filter(t => !TW_DB_ONLY.includes(t)) : c.types).map(t => <Card key={t} t={t} />)}
           {/* two-way: the corner's own five (his speed, size, hands and body control already play on both sides) */}
-          <span className="cr-rt-cat">DEFENSE, CORNERBACK<small>CARRIED OVER: SPEED, SIZE, HANDS TO BALL SKILLS, BODY CONTROL TO FLUIDITY</small></span>
-          {TW_DB_ONLY.map(t => <Row key={t} t={t} />)}
-          {bodyRow}
-        </> : grouped ? cats.map((g, i) => <div key={g.k} className="cr-rt-grp">
-          <span className="cr-rt-cat">{catWord(g.k)}</span>
-          {g.ts.map(t => <Row key={t} t={t} />)}
-          {(bodyAt < 0 ? i === cats.length - 1 : i === bodyAt) && bodyRow}
-        </div>) : <>
-          {shownTypes.map(t => <Row key={t} t={t} />)}
-          {bodyRow}
-        </>}
-        {note && <p className={`cr-rt-note${note.last ? ' is-last' : ''}`}>{note.text}</p>}
+          {tw && <span className="ag-eyebrow cr-tw-head cr-tw-def">DEFENSE, CORNERBACK</span>}
+          {tw && <p className="cr-tw-note">CARRIED OVER: SPEED, SIZE, HANDS TO BALL SKILLS, BODY CONTROL TO FLUIDITY</p>}
+          {tw && TW_DB_ONLY.map(t => <Card key={t} t={t} />)}
+        </div>
+        {/* body work: a point into durability, fewer games missed. Always shown: tapped when it can't go up, it says why */}
+        {c.pos !== 'k' && (() => {   // (a kicker is never hurt: no durability to work on)
+          const maxed = bodyMaxed(c), can = !!devPick && canBodyWork(c), cost = bodyCost(c)
+          return (
+            <div className="cr-traits is-list cr-body">
+              <div className={`cr-trait${can ? ' can-up' : ''}`} onClick={can ? () => devPick('__body') : () => tellWhy('__body')} role="button">
+                <span className="cr-trait-av" aria-hidden="true"><IconShield size={16} /></span>
+                <span className="cr-trait-txt"><b>DURABILITY</b><small>Body work: fewer injuries, a longer career{c.bodyWork ? ` +${c.bodyWork}` : ''}</small>{maxed && <em className="cr-trait-max">MAXED</em>}</span>
+                <span className="cr-trait-gc"><span className="cr-trait-g" style={{ background: gradeColor((c.durability ?? 5) * 1.1) }}>{gradeOf((c.durability ?? 5) * 1.1)}</span>{can && cost > 1 && <span className="cr-trait-cost">{cost} PTS</span>}</span>
+              </div>
+            </div>
+          )
+        })()}
         {why && <p key={why.k} className="cr-why" role="status">{why.text}</p>}
       </div>
     </div>
@@ -1427,6 +1397,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
   const canSpend = c.phase !== 'season' && c.dev.points > 0
   const model = <>
     <Model c={c} devPick={canSpend ? t => { setCareer(t === '__body' ? bodyWork(c) : spendDev(c, t)); sfx('claim'); haptic('success') } : null} />
+    {canSpend && <div className="cr-devnote"><IconStar size={14} /> <span><b>{c.dev.points}</b> development {c.dev.points === 1 ? 'point' : 'points'}: tap a trait to raise it. Grades above A cost more.</span></div>}
   </>
 
   const pickTab = id => { setTab(id); sfx('tap'); haptic('light'); if (fit) scrollFitTop() }
