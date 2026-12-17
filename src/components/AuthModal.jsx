@@ -187,7 +187,7 @@ export default function AuthModal({ onClose, onAuth }) {
 
   return (
     <div className="auth-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
-      <div className="auth-modal">
+      <div className={`auth-modal${tab === 'signup' ? ' auth-modal--signup' : ''}`}>
         <button className="auth-close" onClick={onClose} aria-label="Close">
           <IconClose size={18} />
         </button>

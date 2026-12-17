@@ -21,3 +21,19 @@ html .auth-modal .auth-forgot.auth-forgot--inline { margin: 0; padding: 4px 0; f
 @media (max-width: 767px) {
   html.has-rail:not(.is-app) .auth-overlay.auth-overlay { border-bottom: 0; clip-path: none; z-index: 1300; }
 }
+
+/* Create account, compact (owner 12-16: "create account popup too large, I have to scroll down"): the same pieces, set
+   closer so the whole form fits a phone's screen without scrolling (761px tall before). The lettering steps back for
+   the title, the Discord note goes (the button says it), and the keys and fields are a little shorter */
+html .auth-modal.auth-modal--signup { padding-top: 18px; padding-bottom: 16px; }
+html .auth-modal--signup .auth-logo { display: none; }
+html .auth-modal--signup .auth-title { margin: 2px 0 12px; font-size: 25px; padding-right: 52px; }
+html .auth-modal--signup .auth-discord-note { display: none; }
+html .auth-modal--signup .auth-or { margin: 10px 0 2px; }
+html .auth-modal--signup .auth-form { gap: 10px; }
+html .auth-modal--signup .auth-field { gap: 4px; }
+html .auth-modal--signup .auth-bday { margin-bottom: 10px; }
+html:is(.is-app, .app-look) .auth-modal--signup .auth-input { min-height: 42px !important; height: 42px; padding-top: 0; padding-bottom: 0; }
+html .auth-modal--signup :is(.auth-apple, .auth-discord) { height: 42px !important; min-height: 42px; margin-bottom: 8px; }
+html:is(.is-app, .app-look) .auth-modal--signup .auth-submit { min-height: 46px !important; height: 46px; margin-top: 4px; }
+html .auth-modal--signup .auth-switch { margin-top: 10px; }
