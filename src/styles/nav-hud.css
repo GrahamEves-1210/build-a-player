@@ -73,3 +73,26 @@ html.app-look .ag-home .ag-hud .ag-hud-sound + .ag-icon-btn svg { width: 21px; h
   html.app-look .ag-home--classic .agc-hud .ag-hud-sound.ag-icon-btn { margin-right: 0; border-radius: 13px 0 0 13px !important; border-right-width: 0 !important; }
   html.app-look .ag-home--classic .agc-hud .ag-hud-sound + .ag-icon-btn { margin-left: -8px; border-radius: 0 13px 13px 0 !important; }
 }
+
+/* ═══ Phone (owner 12-17: "home sound/setting button too small, spin top bar looks messy on mobile, have the logo text fit
+   better"): Home's key at the avatar's height; on the build and sim bar the wordmark sits in the room between the avatar
+   and the right-hand keys, centred there and as large as that room allows, with every control the same 38px height ═══ */
+@media (max-width: 768px) {
+  html.app-look .ag-home .ag-hud .ag-hud-sound.ag-icon-btn.ag-icon-btn,
+  html.app-look .ag-home .ag-hud .ag-hud-sound + .ag-icon-btn.ag-icon-btn { width: 50px; height: 50px; }   /* (the phone hud is drawn at .8: about 40px on screen) */
+  html.app-look .ag-home .ag-hud .ag-hud-sound.ag-icon-btn.ag-icon-btn svg { width: 25px; height: 25px; }
+  html.app-look .ag-home .ag-hud .ag-hud-sound + .ag-icon-btn.ag-icon-btn svg { width: 25px; height: 25px; }
+
+  html.app-look:not(.is-app) .navbar.navbar--hud { padding: 0 12px; gap: 8px; }
+  html.app-look:not(.is-app) .navbar--hud > .logo { position: static; transform: none; order: 1; flex: 1 1 0; min-width: 0; display: flex; justify-content: center; }
+  html.app-look:not(.is-app) .navbar--hud .nav-me { order: 0; flex: 0 0 auto; }
+  html.app-look:not(.is-app) .navbar--hud .nav-right { order: 2; }
+  html.app-look:not(.is-app) .navbar--hud .logo-text.logo-text--small.logo-text--small.logo-text--small { font-size: 23px; }
+  html.app-look:not(.is-app) .navbar--hud:has(.nav-grades) .logo-text.logo-text--small.logo-text--small.logo-text--small { font-size: 21px; }
+  .navbar--hud .nav-me .ag-avatar, html.app-look .navbar--hud .nav-right .nav-more-btn.nav-more-btn { width: 38px; height: 38px; }
+  .navbar--hud .nav-me .avb { width: 38px !important; height: 38px !important; --avs: 38px !important; }
+  .navbar--hud .nav-right .nav-grades.nav-grades { height: 38px; border-radius: 19px; }
+}
+@media (max-width: 380px) {
+  html.app-look:not(.is-app) .navbar--hud:has(.nav-grades) .logo-text.logo-text--small.logo-text--small.logo-text--small { font-size: 19px; }
+}
