@@ -96,3 +96,17 @@ html.app-look .ag-home .ag-hud .ag-hud-sound + .ag-icon-btn svg { width: 21px; h
 @media (max-width: 380px) {
   html.app-look:not(.is-app) .navbar--hud:has(.nav-grades) .logo-text.logo-text--small.logo-text--small.logo-text--small { font-size: 19px; }
 }
+
+/* ═══ Phone, the build and sim bar (owner 12-17: "on mobile top nav bar its prob best to leave out the profile icon put the
+   grades on on left and center logo"): no player chip; the grades switch at the left edge, the wordmark centred on the
+   screen, the gear at the right ═══ */
+@media (max-width: 768px) {
+  html.app-look:not(.is-app) .navbar.navbar--hud { position: relative; justify-content: flex-end; }
+  html.app-look:not(.is-app) .navbar--hud .nav-me { display: none; }
+  html.app-look:not(.is-app) .navbar--hud > .logo.logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); flex: none; }
+  html.app-look:not(.is-app) .navbar--hud .nav-right .nav-grades.nav-grades { position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
+  html.app-look:not(.is-app) .navbar--hud:has(.nav-grades) .logo-text.logo-text--small.logo-text--small.logo-text--small { font-size: 23px; }
+}
+@media (max-width: 380px) {
+  html.app-look:not(.is-app) .navbar--hud:has(.nav-grades) .logo-text.logo-text--small.logo-text--small.logo-text--small { font-size: 21px; }
+}
