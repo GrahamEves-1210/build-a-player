@@ -1,7 +1,17 @@
-/* PLAY in the Build-A-Player lettering (AppHome.jsx PlayWord): the picture stands where the typed word stood, the
-   height of its capitals, so the key keeps its size; its own shadow carries it on the blue fill */
+/* PLAY in the Build-A-Player lettering (AppHome.jsx PlayWord): black letters cut from the wordmark, the height of the
+   typed word's capitals so the key keeps its size, on a key in the letters' own silver (owner 12-16: "make play button
+   white silvery like text and play black"): the wordmark face's top-to-foot grey, #f3f3f3 to #cacaca, a hairline of
+   light along the top and a dark foot like the site's keys. Every sport, the All-Time pool too */
 .play-word { display: inline-flex; align-items: center; line-height: 0; }
 .play-word > img { display: block; height: 1.02em; width: auto; }
-/* (the line beside it, QB, CURRENT, sits on the lettering's foot, not on a typed baseline the picture doesn't have) */
-.ag-start:has(> .play-word) { align-items: flex-end; }
-.ag-start:has(> .play-word) > small { line-height: 1; margin-bottom: .2em; }
+html .ag-home .ag-start.ag-start:has(> .play-word) {
+  align-items: flex-end;
+  background: linear-gradient(180deg, #f3f3f3 0%, #cacaca 100%);
+  color: #0b0d10;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -3px 0 rgba(0, 0, 0, .18);
+}
+html .ag-home .ag-start.ag-start:has(> .play-word) > small { line-height: 1; margin-bottom: .2em; color: #0b0d10; }
+@media (hover: hover) and (pointer: fine) {
+  html .ag-home .ag-start.ag-start:has(> .play-word):hover { background: linear-gradient(180deg, #fff 0%, #d6d6d6 100%); box-shadow: inset 0 1px 0 #fff, inset 0 -3px 0 rgba(0, 0, 0, .18); }
+}
+html .ag-home .ag-start.ag-start:has(> .play-word):focus-visible { outline: 3px solid var(--bap-accent-ink, #fff); outline-offset: 2px; }

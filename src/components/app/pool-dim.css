@@ -1,0 +1,5 @@
+/* Home's CURRENT / ALL-TIME cards: the one not picked sits back further (owner 12-16: "make unselected current or all
+   time blocks more dimmed a bit"): the whole card, its tint, title and jerseys, darker and a little greyer; a pointer
+   over it brings it most of the way back */
+html .ag-home .ag-modes > .ag-mode:not(.is-on) { filter: brightness(.6) saturate(.75); transition: filter .18s ease; }
+@media (hover: hover) and (pointer: fine) { html .ag-home .ag-modes > .ag-mode:not(.is-on):hover { filter: brightness(.85) saturate(.9); } }

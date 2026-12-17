@@ -38,10 +38,12 @@ import Wordmark from '../Wordmark'
 import GoatLockup from '../GoatLockup'
 import { NEW_WORDMARK } from '../../lib/wordmark'
 import './play-word.css'
-// PLAY in the Build-A-Player lettering, cut from the wordmark (owner 12-16; scripts/brand/play-word.mjs). Where the new
+import './pool-dim.css'
+// PLAY in the Build-A-Player lettering, cut from the wordmark, in black on a silver key like the letters' own face
+// (owner 12-16; scripts/brand/play-word.mjs, play-word.css). Where the new
 // wordmark shows (NEW_WORDMARK: the website); the app keeps its typed PLAY, as it keeps its own wordmark
 const PlayWord = () => NEW_WORDMARK
-  ? <b className="play-word"><img src="/brand/wordmark/play-120.webp" srcSet="/brand/wordmark/play-120.webp 120w, /brand/wordmark/play-240.webp 240w, /brand/wordmark/play-360.webp 360w, /brand/wordmark/play.webp 453w" sizes="120px" width="453" height="145" alt="PLAY" draggable={false} /></b>
+  ? <b className="play-word"><img src="/brand/wordmark/play-black-120.webp" srcSet="/brand/wordmark/play-black-120.webp 120w, /brand/wordmark/play-black-240.webp 240w, /brand/wordmark/play-black-360.webp 360w, /brand/wordmark/play-black.webp 453w" sizes="120px" width="453" height="145" alt="PLAY" draggable={false} /></b>
   : <b>PLAY</b>
 import AppHero from './AppHero'
 import { BonusBall, DropButton, PassRing, PotdButton, HomeSheet, markSeen, PassPanel, DailyPanel } from './ovh-home-delight'
