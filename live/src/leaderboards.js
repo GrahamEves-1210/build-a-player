@@ -35,7 +35,7 @@ export const restOf = (url, key) => (path, init = {}) => fetch(`${url}/rest/v1/$
 
 // Players of the Day: the five who earned the most XP that day (New York), as the game shows and pays them
 // (src/lib/progress.js POTD_COINS; the list is supabase/board_cache.sql's, worked out every five minutes)
-const POTD_COINS = [1000, 750, 500, 350, 200]   // keep in step with POTD_COINS in src/lib/progress.js
+const POTD_COINS = [2000, 1500, 1000, 700, 400]   // keep in step with POTD_COINS in src/lib/progress.js
 export async function potdEmbed(rest, day) {
   const r = await rest(`board_cache?kind=eq.potd&day=eq.${day}&select=rows`)
   if (!r.ok) throw new Error(`potd read ${r.status}`)
