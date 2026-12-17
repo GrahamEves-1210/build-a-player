@@ -6,6 +6,7 @@
 // mid-season. Football and basketball run on the same engine: everything that
 // differs lives in SPORT below. Screens: components/app/AppCareer.jsx.
 
+import { gameLog } from './careerGrade.js'
 import { dashTarget, dashTypical, benchTypical, coneShift } from './mg/combineNorms.js'
 import { seeded } from './rng'
 import { nameFor } from './franchise2/names'
@@ -4119,6 +4120,9 @@ export function bookSeason(c) {
     poStats: po && po.line.some(x => !x.sat) ? po.line.filter(x => !x.sat).reduce((acc, x) => { for (const k of S.lineKeys) if (x[k] != null) acc[k] = (acc[k] ?? 0) + x[k]; return acc }, { games: po.line.filter(x => !x.sat).length }) : null,
   }
   })()
+  // the path (lib/careerPath.js): every game of the regular season as it went, the result and his stars, two characters a
+  // game (lib/careerGrade.js gameLog). New on 2026-12-15: a season booked before it has none, and its stop shows no stars
+  if (!s.path && f.games?.length) { try { s.path = gameLog(f.games, c.pos, c.active.base?.games) } catch { /* (a line the grade can't read: no log) */ } }
   // (the two together: a real receiver's year and a real corner's work in his share of the snaps, picks or the balls
   // broken up: 850 yards and five picks, or 700 and a ball hawk's year)
   const twoWayPB = (yds, d) => { const take = d.ints + d.pbus / 4; return (yds >= 850 && take >= 4.5) || (yds >= 700 && take >= 6) }

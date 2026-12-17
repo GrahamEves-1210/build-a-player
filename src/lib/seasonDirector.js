@@ -81,6 +81,11 @@ const BUST_GAME = { k: g => g.cost >= 1 || g.fga - g.fgm >= 2, qb: g => g.ints >
 // A sport that loads on its own brings its season's shape (baseball's: lib/careerBaseball.js): its stat lines, the
 // game a team plays without him, its own totals and its playoff line
 const OWN = {}
+// A game read the way a coach reads it, for Career's path (lib/careerGrade.js): the form score at his position (higher
+// is better), and whether it was a big game or a bad one. Read-only views of the tables above; nothing here moves a sim.
+export const gameForm = (pos, g) => { const f = FORM[pos] ?? BEST[pos]; if (!f || !g) return null; const v = f(g); return Number.isFinite(v) ? v : null }
+export const bigGame = (pos, g) => { try { return !!BIG_GAME[pos]?.(g) } catch { return false } }
+export const bustGame = (pos, g) => { try { return !!BUST_GAME[pos]?.(g) } catch { return false } }
 export function registerDirector(sport, { counts = {}, best = {}, line = {}, big = {}, bust = {}, ...rest } = {}) {
   COUNTS[sport] = counts; Object.assign(BEST, best); Object.assign(GAME_LINE, line); Object.assign(BIG_GAME, big); Object.assign(BUST_GAME, bust)
   OWN[sport] = rest

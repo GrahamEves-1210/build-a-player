@@ -1,0 +1,262 @@
+/* CAREER'S PATH (components/app/CareerPath.jsx): the map the Career hub opens on, drawn on his sport's own surface.
+   Flat: solid fills, white chalk, a drop shadow under the stops; no glows, no loops. */
+
+.cp-box { position: relative; border-radius: var(--bap-r-1, 5px); overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.cp-box--nfl { background: #1f5a33; }
+.cp-box--soccer { background: #276a35; }
+.cp-box--baseball { background: #2a6634; }
+/* (the hardwood: planks are the one place a gradient is the material) */
+.cp-box--bucket { background: repeating-linear-gradient(90deg, #a06a39 0 18px, #9a6434 18px 36px, #a5703e 36px 54px); }
+.cp-box--road.cp-box--nfl { background: #1a4b2b; }
+.cp-box--road.cp-box--soccer { background: #215b2d; }
+.cp-box--road.cp-box--bucket { background: repeating-linear-gradient(90deg, #8a5a2f 0 18px, #84552b 18px 36px, #8e5e33 36px 54px); }
+.cp-scroll { position: relative; height: var(--cp-h, min(62vh, 560px)); overflow-x: hidden; overflow-y: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; outline: none; }
+.cp-scroll::-webkit-scrollbar { display: none; }
+.cp-map { position: relative; width: 100%; }
+.cp-svg { position: absolute; inset: 0; display: block; }
+
+/* the surface art */
+.cp-mow { fill: rgba(255,255,255,.045); }
+.cp-yard { stroke: rgba(255,255,255,.46); stroke-width: 2; }
+.cp-yard--5 { stroke: rgba(255,255,255,.22); stroke-width: 1.5; }
+.cp-hash { stroke: rgba(255,255,255,.34); stroke-width: 2; }
+.cp-ydnum { fill: rgba(255,255,255,.3); font-family: var(--ag-display); font-size: 24px; text-anchor: middle; dominant-baseline: middle; }
+.cp-plank { stroke: rgba(50,24,6,.16); stroke-width: 1; }
+.cp-court { fill: none; stroke: rgba(255,250,240,.72); stroke-width: 2.5; }
+.cp-paint { fill: rgba(110,30,24,.32); }
+.cp-chalk { fill: none; stroke: rgba(255,255,255,.5); stroke-width: 2; }
+.cp-dot { fill: rgba(255,255,255,.6); }
+.cp-dirt { fill: #a5744a; opacity: .5; }
+
+/* the path: dashes behind him solid white, the way ahead faint */
+.cp-trail { fill: none; stroke: #fff; stroke-width: 4.5; stroke-linecap: round; stroke-dasharray: 11 10; opacity: .95; }
+.cp-trail--ahead { opacity: .32; }
+
+/* every stop hangs off a zero-size anchor at its point on the path */
+.cp-at { position: absolute; width: 0; height: 0; }
+.cp-at > * { position: absolute; }
+
+/* a game */
+.cp-stop { left: 0; top: 0; transform: translate(-50%, -50%); width: 46px; height: 46px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 3px solid #fff; background: rgba(8,12,10,.8); color: #fff; font-family: var(--ag-display); font-size: 17px; line-height: 1; box-shadow: 0 3px 0 rgba(0,0,0,.32); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cp-stop b { font-weight: 400; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+.cp-stop.is-w { background: var(--cp-w, #2b8a4b); }
+.cp-stop.is-l { background: #5b4a4f; border-color: #cdbcc0; color: #eee3e5; }
+.cp-stop.is-d { background: #4c5764; border-color: #d6dde6; }
+.cp-stop.is-dnp { background: rgba(0,0,0,.3); border-style: dashed; border-color: rgba(255,255,255,.75); color: rgba(255,255,255,.8); }
+.cp-stop.is-ahead { background: rgba(8,12,10,.5); border-color: rgba(255,255,255,.26); color: rgba(255,255,255,.5); box-shadow: none; cursor: default; }
+.cp-stop.is-now { width: 56px; height: 56px; border-width: 4px; background: #0d1410; color: #fff; font-size: 20px; box-shadow: 0 0 0 3px var(--bap-accent, #62E29F), 0 4px 0 rgba(0,0,0,.35); }
+.cp-stop:disabled { cursor: default; }
+.cp-stop:not(:disabled):active { transform: translate(-50%, -50%) scale(.94); }
+.cp-mo { position: absolute; right: -7px; top: -7px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: var(--ag-gold-hi, #f2d675); color: #2a1d00; border: 2px solid #0d1410; }
+.cp-rec { left: 0; top: 27px; transform: translateX(-50%); padding: 1px 6px 0; border-radius: 3px; background: rgba(6,9,8,.66); color: #fff; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1px; white-space: nowrap; }
+.cp-callout { left: 40px; top: 0; transform: translateY(-50%); display: grid; gap: 1px; padding: 6px 10px 5px; border-radius: 4px; background: rgba(6,9,8,.88); color: #fff; font-family: var(--ag-font); font-size: 15px; letter-spacing: 1.3px; line-height: 1; white-space: nowrap; }
+.cp-callout small { font-size: 13px; letter-spacing: 1px; color: var(--bap-text-2, #b9c4bd); }
+.cp-callout.is-left { left: auto; right: 40px; text-align: right; }
+
+/* the stars over a played stop, the middle one raised */
+.cp-stars { display: inline-flex; align-items: flex-end; gap: 1px; }
+.cp-at > .cp-stars { left: 0; top: -40px; transform: translateX(-50%); }
+.cp-at--round > .cp-stars { top: -50px; }
+.cp-at--season > .cp-stars { top: -48px; }
+.cp-stars svg { display: block; overflow: visible; }
+.cp-stars svg:nth-child(2) { transform: translateY(-4px); }
+.cp-stars path { fill: rgba(0,0,0,.5); stroke: rgba(255,255,255,.6); stroke-width: 1.6; stroke-linejoin: round; }
+.cp-stars svg.is-on path { fill: #f6c94a; stroke: #6b4a00; }
+
+/* the week off, the deadline, the breaks */
+.cp-special { left: 0; top: 0; transform: translate(-50%, -50%); height: 28px; padding: 0 12px; display: grid; place-items: center; border-radius: 14px; font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.4px; line-height: 1; white-space: nowrap; background: #f4f6f2; color: #10160f; box-shadow: 0 2px 0 rgba(0,0,0,.3); }
+.cp-special.is-ahead { background: rgba(8,12,10,.6); color: rgba(255,255,255,.62); box-shadow: inset 0 0 0 1px rgba(255,255,255,.24); }
+.cp-special.is-now { background: var(--bap-accent, #62E29F); color: var(--bap-on-accent, #06140c); box-shadow: 0 0 0 3px #fff, 0 3px 0 rgba(0,0,0,.3); }
+
+/* a playoff round */
+.cp-round { left: 0; top: 0; transform: translate(-50%, -50%); width: 62px; height: 62px; padding: 0; display: grid; place-content: center; justify-items: center; gap: 2px; border-radius: 50%; border: 3px solid #fff; background: rgba(8,12,10,.82); color: #fff; font-family: var(--ag-display); font-size: 18px; line-height: 1; box-shadow: 0 3px 0 rgba(0,0,0,.32); cursor: pointer; }
+.cp-round b { font-weight: 400; }
+.cp-round small { font-family: var(--ag-font); font-size: 13px; letter-spacing: .5px; }
+.cp-round.is-final { border-color: var(--ag-gold-hi, #f2d675); border-width: 4px; }
+.cp-round.is-w { background: var(--cp-w, #2b8a4b); }
+.cp-round.is-l { background: #5b4a4f; }
+.cp-round.is-ahead, .cp-round.is-gone { background: rgba(8,12,10,.5); color: rgba(255,255,255,.5); border-color: rgba(255,255,255,.26); box-shadow: none; cursor: default; }
+.cp-round.is-final.is-ahead { border-color: color-mix(in srgb, var(--ag-gold-hi, #f2d675) 55%, transparent); }
+.cp-round.is-gone { opacity: .55; }
+.cp-round.is-now { width: 68px; height: 68px; background: #0d1410; box-shadow: 0 0 0 3px var(--bap-accent, #62E29F), 0 4px 0 rgba(0,0,0,.35); }
+.cp-round:disabled { cursor: default; }
+.cp-round-name { left: 0; top: 40px; transform: translateX(-50%); padding: 2px 7px 1px; border-radius: 3px; background: rgba(6,9,8,.7); color: #fff; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.2px; white-space: nowrap; }
+
+/* his token: his face on the stop he's at, sliding once when he moves on */
+.cp-token { position: absolute; z-index: 3; transform: translate(-50%, -100%) translateY(-34px); display: grid; justify-items: center; pointer-events: none; transition: left .75s cubic-bezier(.3,.75,.25,1), top .75s cubic-bezier(.3,.75,.25,1); }
+.cp-token .cr-me-face { box-shadow: 0 0 0 3px #fff, 0 4px 0 rgba(0,0,0,.35); }
+.cp-token::after { content: ''; width: 0; height: 0; margin-top: 3px; border: 7px solid transparent; border-top-color: #fff; border-bottom: 0; }
+@media (prefers-reduced-motion: reduce) { .cp-token { transition: none; } }
+html.bap-reduce-motion .cp-token { transition: none; }
+
+/* ── the career road ── */
+.cp-season { left: 0; top: 0; transform: translate(-50%, -50%); width: 58px; height: 58px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 3px solid #fff; background: var(--yc, #26302b); color: #fff; font-family: var(--ag-display); font-size: 18px; line-height: 1; box-shadow: 0 3px 0 rgba(0,0,0,.32); cursor: pointer; }
+.cp-season img { width: 30px; height: 30px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,.45)); }
+.cp-season b { font-weight: 400; }
+.cp-season.is-ahead { background: rgba(8,12,10,.5); border-color: rgba(255,255,255,.26); color: rgba(255,255,255,.52); box-shadow: none; cursor: default; width: 46px; height: 46px; font-size: 16px; }
+.cp-season.is-now { width: 64px; height: 64px; border-width: 4px; box-shadow: 0 0 0 3px var(--bap-accent, #62E29F), 0 4px 0 rgba(0,0,0,.35); }
+.cp-season.is-cb { border-color: var(--ag-gold-hi, #f2d675); }
+.cp-season--college { background: #3a2f4a; font-size: 17px; }
+.cp-season:disabled { cursor: default; }
+.cp-ovr { position: absolute; right: -12px; bottom: -6px; min-width: 26px; padding: 2px 4px 1px; border-radius: 9px; background: #0d1410; border: 2px solid #fff; color: #fff; font-family: var(--ag-display); font-size: 13px; font-style: normal; line-height: 1; text-align: center; }
+.cp-season-cap { left: 42px; top: 0; transform: translateY(-50%); display: grid; gap: 2px; padding: 5px 9px 4px; border-radius: 4px; background: rgba(6,9,8,.7); color: #fff; font-family: var(--ag-font); font-size: 15px; letter-spacing: 1.2px; line-height: 1; white-space: nowrap; }
+.cp-season-cap b { font-weight: 400; }
+.cp-season-cap small { font-size: 13px; letter-spacing: 1px; color: var(--bap-text-2, #b9c4bd); }
+.cp-season-cap.is-left { left: auto; right: 42px; text-align: right; }
+.cp-marks { left: 0; top: 34px; transform: translateX(-50%); display: flex; gap: 4px; padding: 3px 6px; border-radius: 10px; background: rgba(6,9,8,.78); }
+.cp-marks .is-ring, .cp-marks .is-award { color: var(--ag-gold-hi, #f2d675); }
+.cp-marks .is-first { color: #e8eef0; }
+.cp-marks .is-honor { color: #9fd8ff; }
+.cp-marks .is-record { color: #ff9a4a; }
+.cp-flag { left: 42px; top: -36px; padding: 3px 8px 2px 8px; border-left: 3px solid #fff; background: #f6c94a; color: #241900; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1px; line-height: 1.1; white-space: nowrap; max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+.cp-flag em { font-style: normal; margin-right: 5px; opacity: .7; }
+.cp-flag.is-ahead { background: rgba(6,9,8,.72); color: #f6c94a; border-left-color: #f6c94a; }
+.cp-flag.is-left { left: auto; right: 42px; border-left: 0; border-right: 3px solid #fff; text-align: right; }
+.cp-flag.is-left.is-ahead { border-right-color: #f6c94a; }
+.cp-chapter { top: 40px; padding: 3px 8px 2px; border-radius: 3px; background: #f4f6f2; color: #10160f; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.6px; white-space: nowrap; }
+.cp-gate { left: 0; top: 0; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; gap: 8px; height: 30px; }
+.cp-gate::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dashed rgba(255,255,255,.4); }
+.cp-gate b, .cp-gate small { position: relative; padding: 4px 9px 3px; background: #0d1410; font-family: var(--ag-font); font-weight: 400; letter-spacing: 1.4px; line-height: 1; white-space: nowrap; }
+.cp-gate b { font-size: 15px; color: #fff; border-radius: 3px 0 0 3px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+.cp-gate small { margin-left: -8px; font-size: 13px; color: var(--bap-text-2, #b9c4bd); border-radius: 0 3px 3px 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+.cp-gate.is-passed::before { border-top: 2px solid var(--ag-gold-hi, #f2d675); }
+.cp-gate.is-passed b { background: var(--ag-gold-hi, #f2d675); color: #241900; box-shadow: none; }
+.cp-gate.is-passed small { color: var(--ag-gold-hi, #f2d675); box-shadow: inset 0 0 0 1px var(--ag-gold-hi, #f2d675); }
+.cp-hof { left: 0; top: 0; transform: translate(-50%, -50%); display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 10px; padding: 10px 14px; border-radius: 5px; background: #0d1410; border: 2px solid color-mix(in srgb, var(--ag-gold-hi, #f2d675) 60%, transparent); color: var(--ag-gold-hi, #f2d675); box-sizing: border-box; }
+.cp-hof svg { grid-row: span 2; }
+.cp-hof b { font-family: var(--ag-display); font-weight: 400; font-size: 19px; letter-spacing: .5px; line-height: 1; color: #fff; }
+.cp-hof small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.2px; color: var(--bap-text-2, #b9c4bd); }
+.cp-hof.is-in { background: var(--ag-gold-hi, #f2d675); border-color: var(--ag-gold-hi, #f2d675); color: #241900; }
+.cp-hof.is-in b, .cp-hof.is-in small { color: #241900; }
+.cp-retired { background: #0d1410; color: #fff; box-shadow: 0 0 0 2px #fff; }
+
+/* the recap's celebration: the season's stars pop in one by one, then hold */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.bap-reduce-motion) .cp-stars.is-pop svg { animation: cp-star .42s cubic-bezier(.3,1.6,.5,1) both; animation-delay: calc(var(--d) + .35s); }
+  html:not(.bap-reduce-motion) .cp-stars.is-pop svg:nth-child(2) { animation-name: cp-star-mid; }
+  html:not(.bap-reduce-motion) .cp-marks.is-pop { animation: cp-fade .3s ease-out both; animation-delay: .95s; }
+}
+@keyframes cp-star { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes cp-star-mid { from { transform: translateY(-4px) scale(0); opacity: 0; } to { transform: translateY(-4px) scale(1); opacity: 1; } }
+@keyframes cp-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ── around the map on the hub ── */
+.cp-wrap { display: flex; flex-direction: column; gap: 10px; }
+.cp-zoom { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cp-zoom .ovh-subseg { margin: 0; }
+.cp-zoom-note { font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.2px; color: var(--bap-text-2, #b9c4bd); white-space: nowrap; }
+.cp-zoom-note b { color: #fff; font-weight: 400; }
+.cp-stopcard { display: grid; gap: 8px; }
+.cp-stopcard-tag { display: flex; align-items: center; gap: 8px; font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.4px; color: var(--bap-text-2, #b9c4bd); }
+.cp-stopcard-tag i { display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 15px; background: #0d1410; color: #fff; font-family: var(--ag-display); font-size: 14px; font-style: normal; box-shadow: 0 0 0 2px var(--bap-accent, #62E29F); }
+
+/* a stop's sheet */
+.cp-detail { display: grid; gap: 10px; }
+.cp-detail-head { display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--ag-font); font-size: 17px; letter-spacing: 1.2px; }
+.cp-detail-head b { font-weight: 400; color: #fff; }
+.cp-detail-head span { color: var(--bap-text-2, #b9c4bd); font-size: 15px; }
+.cp-detail-note { margin: 0; font-size: 14px; color: var(--bap-text-2, #b9c4bd); }
+.cp-detail-lines { display: flex; flex-wrap: wrap; gap: 6px; }
+.cp-detail-mo { display: grid; gap: 3px; padding: 10px 12px; border-radius: var(--bap-r-1, 5px); background: var(--bap-s1, #121815); box-shadow: inset 0 0 0 1px var(--bap-line-hi, rgba(255,255,255,.14)); }
+.cp-detail-mo .ag-eyebrow { display: flex; align-items: center; gap: 5px; color: var(--ag-gold-hi, #f2d675); }
+.cp-detail-mo.is-note .ag-eyebrow { color: var(--bap-text-2, #b9c4bd); }
+.cp-detail-mo b { font-weight: 600; font-size: 15px; }
+.cp-detail-mo small { font-size: 14px; color: var(--bap-text-2, #b9c4bd); }
+.cp-games { list-style: none; margin: 0; padding: 0; display: grid; }
+.cp-games li { display: grid; grid-template-columns: 74px 70px 1fr auto; grid-template-areas: 'n r opp st' 'n line line st'; column-gap: 8px; align-items: center; padding: 8px 2px; border-bottom: 1px solid var(--bap-hair, rgba(255,255,255,.08)); font-size: 14px; }
+.cp-g-n { grid-area: n; font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.2px; color: var(--bap-text-2, #b9c4bd); }
+.cp-g-r { grid-area: r; font-family: var(--ag-font); font-weight: 400; font-size: 16px; letter-spacing: 1px; }
+.cp-games li.is-w .cp-g-r { color: var(--bap-accent, #62E29F); }
+.cp-games li.is-l .cp-g-r { color: #e9a4a4; }
+.cp-g-opp { grid-area: opp; color: var(--bap-text-2, #b9c4bd); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-g-line { grid-area: line; color: #fff; }
+.cp-games li .cp-stars { grid-area: st; }
+
+/* a season's games in a row (a season's sheet) */
+.cp-strip { display: flex; flex-wrap: wrap; gap: 4px; }
+.cp-strip-s { display: grid; justify-items: center; gap: 2px; min-width: 30px; padding: 4px 3px 3px; border-radius: 4px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+.cp-strip-s b { font-family: var(--ag-font); font-weight: 400; font-size: 13px; letter-spacing: .5px; line-height: 1; }
+.cp-strip-s.is-w { box-shadow: inset 0 -3px 0 var(--cp-w, var(--bap-accent, #62E29F)), inset 0 0 0 1px rgba(255,255,255,.12); }
+.cp-strip-s.is-l { box-shadow: inset 0 -3px 0 #8a6b72, inset 0 0 0 1px rgba(255,255,255,.12); }
+.cp-strip-s.is-dnp { opacity: .55; }
+.cp-strip-s .cp-stars svg:nth-child(2) { transform: translateY(-2px); }
+
+/* the hub's player card: the overall, big, on the right of the header */
+.cr-head-ovr { flex: none; justify-items: center; align-content: center; gap: 2px; min-width: 58px; padding: 6px 8px 5px; border: 0; border-radius: var(--bap-r-1, 5px); background: var(--bap-s1, #121815); box-shadow: inset 0 0 0 1px var(--bap-line-hi, rgba(255,255,255,.14)); color: #fff; cursor: pointer; }
+.cr-head-ovr b { font-family: var(--ag-display); font-weight: 400; font-size: 30px; line-height: 1; }
+.cr-head-ovr small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.4px; color: var(--bap-text-2, #b9c4bd); }
+.cr-head-deal { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.3px; color: var(--bap-text-2, #b9c4bd); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cr-head-txt--go { cursor: pointer; }
+.cr-head-ovr-pin { position: absolute; z-index: 2; left: 0; bottom: -3px; min-width: 28px; padding: 3px 5px 2px; border-radius: 10px; background: #0d1410; border: 2px solid #fff; color: #fff; font-family: var(--ag-display); font-size: 15px; font-style: normal; line-height: 1; text-align: center; }
+.cr-head-face:has(.cr-head-edit) .cr-head-ovr-pin { bottom: 14px; }
+.cr-fit .cr-head-face .cr-head-ovr-pin { bottom: -3px; }
+.cr-head-ovr { display: none; }
+@media (min-width: 700px) { html:not(.is-app) .cr-head-ovr { display: grid; } html:not(.is-app) .cr-head-ovr-pin { display: none; } }
+
+/* the phone app: the PATH tab is as tall as the room between the tabs and the button (the map fills it, below) */
+.cr-fit .cp-wrap--fill { min-height: 100%; }
+/* the road under a recap, a pre-season card, on the Legacy screen: a shorter window on it */
+.cr-fit .cp-box--short { --cp-h: 46vh; }
+.cp-box--short { --cp-h: min(48vh, 420px); }
+
+/* ── the PATH tab (PathSeason): the zoom keys, the map, what sits beside or under it ── */
+.cp-keys { display: inline-flex; padding: 3px; border-radius: var(--bap-r-1, 5px); background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+.cp-keys > button { min-width: 84px; height: 34px; padding: 0 14px; border: 0; border-radius: 3px; background: none; color: var(--bap-text-2, #b9c4bd); font-family: var(--ag-font); font-size: 15px; letter-spacing: 1.6px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cp-keys > button.is-on { background: #f4f6f2; color: #10160f; }
+.cp-cols { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.cp-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.cp-side:empty { display: none; }
+.cp-side .cr-goals { margin: 0; }
+.cp-next { display: none; }
+/* the last game, one line under the map */
+.cp-last { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 7px 12px; border: 0; border-radius: var(--bap-r-1, 5px); background: var(--bap-s1, #121815); box-shadow: inset 0 0 0 1px var(--bap-line-hi, rgba(255,255,255,.14)); color: #fff; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cp-last .cp-stars { flex: none; padding-top: 4px; }
+.cp-last-txt { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+.cp-last-txt b { font-family: var(--ag-font); font-weight: 400; font-size: 16px; letter-spacing: 1.2px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-last-txt b em { font-style: normal; }
+.cp-last.is-w .cp-last-txt b em { color: var(--bap-accent, #62E29F); }
+.cp-last.is-l .cp-last-txt b em { color: #e9a4a4; }
+.cp-last-txt small { font-size: 14px; line-height: 1.2; color: var(--bap-text-2, #b9c4bd); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-last-rec { flex: none; display: grid; justify-items: end; gap: 2px; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.2px; color: var(--bap-text-2, #b9c4bd); }
+.cp-last-rec i { font-style: normal; font-size: 16px; color: #fff; }
+/* a stop waiting on him, stacked: the map closes to the stop he's on and its screen sits under it */
+.cp-box--stop { --cp-h: 204px; }
+.cr-fit .cp-wrap--fill > .cp-cols > .cp-box.cp-box--stop { flex: none; min-height: 0; }
+.cr-fit .cp-wrap--fill > .cp-cols > .cp-box.cp-box--stop > .cp-scroll { flex: none; height: var(--cp-h); }
+/* the phone app: the map fills what's left between the tabs and the button */
+.cr-fit .cp-wrap--fill > .cp-cols { flex: 1 1 auto; min-height: 0; }
+.cr-fit .cp-wrap--fill > .cp-cols > .cp-box { flex: 1 1 0; min-height: 300px; display: flex; flex-direction: column; }
+.cr-fit .cp-wrap--fill > .cp-cols > .cp-box > .cp-scroll { flex: 1 1 0; height: auto; min-height: 0; }
+.cp-act:empty { display: none; }
+.cp-act .ag-btn { width: 100%; margin: 0; }
+
+/* the year's goals: beside the map on a computer, under the career's road everywhere */
+.cp-goals.cr-goals { display: flex; flex: none; flex-wrap: wrap; align-content: flex-start; align-items: flex-start; gap: 6px; margin: 0; }
+.cp-goals.cr-goals .cr-goal { margin: 0; }
+.cp-wrap.is-season .cp-goals { display: none; }
+.cp-lastcard { display: none; }
+
+/* a computer: the map on the left, the stop, the last game and the button beside it */
+@media (min-width: 900px) {
+  html:not(.is-app) .cp-cols { flex-direction: row; align-items: stretch; gap: 22px; }
+  html:not(.is-app) .cp-cols > .cp-box { flex: 0 0 430px; }
+  html:not(.is-app) .cp-cols > .cp-box > .cp-scroll { height: clamp(340px, calc(100vh - 390px), 600px); }
+  html:not(.is-app) .cp-side { flex: 1 1 0; gap: 14px; }
+  html:not(.is-app) .cp-next { display: grid; gap: 4px; margin: 2px 0 0; }
+  html:not(.is-app) .cp-next b { font-family: var(--ag-display); font-weight: 400; font-size: 38px; line-height: 1; color: #fff; }
+  html:not(.is-app) .cp-next span { font-family: var(--ag-font); font-size: 16px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--bap-text-2, #b9c4bd); }
+  html:not(.is-app) .cp-wrap.is-season .cp-goals { display: flex; }
+  html:not(.is-app) .cp-lastcard { display: block; }
+  html:not(.is-app) .cp-lastcard + .cp-last { display: none; }
+  html:not(.is-app) .cp-act { margin-top: auto; }
+}
+/* the website on a phone: the map is as tall as leaves the last game and the button on the screen, above the dock
+   and the ad rail */
+@media (max-width: 899px) {
+  html:not(.is-app) .cp-cols > .cp-box:not(.cp-box--stop):not(.cp-box--short) > .cp-scroll { height: clamp(260px, calc(100dvh - 560px - var(--web-rail, 0px)), 560px); }
+}
+.cp-sheet .cp-detail { padding-bottom: 6px; }
+.cp-detail-line { color: #fff; }
+/* (the app's team tags, lib/appArt.js: a round box under half again its picture's size reads as the picture's frame
+   and loses its circle, so the logo stays well inside its badge) */
+.cp-season.is-now img { width: 36px; height: 36px; }
