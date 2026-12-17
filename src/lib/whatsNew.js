@@ -14,7 +14,7 @@ const DEC_17 = {
       items: [
         'New Build-A-Player logo with the GOAT',
         'Team badges redrawn as block letters in every league',
-        'Snow and a garland on the menus through Dec 27',
+        'Snow and a garland on the menus through the new year',
       ],
     },
     {
