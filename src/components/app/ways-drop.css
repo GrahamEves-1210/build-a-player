@@ -38,50 +38,14 @@
 .wd-thumb > .wd-mini.ag-mc { position: absolute; left: 0; top: 0; display: block; width: 300px; height: 193px; min-height: 0; margin: 0; padding: 0; border-radius: 0; box-shadow: none; transform: scale(var(--wd-s)); transform-origin: 0 0; pointer-events: none; transition: none; grid-column: auto; }
 .wd-thumb > .wd-mini .ag-mc-head { display: none; }
 
-/* ── the open list: a layer over the page (the rest dimmed, the dock too), the row at its top (or, short of room below,
-   at its foot with the list above). Opening and closing are the same eased transitions run both ways (data-s: in → on
-   → out, WaysDrop.jsx), and nothing on the page moves (owner 12-17) ── */
-.wd-layer { position: fixed; inset: 0; z-index: 1065; }
-.wd-scrim { position: absolute; inset: 0; background: rgba(2,4,8,.66); touch-action: none; opacity: 0; transition: opacity .2s ease-out; }
-.wd-layer[data-s="on"] .wd-scrim { opacity: 1; }
-.wd-panel { position: absolute; }
-.wd-scale { display: flex; flex-direction: column; }
-.wd-layer.is-up .wd-scale { flex-direction: column-reverse; }
-.wd-scale > .wd-row { flex: none; z-index: 1; }
-/* the list tucked under the row's rounded corners, drawn open from the row's edge */
-.wd-list {
-  position: relative; flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y;
-  /* (its max-height: to the dock's top below, or the screen's top above, WaysDrop measure) */
-  margin-top: -10px; padding: 14px 0 6px;
-  border-radius: 0 0 10px 10px; background: #0b111b; box-shadow: 0 0 0 1px rgba(255,255,255,.16), 0 18px 40px rgba(0,0,0,.6);
-  clip-path: inset(0 0 100% 0 round 0 0 10px 10px); transform: translateY(-6px);
-  transition: clip-path .22s cubic-bezier(.2,.8,.3,1), transform .22s cubic-bezier(.2,.8,.3,1);
-}
-.wd-layer.is-up .wd-list { margin: 0 0 -10px; padding: 6px 0 14px; border-radius: 10px 10px 0 0; clip-path: inset(100% 0 0 0 round 10px 10px 0 0); transform: translateY(6px); }
-.wd-layer[data-s="on"] .wd-list { clip-path: inset(0 0 0 0 round 0 0 10px 10px); transform: none; }
-.wd-layer.is-up[data-s="on"] .wd-list { clip-path: inset(0 0 0 0 round 10px 10px 0 0); }
-.wd-layer[data-s="out"] .wd-list { transition-duration: .18s, .18s; transition-timing-function: cubic-bezier(.4,0,.6,1); }
-/* the drop mark turns with it */
-.wd-caret svg { transition: transform .22s cubic-bezier(.2,.8,.3,1); }
-.wd-layer[data-s="on"] .wd-caret svg { transform: rotate(180deg); }
-.wd-layer.is-still .wd-scrim, .wd-layer.is-still .wd-list, .wd-layer.is-still .wd-caret svg { transition: none; }
-html.bap-reduce-motion .wd-scrim, html.bap-reduce-motion .wd-list { transition: none; }
-
-.wd-opt { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 70px; margin: 0; padding: 10px 16px 10px 12px; border: 0; border-top: 1px solid rgba(255,255,255,.08); background: none; color: #fff; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.wd-opt:first-child { border-top: 0; }
-.wd-opt:active:not(:disabled) { background: rgba(255,255,255,.07); }
-.wd-opt:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
-.wd-opt .wd-txt { flex: 1 1 auto; gap: 4px; }
-.wd-opt .wd-txt > b { font-size: 26px; text-shadow: none; }
-.wd-opt .wd-line { font-size: 17px; color: rgba(255,255,255,.7); text-shadow: none; }
-.wd-opt.is-on .wd-txt > b { color: var(--wd-on, var(--bap-accent, #62E29F)); }
-.wd-check { flex: none; display: inline-flex; color: var(--wd-on, var(--bap-accent, #62E29F)); font-style: normal; }
-.wd-opt.is-soon { cursor: default; }
-.wd-opt.is-soon .wd-thumb, .wd-opt.is-soon .wd-txt > b { opacity: .55; }
-.wd-opt .ag-mc-tag--soon { font-size: 16px; }
-.wd-pick > .wd-txt { flex: 1 1 auto; }
-.wd-list { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.28) transparent; }
-.wd-layer.ag-home--soccer { --wd-on: #f2f2ee; }   /* (soccer: its white, as its own picked keys; its accent blue is too dark on the list) */
-/* (Reduce Motion: open at once, closed at once) */
-.wd-layer.is-still .wd-scrim { opacity: 1; }
-.wd-layer.is-still .wd-list { clip-path: none; transform: none; }
+/* ── the cards under the row, in the page (owner 12-17: a standard in-page drop-down of the cards): folded to no height,
+   eased open and shut; the cards are Home's own (their section's label hidden: the row's section has it) ── */
+.wd-cards { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .3s cubic-bezier(.2,.8,.3,1), opacity .2s ease-out; }
+.wd.is-open .wd-cards { grid-template-rows: 1fr; opacity: 1; }
+.wd-cards-in { min-height: 0; overflow: hidden; }
+.wd-cards-in > .ag-ways { margin: 0; padding: 12px 0 2px; }
+.wd-cards-in > .ag-ways > .ag-ways-label { display: none; }
+.wd-caret svg { transition: transform .25s cubic-bezier(.2,.8,.3,1); }
+.wd.is-open .wd-caret svg { transform: rotate(180deg); }
+html.bap-reduce-motion .wd-cards, html.bap-reduce-motion .wd-caret svg { transition: none; }
+@media (prefers-reduced-motion: reduce) { .wd-cards, .wd-caret svg { transition: none; } }

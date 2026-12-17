@@ -1554,7 +1554,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
 
         {startEl}
 
-        {waysDrop ? <WaysDrop sport={sport} modes={wayModes()} playWord={<PlayWord />} /> : modes}
+        {waysDrop ? <WaysDrop sport={sport} modes={wayModes()} cards={modes} playWord={<PlayWord />} /> : modes}
 
         {/* website: an ad under the mode cards, above the Builder Pass: the full width, no margins of its own (collapses when there's none) */}
         {!IS_APP && (
