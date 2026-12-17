@@ -1,3 +1,4 @@
+import { NBA_TEAMS } from '../data/nba-teams'
 // What a GOAT was won with (owner 12-17: "allow you to click and view the goat builds"): a small snapshot kept on the
 // GOAT itself (lib/progress.js goats[key].s, synced with the account like the count), read by the Profile showcase's
 // GOAT list (TrophyCase.jsx). Older GOATs have none; their row shows what is known.
@@ -32,10 +33,14 @@ export function nflSeasonStats(kind, r) {
 }
 export const nbaSeasonStats = r => [pair(r.ppg, 'PPG'), pair(r.rpg, 'RPG'), pair(r.apg, 'APG'), pair(r.spg, 'SPG'), pair(r.bpg, 'BPG')].filter(Boolean)
 
+// the team's place only, never its nickname: a basketball team's data name is "Cleveland Cavaliers" (football's is
+// already the city, "Kansas City"); a name in the NBA's list loses its nickname, Portland's two words
+const NBA_NAMES = new Set(NBA_TEAMS.map(t => t.name))
+const placeOf = n => { const t = String(n ?? '').trim(); if (!t) return null; if (!NBA_NAMES.has(t)) return t; return t.endsWith(' Trail Blazers') ? t.slice(0, -14) : t.split(' ').slice(0, -1).join(' ') }
 // a Simulate Season No. 1
 export function seasonSnap({ name, result: r, build, award = null, line, stats = [], ht = null, wt = null }) {
   return {
-    name: name || 'Guest', team: r?.team?.name ?? r?.team?.short ?? null, ovr: r?.ovr ?? null, ht, wt,
+    name: name || 'Guest', team: placeOf(r?.team?.name) ?? r?.team?.short ?? null, ovr: r?.ovr ?? null, ht, wt,
     rec: r?.wins != null ? `${r.wins}-${r.losses}` : null, champ: !!(r?.sbResult?.won ?? r?.champion), award, line, stats, build: snapBuild(build),
   }
 }
