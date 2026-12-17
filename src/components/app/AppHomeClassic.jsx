@@ -7,6 +7,7 @@ import { IconCrown, IconBolt, IconClipboard, IconCoin, IconLock, IconProfile, Ic
 import { sfx } from '../../lib/juice'
 import SoundToggle from './SoundToggle'
 import Tutorial, { startTutorial } from './Tutorial'
+import useHowtoFlash from './useHowtoFlash'
 import { IS_APP } from '../../lib/platform'
 import Disclaimer from '../Disclaimer'
 import { rampAdd } from '../../lib/ads'
@@ -304,6 +305,7 @@ function PlayersOfDay() {
 }
 
 export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, onBlacktop, blacktop, onSquad: onSquadIn, squad = null, onAuction: onAuctionIn, onCareer: onCareerIn, career = null, resume = null, user, renderBucketFigure, footer = null, soon = null, onCFB = null, onCBB = null, onFranchise = null }) {
+  const howtoFlash = useHowtoFlash(user)   // HOW TO PLAY flashes once for a new, signed-out visitor
   // (soccer: a mode still on its way isn't on the classic Home at all)
   const onSquad = soon?.squad ? null : onSquadIn, onAuction = onAuctionIn, onCareer = soon?.career ? null : onCareerIn
   const prog = useProgress()
@@ -397,7 +399,7 @@ export default function AppHomeClassic({ sport = 'nfl', onStart, onDepthChart, o
           </div>
           {/* the website doesn't open the tutorial by itself (cleared browser data
               would bring it back every visit): it's here when someone wants it */}
-          {!IS_APP && <button className="agc-howto" onClick={() => { sfx('tap'); startTutorial() }}><span aria-hidden="true">?</span> HOW TO PLAY</button>}
+          {!IS_APP && <button className={`agc-howto${howtoFlash}`} onClick={() => { sfx('tap'); startTutorial() }}><span aria-hidden="true">?</span> HOW TO PLAY</button>}
         </div>
 
         {/* Character-select stage under stadium lights */}

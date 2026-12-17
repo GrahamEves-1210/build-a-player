@@ -9,6 +9,7 @@ import { IconProfile, IconGear, IconBaseball, IconPlay, IconCoin, IconTrophy, Ic
 import { sfx, haptic } from '../../lib/juice'
 import SoundToggle from './SoundToggle'
 import Tutorial, { startTutorial } from './Tutorial'
+import useHowtoFlash from './useHowtoFlash'
 import { IS_APP } from '../../lib/platform'
 import { goSport, prefetchSports, rootGen } from '../../lib/sportSwitch'
 import Disclaimer from '../Disclaimer'
@@ -654,6 +655,7 @@ let homeScroll = 0, homeScrollAt = 0   // (per game root: a sport switch opens t
 const DRILL_LIVE = true
 
 export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalDrive = null, onVersus, onBlacktop, blacktop, onSquad, squad = null, onAuction, onCareer, career = null, onSixty = null, resume = null, user, renderBucketFigure, footer = null, soon = null, faces = null, onCFB = null, onCBB = null, onFranchise = null, onNbaFranchise = null }) {
+  const howtoFlash = useHowtoFlash(user)   // HOW TO PLAY flashes once for a new, signed-out visitor
   const prog = useProgress()
   const compact = useCompact()
   const [sheet, setSheet] = useState(null)   // the phone hub's sheets: 'modes' | 'potd'
@@ -982,7 +984,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
           <OnlineNow />
           {/* the website doesn't open the tutorial by itself (cleared browser data
               would bring it back every visit): it's here when someone wants it */}
-          {!IS_APP && <button className="ag-howto" onClick={() => { sfx('tap'); startTutorial() }}><svg className="ag-howto-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="M9.4 9.3a2.7 2.7 0 1 1 3.9 2.4c-.8.4-1.3 1-1.3 1.9v.6" /><circle cx="12" cy="17.2" r=".4" /></svg>How to play</button>}
+          {!IS_APP && <button className={`ag-howto${howtoFlash}`} onClick={() => { sfx('tap'); startTutorial() }}><svg className="ag-howto-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="M9.4 9.3a2.7 2.7 0 1 1 3.9 2.4c-.8.4-1.3 1-1.3 1.9v.6" /><circle cx="12" cy="17.2" r=".4" /></svg>How to play</button>}
           {(() => {
             const ghost = (
           <div className={`ag-figure ag-figure--${isBucket || isSoccer || isBaseball ? 'nba' : position}`} key={position} style={{ '--from': `${dir.current * 14}px` }}>

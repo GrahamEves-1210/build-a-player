@@ -1,0 +1,15 @@
+/* HOW TO PLAY flashing for a new visitor (useHowtoFlash.js): the key fills with the accent and back, four times in
+   about five seconds, then rests. With Reduce Motion it holds the fill instead of blinking. */
+@keyframes howto-flash {
+  0%, 100% { background-color: transparent; color: #fff; }
+  50% { background-color: var(--bap-accent, #00C28A); color: var(--bap-on-accent, #06120d); }
+}
+.ag-howto.is-flash, .agc-howto.is-flash { animation: howto-flash 1.3s ease-in-out 4; }
+.ag-howto.is-flash, .ag-stage .ag-howto.is-flash { border-radius: 6px; text-decoration: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ag-howto.is-flash, .agc-howto.is-flash { animation: none; background-color: var(--bap-accent, #00C28A); color: var(--bap-on-accent, #06120d); }
+}
+html.bap-reduce-motion :is(.ag-howto, .agc-howto).is-flash { animation: none; background-color: var(--bap-accent, #00C28A); color: var(--bap-on-accent, #06120d); }
+/* (the label's shadow is for sitting on the photo; on the fill it smudges the dark type) */
+.ag-stage .ag-howto.is-flash, .ag-howto.is-flash { text-shadow: none; }
+.ag-stage .ag-howto.is-flash .ag-howto-ico { filter: none; }
