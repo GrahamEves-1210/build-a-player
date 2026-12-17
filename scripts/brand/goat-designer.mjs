@@ -72,14 +72,10 @@ const head = talk => {
 // The figure on the site goat's 765x665 frame: his drawing at .9 (the head the size the site's was, the ball at the
 // left edge and the arm at the right), cut along the bottom in the same shallow arc under the chest; the ball, which
 // hangs below it, is kept whole.
-const FIG = { s: 0.9, x: 14, y: 8 }
+const FIG = { s: 0.88, x: 18, y: 8 }   // (.88, owner 12-17: at .9 the ball's foot ran past the frame's bottom and was cut)
 const ARC = 'M0 0H765V556Q440 624 0 556Z'
-const BALL = `<ellipse cx="${14 + 117 * .9}" cy="${8 + 556 * .9}" rx="${116 * .9}" ry="${140 * .9}" transform="rotate(28 ${14 + 117 * .9} ${8 + 556 * .9})"/>`
-// his drawing ends the ball at the left edge of his canvas (a flat side, x 2, y 592-632 in his units): the rest of the
-// ball, fitted to its own curved outline, filled in behind his paths in its body colour (owner 12-17: "this still isnt
-// the complete ball")
-const BALL_FILL = `<ellipse cx="108.6" cy="559.8" rx="148" ry="85" transform="rotate(-57.2 108.6 559.8)" fill="${TONE['#64361F']}"/>`
-const figSvg = talk => `<svg xmlns="http://www.w3.org/2000/svg" width="765" height="665" viewBox="0 0 765 665">${defs(talk)}<defs><clipPath id="cut"><path d="${ARC}"/>${BALL}</clipPath></defs><g clip-path="url(#cut)"><g transform="translate(${FIG.x} ${FIG.y}) scale(${FIG.s})">${BALL_FILL}${body(talk)}</g></g></svg>`
+const BALL = `<ellipse cx="${18 + 108.6 * .88}" cy="${8 + 559.8 * .88}" rx="${170 * .88}" ry="${104 * .88}" transform="rotate(-57.2 ${18 + 108.6 * .88} ${8 + 559.8 * .88})"/>`   // (the ball's own oval, fitted to its outline in his units and put on this frame: the old one leant the wrong way and cut the ball's foot, owner 12-17)
+const figSvg = talk => `<svg xmlns="http://www.w3.org/2000/svg" width="765" height="665" viewBox="0 0 765 665">${defs(talk)}<defs><clipPath id="cut"><path d="${ARC}"/>${BALL}</clipPath></defs><g clip-path="url(#cut)"><g transform="translate(${FIG.x} ${FIG.y}) scale(${FIG.s})">${body(talk)}</g></g></svg>`
 // His head and horns on the head cut's 471x387 frame: as large as fits, standing on the frame's foot (his units: the
 // head spans x 143..636, y 0..397)
 const HK = Math.min(471 / 493, 387 / 397), HX = (471 - 493 * HK) / 2 - 143 * HK, HY = 387 - 397 * HK
