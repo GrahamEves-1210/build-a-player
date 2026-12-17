@@ -1,13 +1,13 @@
-/* HOW TO PLAY catching the eye of a new visitor (useHowtoFlash.js; owner 12-16: "just use like a white, light pulse"):
-   a soft white light comes up behind the key and fades, four times in about five seconds, then rests. The label stays
-   white. With Reduce Motion it holds a faint light instead of pulsing. */
-@keyframes howto-pulse {
-  0%, 100% { background-color: rgba(255, 255, 255, 0); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0); }
-  50% { background-color: rgba(255, 255, 255, .16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45); }
+/* HOW TO PLAY catching the eye of a new visitor (useHowtoFlash.js; owner 12-16: "a fading in and out backlight on it, no
+   lines"): a soft white glow behind the words, round-edged with nothing drawn around it, that fades in and out four
+   times in about five seconds, then rests. The label stays white. With Reduce Motion it holds a faint glow instead. */
+@keyframes howto-backlight { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+.ag-howto.is-flash, .agc-howto.is-flash { color: #fff; text-decoration: none; isolation: isolate; }
+.ag-home .ag-howto.is-flash:not(.ag-stage .ag-howto), .agc-howto.is-flash { position: relative; }
+.ag-howto.is-flash::before, .agc-howto.is-flash::before {
+  content: ""; position: absolute; z-index: -1; inset: -5px -16px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .34), rgba(255, 255, 255, .14) 60%, rgba(255, 255, 255, 0));
+  opacity: 0; animation: howto-backlight 1.3s ease-in-out 4;
 }
-.ag-howto.is-flash, .agc-howto.is-flash { animation: howto-pulse 1.3s ease-in-out 4; color: #fff; }
-.ag-howto.is-flash, .ag-stage .ag-howto.is-flash { border-radius: 6px; text-decoration: none; }
-@media (prefers-reduced-motion: reduce) {
-  .ag-howto.is-flash, .agc-howto.is-flash { animation: none; background-color: rgba(255, 255, 255, .1); }
-}
-html.bap-reduce-motion :is(.ag-howto, .agc-howto).is-flash { animation: none; background-color: rgba(255, 255, 255, .1); }
+@media (prefers-reduced-motion: reduce) { .ag-howto.is-flash::before, .agc-howto.is-flash::before { animation: none; opacity: .55; } }
+html.bap-reduce-motion :is(.ag-howto, .agc-howto).is-flash::before { animation: none; opacity: .55; }
