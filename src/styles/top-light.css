@@ -28,21 +28,35 @@ html:is(.is-app, .app-look) .ag-home .ag-mode.is-on { box-shadow: var(--tl-lit);
 /* the daily tournament's card inside the Trait Auction mode card: its 1px ring's top edge lightens */
 html:is(.is-app, .app-look) .tn-ev.tn-ev--card { box-shadow: var(--tl-ring), inset 0 0 0 1px rgba(150, 175, 225, .2), 0 6px 16px rgba(0, 0, 0, .35); }
 
-/* ── Shop ── */
-html:is(.is-app, .app-look) :is(.s2-list, .s2-feature, .s2-tile, .s3-deal, .s3-free, .s3-pass) { border-top-color: var(--tl-edge); }
-html:is(.is-app, .app-look) .s3-vault .s2-tile { border-top-color: color-mix(in srgb, var(--s2-gold, #f2c94c) 55%, #fff); }
-html:is(.is-app, .app-look) .s2-signin { border-top-color: color-mix(in srgb, var(--bap-accent) 55%, #fff); }
+/* ── Shop, Daily and Ranks' bordered panels (owner 12-17: "some messy toplights on the daily and shop menus"). A lighter
+   top border met the darker sides in a slanted seam at each rounded corner, and on the streak card a hairline ring ran
+   under its warm border as a second line. Now each border is one colour all round, and the light is the border's own
+   top edge catching it: a line drawn under the border's top row, brightest across the middle and gone before the
+   corners (the SKILLS / PHYSICAL / MENTAL tabs' form, on the border). --tl-c tints it on a coloured border ── */
+html:is(.is-app, .app-look) :is(.s2-list, .s2-feature, .s2-tile, .s3-deal, .s3-free, .s3-pass, .s2-signin, .pro-card,
+  .dv2-panel, .dv2-challenge, .dv3-sal, .dv3-week-row, .ag-card.ag-streak, .ag-streak-track .ag-milestone, .lbd-pin .lbd-me, .lbd-pod-block) {
+  background-image: linear-gradient(90deg, transparent 10px, var(--tl-c) 30%, var(--tl-c) 70%, transparent calc(100% - 10px)) !important;
+  background-origin: border-box !important; background-clip: border-box !important;
+  background-size: 100% 1px !important; background-position: 0 0 !important; background-repeat: no-repeat !important;
+}
+/* (set on each panel, never inherited from a coloured one around it: the streak's reward tiles sit in its warm card) */
+html:is(.is-app, .app-look) :where(.s2-list, .s2-feature, .s2-tile, .s3-deal, .s3-free, .s3-pass, .s2-signin, .pro-card,
+  .dv2-panel, .dv2-challenge, .dv3-sal, .dv3-week-row, .ag-card.ag-streak, .ag-streak-track .ag-milestone, .lbd-pin .lbd-me, .lbd-pod-block) { --tl-c: rgba(255, 255, 255, .3); }
+html:is(.is-app, .app-look) :is(.s2-signin, .dv2-challenge, .lbd-pin .lbd-me) { --tl-c: color-mix(in srgb, color-mix(in srgb, var(--bap-accent) 55%, #fff) 75%, transparent); }
+html:is(.is-app, .app-look) .dv3-sal { --tl-c: color-mix(in srgb, color-mix(in srgb, #a78bfa 55%, #fff) 75%, transparent); }
+html:is(.is-app, .app-look) :is(.ag-card.ag-streak, .ag-streak-track .ag-milestone.is-reached) { --tl-c: color-mix(in srgb, color-mix(in srgb, #ff8c3c 45%, #fff) 75%, transparent); }
+html:is(.is-app, .app-look) :is(.pro-card, .s3-vault .s2-tile) { --tl-c: color-mix(in srgb, color-mix(in srgb, var(--s2-gold, #f2c94c) 55%, #fff) 70%, transparent); }
+html:is(.is-app, .app-look) .lbd-pod-block { --tl-c: color-mix(in srgb, color-mix(in srgb, var(--medal) 55%, #fff) 60%, transparent); }
+/* (the product tiles' bevel kept its dark bottom edge; its own top line would have stacked under the border's light) */
+html:is(.is-app, .app-look) :is(.s2-feature, .s2-tile, .s3-deal):not(.is-equipped) { box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .45); }
+/* (the streak card: its warm border only, no hairline ring inside it) */
+html:is(.is-app, .app-look) .ag-card.ag-streak { box-shadow: none; }
 
-/* ── Daily ── */
-html:is(.is-app, .app-look) .dv2-panel { border-top-color: var(--tl-edge); }
-html:is(.is-app, .app-look) .dv2-challenge { border-top-color: color-mix(in srgb, var(--bap-accent) 55%, #fff); }
-html:is(.is-app, .app-look) .dv3-sal { border-top-color: color-mix(in srgb, #a78bfa 55%, #fff); }
-/* the streak card has its own warm border: its top edge lightens, no second line under it */
-html:is(.is-app, .app-look) .ag-card.ag-streak { border-top-color: color-mix(in srgb, #ff8c3c 45%, #fff) !important; box-shadow: inset 0 0 0 1px var(--bap-hair); }
-
-/* ── Ranks ── */
+/* ── Ringed panels that had no light where their neighbours do: the light over the ring's top edge ── */
 html:is(.is-app, .app-look) .lbd-list { box-shadow: var(--tl-ring), inset 0 0 0 1px var(--bap-hair); }
-html:is(.is-app, .app-look) .lbd-pin .lbd-me { border-top-color: color-mix(in srgb, var(--bap-accent) 55%, #fff); }
+html:is(.is-app, .app-look) .lbd-me:not(.lbd-pin .lbd-me) { box-shadow: var(--tl-ring), inset 0 0 0 1px var(--bap-hair); }   /* (the player's own row over the board) */
+html:is(.is-app, .app-look) .ps { box-shadow: var(--tl-ring), inset 0 0 0 1px var(--bap-hair); }   /* (the Builder Pass strip: Shop, Home, Profile) */
+html:is(.is-app, .app-look) .auth-modal { box-shadow: var(--tl-ring), inset 0 0 0 1px var(--bap-rule), var(--bap-drop-lg) !important; }   /* (sign-in, as the sim kit's sheet) */
 
 /* ── Build screen ── */
 /* the SKILLS / PHYSICAL / MENTAL tabs (owner 12-16: "top light looks messy"): a lighter top border met the side
@@ -91,10 +105,7 @@ html:is(.is-app, .app-look) .pf2-sidenav { border-top-color: var(--tl-edge); }
 :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn.ag-sport-btn--baseball.ag-sport-btn:not(.is-on) { box-shadow: var(--tl-ring), inset 0 0 0 1.5px rgba(255, 255, 255, .08); }
 :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn.ag-sport-btn.is-on { box-shadow: var(--tl-lit); }
 
-/* ── Daily: the streak's reward tiles (warm once reached) and the week row ── */
-html:is(.is-app, .app-look) .ag-streak-track .ag-milestone { border-top-color: var(--tl-edge) !important; }
-html:is(.is-app, .app-look) .ag-streak-track .ag-milestone.is-reached { border-top-color: color-mix(in srgb, #ff8c3c 45%, #fff) !important; }
-html:is(.is-app, .app-look) .dv3-week-row { border-top-color: var(--tl-edge); }
+/* ── Daily: the streak's reward tiles (warm once reached) and the week row: with the Shop and Daily panels above ── */
 
 /* (owner 12-15) no top light on the wheels (the spin reels, the team picker's reel): removed above. */
 /* the spun player's card on the build screen: its own light, brighter than a panel's (a lit team-colour plate) */
