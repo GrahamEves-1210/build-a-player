@@ -12,21 +12,28 @@
 @font-face { font-family: 'BAP Era Slab'; src: url('/fonts/zilla-slab-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
 @font-face { font-family: 'BAP Era TV'; src: url('/fonts/barlow-condensed-800-italic.woff2') format('woff2'); font-weight: 800; font-style: italic; font-display: swap; }
 
+/* the keys, the tabs and the dock stay the game's own: Build-A-Player's type on everything a player presses (the era's
+   face reaches a number inside a key only where a rule below names it) */
+:is(.cr-eralook--60s, .cr-eralook--90s) :is(button, [role="tab"], .ovh-dock) { --ag-display: 'BAP Anton', 'Anton', Impact, 'Arial Narrow Bold', sans-serif; }
+
 /* ── the 60s ─────────────────────────────────────────────────────────────── */
 .cr-eralook--60s {
   --era-ink: #efe3c8;          /* newsprint cream */
   --era-ink-2: rgb(239 227 200 / 0.72);
   --era-rule: rgb(239 227 200 / 0.38);
   --era-spot: #e0533a;         /* the sports page's one spot colour */
-  --ag-display: 'BAP Era Slab', 'Rockwell', 'Georgia', serif;
+  --era-face: 'BAP Era Slab', 'Rockwell', 'Georgia', serif;
+  --ag-display: var(--era-face);
 }
 .cr-eralook--60s, .cr-eralook--60s * { font-variant-numeric: tabular-nums lining-nums; }
 /* the slab is wider than Anton: the same sizes, a touch tighter, never upper-case squeezed */
-.cr-eralook--60s :is(.ag-h1, .cr-head-name, .cr-lgs-tier, .cr-lg-y) { font-family: var(--ag-display); font-weight: 700; letter-spacing: 0; color: var(--era-ink); }
+.cr-eralook--60s :is(.ag-h1, .cr-head-name, .cr-lgs-tier, .cr-lg-y) { font-family: var(--era-face); font-weight: 700; letter-spacing: 0; color: var(--era-ink); }
 .cr-eralook--60s .cr-head-name { text-transform: none; }
+/* (the app leans its titles, ovh-shell.css: a newspaper's slab stands upright) */
+html.is-app .ag-screen.cr-eralook--60s .ag-h1 { transform: none; }
 /* every big number in the season's and the career's tiles, the score lines, the box scores */
 .cr-eralook--60s :is(.cr-stat b, .cr-big b, .cr-chunk-score, .cr-chunk-line b, .cr-seasons td, .cr-seasons th[scope="row"], .bx-num, .sq-box td, .cr-lgs-ends b, .cr-lgs-rank b, .cr-head-ovr b, .cr-head-ovr2 b) {
-  font-family: var(--ag-display); font-weight: 700; letter-spacing: 0;
+  font-family: var(--era-face); font-weight: 700; letter-spacing: 0;
 }
 /* ink rules: a double rule under each section's head, the way a sports page set its columns */
 .cr-eralook--60s .ag-card-head { border-bottom: 3px double var(--era-rule); padding-bottom: 6px; margin-bottom: 8px; }
@@ -36,7 +43,7 @@
 .cr-eralook--60s .cr-era-mark {
   display: inline-block; margin: 0 0 4px; padding: 2px 0 1px;
   border-top: 2px solid var(--era-ink); border-bottom: 1px solid var(--era-ink);
-  font-family: var(--ag-display); font-weight: 700; font-size: 17px; line-height: 1.15; letter-spacing: .6px; color: var(--era-ink);
+  font-family: var(--era-face); font-weight: 700; font-size: 17px; line-height: 1.15; letter-spacing: .6px; color: var(--era-ink);
 }
 
 /* ── the 90s ─────────────────────────────────────────────────────────────── */
@@ -44,12 +51,13 @@
   --era-teal: #1fc7b6;
   --era-purple: #6a3fb5;
   --era-black: #07080c;
-  --ag-display: 'BAP Era TV', 'Arial Narrow', sans-serif;
+  --era-face: 'BAP Era TV', 'Arial Narrow', sans-serif;
+  --ag-display: var(--era-face);
 }
 .cr-eralook--90s, .cr-eralook--90s table { font-variant-numeric: tabular-nums; }
-.cr-eralook--90s :is(.ag-h1, .cr-head-name, .cr-lgs-tier, .cr-lg-y, .ag-eyebrow) { font-family: var(--ag-display); font-style: italic; font-weight: 800; text-transform: uppercase; }
+.cr-eralook--90s :is(.ag-h1, .cr-head-name, .cr-lgs-tier, .cr-lg-y, .ag-eyebrow) { font-family: var(--era-face); font-style: italic; font-weight: 800; text-transform: uppercase; }
 .cr-eralook--90s :is(.cr-stat b, .cr-big b, .cr-chunk-score, .cr-chunk-line b, .cr-seasons td, .cr-seasons th[scope="row"], .bx-num, .sq-box td, .cr-lgs-ends b, .cr-lgs-rank b, .cr-head-ovr b, .cr-head-ovr2 b) {
-  font-family: var(--ag-display); font-style: italic; font-weight: 800;
+  font-family: var(--era-face); font-style: italic; font-weight: 800;
 }
 .cr-eralook--90s .cr-lg-rows > div.is-me dd, .cr-eralook--90s .cr-lg-me .is-ring, .cr-eralook--90s .cr-lg-lead li.is-me { color: var(--era-teal); }
 /* the score bug: the season in an angled plate, purple with a teal edge */
@@ -57,7 +65,7 @@
   display: inline-block; margin: 0 0 6px; padding: 3px 16px 2px 14px;
   clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
   background: var(--era-purple); box-shadow: inset 5px 0 0 var(--era-teal);
-  font-family: var(--ag-display); font-style: italic; font-weight: 800; font-size: 18px; line-height: 1.1; letter-spacing: .8px; color: #fff;
+  font-family: var(--era-face); font-style: italic; font-weight: 800; font-size: 18px; line-height: 1.1; letter-spacing: .8px; color: #fff;
 }
 /* the section labels on an angled black bar with the teal edge, the way the decade's graphics captioned a stat */
 .cr-eralook--90s .ag-card-head .ag-eyebrow {
@@ -68,19 +76,19 @@
 
 /* ── the sheets and cards that open over the hub (portaled out of it: they carry the same classes) ── */
 /* 60s: the wire story's headline in the feed, set as the paper set it: the slab, in sentence case */
-.cr-eralook--60s .cr-feed-moment > b { font-family: var(--ag-display); font-weight: 700; font-size: 16px; letter-spacing: 0; line-height: 1.3; color: var(--era-ink); }
+.cr-eralook--60s .cr-feed-moment > b { font-family: var(--era-face); font-weight: 700; font-size: 16px; letter-spacing: 0; line-height: 1.3; color: var(--era-ink); }
 /* the box score: the score and every column in the slab, tabular, the headline over it */
-.cr-eralook--60s :is(.asg-score b, .bx-t-row > span:not(.bx-t-name), .bx-where) { font-family: var(--ag-display); font-weight: 700; font-variant-numeric: tabular-nums lining-nums; }
+.cr-eralook--60s :is(.asg-score b, .bx-t-row > span:not(.bx-t-name), .bx-where) { font-family: var(--era-face); font-weight: 700; font-variant-numeric: tabular-nums lining-nums; }
 .cr-eralook--60s .asg-score b { color: var(--era-ink-2); } .cr-eralook--60s .asg-score .is-win b { color: var(--era-ink); }
 .cr-eralook--60s .bx-where { font-size: 17px; color: var(--era-ink); }
 .cr-eralook--60s .bx-t-head { border-bottom: 3px double var(--era-rule); }
 /* the award: the paper's banner headline */
-.cr-eralook--60s :is(.sk-aw-title, .sk-aw-who b, .sk-aw-stats b) { font-family: var(--ag-display); font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--era-ink); font-variant-numeric: lining-nums tabular-nums; }
+.cr-eralook--60s :is(.sk-aw-title, .sk-aw-who b, .sk-aw-stats b) { font-family: var(--era-face); font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--era-ink); font-variant-numeric: lining-nums tabular-nums; }
 .cr-eralook--60s .sk-aw-rule { height: 0; background: none; border-top: 3px double var(--era-rule); }
 
 /* 90s: the box score and the award as the network's graphics: italic numbers, the score on a teal edge */
-.cr-eralook--90s :is(.asg-score b, .bx-t-row > span:not(.bx-t-name), .sk-aw-title, .sk-aw-who b, .sk-aw-stats b) { font-family: var(--ag-display); font-style: italic; font-weight: 800; }
+.cr-eralook--90s :is(.asg-score b, .bx-t-row > span:not(.bx-t-name), .sk-aw-title, .sk-aw-who b, .sk-aw-stats b) { font-family: var(--era-face); font-style: italic; font-weight: 800; }
 .cr-eralook--90s .sk-aw-title, .cr-eralook--90s .sk-aw-who b { text-transform: uppercase; }
 .cr-eralook--90s .asg-score .is-win b { color: #fff; box-shadow: inset 0 -4px 0 var(--era-teal); }
 .cr-eralook--90s .sk-aw-rule { background: var(--era-teal); }
-.cr-eralook--90s .sk-aw-eyebrow, .cr-eralook--90s .sk-aw-kicker { font-family: var(--ag-display); font-style: italic; font-weight: 800; color: var(--era-teal); }
+.cr-eralook--90s .sk-aw-eyebrow, .cr-eralook--90s .sk-aw-kicker { font-family: var(--era-face); font-style: italic; font-weight: 800; color: var(--era-teal); }
