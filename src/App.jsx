@@ -2098,10 +2098,10 @@ export default function App() {
     )
   }
 
+  // the patch notes' own address: the game's patch notes screen itself (no second copy); its X goes Home
   if (page === 'patch-notes') {
     return withGame(
       <Suspense fallback={null}>
-        <Navbar {...navbarProps} />
         <PatchNotesPage onBack={() => { setPage('splash'); window.scrollTo({ top: 0, behavior: 'instant' }) }} />
       </Suspense>
     )
