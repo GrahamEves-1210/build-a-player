@@ -32,8 +32,8 @@ import { owns } from '../../lib/progress'
 import { getUsername } from '../../lib/discord'
 import { loadCFB, loadCFBLegends } from '../../lib/cfbLoad'
 import { CFB_POS, CFB_POOLS, SPOT_LABEL, spotOf, poolOf, classLabel, cfbLogo, cfbLogoDark, confLogo, loadProgress, saveProgress, saveSeasonLocal, seasonsLocal, summaryOf, seasonEvent, photoLookup, seasonData } from './cfbShared'
-import { barAt, offersFor, cardFor, stockOf, collegeStars } from './cfbRecruit'
-import { Stars, OfferBoard } from './CFBOffers'
+import { barAt, offersFor, moreOffers, cardFor, stockOf, collegeStars } from './cfbRecruit'
+import { Stars, OfferBoard, CommitBar } from './CFBOffers'
 import CFBSimPage from './CFBSimPage'
 import CFBDraft from './CFBDraft'
 import CFBOffseason from './CFBOffseason'
@@ -228,9 +228,9 @@ const cleanName = v => v.replace(/[^A-Za-zÀ-ſ' .-]/g, '').replace(/\s+/g, ' ')
 // college seasons and, through Enter the NFL Draft, his Career's; left empty, he goes by the username
 // cls / onCls (the first school only): his class, the four-way switch under the name. compete: an upperclassman plays
 // wherever he signs (a job to win in camp); an underclassman behind a better starter is that school's backup
-function OffersScreen({ eyebrow = null, title, name, pos, ovr, card, stock, offers, teamsBy, confOf, current = null, onCommit, onClose, onAny, nameValue = '', onName = null, cls = null, onCls = null, compete = true }) {
+function OffersScreen({ eyebrow = null, title, name, pos, ovr, card, stock, offers, more = null, teamsBy, confOf, current = null, onCommit, onClose, onAny, nameValue = '', onName = null, cls = null, onCls = null, compete = true }) {
   const [picked, setPicked] = useState(null)
-  const sel = picked ? offers.find(o => o.short === picked) : null
+  const sel = picked ? [...offers, ...(more ?? [])].find(o => o.short === picked) : null
   const schoolOf = short => String(teamsBy[short]?.school ?? short).toUpperCase()
   const label = !sel ? 'PICK A SCHOOL' : sel.stay ? `RETURN TO ${schoolOf(sel.short)}` : current ? `TRANSFER TO ${schoolOf(sel.short)}` : `COMMIT TO ${schoolOf(sel.short)}`
   const moved = card.stars !== card.base
@@ -274,8 +274,10 @@ function OffersScreen({ eyebrow = null, title, name, pos, ovr, card, stock, offe
         <div className="cfbo-commit"><button className="cfbs-next cfbr-commit" disabled={!sel} onClick={() => sel && onCommit(sel.short)}><b>{label}</b></button></div>
         <section>
           <h2 className="cfb-label">{current ? (offers.some(o => o.stay) ? 'STAY OR TRANSFER' : 'TRANSFER PORTAL OFFERS') : 'SCHOLARSHIP OFFERS'}</h2>
-          <OfferBoard compete={compete} pos={pos} teamsBy={teamsBy} confOf={confOf} offers={offers} picked={picked} onPick={short => { setPicked(short); sfx('tap') }} />
+          <OfferBoard compete={compete} pos={pos} teamsBy={teamsBy} confOf={confOf} offers={offers} more={more} picked={picked} onPick={short => { setPicked(short); sfx('tap') }} />
         </section>
+        {/* (a school picked far down every school that offered: the commit button pinned too, so he needn't scroll back up) */}
+        {sel?.more && <CommitBar label={label} on onGo={() => onCommit(sel.short)} />}
         {onAny && <button className="cfbs-btn cfbo-any" onClick={() => { sfx('tap'); onAny() }}>ANY SCHOOL<small>Sandbox: pick or spin any school in the country</small></button>}
       </div>
     </div>
@@ -580,7 +582,8 @@ export default function CFBMode({ user, onHome, onCareer }) {
   const recruit = useMemo(() => {
     if (!offering || !data || !complete) return null
     const card = cardFor(data, data, pos, ovrNow)
-    return { card, offers: offersFor(data, { stars: card.stars, ovr: ovrNow, pos, sub: spotOf(pos, build), seed: `oneoff-${pos}-${buildKey}`, n: 10 }) }
+    const offers = offersFor(data, { stars: card.stars, ovr: ovrNow, pos, sub: spotOf(pos, build), seed: `oneoff-${pos}-${buildKey}`, n: 10 })
+    return { card, offers, more: moreOffers(data, { stars: card.stars, ovr: ovrNow, pos, sub: spotOf(pos, build), skip: offers.map(o => o.short), seed: `oneoff-${pos}-${buildKey}` }) }
   }, [offering, data, complete, pos, ovrNow, buildKey, build])
   const portal = useMemo(() => {
     if (!moving || !data || !result) return null
@@ -639,7 +642,7 @@ export default function CFBMode({ user, onHome, onCareer }) {
     return (
       <>
         <OffersScreen title="Offers" name={who} nameValue={playerName} onName={setPlayerName} pos={pos} ovr={ovrNow}
-          card={recruit.card} offers={recruit.offers} teamsBy={teamsBy} confOf={confOf}
+          card={recruit.card} offers={recruit.offers} more={recruit.more} teamsBy={teamsBy} confOf={confOf}
           cls={classAt(cls0, 0)} onCls={setCls0} compete={!isUnder(classAt(cls0, 0))}
           onCommit={short => { sfx('whistle'); teamPicked(schools.find(t => t.short === short) ?? teamsBy[short]) }}
           onClose={() => setOffering(false)}

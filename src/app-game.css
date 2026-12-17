@@ -3995,6 +3995,10 @@ html.bap-reduce-motion :is(.ag-card, .ag-sheet, .ag-menu, .ag-dock, .ag-tabbar, 
 /* depth chart line, notes in the feed */
 .cr-depthline { margin: 0; font-family: var(--ag-font); font-size: 16px; letter-spacing: 1.4px; color: var(--ag-text-2); }
 .cr-depthline.is-on { color: #86efac; }
+/* (Career preseason: last year's starter who lost the job, at the top of the card) */
+.cr-lostjob { margin: 0 0 4px; padding: 10px 12px; border-left: 3px solid #ff6b6b; background: rgba(255,107,107,.08); border-radius: 0 6px 6px 0; }
+.cr-lostjob b { display: block; font-family: var(--ag-font); font-weight: 400; font-size: 16px; letter-spacing: 1.4px; color: #ff6b6b; }
+.cr-lostjob p { margin: 4px 0 0; font-family: var(--ag-body); font-size: 14px; line-height: 1.4; color: var(--ag-text); }
 .cr-feed-moment.is-note { border-color: color-mix(in srgb, var(--tc, var(--ag-a1)) 55%, transparent); }
 /* the lineup */
 .crl { display: flex; flex-direction: column; gap: 10px; padding: 12px; }

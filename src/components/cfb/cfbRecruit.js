@@ -76,6 +76,25 @@ export function offersFor(data, { stars, ovr, pos, sub = null, seed, skip = [], 
   return pick.map(x => ({ short: x.t.short, tier: x.tier, starts: x.need > 0, bar: x.bar ? { name: x.bar.name, ovr: x.bar.ovr, year: x.bar.year } : null }))
 }
 
+// The rest of his offer list, under the board (offersFor is its top). A real recruit's list runs about 40 offers for a
+// 5-star, 25 for a 4-star, 15 for a 3-star and 6 for a 2-star, nearly all from his level and the one below, with a few
+// smaller programs that offered early (owner, 2026-12-17: players wanted a 5-star at a small school, at real numbers).
+// skip: the schools already on his board; seed: the same build gets the same list
+export const OFFER_TOTAL = { 5: 40, 4: 25, 3: 15, 2: 6 }
+export function moreOffers(data, { stars, ovr, pos, sub = null, skip = [], seed = '' }) {
+  const r = seeded(`cfb-more-${seed}`)
+  const tierOfConf = Object.fromEntries(data.conferences.map(c => [c.id, c.tier]))
+  const want = Math.max(0, (OFFER_TOTAL[stars] ?? 6) - skip.length)
+  // (his level and the one below most of all, two levels down now and then, the smallest programs a few)
+  const W = [1, 0.6, 0.12, 0.05]   // (per school: the smaller levels hold far more schools)
+  const pool = data.teams.filter(t => !skip.includes(t.short)).map(t => ({ t, tier: tierOf(t, tierOfConf[t.conf]) })).filter(x => x.tier <= Math.max(2, stars))
+    .map(x => ({ ...x, key: Math.pow(r(), 1 / (W[Math.min(3, Math.max(2, stars) - x.tier)])) })).sort((a, b) => b.key - a.key).slice(0, want)
+  return pool.map(({ t, tier }) => {
+    const bar = barAt(data, t.short, pos, sub)
+    return { short: t.short, tier, starts: !bar || ovr > (bar.ovr ?? 0), bar: bar ? { name: bar.name, ovr: bar.ovr, year: bar.year } : null, more: true }
+  })
+}
+
 // ── The one-off mode's scale: the build is made of college players, so his OVR is already a college OVR ──
 // His stars are where he'd rank among the country's real starters at his spot (QB1 and RB1, a receiver among the
 // three starting receivers), cut at the size of each level: as good as the starters at the 18 top-level programs

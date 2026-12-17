@@ -234,6 +234,19 @@ html.app-look:not(.is-app) .cfb-nav .nav-pos-trigger .nav-pos-name { display: in
   .cfbr-board-school b { font-size: 19px; }
 }
 /* commit: pinned above the dock and the website's bottom ad rail, so it's always reachable */
+/* the rest of his offers (CFBOffers MoreOffers): one button under the board, then one list without the numbers */
+.cfbr-more-btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; margin-top: 12px; padding: 0 14px; border: 1px solid var(--cfb-line-hi); border-radius: 6px; background: none; color: #fff; cursor: pointer; transition: background-color .15s ease-out, border-color .15s ease-out; }
+.cfbr-more-btn:hover { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.4); }
+.cfbr-more-btn b { font-family: var(--ag-display); font-weight: 400; font-size: 20px; letter-spacing: .6px; }
+.cfbr-more-btn i, .cfbr-more-head h3 i { flex: none; padding: 4px 7px 3px; border-radius: 3px; background: #fff; color: var(--cfb-navy); font-family: var(--ag-font); font-style: normal; font-size: 13px; letter-spacing: 1.2px; }
+.cfbr-more { margin-top: 18px; }
+.cfbr-more-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.cfbr-more-head h3 { display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--ag-display); font-weight: 400; font-size: 20px; letter-spacing: .6px; color: #fff; }
+.cfbr-more-head button { min-height: 40px; padding: 0 12px; border: 1px solid var(--cfb-line-hi); border-radius: 6px; background: none; color: var(--cfb-muted); font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.4px; cursor: pointer; }
+.cfbr-board-row.is-lite { grid-template-columns: minmax(0, 1fr) 104px 84px; }
+@media (max-width: 480px) { .cfbr-board-row.is-lite { grid-template-columns: minmax(0, 1fr) 80px; } }
+/* (room under the last school, so the pinned commit button never sits on it) */
+.cfbr-more { padding-bottom: 72px; }
 .cfbr-commit-bar { position: sticky; z-index: 5; bottom: calc(var(--app-bottom, 16px) + var(--web-rail, 0px)); padding-top: 6px; }
 .cfbr .ag-screen-body { padding-bottom: calc(var(--app-bottom, 16px) + var(--web-rail, 0px) + 12px); }
 .cfbr-commit { margin-top: 0; min-height: 56px; align-content: center; }
