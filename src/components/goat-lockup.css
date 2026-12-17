@@ -58,7 +58,7 @@
   --ll-w: 440px; --ll-gw: calc(var(--ll-w) * .5); --u: calc(var(--ll-gw) / 7.65);
   --gx: calc((13.88em - 7.65 * var(--u)) / 2 - .5 * var(--u));
   --tag: 13px; --tag-gap: 7px;
-  --wm-y: 5.55;   /* the lettering's top, in goat units (the old ball is back, so is the old height) */
+  --wm-y: 5.1;   /* the lettering's top, in goat units (owner 12-17: his ball sits higher, so the lettering rises to keep the ball behind it) */
   font-size: calc(var(--ll-w) / 13.88); width: 13.88em; height: calc(var(--wm-y) * var(--u) + 1.45em + var(--tag-gap) + var(--tag));
 }
 /* the tagline: the designer's MAKE THE GOAT (bap-tag.svg, 12-17), centred under the lettering at his proportion (his
