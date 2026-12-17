@@ -92,7 +92,7 @@ const useWidth = () => {
 
 // The frame: the items laid out bottom to top (each its own row height), the path through them, his token on the
 // current one, the box scrolled so the current one sits a little under the middle. render(item, i, at) draws a stop.
-function MapFrame({ sport, items, cur, rowOf, render, face, tint, className = '', label, scrollKey, focus = null }) {
+function MapFrame({ sport, items, cur, rowOf, render, face, tint, className = '', label, scrollKey, focus = null, tokenAt = null }) {
   const [boxRef, w] = useWidth()
   const scRef = useRef(null)
   const pad = { top: 70, bottom: 64 }
@@ -100,7 +100,8 @@ function MapFrame({ sport, items, cur, rowOf, render, face, tint, className = ''
     let y = 0
     const rows = items.map(it => { const h = rowOf(it); const at = y; y += h; return { at, h } })
     const H = Math.max(y + pad.top + pad.bottom, 300)
-    const cx = w / 2, amp = Math.min(w * 0.29, 132)
+    // (the swing leaves room at the edge for his face beside the stop he's on)
+    const cx = w / 2, amp = Math.max(40, Math.min(w * 0.29, 132, w / 2 - 88))
     let wi = 0
     const pos = items.map((it, i) => {
       const yy = H - pad.bottom - rows[i].at - (i === 0 ? 0 : rows[i].h / 2) + (i === 0 ? -rows[0].h / 2 + 24 : 0)
@@ -139,7 +140,13 @@ function MapFrame({ sport, items, cur, rowOf, render, face, tint, className = ''
             {items.map((it, i) => (
               <div key={it.id ?? i} className={`cp-at cp-at--${it.kind}`} style={{ left: lay.pos[i][0], top: lay.pos[i][1] }}>{render(it, i, lay.pos[i], w)}</div>
             ))}
-            {tok && face && <div className={`cp-token${tok[0] > w / 2 ? ' is-left' : ''}`} style={{ left: tok[0], top: tok[1] }} aria-hidden="true">{face}</div>}
+            {tok && face && (() => {
+              // his face beside the stop, never over it or the stops above and below: on the outside of a game (its
+              // words are on the inside), on the inside of a week off or a deadline (the pill is wide, the edge is near)
+              const [off, inner] = tokenAt ? tokenAt(items[cur]) : [58, false]
+              const right = (tok[0] > w / 2) !== inner
+              return <div className="cp-token" style={{ left: Math.max(23, Math.min(w - 23, tok[0] + (right ? off : -off))), top: tok[1] }} aria-hidden="true">{face}</div>
+            })()}
           </div>
         )}
       </div>
@@ -184,11 +191,13 @@ export function SeasonMap({ c, sp, face, onOpen, className = '' }) {
     }
     return <span className={`cp-special${now ? ' is-now' : x.state === 'done' ? ' is-done' : ' is-ahead'}`}>{x.short}</span>
   }
-  return <MapFrame sport={S.isBucket ? 'bucket' : S.isSoccer ? 'soccer' : S.isBaseball ? 'baseball' : 'nfl'} items={sp.stops} cur={sp.cur} rowOf={gameRow} render={render} face={face} tint={tc ? `${tc}55` : null} className={className} label="The season, game by game" scrollKey={sp.k} />
+  return <MapFrame sport={S.isBucket ? 'bucket' : S.isSoccer ? 'soccer' : S.isBaseball ? 'baseball' : 'nfl'} items={sp.stops} cur={sp.cur} rowOf={gameRow} render={render} face={face} tint={tc ? `${tc}55` : null} className={className} label="The season, game by game" scrollKey={sp.k} tokenAt={x => (x.kind === 'game' ? [58, false] : x.kind === 'round' ? [64, false] : [40 + String(x.short ?? '').length * 4.4, true])} />
 }
 
 // what a played stop holds, for its sheet: his line in each game, the score, the moment
 export function StopDetail({ c, x, NowCard, logoFor }) {
+  // (soccer's card says the matchday; the old feed's card keeps its own words)
+  const cardLabel = g => (sportOf(c).isSoccer ? `MATCHDAY ${x.from}, ${g.home ? 'HOME' : 'AWAY'}` : undefined)
   const S = sportOf(c)
   if (x.kind === 'round') return (
     <div className="cp-detail">
@@ -202,7 +211,7 @@ export function StopDetail({ c, x, NowCard, logoFor }) {
     <div className="cp-detail">
       {one ? <>
         <p className="cp-detail-head"><Stars n={x.games[0].stars} size={16} /><b>{x.games[0].dnp ? 'DID NOT PLAY' : line(one)}</b></p>
-        {NowCard && <NowCard game={one} pos={c.pos} sport={c.sport} team={c.era ? { short: one.tm ?? c.team, name: S.teamOf(one.tm ?? c.team).name } : { short: one.tm ?? c.team }} logoFor={logoFor} idx={x.from - 1} total={0} />}
+        {NowCard && <NowCard game={one} pos={c.pos} sport={c.sport} team={c.era ? { short: one.tm ?? c.team, name: S.teamOf(one.tm ?? c.team).name } : { short: one.tm ?? c.team }} logoFor={logoFor} idx={x.from - 1} total={0} label={cardLabel(one)} />}
       </> : (
         <ul className="cp-games">
           {x.games.map(gm => (
@@ -229,13 +238,13 @@ const roadRow = it => (it.kind === 'gate' ? 66 : it.kind === 'hof' ? 92 : it.kin
 export function RoadMap({ c, road, face, onOpen, celebrate = null, className = '' }) {
   const S = sportOf(c)
   // the Hall of Fame at the top of the road
-  const items = useMemo(() => [...road.stops, { kind: 'hof', id: 'hof', ...road.hof }], [road])
-  const seen = new Set()
+  // (each chapter is named once, at its first stop: worked out with the list, so a redraw of the map names them again)
+  const items = useMemo(() => { const seen = new Set(); return [...road.stops.map(x => (x.chapter && !seen.has(x.chapter) ? (seen.add(x.chapter), { ...x, chapFirst: true }) : x)), { kind: 'hof', id: 'hof', ...road.hof }] }, [road])
   const render = (x, i, at, w) => {
     if (x.kind === 'gate') return <span className={`cp-gate${x.passed ? ' is-passed' : ''}`} style={{ width: w - 28 }}><b>{String(x.name).toUpperCase()}</b><small>{x.passed ? `REACHED, ${x.at} PTS` : `${x.at} PTS, ${x.short} ${road.retired ? 'SHORT' : 'TO GO'}`}</small></span>
     if (x.kind === 'hof') return <span className={`cp-hof${x.in ? ' is-in' : ''}`} style={{ width: w - 28 }}><IconCrown size={18} /><b>{x.name}</b><small>{x.decided ? (x.in ? (x.ballot ? String(x.ballot).toUpperCase() : 'INDUCTED') : String(x.ballot ?? 'NOT INDUCTED').toUpperCase()) : x.short > 0 ? `${x.at} LEGACY PTS, ${x.short} TO GO` : 'ON A HALL OF FAME LINE'}</small></span>
     if (x.kind === 'retired') return <span className="cp-special is-done cp-retired">{x.label}</span>
-    const chap = x.chapter && !seen.has(x.chapter) ? (seen.add(x.chapter), CHAPTERS[x.chapter]) : null
+    const chap = x.chapFirst ? CHAPTERS[x.chapter] : null
     const side = at[0] > w / 2 ? ' is-left' : ''
     const chapAt = { left: 12 - at[0] }
     if (x.kind === 'college') return <>
@@ -257,13 +266,13 @@ export function RoadMap({ c, road, face, onOpen, celebrate = null, className = '
       <span className={`cp-season-cap${side}`}>
         <b>{done || now ? `${twoWord(S, x.season)}, AGE ${x.age}` : `AGE ${x.age}`}</b>
         {done && <small>{x.rec}{x.goals ? `, GOALS ${x.met}/${x.goals}` : ''}</small>}
-        {now && <small>{x.upcoming ? 'NEXT UP' : `IN PROGRESS, ${Math.round((x.prog ?? 0) * 100)}%`}</small>}
+        {now && <small>{x.upcoming || !(x.prog > 0) ? 'NEXT UP' : `IN PROGRESS, ${Math.round(x.prog * 100)}%`}</small>}
       </span>
       {done && x.marks.length > 0 && <span className={`cp-marks${pop ? ' is-pop' : ''}`}>{x.marks.slice(0, 3).map(([k, t], j) => { const Ico = MARK_ICON[k] ?? IconStar; return <Ico key={j} size={14} className={`is-${k}`} aria-label={t} /> })}</span>}
       {x.flag && <span className={`cp-flag${x.flagAhead ? ' is-ahead' : ''}${side}`}>{x.flagRec ? <em>RECORD</em> : null}{x.flag}</span>}
     </>
   }
-  return <MapFrame sport={S.isBucket ? 'bucket' : S.isSoccer ? 'soccer' : S.isBaseball ? 'baseball' : 'nfl'} items={items} cur={road.cur} rowOf={roadRow} render={render} face={face} className={`cp-box--road ${className}`} label="The career, season by season" scrollKey={road.stops.length} focus={celebrate ? items.findIndex(x => x.id === celebrate) : null} />
+  return <MapFrame sport={S.isBucket ? 'bucket' : S.isSoccer ? 'soccer' : S.isBaseball ? 'baseball' : 'nfl'} items={items} cur={road.cur} rowOf={roadRow} render={render} face={face} className={`cp-box--road ${className}`} label="The career, season by season" scrollKey={road.stops.length} focus={celebrate ? items.findIndex(x => x.id === celebrate) : null} tokenAt={() => [62, false]} />
 }
 const twoWord = (S, y) => (S.isSoccer ? `${y}-${String((y + 1) % 100).padStart(2, '0')}` : y)
 
@@ -397,7 +406,7 @@ export function PathSeason({ c, face, fit = false, cards = null, busy = false, e
           {zoom === 'career' && nowAt && <p className="cp-next"><b>{CHAPTERS[nowAt.chapter] ?? ''}</b><span>Year {(c.year ?? 0) + 1}, age {nowAt.age}{gate ? `, ${gate.short} legacy points from ${gate.name}` : road.hof.short > 0 ? `, ${road.hof.short} legacy points from the ${S.isSoccer ? 'club legends' : 'Hall of Fame'}` : ''}</span></p>}
           {zoom === 'season' && busy && <div className="cp-stopcard">{cards}</div>}
           {zoom === 'season' && !busy && last && <>
-            {last.x.from === last.x.to && <div className="cp-lastcard"><NowCard game={last.gm.g} pos={c.pos} sport={c.sport} team={c.era ? { short: last.gm.g.tm ?? c.team, name: S.teamOf(last.gm.g.tm ?? c.team).name } : { short: last.gm.g.tm ?? c.team }} logoFor={teamLogoFor(S)} idx={last.x.from - 1} total={0} /></div>}
+            {last.x.from === last.x.to && <div className="cp-lastcard"><NowCard game={last.gm.g} pos={c.pos} sport={c.sport} team={c.era ? { short: last.gm.g.tm ?? c.team, name: S.teamOf(last.gm.g.tm ?? c.team).name } : { short: last.gm.g.tm ?? c.team }} logoFor={teamLogoFor(S)} idx={last.x.from - 1} total={0} label={S.isSoccer ? `MATCHDAY ${last.x.from}, ${last.gm.g.home ? 'HOME' : 'AWAY'}` : undefined} /></div>}
             <LastLine c={c} S={S} last={last} onOpen={setOpen} />
           </>}
           {(zoom === 'career' || !busy) && goals}
@@ -407,5 +416,22 @@ export function PathSeason({ c, face, fit = false, cards = null, busy = false, e
       </div>
       {open && <StopSheet c={c} x={open} onClose={() => setOpen(null)} />}
     </section>
+  )
+}
+
+// A wrapper only while the path is on: off, the children stand where they stood (the old hub's markup, untouched)
+export const WrapIf = ({ on, className, tail = null, children }) => (on ? <div className={className}>{children}{tail}</div> : children)
+// Pre-season and the recap lead with the road: the map first, the screen's own card beside it on a computer and
+// straight under it on a phone; action is the step's one button, held under the map
+export function PathLead({ on, c, face, celebrate = null, action = null, children }) {
+  if (!on) return children
+  return (
+    <div className="cp-cols cp-cols--lead">
+      <div className="cp-lead-map">
+        <PathRoad c={c} face={face} celebrate={celebrate} className="cp-box--lead" />
+        {action && <div className="cp-act">{action}</div>}
+      </div>
+      <div className="cp-side">{children}</div>
+    </div>
   )
 }

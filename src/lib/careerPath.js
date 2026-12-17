@@ -8,7 +8,7 @@
 //                    Fame at the top
 // Read-only: nothing here changes a save, a sim, a rating or an award.
 import { sportOf, weekOfGame, deadlineGame, canDeadlineTrade, byeNow, breakNow, januaryNow, januaryOffers, legacyOf, legacyTiers, HOF_LEGACY, careerRecordsFor, careerTotals, retireAge, maxSeasons, clubCode, seasonRecord } from './career.js'
-import { allStarGame, aswOpen } from './allStarBreak.js'
+import { allStarGame, aswOpen, invitesFor } from './allStarBreak.js'
 import { gameNorm, gameStars, readLog } from './careerGrade.js'
 
 const pad2 = n => String(n).padStart(2, '0')
@@ -27,7 +27,8 @@ const oppCode = (c, S, g) => { const t = S.teams?.find(x => x.short === g?.oppon
 // The stops the season stops at besides its games: { at: the games played before it, kind, label, short, state }
 function specialsOf(c, S, total, k, a, booked) {
   const out = []
-  const st = (at, pending, settled) => (k > at || (k === at && settled) ? 'done' : k === at && pending ? 'now' : 'ahead')
+  // (a run of games can carry him past a stop's game: it's his stop while it's still waiting on him)
+  const st = (at, pending, settled) => (pending && k >= at ? 'now' : k > at || (k === at && settled) ? 'done' : 'ahead')
   // the bye week (football)
   const bye = a?.bye ?? (booked?.bye?.wk ? { wk: booked.bye.wk, done: true } : null)
   if (bye?.wk) out.push({ at: bye.wk - 1, kind: 'bye', label: `WEEK ${bye.wk}, THE BYE`, short: 'BYE', state: booked ? 'done' : st(bye.wk - 1, byeNow(c), !!bye.done) })
@@ -49,6 +50,18 @@ function specialsOf(c, S, total, k, a, booked) {
     out.push({ at: jk, kind: 'window', label: 'THE JANUARY WINDOW', short: 'JANUARY', state: booked ? 'done' : st(jk, janOpen, !janOpen) })
   }
   return out.sort((x, y) => x.at - y.at)
+}
+
+// The last game the next press of the button plays (a sport played in runs): S.step games, or up to the All-Star
+// break when basketball's Saturday night has asked for him. The button's words and the path's next stop both read it.
+export function runEnd(c) {
+  const S = sportOf(c), a = c?.active
+  const total = a?.base?.games?.length ?? 0, k = a?.k ?? 0
+  let to = Math.min(total, k + (S.step ?? 1))
+  if (S.isBucket && !S.x && a && !a.asw && !a.po) {
+    try { const at = allStarGame(c), inv = invitesFor(c); if ((inv.three || inv.dunk) && at > k && at < to) to = at } catch { /* (no invitation to read: the full run) */ }
+  }
+  return to
 }
 
 // ── This season ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -74,12 +87,35 @@ export function seasonPath(c, booked = null) {
   // the stops: games in blocks, cut where a special stop sits
   const specials = specialsOf(c, S, total, k, a, booked)
   const cuts = new Set(specials.map(x => x.at))
-  const B = pathBlock(total)
+  // a stop is what one press of the button plays (owner's rule for the path: the button fills the stop it names):
+  // basketball's and baseball's runs of S.step games. In the season being played the stops behind him are the runs as
+  // they went (one a key moment or an injury cut short is its own stop), the next is the run the button names, and
+  // the rest follow in the same step. A booked season, and a sport played a game at a time, is cut on the grid.
+  const B = pathBlock(total) > 1 && S.step > 1 ? S.step : pathBlock(total)
+  const ranges = []
+  if (B > 1 && a) {
+    let from = 1
+    for (const e of a.feed ?? []) {
+      if (!e.chunk || !e.games?.length) continue
+      const k0 = Math.max(from, e.k0 ?? from), k1 = (e.k0 ?? from) + e.games.length - 1
+      if (k1 < from) continue
+      if (k0 > from) ranges.push([from, k0 - 1])
+      ranges.push([k0, k1]); from = k1 + 1
+    }
+    if (from <= k) { ranges.push([from, k]); from = k + 1 }
+    // (the run the button names: it stops at the All-Star break when he's invited, lib/allStarBreak.js allStarBeat)
+    if (from <= total) { const to = runEnd(c); ranges.push([from, to]); from = to + 1 }
+    for (; from <= total; from += B) ranges.push([from, Math.min(total, from + B - 1)])
+  } else {
+    for (let from = 1; from <= total;) {
+      let to = Math.min(total, from + B - 1)
+      for (let x = from; x < to; x++) if (cuts.has(x)) { to = x; break }
+      ranges.push([from, to]); from = to + 1
+    }
+  }
   const stops = []
-  let n = 0
-  for (let from = 1; from <= total;) {
-    let to = Math.min(total, from + B - 1)
-    for (let x = from; x < to; x++) if (cuts.has(x)) { to = x; break }
+  let n = 0, prevTo = 0
+  for (const [from, to] of ranges) {
     n++
     const games = []
     for (let i = from; i <= to; i++) {
@@ -105,9 +141,12 @@ export function seasonPath(c, booked = null) {
       opp: first ? { code: oppCode(c, S, first), name: first.oppName ?? first.opponent, home: !!first.home } : null,
       week,
     })
-    const sp = specials.find(x => x.at === to)
-    if (sp) stops.push({ ...sp, id: `s${sp.kind}` })
-    from = to + 1
+    // (the stops off the field that fall in this run: after it, or before it when one is waiting on him now)
+    for (const sp of specials.filter(x => x.at > prevTo - (prevTo === 0 ? 1 : 0) && x.at <= to)) {
+      const item = { ...sp, id: `s${sp.kind}` }
+      if (sp.state === 'now' && !done) stops.splice(stops.length - 1, 0, item); else stops.push(item)
+    }
+    prevTo = to
   }
   // the playoffs: the bracket as it goes, or the rounds still to earn (locked)
   const po = a?.po ?? null

@@ -71,14 +71,14 @@ export function MomentCard({ moment, onPick, onTurnOff = null }) {
 }
 
 // ── The game just played ────────────────────────────────────────────────────
-export function NowCard({ game, pos, sport, team, logoFor, idx, total }) {
+export function NowCard({ game, pos, sport, team, logoFor, idx, total, label }) {
   if (!game) return null
   const line = GAME_LINE[pos]?.(game) ?? ''
   const opp = nick(game.opponent)
   return (
     <div key={game.wk ?? game.g} className={`sm-now${game.won ? ' is-w' : ' is-l'}${game.sat ? ' is-sat' : ''}`}>
       <div className="sm-now-top">
-        <span className="ag-eyebrow">{sport === 'bucket' ? `GAME ${game.g}` : `WEEK ${game.wk}`}, {game.home ? 'HOME' : 'AWAY'}</span>
+        <span className="ag-eyebrow">{label ?? <>{sport === 'bucket' ? `GAME ${game.g}` : `WEEK ${game.wk}`}, {game.home ? 'HOME' : 'AWAY'}</>}</span>
         <span className={`sm-now-badge${game.won ? ' is-w' : ' is-l'}`}>{game.won ? 'W' : 'L'}</span>
       </div>
       <div className="sm-now-match">

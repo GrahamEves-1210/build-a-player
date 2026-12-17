@@ -83,9 +83,8 @@
 .cp-round-name { left: 0; top: 40px; transform: translateX(-50%); padding: 2px 7px 1px; border-radius: 3px; background: rgba(6,9,8,.7); color: #fff; font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.2px; white-space: nowrap; }
 
 /* his token: his face on the stop he's at, sliding once when he moves on */
-.cp-token { position: absolute; z-index: 3; transform: translate(-50%, -100%) translateY(-34px); display: grid; justify-items: center; pointer-events: none; transition: left .75s cubic-bezier(.3,.75,.25,1), top .75s cubic-bezier(.3,.75,.25,1); }
-.cp-token .cr-me-face { box-shadow: 0 0 0 3px #fff, 0 4px 0 rgba(0,0,0,.35); }
-.cp-token::after { content: ''; width: 0; height: 0; margin-top: 3px; border: 7px solid transparent; border-top-color: #fff; border-bottom: 0; }
+.cp-token { position: absolute; z-index: 3; transform: translate(-50%, -50%); pointer-events: none; transition: left .75s cubic-bezier(.3,.75,.25,1), top .75s cubic-bezier(.3,.75,.25,1); }
+.cp-token .cr-me-face { display: block; box-shadow: 0 0 0 3px #fff, 0 4px 0 rgba(0,0,0,.35); }
 @media (prefers-reduced-motion: reduce) { .cp-token { transition: none; } }
 html.bap-reduce-motion .cp-token { transition: none; }
 
@@ -146,6 +145,7 @@ html.bap-reduce-motion .cp-token { transition: none; }
 .cp-zoom .ovh-subseg { margin: 0; }
 .cp-zoom-note { font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.2px; color: var(--bap-text-2, #b9c4bd); white-space: nowrap; }
 .cp-zoom-note b { color: #fff; font-weight: 400; }
+.cp-zoom-club { font-style: normal; }
 .cp-stopcard { display: grid; gap: 8px; }
 .cp-stopcard-tag { display: flex; align-items: center; gap: 8px; font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.4px; color: var(--bap-text-2, #b9c4bd); }
 .cp-stopcard-tag i { display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 15px; background: #0d1410; color: #fff; font-family: var(--ag-display); font-size: 14px; font-style: normal; box-shadow: 0 0 0 2px var(--bap-accent, #62E29F); }
@@ -187,11 +187,17 @@ html.bap-reduce-motion .cp-token { transition: none; }
 .cr-head-ovr small { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.4px; color: var(--bap-text-2, #b9c4bd); }
 .cr-head-deal { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.3px; color: var(--bap-text-2, #b9c4bd); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cr-head-txt--go { cursor: pointer; }
-.cr-head-ovr-pin { position: absolute; z-index: 2; left: 0; bottom: -3px; min-width: 28px; padding: 3px 5px 2px; border-radius: 10px; background: #0d1410; border: 2px solid #fff; color: #fff; font-family: var(--ag-display); font-size: 15px; font-style: normal; line-height: 1; text-align: center; }
-.cr-head-face:has(.cr-head-edit) .cr-head-ovr-pin { bottom: 14px; }
-.cr-fit .cr-head-face .cr-head-ovr-pin { bottom: -3px; }
 .cr-head-ovr { display: none; }
-@media (min-width: 700px) { html:not(.is-app) .cr-head-ovr { display: grid; } html:not(.is-app) .cr-head-ovr-pin { display: none; } }
+/* a phone: the overall under the keys, at the right of the header */
+.cr-head-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.cr-head-ovr2 { display: flex; align-items: baseline; gap: 5px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cr-head-ovr2 b { font-family: var(--ag-display); font-weight: 400; font-size: 30px; line-height: 1; }
+/* (the website's one key: the number over its word, the key's own width) */
+.cr-head-side:not(:has(.cr-head-keys)) { align-items: center; }
+.cr-hub > .ag-screen-head > .cr-head-side > .ag-round-btn { width: 38px; height: 38px; }
+.cr-head-side:not(:has(.cr-head-keys)) .cr-head-ovr2 { flex-direction: column; align-items: center; gap: 1px; }
+.cr-head-ovr2 small { font-family: var(--ag-font); font-size: 14px; letter-spacing: 1.5px; color: var(--bap-text-2, #b9c4bd); }
+@media (min-width: 700px) { html:not(.is-app) .cr-head-ovr { display: grid; } html:not(.is-app) .cr-head-side { display: contents; } html:not(.is-app) .cr-head-ovr2 { display: none; } }
 
 /* the phone app: the PATH tab is as tall as the room between the tabs and the button (the map fills it, below) */
 .cr-fit .cp-wrap--fill { min-height: 100%; }
@@ -225,7 +231,7 @@ html.bap-reduce-motion .cp-token { transition: none; }
 .cr-fit .cp-wrap--fill > .cp-cols > .cp-box.cp-box--stop > .cp-scroll { flex: none; height: var(--cp-h); }
 /* the phone app: the map fills what's left between the tabs and the button */
 .cr-fit .cp-wrap--fill > .cp-cols { flex: 1 1 auto; min-height: 0; }
-.cr-fit .cp-wrap--fill > .cp-cols > .cp-box { flex: 1 1 0; min-height: 300px; display: flex; flex-direction: column; }
+.cr-fit .cp-wrap--fill > .cp-cols > .cp-box { flex: 1 1 0; min-height: 230px; display: flex; flex-direction: column; }
 .cr-fit .cp-wrap--fill > .cp-cols > .cp-box > .cp-scroll { flex: 1 1 0; height: auto; min-height: 0; }
 .cp-act:empty { display: none; }
 .cp-act .ag-btn { width: 100%; margin: 0; }
@@ -260,3 +266,37 @@ html.bap-reduce-motion .cp-token { transition: none; }
 /* (the app's team tags, lib/appArt.js: a round box under half again its picture's size reads as the picture's frame
    and loses its circle, so the logo stays well inside its badge) */
 .cp-season.is-now img { width: 36px; height: 36px; }
+
+/* ── pre-season and the recap lead with the road (PathLead) ── */
+.cp-cols--lead { margin-top: 10px; }
+.cp-lead-map { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.cp-box--lead { --cp-h: 204px; }
+.cp-cols--lead > .cp-side > .cr-sec:first-child, .cp-cols--lead > .cp-side > .ag-card:first-child { margin-top: 0; }
+@media (min-width: 900px) {
+  html:not(.is-app) .cp-cols--lead > .cp-lead-map { flex: 0 0 430px; align-self: flex-start; position: sticky; top: 12px; }
+  html:not(.is-app) .cp-cols--lead .cp-box--lead > .cp-scroll { height: clamp(280px, calc(100vh - 400px), 600px); }
+  html:not(.is-app) .cp-cols--lead .cp-lead-map:has(.cp-act:not(:empty)) .cp-box--lead > .cp-scroll { height: clamp(260px, calc(100vh - 486px), 600px); }
+}
+
+/* ── the legacy strip over the tabs: the CAREER tab's strip (career-legacy.css .cr-lgs) in one line ── */
+.cr-lgs.cr-lgs--top { display: block; width: 100%; margin: 0; padding: 9px 0 10px; border-left: 0; border-right: 0; border-radius: 0; background: none; color: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cr-lgs--top .cr-lgs-row { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: none; align-items: center; column-gap: 18px; }
+.cr-lgs--top .cr-lgs-tier, .cr-lgs--top .cr-lgs-meter { grid-area: auto; }
+.cr-lgs--top .cr-lgs-meter { display: grid; gap: 5px; }
+.cr-lgs--top .cr-legacy-bar { display: block; overflow: hidden; }
+.cr-lgs--top .cr-legacy-bar > span { display: block; height: 100%; }
+.cr-lgs--top .cr-lgs-ends em { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 760px) {
+  .cr-lgs--top .cr-lgs-row { column-gap: 12px; }
+  .cr-lgs--top .cr-lgs-tier { font-size: 22px; }
+  .cr-lgs--top .cr-lgs-ends { font-size: 13px; letter-spacing: 1px; gap: 6px; }
+  .cr-lgs--top .cr-lgs-ends b { font-size: 17px; }
+  .cr-lgs--top .cr-lgs-ends b small { font-size: 13px; letter-spacing: 1px; }
+  .cr-lgs--top .cr-lgs-ends em b { font-size: 15px; }
+}
+
+/* a stop's screen brings itself into view (AppSeasonPlus MomentCard): it stops under the map, not over it */
+.cp-stopcard > * { scroll-margin-top: 300px; }
+/* the club and its record beside the zoom keys: a long club name gives way on a phone */
+.cp-zoom-note { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 480px) { .cp-zoom-club.is-long { display: none; } }
