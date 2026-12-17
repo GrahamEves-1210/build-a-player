@@ -4,7 +4,7 @@ import { APP_BADGE_URL as APP_STORE_URL } from '../../lib/storeLinks'
 import { POS_OPTIONS, hsUrl, StackedSilhouette, SPLASH_ATTRS } from '../SplashScreen'
 import { teamHint } from '../../lib/teamHint'
 import { getUsername } from '../../lib/discord'
-import { useProgress, fetchPlayersOfDay, cachedPlayersOfDay, myToday, POTD_COINS } from '../../lib/progress'
+import { useProgress, fetchPlayersOfDay, cachedPlayersOfDay, myToday, msToReset, POTD_COINS } from '../../lib/progress'
 import { IconProfile, IconGear, IconBaseball, IconPlay, IconCoin, IconTrophy, IconRing, IconMedal, IconLock, IconCaret, IconFlame } from './icons'
 import { sfx, haptic } from '../../lib/juice'
 import SoundToggle from './SoundToggle'
@@ -48,6 +48,7 @@ const PlayWord = () => NEW_WORDMARK
 import AppHero from './AppHero'
 import { BonusBall, DropButton, PassRing, PotdButton, HomeSheet, markSeen, PassPanel, DailyPanel } from './ovh-home-delight'
 import './ovh-home.css'
+import './potd.css'   // Players of the Day's race bars, the viewer's line under the cut, the payout clock
 import './home-modes.css'   // MORE WAYS TO PLAY's grid and the Trait Auction's card (the tournament inside it)
 import './app-home-v2.css'   // the app's Home v2: the slim top, MODE + PLAY, the mode picker (html.is-app only)
 import './app-brand.css'    // the Setup sheet's sport tiles and soccer's blue (the app only: html.is-app)
@@ -525,27 +526,79 @@ const DriveArt = () => (
 
 // Players of the Day: the five who earned the most XP today, across every mode
 // (fetchPlayersOfDay). Refreshes every couple of minutes while home is open.
+// Each place's XP has a thin bar under it on the leader's scale (how close the race is), and the viewer always sees
+// where he stands: his own row (a race note under his XP: "300 BEHIND 3RD", "LEADS BY 4,004"), or a line under the cut
+// with his XP and what 5th takes, or for a Guest the sign-in. His own XP counts as it is on this device the moment a
+// game ends (the board itself is worked out every 5 minutes: supabase/board_cache.sql)
+const POTD_ORD = ['1ST', '2ND', '3RD', '4TH', '5TH']
+const potdXp = r => r?.cos?.today?.xp ?? 0
+const fmtXp = n => Math.round(n).toLocaleString('en-US')
+// the board with the viewer's own XP as it is now: his row moved up, or him in, when he has more than it shows
+function withMine(rows, me, name, t) {
+  if (!rows || !me || !name || !(t.xp > 0)) return rows
+  const i = rows.findIndex(r => r.id === me)
+  if (i >= 0 && potdXp(rows[i]) >= t.xp) return rows
+  const was = rows[i] ?? { id: me, username: name, cos: {} }
+  const mine = { ...was, cos: { ...was.cos, today: { ...(was.cos.today || {}), d: t.d, xp: t.xp, g: Math.max(t.g, was.cos.today?.g ?? 0) } } }
+  return [...rows.filter(r => r.id !== me), mine].sort((a, b) => potdXp(b) - potdXp(a)).slice(0, POTD_COINS.length)
+}
+// the time left until the midnight ET payout: one update a minute, and only while the board is on screen
+function PotdClock({ onDay }) {
+  const ref = useRef(null)
+  const day = useRef(onDay)
+  day.current = onDay
+  const [ms, setMs] = useState(msToReset)
+  useEffect(() => {
+    let id = null, last = msToReset()
+    const tick = () => {
+      const m = msToReset()
+      if (m > last + 60000) day.current?.()   // past midnight: a new day's board
+      last = m
+      setMs(m)
+      id = setTimeout(tick, (m % 60000 || 60000) + 250)
+    }
+    const stop = () => { clearTimeout(id); id = null }
+    if (typeof IntersectionObserver === 'undefined') { tick(); return stop }
+    const io = new IntersectionObserver(([e]) => { stop(); if (e.isIntersecting) tick() })
+    io.observe(ref.current)
+    return () => { io.disconnect(); stop() }
+  }, [])
+  const min = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(min / 60)
+  return <small ref={ref} className="ag-potd-pay" title="Paid at midnight ET">TOP {POTD_COINS.length} PAID IN <b>{h ? `${h}H ` : ''}{min % 60}M</b></small>
+}
 function PlayersOfDay() {
   const p = useProgress()
   const [rows, setRows] = useState(null)
   const [failed, setFailed] = useState(false)
+  const [day, setDay] = useState(0)
+  // (dev only: window.__potdFake = { rows, failed, me: { id, name }, t: { xp, g } } shows the board's other states)
+  const fake = import.meta.env.DEV ? window.__potdFake : null
   useEffect(() => {
+    if (fake) { setFailed(!!fake.failed); setRows(fake.failed ? null : fake.rows ?? []); return undefined }
     let live = true
     const get = (first = false) => ((first && cachedPlayersOfDay()) || fetchPlayersOfDay()).then(r => { if (!live) return; setFailed(!!r.error); if (!r.error) setRows(r.rows) })
-    get(true)
+    get(day === 0)
     const id = setInterval(get, 120000)
     return () => { live = false; clearInterval(id) }
-  }, [])
-  const me = p.user?.id
-  const t = myToday()
-  const inTop = !!rows?.some(r => r.id === me)
+  }, [day])
+  const me = fake ? fake.me?.id : p.user?.id
+  const name = fake ? fake.me?.name : getUsername(p.user)
+  const t = fake?.t ? { d: '', ...fake.t } : myToday()
+  const board = useMemo(() => withMine(rows, me, name, t), [rows, me, name, t.xp, t.g])
+  const at = board ? board.findIndex(r => r.id === me) : -1
+  const top = potdXp(board?.[0]) || 1
+  const bar = xp => <i className="ag-potd-bar" style={{ '--w': Math.min(1, xp / top) }} />
+  // the viewer's race note: in his own row, or on his line under the cut
+  const note = i => i === 0 ? (board.length > 1 ? `LEADS BY ${fmtXp(potdXp(board[0]) - potdXp(board[1]))}` : 'LEADS')
+    : potdXp(board[i - 1]) > potdXp(board[i]) ? `${fmtXp(potdXp(board[i - 1]) - potdXp(board[i]))} BEHIND ${POTD_ORD[i - 1]}` : `TIED FOR ${POTD_ORD[i - 1]}`
+  const full = board?.length === POTD_COINS.length
   return (
     <section className="ag-potd" aria-label="Players of the Day">
       <div className="ag-potd-head">
         <h2 className="ag-potd-title">PLAYERS OF THE DAY</h2>
-        <small className="ag-potd-pay">TOP {POTD_COINS.length} PAID AT MIDNIGHT ET</small>
+        <PotdClock onDay={() => setDay(d => d + 1)} />
       </div>
-      {!rows ? (
+      {!board ? (
         failed ? <p className="ag-potd-mine">Today's board didn't load. It'll try again in a minute.</p>
           : <ol className="ag-potd-list" aria-hidden="true">{POTD_COINS.map((_, i) => <li key={i} className={`ag-potd-row is-wait is-${i + 1} sk-piece-row`} style={skDelay(i)}>
                 <span className="ag-potd-rank">{i + 1}</span>
@@ -554,25 +607,44 @@ function PlayersOfDay() {
                 <span className="ag-potd-prize"><i className="sk-b potd-sk-prize" /></span>
                 <span className="ag-potd-xp"><i className="sk-b potd-sk-xp" /><i className="sk-b potd-sk-g" /></span>
               </li>)}</ol>
-      ) : rows.length ? (
+      ) : board.length ? (
         <ol className="ag-potd-list">
-          {rows.map((r, i) => (
+          {board.map((r, i) => (
             <li key={r.id} className={`ag-potd-row is-${i + 1}${r.id === me ? ' is-me' : ''}`}>
               <span className="ag-potd-rank">{i + 1}</span>
               <AvatarBadge cos={r.cos} uid={r.id} self={r.id === me} name={r.username} size={36} />
               <span className="ag-potd-name"><NameTag name={r.username} cos={r.cos} uid={r.id} self={r.id === me} /></span>
               <span className="ag-potd-prize"><IconCoin size={14} />{POTD_COINS[i].toLocaleString('en-US')}</span>
-              <span className="ag-potd-xp"><span><b>{(r.cos.today.xp ?? 0).toLocaleString()}</b> XP</span><small>{r.cos.today.g ?? 0} {r.cos.today.g === 1 ? 'game' : 'games'}</small></span>
+              <span className="ag-potd-xp"><span><b>{fmtXp(potdXp(r))}</b> XP</span>{r.id === me ? <small className="ag-potd-note">{note(i)}</small> : <small>{r.cos.today.g ?? 0} {r.cos.today.g === 1 ? 'game' : 'games'}</small>}</span>
+              {bar(potdXp(r))}
             </li>
           ))}
         </ol>
       ) : <EmptyState kind="podium" small title="Nobody on the board yet">Play anything today to take #1.</EmptyState>}
-      {!rows && !failed && <p className="ag-potd-mine" aria-hidden="true"><i className="sk-b potd-sk-mine" style={skDelay(5)} /></p>}
-      {rows && !inTop && (
-        <p className="ag-potd-mine">{me
-          ? <>{getUsername(p.user) || 'Guest'} today: <b>{t.xp.toLocaleString()} XP</b>, {t.g} {t.g === 1 ? 'game' : 'games'}{rows.length === POTD_COINS.length ? <>. {Math.max(0, (rows[rows.length - 1].cos.today.xp ?? 0) - t.xp + 1).toLocaleString()} XP to make the top {POTD_COINS.length}</> : null}</>
-          : 'Sign in to get on the board.'}</p>
+      {!board && !failed && (
+        <div className="ag-potd-row ag-potd-you is-wait sk-piece-row" style={skDelay(5)} aria-hidden="true">
+          <span className="ag-potd-rank" /><i className="sk-b potd-sk-av" />
+          <span className="ag-potd-name"><i className="sk-b potd-sk-name" style={{ width: '40%' }} /></span>
+          <span className="ag-potd-xp"><i className="sk-b potd-sk-xp" /><i className="sk-b potd-sk-g" /></span>
+        </div>
       )}
+      {board && at < 0 && (me && name ? (board.length > 0 || t.xp > 0) && (
+        <div className="ag-potd-row ag-potd-you">
+          <span className="ag-potd-rank" />
+          <AvatarBadge self name={name} size={36} />
+          <span className="ag-potd-name"><NameTag self name={name} /></span>
+          <span className="ag-potd-xp"><span><b>{fmtXp(t.xp)}</b> XP</span>
+            <small className="ag-potd-note">{full ? `${fmtXp(potdXp(board[board.length - 1]) - t.xp + 1)} TO ${POTD_ORD[POTD_COINS.length - 1]}` : `${POTD_ORD[board.length]} IS OPEN`}</small></span>
+          {bar(t.xp)}
+        </div>
+      ) : (
+        <button type="button" className="ag-potd-row ag-potd-you is-guest" onClick={() => { sfx('tap'); nav('profile') }}>
+          <span className="ag-potd-rank" />
+          <span className="ag-potd-face"><IconProfile size={20} /></span>
+          <span className="ag-potd-name">{name || 'Guest'}</span>
+          <span className="ag-potd-xp"><b>{me ? 'ADD A NAME' : 'SIGN IN'}</b><small>1ST PAYS {POTD_COINS[0].toLocaleString('en-US')}</small></span>
+        </button>
+      ))}
     </section>
   )
 }

@@ -1,0 +1,43 @@
+/* ── Players of the Day (AppHome.jsx PlayersOfDay): the race under the five places, the viewer's line under the cut,
+   the time left to the payout ── */
+
+/* the payout clock: the label as before, the time in white */
+.ag-potd-pay b { font-weight: inherit; color: #fff; font-variant-numeric: tabular-nums; }
+
+/* each place's XP on the leader's scale: a hairline along the foot of the row (how close the race is) */
+.ag-potd-row { position: relative; }
+.ag-potd-bar { position: absolute; left: 10px; bottom: 3px; height: 2px; width: calc((100% - 20px) * var(--w, 0)); border-radius: 1px; background: rgba(255,255,255,.2); pointer-events: none; }
+.ag-potd-row.is-1 .ag-potd-bar { background: color-mix(in srgb, var(--ag-gold-hi) 70%, transparent); }
+.ag-potd-row.is-me .ag-potd-bar { background: color-mix(in srgb, var(--ag-a1) 80%, transparent); }
+
+/* the line under XP: games played, or the viewer's race note */
+.ag-potd .ag-potd-xp small { font-size: 13px; }
+.ag-potd-xp .ag-potd-note { font-family: var(--ag-font); font-size: 13px; letter-spacing: 1px; color: var(--ag-a1); white-space: nowrap; }
+
+/* the viewer under the cut (not paid): no card, a dashed cut line above it */
+.ag-home .ag-potd .ag-potd-you, .ag-potd .ag-potd-you { border-radius: 0 !important; }
+.ag-potd-row.ag-potd-you { grid-template-columns: 26px auto minmax(0, 1fr) auto; margin-top: 2px; padding-top: 12px; border: 0; border-top: 1px dashed rgba(255,255,255,.2); background: none; }
+.ag-potd-you.is-wait { min-height: 52px; }
+.ag-potd-you .ag-potd-rank { color: rgba(255,255,255,.3); }
+.ag-potd-face { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 30%; color: var(--ag-muted); background: rgba(255,255,255,.06); border: 1px solid var(--ag-line); }
+.ag-potd-you.is-guest { width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.ag-potd-you.is-guest .ag-potd-name { text-transform: uppercase; }
+.ag-potd-you.is-guest .ag-potd-xp b { color: var(--ag-a1); }
+.ag-potd-you.is-guest .ag-potd-xp small { font-family: var(--ag-font); letter-spacing: 1px; }
+@media (hover: hover) and (pointer: fine) { .ag-potd-you.is-guest:hover { background: rgba(255,255,255,.04); } }
+.ag-potd-you.is-guest:focus-visible { outline: 2px solid var(--ag-a1); outline-offset: 2px; }
+
+/* desktop: the five places are cards across the page; the viewer's line is one slim row under them (the face lined up
+   with the cards' numbers, his XP and the race note on one line at the right) */
+@media (min-width: 1024px) {
+  html.app-look .ag-potd-row.ag-potd-you { display: flex; align-items: center; gap: 12px; padding: 12px 12px 4px; }
+  html.app-look .ag-potd-you .ag-potd-rank { display: none; }
+  html.app-look .ag-potd-you .ag-potd-name { flex: 1; min-width: 0; }
+  html.app-look .ag-potd-you .ag-potd-xp { display: flex; align-items: baseline; gap: 14px; order: 0; }
+  html.app-look .ag-potd-you.is-guest .ag-potd-xp { flex-direction: row-reverse; }
+  html.app-look .ag-potd-you .ag-potd-xp small { font-size: 15px; }
+  html.app-look .ag-potd-you .ag-potd-bar { display: none; }   /* (a bar the page wide wouldn't be on the cards' scale) */
+}
+
+/* the app's sheet draws the board at .8 (ovh-home.css): the small type sized to read 13px there */
+html.is-app .ovh-sheet--potd .ag-potd-xp .ag-potd-note { font-size: 16.5px; }

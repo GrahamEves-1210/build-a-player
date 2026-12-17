@@ -719,7 +719,12 @@ async function payWeeklyCup() {
 let potd = null
 export function prefetchPlayersOfDay() { potd = { at: Date.now(), p: fetchPlayersOfDay() }; return potd.p }
 export const cachedPlayersOfDay = () => (potd && Date.now() - potd.at < 60000 ? potd.p : null)
-export const myToday = () => (S.today?.d === dayKey() ? S.today : { d: dayKey(), xp: 0, g: 0 })
+// today's tally on the account, as Players of the Day counts it: this device's plus the account's other devices'
+export const myToday = () => {
+  const k = dayKey(), t = S.today?.d === k ? S.today : { d: k, xp: 0, g: 0 }
+  const o = Object.values(S.todayOther || {}).filter(v => v?.d === k)
+  return o.length ? { ...t, xp: t.xp + o.reduce((a, v) => a + (v.xp || 0), 0), g: t.g + o.reduce((a, v) => a + (v.g || 0), 0) } : t
+}
 // a column the live database doesn't have yet (Postgres 42703; PostgREST's schema cache PGRST204)
 export const noColumn = e => e?.code === '42703' || e?.code === 'PGRST204'
 export async function fetchDailyBoard(key = dayKey()) {
