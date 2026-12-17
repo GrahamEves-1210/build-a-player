@@ -21,7 +21,7 @@ const W = info.width, H = info.height
 //      without crossing the outline (the jersey, the collar and the bare edges can; the fur inside can't)
 //   3. the horns are a wall: nothing of them is taken, nothing leaks through them
 // Then two tones of brown for the fur, tan strands for the beard, and every highlight left as light as drawn.
-const FENCE = [[120,170],[115,95],[200,25],[330,-5],[425,-5],[475,40],[505,115],[555,165],[618,205],[628,248],[594,290],[590,344],[552,378],[522,360],[508,343],[389,396],[298,311],[294,318],[272,318],[266,296],[262,270],[295,215],[220,155]]
+const FENCE = [[120,170],[115,95],[200,25],[330,-5],[425,-5],[475,40],[505,115],[555,165],[618,205],[628,248],[594,290],[590,344],[552,378],[533,379],[521,377],[520,361],[508,343],[389,396],[298,311],[294,318],[272,318],[266,296],[262,270],[295,215],[220,155]]
 const HORN = [[140,160],[125,100],[200,30],[330,-5],[420,-5],[470,40],[492,114],[472,109],[447,105],[420,111],[397,121],[380,133],[365,147],[338,134],[300,107],[250,100],[195,112]]
 const N = W * H, L = new Float32Array(N), fence = new Uint8Array(N), wall = new Uint8Array(N)
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; L[i] = (goat[i * 4] + goat[i * 4 + 1] + goat[i * 4 + 2]) / 3; if (y < 400 && x > 100 && x < 640) { fence[i] = inside(FENCE, x, y) ? 1 : 0; wall[i] = inside(HORN, x, y) ? 1 : 0 } }
