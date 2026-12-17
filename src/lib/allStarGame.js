@@ -10,7 +10,7 @@ import { NBA_GUARD_PLAYERS, GUARD_TYPES } from '../data/nba-guards.js'
 import { NBA_BIG_PLAYERS, BIG_TYPES } from '../data/nba-bigs.js'
 import { calcBucketOVR } from '../utils/bucketSimulation.js'
 import { BIRTH_NBA } from '../data/player-ages.js'
-import { eraTableFor, eraHoopPool, toModern, customHoopBars, customHoopEnv } from './era.js'   // (a Career in another era or on an imported roster: that league's men, lib/era.js)
+import { eraTableFor, eraHoopPool, toModern, customHoopBars, customHoopEnv, eraCode } from './era.js'   // (a Career in another era or on an imported roster: that league's men, lib/era.js)
 
 export const EAST = new Set(['ATL', 'BOS', 'BKN', 'CHA', 'CHI', 'CLE', 'DET', 'IND', 'MIA', 'MIL', 'NYK', 'ORL', 'PHI', 'TOR', 'WAS'])
 export const confOf = s => (EAST.has(s) ? 'E' : 'W')
@@ -87,7 +87,8 @@ export function asgGame(c, me = null) {
     const rows = list.map((x, i) => {
       const reb = Math.round(m[i] * (x.big ? 0.32 : 0.15) * (0.6 + r() * 0.8))
       const ast = Math.round(m[i] * (x.big ? 0.1 : 0.22) * (0.6 + r() * 0.8))
-      return { name: x.name, team: x.team, min: m[i], pts: Math.round(total * wt[i] / W0), reb, ast, ...(x.me && { me: true }), ...(i < 5 && { st: 1 }) }
+      // (another era: the club as that year's box scores printed it, SF not the reference site's SFW: lib/era.js eraCode)
+      return { name: x.name, team: T ? eraCode(T, x.team) : x.team, min: m[i], pts: Math.round(total * wt[i] / W0), reb, ast, ...(x.me && { me: true }), ...(i < 5 && { st: 1 }) }
     })
     // (rounding squared away on the top scorer: the rows add up to the team's score)
     const sum = rows.reduce((a, x) => a + x.pts, 0)

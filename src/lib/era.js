@@ -238,7 +238,7 @@ function ratedTeams(sport, list) {
 }
 // A club's code as a scoreboard of that year showed it. The files key basketball's clubs by a reference site's ids
 // (NOJ, KCO, SDR, NYN, WSB): fine as keys, never printed. Everything else is already the code of the day.
-const CODE = { bucket: { NOJ: 'NO', KCO: 'KC', KCK: 'KC', SDR: 'SD', SDC: 'SD', NYN: 'NY', WSB: 'WAS', NOH: 'NO', NOK: 'NO', BRK: 'BKN', CHO: 'CHA', CHH: 'CHA' }, nfl: { RAI: 'LA', RAM: 'LA' } }
+const CODE = { bucket: { SFW: 'SF', NOJ: 'NO', KCO: 'KC', KCK: 'KC', SDR: 'SD', SDC: 'SD', NYN: 'NY', WSB: 'WAS', NOH: 'NO', NOK: 'NO', BRK: 'BKN', CHO: 'CHA', CHH: 'CHA' }, nfl: { RAI: 'LA', RAM: 'LA' } }
 export const eraCode = (S, short) => (S?.era && !S.era.custom ? CODE[S.id]?.[short] ?? short : short)
 // ...and by its name, for a sentence ("the Bullets"): the club of that season, never today's club with that code
 export const eraClubName = (S, short) => (S?.era ? S.teams.find(t => t.short === short)?.name ?? S.era.find?.(short)?.name ?? null : null)
