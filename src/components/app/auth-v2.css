@@ -1,0 +1,15 @@
+/* The sign-in sheet, the conventional way (AuthModal.jsx, owner 12-16: "more conventional approach, don't make it
+   bigger"): the wordmark small at the top, a plain title, the brand buttons, the form with sentence-case labels and
+   "Forgot password?" beside the password's label, the primary key, and the switch to the other form as one line at the
+   foot (it was two tabs at the top). Same width; no taller than before. */
+html .auth-modal .auth-logo { margin: 0 0 14px; }
+html .auth-modal .auth-logo .bap-wm { font-size: 18px; }
+.auth-modal .auth-title { margin: 0 0 16px; font-family: var(--ag-display, 'Anton', Impact, sans-serif); font-weight: 400; font-size: 28px; line-height: 1.05; letter-spacing: .3px; color: #fff; text-transform: none; }
+html:is(.is-app, .app-look) .auth-modal .auth-label { font-family: var(--bap-body, 'Outfit', system-ui, sans-serif) !important; font-size: 14px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; color: rgba(238, 243, 240, .82) !important; }
+.auth-modal .auth-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+html .auth-modal .auth-forgot.auth-forgot--inline { margin: 0; padding: 4px 0; font-size: 14px; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { html .auth-modal .auth-forgot.auth-forgot--inline:hover { text-decoration: underline; } }
+.auth-modal .auth-discord-note { font-size: 13px; }
+.auth-modal .auth-switch { margin: 16px 0 0; text-align: center; font-family: var(--bap-body, 'Outfit', system-ui, sans-serif); font-size: 14px; font-weight: 500; color: rgba(238, 243, 240, .68); }
+.auth-modal .auth-switch button { border: 0; background: none; padding: 4px 2px; font: inherit; font-weight: 700; color: var(--bap-blue-ink, #3b8cf5); cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .auth-modal .auth-switch button:hover { text-decoration: underline; text-underline-offset: 3px; } }

@@ -7,6 +7,8 @@ import { LIVE_HTTP } from '../lib/liveUrl'
 import { nameFlagged } from '../lib/chat'
 import Wordmark from './Wordmark'
 import { IS_APP } from '../lib/platform'
+import { IconClose } from './app/icons'
+import './app/auth-v2.css'
 
 // Supabase requires an email internally — we derive one from the username silently
 const toEmail = (username) => `${username.trim().toLowerCase()}@buildaplayer.app`
@@ -174,17 +176,13 @@ export default function AuthModal({ onClose, onAuth }) {
     <div className="auth-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="auth-modal">
         <button className="auth-close" onClick={onClose} aria-label="Close">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <path d="M1 1l12 12M13 1L1 13"/>
-          </svg>
+          <IconClose size={18} />
         </button>
 
+        {/* (a conventional sign-in sheet, owner 12-16: the wordmark small, a plain title, brand buttons, the form, and the
+            switch to the other form as a line at the foot in place of the two tabs at the top) */}
         <div className="auth-logo"><Wordmark /></div>
-
-        <div className="auth-tabs">
-          <button className={`auth-tab ${tab === 'signin' ? 'active' : ''}`} onClick={() => { setTab('signin'); setForgot(false); reset() }}>Sign In</button>
-          <button className={`auth-tab ${tab === 'signup' ? 'active' : ''}`} onClick={() => { setTab('signup'); setForgot(false); reset() }}>Create Account</button>
-        </div>
+        <h2 className="auth-title">{forgot ? 'Reset your password' : tab === 'signin' ? 'Sign in' : 'Create your account'}</h2>
 
         {tab === 'signup' && blocked ? (
           <p className="auth-forgot-note">Sorry, you need to be 13 or older to make an account. You can still play as a guest.</p>
@@ -219,7 +217,6 @@ export default function AuthModal({ onClose, onAuth }) {
 
         {forgot ? (
           <form className="auth-form" onSubmit={sendReset}>
-            <div className="auth-forgot-title">Reset your password</div>
             {sent ? (
               <p className="auth-forgot-note">If <b>{username.trim()}</b> has an email on file, a reset link is on its way. Check your inbox (and spam) for an email from Build-A-Player.</p>
             ) : (
@@ -271,7 +268,10 @@ export default function AuthModal({ onClose, onAuth }) {
           )}
 
           <div className="auth-field">
-            <label className="auth-label">Password</label>
+            <div className="auth-label-row">
+              <label className="auth-label">Password</label>
+              {tab === 'signin' && <button type="button" className="auth-forgot auth-forgot--inline" onClick={() => { setForgot(true); reset() }}>Forgot password?</button>}
+            </div>
             <input
               className="auth-input"
               type="password"
@@ -290,12 +290,15 @@ export default function AuthModal({ onClose, onAuth }) {
           <button className="auth-submit" type="submit" disabled={loading}>
             {loading ? 'Please wait…' : tab === 'signin' ? 'Sign In' : 'Create Account'}
           </button>
-          {tab === 'signin' && (
-            <button type="button" className="auth-forgot" onClick={() => { setForgot(true); reset() }}>Forgot password?</button>
-          )}
         </form>
         )}
         </>)}
+        {!forgot && (
+          <p className="auth-switch">
+            {tab === 'signin' ? 'New to Build-A-Player?' : 'Already have an account?'}{' '}
+            <button type="button" onClick={() => { setTab(tab === 'signin' ? 'signup' : 'signin'); setForgot(false); reset() }}>{tab === 'signin' ? 'Create an account' : 'Sign in'}</button>
+          </p>
+        )}
         {/* the app: a guest's Profile tab opens this sheet, so settings and sound are reachable from it too (Home v2 has
             no gear, owner 12-15) */}
         {IS_APP && <button type="button" className="auth-forgot auth-settings" onClick={() => { onClose(); setTimeout(() => window.dispatchEvent(new CustomEvent('bap:menu')), 0) }}>Settings and sound</button>}
