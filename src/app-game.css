@@ -4913,6 +4913,12 @@ html:is(.is-app, .app-look) .sil-wrap--app-bkt .cz-player-drop { gap: 5px; }
 [data-sport="bucket"] .game-layout.ag-drop .field-center, [data-sport="soccer"] .game-layout.ag-drop .field-center, [data-sport="baseball"] .game-layout.ag-drop .field-center { min-height: 500px !important; }
 /* in the app the stage follows the phone down to 460 (at 500 the 6.7"/6.9" iPhones' fold cut Share Build in half) */
 html.is-app:is([data-sport="bucket"], [data-sport="soccer"], [data-sport="baseball"]) .game-layout.ag-drop .field-center { min-height: 460px !important; }
+/* basketball on a phone: the stage 50px shorter (owner 12-16: "too much gap below the player model and the report card,
+   probably 50px"): the figure is held by the stage's width, so the height under his feet was only empty floor */
+@media (max-width: 767px) {
+  [data-sport="bucket"] .game-layout.ag-drop .field-center { height: calc(100svh - var(--drop-chrome) - 50px) !important; min-height: 450px !important; }
+  html.is-app[data-sport="bucket"] .game-layout.ag-drop .field-center { min-height: 410px !important; }
+}
 
 /* Reward marks beside the coin (components/app/GainIcons.jsx): XP a mint hexagon
    stamped XP, legacy a purple shield with a gold star; --sm sits inline in text */

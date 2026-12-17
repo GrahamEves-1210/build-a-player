@@ -19,3 +19,7 @@ html.app-look body .ag-dock.ag-dock.ag-dock .ag-tab--on::before { box-shadow: 0 
 /* ...and the old gliding lit bar (a short strip that slid from tab to tab along the top edge on a tap) is off on this
    dock, as the older rule meant it to be: it was the "top bar" seen for a moment inside the tile */
 html body .ag-dock .ag-tab .ag-tab-lit.ag-tab-lit { display: none !important; }
+
+/* the top bar's position quick-switch (QB ▾, PG / SG / SF ▾) is off on phones (owner 12-16: "on mobile remove the little
+   drop down where you can quick switch to other positions, it clutters things"); a position is picked on Home */
+@media (max-width: 767px) { .navbar .nav-pos-dropdown { display: none !important; } }
