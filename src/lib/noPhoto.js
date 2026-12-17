@@ -29,9 +29,10 @@ export function noPhotoName(name, league = 'nfl', team = null) {
 }
 export function noPhoto(p, league = 'nfl') {
   if (!APP_ART || !p || typeof p !== 'object') return null
-  // (a record without his number: by name, where the index has it)
+  // (a record without his number: by name, where the index has it; a college chip, cfb/ASU, looks in the college
+  // league's names, so a legend wears his school's jersey and not his NFL team's)
   const name = p.qbFull ?? p.name
-  if (!/^\d{1,2}$/.test(String(p.number ?? p.num ?? '').trim()) && typeof name === 'string' && name) return noPhotoName(name, league, p.school ?? p.team ?? p.teamShort)
+  if (!/^\d{1,2}$/.test(String(p.number ?? p.num ?? '').trim()) && typeof name === 'string' && name) return noPhotoName(name, leagueOf(league, p.team), p.school ?? p.team ?? p.teamShort)
   return `/headshots/${noPhotoKey(p, league)}.webp`
 }
 
