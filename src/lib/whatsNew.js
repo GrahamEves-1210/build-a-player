@@ -13,13 +13,7 @@ const DEC_17 = {
       image: { src: '/patch/new-look.webp', alt: 'Football Home: the GOAT over the Build-A-Player logo, the sport picker, the quarterback and the new PLAY button', w: 240, h: 478 },
       items: [
         'New Build-A-Player logo with the GOAT',
-        'Cleaner Home and a new PLAY button',
-        'Buttons, progress bars, Profile, Ranks, Shop and Daily use one blue in every sport',
-        'The close X sits in the top right in every mode',
-        'Simpler sign-in, More menu and footer',
-        'On phones, the menu bar hides while you scroll',
         'Team badges redrawn as block letters in every league',
-        'Football\'s positions sit in two rows on Home, offense over defense',
         'Snow and a garland on the menus through Dec 27',
       ],
     },
@@ -42,13 +36,6 @@ const DEC_17 = {
       ],
     },
     {
-      name: 'Meet the GOAT',
-      items: [
-        'The GOAT walks new players through Home and their first build',
-        'Replay it from How to play',
-      ],
-    },
-    {
       name: 'GOAT Counter',
       image: { src: '/patch/goat-counter.webp', alt: 'The Profile showcase: the gold GOAT trophy beside a big 4, GOATS, 3 seasons and 1 career, and View the builds', w: 240, h: 144 },
       items: [
@@ -62,7 +49,6 @@ const DEC_17 = {
       items: [
         'Custom leagues play by their own ratings now. Each team is as strong as the players on it, where before every team played like a league-average one',
         'In a custom basketball league, three-point shooting follows the shooters you put in it',
-        'Import errors tell you what\'s wrong with the file',
       ],
     },
     {
@@ -71,8 +57,6 @@ const DEC_17 = {
         'New player page with your trait cards, overall and legacy',
         'Up to five career saves',
         'Superstars rarely get traded at the deadline now. When one is, it costs a real player',
-        'Your jersey number stays with you once it\'s set',
-        'A real player who signs with your team leaves his old roster',
       ],
     },
     {
@@ -112,10 +96,7 @@ const DEC_17 = {
     {
       name: 'Build Screen',
       items: [
-        'New trait slots in every sport',
         'A blueprint backdrop sits behind your player. Build Stages in the Shop switch it to the old stadium, free for everyone, or the new Chalkboard',
-        'Basketball builds fit better on phones and computers',
-        'A new reveal when your build is finished',
       ],
     },
     {
@@ -131,8 +112,6 @@ const DEC_17 = {
         'Basketball Salary Cap MVP and DPOY match the season now',
         'Finished playoff games don\'t replay',
         'A basketball Franchise season no longer stalls at 81 games',
-        'Sign-in and create account fit on small phones',
-        'Cards in your collection no longer cut off the top of the jersey',
       ],
     },
   ],
