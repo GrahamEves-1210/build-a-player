@@ -171,6 +171,8 @@ if (!IS_APP) import('./lib/railWatch').then(m => m.startRailWatch()).catch(() =>
 // dev server only: ?rail puts a simulated rail on the page and outlines anything left under it (lib/railGuard.js)
 // dev server only: the new app icon's look on the website's Home too, to see it on localhost (components/app/app-brand.css)
 if (import.meta.env.DEV) document.documentElement.classList.add('dev-brand')
+// (dev only: the switch that tries shades of the Build-A-Player blue, components/app/DevBlue.jsx)
+if (import.meta.env.DEV) import('./components/app/DevBlue.jsx').then(m => m.mountDevBlue()).catch(() => {})
 if (import.meta.env.DEV && !IS_APP) import('./lib/railGuard').then(m => m.startRailGuard()).catch(() => {})
 
 // dev server only: ?sixty=play opens SIXTY FEET's game screen on practice against the CPU, ?sixty=turn its turn screen
