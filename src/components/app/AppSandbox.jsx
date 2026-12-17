@@ -14,7 +14,6 @@ let gate = null
 // The line above the switch: this device only, gone for good once Sandbox has been on (the pages call clear on any route)
 const HINT_OFF = 'bap_sandbox_hint_off'
 let hintOff = false
-const hintGone = () => { if (!hintOff) { try { hintOff = localStorage.getItem(HINT_OFF) === '1' } catch {} } return hintOff }
 export const clearSandboxHint = () => { hintOff = true; try { localStorage.setItem(HINT_OFF, '1') } catch {} }
 export const setSandboxGate = id => { gate = id }
 // starters: { on, locked, onToggle } on a plain Current / All-Time build (see the pages' startersOk), else nothing
@@ -27,7 +26,7 @@ export default function AppSandbox({ on, onToggle: toggle, onCustomize, compact 
   return (<>
     {ask && <SandboxBuy item={ask} onClose={() => setAsk(null)} onUnlocked={() => { setAsk(null); toggle?.(true) }} />}
     <div className={`ag-sandbox${on ? ' is-on' : ''}${compact ? ' ag-sandbox--compact' : ''}`}>
-      {!on && !hintGone() && <span className="ag-sandbox-hint">Try out Starters Only mode</span>}
+      {/* (the "Try out Starters Only mode" line over the switch: removed, owner 12-17) */}
       <button className="ag-sandbox-main" role="switch" aria-checked={on} onClick={e => { const card = e.currentTarget.parentElement; onToggle?.(!on); if (!on) setTimeout(() => card.querySelector('.ag-sandbox-edit')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60) }}>
         <span className="ag-sandbox-icon"><IconFlask size={22} /></span>
         <span className="ag-sandbox-txt">
