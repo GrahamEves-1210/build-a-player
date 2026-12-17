@@ -124,4 +124,6 @@
 
 /* soccer's build screen: the position chip in the top bar in the sport's blue with white type (owner 12-16). (SPIN and
    SIMULATE SEASON are the Build-A-Player blue in every sport now: styles/bap-ui.css --bap-btn-fill.) */
+/* (SPIN stays the sport's colour, owner 12-16: "spin is more sport specific": the phone's SPIN key in the soccer blue) */
+:is(html.is-app, html.dev-brand) [data-sport="soccer"] .drop-bar-spin:not(.is-pick), :is(html.is-app, html.dev-brand).is-soccer .drop-bar-spin:not(.is-pick) { background: #0E1290 !important; color: #fff !important; box-shadow: 0 4px 14px rgba(0, 0, 0, .4); }
 :is(html.is-app, html.dev-brand) [data-sport="soccer"] .nav-pos-badge, :is(html.is-app, html.dev-brand).is-soccer .nav-pos-badge { background: #0E1290; color: #fff; }

@@ -823,12 +823,12 @@ html:is(.is-app, .app-look) .spin-btn {
   height: 64px !important; min-height: 64px !important;
   border: 0 !important;
   border-radius: 14px !important;
-  color: var(--bap-btn-on) !important;
+  color: var(--ag-on) !important;
   font-family: var(--ag-display) !important;
   font-weight: 400 !important;
   font-size: 34px !important;
   letter-spacing: 6px !important;
-  background: var(--bap-btn-fill) !important;
+  background: var(--ag-grad) !important;
   box-shadow: 0 8px 20px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.4) !important;
   transition: transform var(--press), filter .15s !important;
 }
@@ -840,8 +840,8 @@ html:is(.is-app, .app-look) .spin-respin-half {
   font-family: var(--ag-font) !important;
   font-size: 17px !important;
   letter-spacing: 1.8px !important;
-  background: var(--bap-btn-fill) !important;
-  color: var(--bap-btn-on) !important;
+  background: var(--ag-grad) !important;
+  color: var(--ag-on) !important;
   box-shadow:  inset 0 1px 0 rgba(255,255,255,.3) !important;
 }
 html:is(.is-app, .app-look) .spin-respin-half:first-child { border-radius: 14px 0 0 14px !important; }
@@ -4570,10 +4570,11 @@ html.is-android .ag-toast { background: rgba(8,12,10,.97); }
 .drop-slots .ag-slot-lbl { font-size: 9.5px; letter-spacing: .3px; }
 .drop-slots .ag-slot-val { font-size: 13px; min-height: 14px; }
 .drop-slots .ag-slot.is-blind .ag-slot-lbl { color: #fff; }   /* (GRADES OFF: a filled slot in the hidden chips' grey, its name in white) */
-.drop-bar-spin { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--bap-btn-fill); color: var(--bap-btn-on); font-family: var(--ag-font); font-size: 19px; letter-spacing: 2px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+.drop-bar-spin { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot)); color: var(--fb-on, #04140e); font-family: var(--ag-font); font-size: 19px; letter-spacing: 2px; cursor: pointer; box-shadow: 0 4px 14px color-mix(in srgb, var(--fb-btn-bot) 35%, transparent); }
 .drop-bar-spin:not(:disabled):active { transform: scale(.96); }
 .drop-bar-spin.is-pick { background: linear-gradient(180deg, #ffe39a, #f5c542); color: #1d1503; animation: drop-pick 1.6s ease-in-out infinite; }
 @keyframes drop-pick { 50% { box-shadow: 0 0 0 5px rgba(245,197,66,.25); } }
+[data-sport="bucket"] .drop-bar-spin:not(.is-pick) { background: linear-gradient(180deg, #ff9a52, #ea6a1c); color: #1a0a02; box-shadow: 0 4px 14px rgba(234,106,28,.35); }
 .drop-bar-done { flex: none; font-family: var(--ag-font); font-size: 16px; letter-spacing: 1px; color: var(--ag-muted); }
 .drop-bar-done b { color: #4ade80; font-size: 20px; }
 
@@ -6738,6 +6739,7 @@ html:is(.is-app, .app-look).is-soccer .spin-respin-half { font-size: 15px !impor
 [data-sport="soccer"] .share-build-btn { border-color: rgba(242,242,238,.65); background: rgba(242,242,238,.1); color: #f2f2ee; box-shadow: none; }
 @media (hover: hover) and (pointer: fine) { [data-sport="soccer"] .share-build-btn:hover { background: rgba(242,242,238,.18); border-color: #f2f2ee; box-shadow: none; } }
 [data-sport="soccer"] .ovr-number.lit { text-shadow: none; }
+[data-sport="soccer"] .drop-bar-spin:not(.is-pick) { background: #f2f2ee; color: #0b0c0e; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
 [data-sport="soccer"] .nav-ghost-btn { border-color: rgba(242,242,238,.18); }
 @media (hover: hover) and (pointer: fine) { [data-sport="soccer"] .nav-ghost-btn:hover { border-color: rgba(242,242,238,.42); background: rgba(242,242,238,.08); } }
 [data-sport="soccer"] .nav-ghost-btn.nav-ghost-active { background: rgba(242,242,238,.12); border-color: rgba(242,242,238,.42); }

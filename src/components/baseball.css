@@ -164,6 +164,7 @@ html:is(.is-app, .app-look).is-baseball .spin-respin-half { font-size: 15px !imp
 [data-sport="baseball"] .share-build-btn { border-color: #c8102e; background: #c8102e; color: #fbf7ee; box-shadow: none; }
 @media (hover: hover) and (pointer: fine) { [data-sport="baseball"] .share-build-btn:hover { background: #d91d3b; border-color: #d91d3b; box-shadow: none; } }
 [data-sport="baseball"] .ovr-number.lit { text-shadow: none; }
+[data-sport="baseball"] .drop-bar-spin:not(.is-pick) { background: #c8102e; color: #fbf7ee; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
 [data-sport="baseball"] .nav-ghost-btn { border-color: rgba(243,238,227,.18); }
 @media (hover: hover) and (pointer: fine) { [data-sport="baseball"] .nav-ghost-btn:hover { border-color: rgba(243,238,227,.42); background: rgba(243,238,227,.08); } }
 [data-sport="baseball"] .nav-ghost-btn.nav-ghost-active { background: rgba(243,238,227,.12); border-color: rgba(243,238,227,.42); }
