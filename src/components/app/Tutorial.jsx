@@ -610,27 +610,31 @@ function goatTour(sport, name) {
   const fc = sport === 'soccer', nba = sport === 'bucket'
   const team = fc ? 'club' : 'team'
   return [
-    { id: 'welcome', sel: [], text: `${name ? `${name}. ` : ''}Every slot on this build comes off a real player. Spin, take the one thing he does best, spin again. Fill it up and the season shows you what you made.` },
-    { id: 'sport', sel: ['.sp-nav', '.ag-sport'], text: `${SOCCER_LIVE ? 'Three' : 'Two'} sports up here, and they don't share anything. Own rosters, own leaderboards. Switch whenever you want.` },
+    // the welcome, the way a handheld RPG's professor opens: who he is, what this world is, what the player is here to do
+    // (owner 12-16: "shouldn't there be a welcome message from the goat ... how other games like pokemon do it")
+    { id: 'welcome', sel: [], text: `Well, look who it is${name ? `, ${name}` : ''}! Welcome to Build-A-Player. Folks around here call me the GOAT, and nobody argues with that.` },
+    { id: 'world', sel: [], text: fc ? "This place is full of real strikers, today's stars and the all-time greats. Every one of them is great at something." : "This place is full of real players, today's stars and the all-time legends. Every one of them is great at something." },
+    { id: 'goal', sel: [], text: "You spin, a real player lands, and you take one trait off him. Fill every slot and the season tells you if you built a star or a bust. Let me show you around first." },
+    { id: 'sport', sel: ['.sp-nav', '.ag-sport'], text: `Up top, the sports. ${SOCCER_LIVE ? 'Three' : 'Two'} of them, each with its own rosters and its own leaderboards. Switch whenever you like.` },
     { id: 'main', parts: [
-      { sel: '.ag-positions', say: fc ? 'Every build here is a striker.' : nba ? 'Guard or Big, pick one.' : 'Pick a position first.' },
+      { sel: '.ag-positions', say: fc ? 'Every build here is a striker.' : nba ? 'First, Guard or Big.' : 'First, pick a position.' },
       { sel: '.ag-modes', say: fc ? "One side is today's clubs. The other is nations across history, and that's where a build gets scary."
-        : "Current is guys playing right now. All-Time is the legends, and that's where a build gets scary." },
-      { sel: '.ag-start', say: 'PLAY starts one.' },
+        : "Current is today's players. All-Time is the legends, and that's where builds get scary." },
+      { sel: '.ag-start', say: 'Then hit PLAY.' },
     ] },
     { id: 'ways', parts: [
-      { sel: '.ag-way--career', say: fc ? "Career is one striker's whole run, academy to retirement." : "Career is one player's whole run, draft night to retirement." },
-      { sel: '.ag-way--auction', say: "Trait Auction is online: everybody gets $20 and you bid on traits. Don't blow it on one slot." },
+      { sel: '.ag-way--career', say: fc ? "Career takes one striker from the academy all the way to retirement." : "Career takes one player from draft night all the way to retirement." },
+      { sel: '.ag-way--auction', say: "In the Trait Auction, everybody gets $20 to bid on traits against real people. Blow it all on one slot and you'll regret it." },
     ] },
     { id: 'more', parts: [
       { sel: '.ag-way--blacktop', say: 'Blacktop is live, against real people.' },
       { sel: '.ag-way--quick', say: nba || fc ? "Salary Cap's a daily puzzle on a budget." : "Salary Cap's a daily budget puzzle, and the 2M Drill is one two-minute drive." },
-      { sel: '.ag-mc--cfb', one: true, say: `College ${nba ? 'Basketball' : 'Football'}, same game, school rosters.` },
+      { sel: '.ag-mc--cfb', one: true, say: `College ${nba ? "Basketball" : "Football"} is the same game with school rosters.` },
       { sel: '.ag-way--squad', say: `Squad Builder puts a few builds on one real ${team} for a season.` },
       { sel: '.ag-mc--fr, .ag-squad--fr', one: true, say: 'Franchise is the long haul. You run a real team.' },
     ] },
-    { id: 'coins', sel: ['.ovh-tabbar', '.ag-dock', '.ag-hud-coins'], text: "Every game pays coins. They buy name colors and avatars in the Shop. Doesn't make the build better. Looks good on a leaderboard, though." },
-    { id: 'go', sel: ['.ag-start'], last: true, text: `That's enough talk. First build's a ${fc ? 'striker' : nba ? 'guard' : 'quarterback'}. I'll be standing right here, so don't embarrass me.` },
+    { id: 'coins', sel: ['.ovh-tabbar', '.ag-dock', '.ag-hud-coins'], text: "Everything you play pays coins. Spend them in the Shop on name colors and avatars. Won't make your builds any better, but you'll look good on the leaderboard." },
+    { id: 'go', sel: ['.ag-start'], last: true, text: `That's the tour. Your first build is a ${fc ? 'striker' : nba ? 'guard' : 'quarterback'}, and I'll be right here the whole way. Hit PLAY and let's go!` },
   ]
 }
 // a beat's parts that are on the page, as one rectangle (and the first of them, to scroll by)
@@ -707,16 +711,16 @@ function GoatTour({ sport }) {
 const GOAT_COPY = sport => {
   const fc = sport === 'soccer'
   return {
-    spin: { lines: [fc ? 'Hit SPIN. A club comes up, then one player off its squad. Could be a star. Could be a guy off the bench.'
-      : 'Hit SPIN. A team comes up, then one player off its roster. Could be a star. Could be a guy off the bench.'], hint: 'TAP SPIN', dim: true },
-    pick: { lines: ["Now the part people get wrong. You only get one trait off him, and that slot's gone after. Take what he's actually great at."], hint: 'TAP A TRAIT', dim: true },
-    more: { lines: ["One down. Same thing till every slot's filled. A bad spin still has to go somewhere, so put it where it hurts least."], hint: 'TAP SPIN' },
-    sim: { lines: ["That's a full build. Looks fine on paper. Everybody's does. Put it in a season and find out."], hint: 'START THE SEASON', dim: true },
-    team: { lines: [`It needs a ${fc ? 'club' : 'team'}. Spin for one or pick your own. Wherever it lands, that's where the season gets played.`], hint: fc ? 'PICK A CLUB' : 'PICK A TEAM' },
+    spin: { lines: [fc ? 'Here we go. Hit SPIN: a club comes up first, then one player off its squad. Could be a superstar, could be a backup.'
+      : 'Here we go. Hit SPIN: a team comes up first, then one player off its roster. Could be a superstar, could be a backup.'], hint: 'TAP SPIN', dim: true },
+    pick: { lines: ["Now take ONE trait from him. You only get one per player, so take the thing he does best."], hint: 'TAP A TRAIT', dim: true },
+    more: { lines: ["That's your first slot! Keep spinning till every slot's filled. Bad spin? Put it where it hurts the least."], hint: 'TAP SPIN' },
+    sim: { lines: ["Look at that, a full build! Every build looks good on paper, though. Take it into a season and see if it can play."], hint: 'START THE SEASON', dim: true },
+    team: { lines: [`Every player needs a ${fc ? 'club' : 'team'}. Spin for one or pick your favorite. Wherever he lands, that's where his season gets played.`], hint: fc ? 'PICK A CLUB' : 'PICK A TEAM' },
     season: { end: true, lines: [
-      fc ? 'The grades set the overall, and the overall plays the matches. League phase first, then the knockouts.'
-        : 'The grades set the overall, and the overall plays the games. Leave Key Moments on and the season stops for its biggest plays.',
-      "I'm done talking. Play it out, see where the build comes up short, then make a better one. That's the whole game.",
+      fc ? 'Your grades set the overall, and the overall plays the matches. League phase first, then the knockouts.'
+        : 'Your grades set the overall, and the overall plays the games. Leave Key Moments on and you play the biggest moments yourself.',
+      "That's all from me. Play the season, see where the build comes up short, then come back and build a better one. Good luck out there!",
     ] },
   }
 }
