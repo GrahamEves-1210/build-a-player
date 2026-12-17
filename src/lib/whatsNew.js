@@ -12,8 +12,8 @@ const DEC_17 = {
       name: 'A New Look',
       image: { src: '/patch/new-look.webp', alt: 'Football Home: the GOAT over the Build-A-Player logo, the sport picker, the quarterback and the new PLAY button', w: 240, h: 478 },
       items: [
-        'New Build-A-Player logo with the GOAT',
-        'Team badges redrawn as block letters in every league',
+        'The new Build-A-Player logo, with the GOAT',
+        'New team badges built from each team\'s letters and colours, for the pros, the colleges and the soccer clubs',
         'Snow and a garland on the menus through the new year',
       ],
     },
@@ -21,99 +21,130 @@ const DEC_17 = {
       name: 'New 3D Player Models',
       image: { src: '/patch/player-models.webp', alt: 'The build screen with the new quarterback model: a finished build in a mix of team colours, the trait cards on both sides and the overall under him', w: 240, h: 394 },
       items: [
-        'New 3D player models on the build screen for every football position, basketball and soccer',
-        'Each trait you pick paints its part of the player as it lands',
+        'New 3D player models on the build screen, at every football position from quarterback to kicker, and in basketball and soccer',
+        'Each trait you take paints its part of the player as it lands',
       ],
     },
     {
       name: 'Career Eras',
       image: { src: '/patch/career-eras.webp', alt: 'A basketball career in the 1998-99 season, in the 90s look: the season in a purple score bug over the player\'s name, his team, contract and overall', w: 240, h: 365 },
       items: [
-        'Start a football or basketball career in 1966, 1995 or today',
-        'Rosters are real for each year, so you face that era\'s stars on the teams they played for',
-        'Era rules apply. There\'s no three-point line in the 60s, and awards, salaries and schedules match the year',
+        'Start a football or basketball career in the 60s, the 90s or today, and play the league forward year by year',
+        'The rosters are real every season. You face that year\'s stars on the teams they played for, and future greats come into the league as rookies',
+        'The rules and the money match the year, and there\'s no three-point line in the 60s. In the MVP race you\'re up against the real winner\'s season',
+        'Each season opens with the league\'s news and ends with The Year in the League. League History is on the CAREER tab',
         'The 60s look like the newspaper sports page. The 90s look like TV graphics from the time',
       ],
     },
     {
-      name: 'Career: Custom Rosters',
+      name: 'Custom Rosters in Career',
+      image: { src: '/patch/custom-rosters.webp', alt: 'Career\'s Roster menu: the real league or a saved one, Backyard League with 4 teams and 120 players, then Community Rosters, Manage Rosters and How to make a roster file', w: 240, h: 232 },
       items: [
-        'Play a football or basketball career in a league you build yourself. In Career, pick Custom Roster instead of 1966, 1995 or today',
-        'Start from the template: 4 to 40 teams, their colours and players, every rating a grade from F to S. Save it, export it and send it to a friend',
-        'Browse the rosters other players have shared, most downloaded first, and start a career on one in a tap. Sign in to share up to 20 of your own',
-        'Every team plays as strong as the players on it, and in basketball the three-point shooting follows the shooters you put in the league',
+        'Play a football or basketball career in a league you make. On Career\'s setup, tap ROSTER under the era',
+        'Start from the template and change the teams, their colours and their players. A league has 4 to 40 teams, and each rating is a grade from F to S',
+        'Export your roster to send to a friend, or import one you\'ve been sent',
+        'Community Rosters lists the leagues players have shared, most downloaded first. Tap one to look it over and play it, and sign in to share up to 20 of your own',
+        'Teams play as well as the players you give them. In basketball, the three-point shooting follows the shooters in your league',
+      ],
+    },
+    {
+      name: 'New in College Football: OL',
+      image: { src: '/patch/cfb-ol.webp', alt: 'A College Football offensive line build: the new lineman model in Arkansas State\'s 68, college linemen on all nine traits, 81 overall', w: 240, h: 400 },
+      items: [
+        'Build an offensive lineman from this season\'s 690 starting linemen at all 138 FBS schools, left tackle to right tackle',
+        'He gets a lineman\'s line in each game and a grade for the season',
+        'Linemen can win the Outland Trophy and make the five-man All-America line',
+        'Enter the NFL Draft to take him into Career',
+        'College Football also shows your Season so far line and a game log while the season plays',
       ],
     },
     {
       name: 'GOAT Counter',
       image: { src: '/patch/goat-counter.webp', alt: 'The Profile showcase: the gold GOAT trophy beside a big 4, GOATS, 3 seasons and 1 career, and View the builds', w: 240, h: 144 },
       items: [
-        'Finish No. 1 all-time in Simulate Season, or take No. 1 on Career\'s legacy board, to earn a gold GOAT trophy',
+        'Finish No. 1 on GOAT Status in a football or basketball Simulate Season, or take a Career to No. 1 on the all-time board, and you earn a gold GOAT trophy',
         'Your GOAT count leads the showcase on your Profile. Tap it to see the build behind each one',
-        'The all-time list weighs the whole build and the season now. Nothing under 98 overall reaches No. 1, and Sandbox builds don\'t count',
+        'GOAT Status now weighs the whole build along with the title, the awards and the stat line. Nothing under 98 overall reaches No. 1, and Sandbox builds don\'t count',
       ],
     },
     {
       name: 'Career',
       items: [
-        'New player page with your trait cards, overall and legacy',
-        'Up to five career saves',
-        'Superstars rarely get traded at the deadline now. When one is, it costs a real player',
-      ],
-    },
-    {
-      name: 'Rosters',
-      items: [
-        'Real starting offensive lines at all 138 College Football schools, 690 linemen from left tackle to right tackle',
-        'Ratings updated, including the New Orleans and Brooklyn trade',
-      ],
-    },
-    {
-      name: 'Soccer',
-      items: [
-        'Squad Builder is back on soccer\'s Home, beside Salary Cap',
+        'College seasons in Career now have key moments, in football and basketball',
+        'Spin a new career\'s build from today\'s players or the all-time greats',
+        'The PLAYER tab is now a player page, with your player, his overall, his legacy and all-time rank, and his trait cards',
+        'Basketball\'s DPOY and Clutch Player of the Year are harder to win year after year, and a guard wins DPOY far less often',
+        'Superstars are almost never moved at the deadline now. When one is, it costs a starter and next year\'s first-round pick',
       ],
     },
     {
       name: 'The 2M Drill',
       items: [
-        'Blocking, quarterback reads, scrambles and pursuit were rebuilt',
-        'Your sideline calls a timeout when the clock needs stopping',
-      ],
-    },
-    {
-      name: 'Franchise',
-      items: [
-        'Drafting is harder. Scouts give a range instead of the true rating, busts and late steals happen, and other teams draft smarter',
-      ],
-    },
-    {
-      name: 'Rewards',
-      items: [
-        'Players of the Day pays double: 2,000 / 1,500 / 1,000 / 700 / 400 coins',
-        'Its card shows your place, how far you are from a paid spot and when it pays',
-        'The daily tournament starts between 10 AM and 5 PM ET',
-      ],
-    },
-    {
-      name: 'Build Screen',
-      items: [
-        'A blueprint backdrop sits behind your player. Build Stages in the Shop switch it to the old stadium, free for everyone, or the new Chalkboard',
+        'Each snap was rebuilt from the line out. Blocks hold, a pocket forms, and the quarterback throws on time off his reads',
+        'Man and zone coverage play their technique. Backs cut back and break tackles, and the pursuit takes real angles',
+        'Your sideline calls timeout when the clock needs stopping',
       ],
     },
     {
       name: 'Blacktop',
       items: [
-        'Defense matters more on shots',
-        'Less lag, and it holds up better on weak wifi',
+        'Online games lag less and hold up better on weak wifi, and each player\'s connection shows before tip-off',
+        'A tip-off card opens each online game with each player\'s overall, top traits and streak, and your head-to-head record',
+        'This Week ranks the online rating gained in Blacktop since Monday. The top 3 are paid 3,000, 1,500 and 1,000 coins',
+        'A player who drops has 20 seconds to get back before it\'s a forfeit, and a teammate leaving doesn\'t cost you rating. Leave three games in a day and you wait before your next one',
+        'The defender\'s rating counts for more on every shot, and a pull-up over a hand in the shooter\'s face rarely falls',
+      ],
+    },
+    {
+      name: 'Franchise',
+      items: [
+        'Football: the draft is harder. Nobody knows how a prospect will develop, about half the flashes on tape are false, and the other teams scout better',
+        'Football: shop up to five players and picks at once in the trade finder',
+        'Football: a player you release goes on waivers, where another team can claim him',
+        'Football Sandbox: a prospect you add to the draft class can go in the real draft order, where any team can take him',
+      ],
+    },
+    {
+      name: 'Trait Auction',
+      items: [
+        'Win two players from the same team and both of their slots play a grade higher. That team chemistry now shows under your slots, and a card that would make a pair says so while it\'s up for bid',
+        'The daily tournament now starts between 10 AM and 5 PM ET',
+      ],
+    },
+    {
+      name: 'Players of the Day',
+      items: [
+        'Players of the Day pays double: 2,000, 1,500, 1,000, 700 and 400 coins',
+        'Its card on Home counts down to the payout and shows how far you are from a paid spot',
+      ],
+    },
+    {
+      name: 'Build Stages',
+      items: [
+        'Build Stages in the Shop change the backdrop behind your player. Blueprint is the default, Stadium (the old backdrop) is free for everyone, and the new Chalkboard is 3,000 coins',
+      ],
+    },
+    {
+      name: 'Soccer',
+      items: [
+        'Squad Builder is back on soccer\'s Home, beside Salary Cap. Build a club\'s front line, or a nation\'s at the World Cup',
+        'In the World Cup pool, Platini, Maradona and Zidane go up to 97, Kane drops to 97 and Yamal to 94',
+      ],
+    },
+    {
+      name: 'Rosters',
+      items: [
+        'Trey Murphy III and Jordan Poole start for Brooklyn after the trade that sent Michael Porter Jr. and Terance Mann to New Orleans',
       ],
     },
     {
       name: 'Fixes',
       items: [
-        'Basketball Salary Cap MVP and DPOY match the season now',
-        'Finished playoff games don\'t replay',
-        'A basketball Franchise season no longer stalls at 81 games',
+        'Simulate Season: a finished playoff game no longer plays again when you come back from the Scoring or Playoff run tab',
+        'Basketball Salary Cap: the MVP and DPOY on the result match the season page',
+        'Basketball Franchise: a season no longer stalls at 81 games',
+        'Career: a player your team signs comes off his old team\'s roster',
+        'Blacktop: the court no longer goes black on some Chromebooks',
       ],
     },
   ],
