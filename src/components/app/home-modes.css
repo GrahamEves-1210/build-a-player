@@ -196,3 +196,15 @@
   .ag-mc.ag-mc--au.has-tn { height: 150px; min-height: 150px; }
   .ag-mc--au.has-tn .tn-ev--card { margin: 5px 6px 5px 0; padding: 6px 10px; }
 }
+
+/* (owner 12-17, after the drop-down try: "just have the cards be small like they were in the drop down") phones, the
+   website: the mode cards sit in from the page's edges as they did inside it, a little smaller */
+@media (max-width: 767px) {
+  html:not(.is-app) .ag-home .ag-home-inner > .ag-ways.ag-ways { padding-left: 40px !important; padding-right: 40px !important; }
+  /* the 2M Drill, cleaned up at this width: its UPDATED tag takes the line under the title, so the "Today's drive" words
+     (the scoreboard under them says it) go, and the board sits clear under the tag */
+  html:not(.is-app) .ag-home .ag-home-inner > .ag-ways .ag-mc--drive .ag-mc-head > small { display: none; }
+  /* College Football's name fits the narrower card */
+  html:not(.is-app) .ag-home .ag-home-inner > .ag-ways .ag-mc--cfb:not(.ag-mc--cbb) .ag-mc-head > b { font-size: 23px !important; }
+  @media (max-width: 370px) { html:not(.is-app) .ag-home .ag-home-inner > .ag-ways .ag-mc--cfb:not(.ag-mc--cbb) .ag-mc-head > b { font-size: 21px !important; } }
+}
