@@ -30,7 +30,7 @@ function PartnerBanner({ sport, low = false }) {
         onAuxClick={e => { if (e.button === 1) track('partner_click', { app: sport, meta: { partner: 'prizepicks', spot: low ? 'footer-low' : 'footer-home', aux: true } }) }}
         aria-label="PrizePicks. New users: play $5, get $50 in bonus lineups. Claim the offer with code BUILD.">
         <span className="pp-copy">
-          <img className="pp-logo" src="/sponsors/prizepicks-logo.svg" alt="PrizePicks" width="954" height="241" loading="lazy" decoding="async" draggable={false} />
+          <img className="pp-logo" src="/sponsors/prizepicks-logo.svg?v=2" alt="PrizePicks" width="954" height="241" loading="lazy" decoding="async" draggable={false} />
           <span className="pp-new">New Users</span>
           <span className="pp-offer">Play $5 <br />Get $50</span>
           <span className="pp-sub">In <b>Bonus Lineups</b></span>
@@ -39,7 +39,7 @@ function PartnerBanner({ sport, low = false }) {
           <span className="pp-claim">Claim Offer</span>
           <span className="pp-code"><span>or use code <b>BUILD</b></span> <span>when you sign up</span></span>
         </span>
-        <img className="pp-phone" src="/sponsors/prizepicks-phone.webp" alt="" width="560" height="1159" loading="lazy" decoding="async" draggable={false} />
+        <img className="pp-phone" src="/sponsors/prizepicks-phone.webp?v=2" alt="" width="560" height="1159" loading="lazy" decoding="async" draggable={false} />
       </a>
       <p className="pp-legal">$50 provided as Lineups only for PlayerPicks. 18+ in eligible areas; restrictions apply. Void where prohibited. See prizepicks.com/newuseroffer for details. Build-A-Player may earn a commission.</p>
       {/* the help line stands on its own, under the fine print, larger and brighter than it (their words, pulled out of the legal line) */}
