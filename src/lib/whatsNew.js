@@ -18,16 +18,17 @@ const DEC_17 = {
         'The close X sits in the top right in every mode',
         'Simpler sign-in, More menu and footer',
         'On phones, the menu bar hides while you scroll',
+        'Team badges redrawn as block letters in every league',
+        'Football\'s positions sit in two rows on Home, offense over defense',
         'Snow and a garland on the menus through Dec 27',
       ],
     },
     {
-      name: 'New Player Models',
+      name: 'New 3D Player Models',
       image: { src: '/patch/player-models.webp', alt: 'The build screen with the new quarterback model: a finished build in a mix of team colours, the trait cards on both sides and the overall under him', w: 240, h: 394 },
       items: [
-        'New player models on the build screen for every football position, basketball and soccer',
+        'New 3D player models on the build screen for every football position, basketball and soccer',
         'Each trait you pick paints its part of the player as it lands',
-        'Team badges redrawn as block letters in every league',
       ],
     },
     {
@@ -57,11 +58,34 @@ const DEC_17 = {
       ],
     },
     {
+      name: 'Custom Rosters',
+      items: [
+        'Custom leagues play by their own ratings now. Each team is as strong as the players on it, where before every team played like a league-average one',
+        'In a custom basketball league, three-point shooting follows the shooters you put in it',
+        'Import errors tell you what\'s wrong with the file',
+      ],
+    },
+    {
       name: 'Career',
       items: [
         'New player page with your trait cards, overall and legacy',
         'Up to five career saves',
         'Superstars rarely get traded at the deadline now. When one is, it costs a real player',
+        'Your jersey number stays with you once it\'s set',
+        'A real player who signs with your team leaves his old roster',
+      ],
+    },
+    {
+      name: 'Rosters',
+      items: [
+        'Real starting offensive lines at all 138 College Football schools, 690 linemen from left tackle to right tackle',
+        'Ratings updated, including the New Orleans and Brooklyn trade',
+      ],
+    },
+    {
+      name: 'Soccer',
+      items: [
+        'Squad Builder is back on soccer\'s Home, beside Salary Cap',
       ],
     },
     {
@@ -88,7 +112,7 @@ const DEC_17 = {
     {
       name: 'Build Screen',
       items: [
-        'New trait slots and team badges in every sport',
+        'New trait slots in every sport',
         'A blueprint backdrop sits behind your player. Build Stages in the Shop switch it to the old stadium, free for everyone, or the new Chalkboard',
         'Basketball builds fit better on phones and computers',
         'A new reveal when your build is finished',
@@ -104,14 +128,11 @@ const DEC_17 = {
     {
       name: 'Fixes',
       items: [
-        'Soccer Squad Builder is back on soccer\'s Home',
         'Basketball Salary Cap MVP and DPOY match the season now',
         'Finished playoff games don\'t replay',
-        'Custom rosters use their own ratings',
+        'A basketball Franchise season no longer stalls at 81 games',
         'Sign-in and create account fit on small phones',
         'Cards in your collection no longer cut off the top of the jersey',
-        'College Football has 690 real starting offensive linemen across every FBS school',
-        'Rosters and ratings updated, including the New Orleans and Brooklyn trade',
       ],
     },
   ],
