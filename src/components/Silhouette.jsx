@@ -413,7 +413,7 @@ const BUCKET_FIG_H = 897
 // Head center in bucket figure space (calibrated to basketballsilhouetteheadless.png)
 const BUCKET_HEAD    = { ax: 468, ay: 74,  r: 54 }
 // the drawn Career head's square, figure px: its head (a third of the drawing) about the figure's own head (BUCKET_HEAD r 54)
-const DRAWN_HEAD = 290
+const DRAWN_HEAD = 228
 const BUCKET_COLLAR_AY = 140  // SVG y where jersey collar meets shoulder (left stripe ends ~143)
 
 const BUCKET_ZONES = [
