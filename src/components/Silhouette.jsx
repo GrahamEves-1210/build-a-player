@@ -81,7 +81,7 @@ const BUCKET_FIGURE_SCALE = 1.10
 // are no longer cut to RICHAR… and BOGDAN…. cardH + gap: a card's box and the least room between two rows' middles:
 // a side's rows keep to the field and, where the field is too short for the drawn spacing (a 667 phone), spread evenly
 // over what there is (bottom 0.82, from 0.96, owner 12-16: four rows a side now, stacked as close as football's); they were laid over each other there and the bottom row ran under the footer on every phone)
-const APP_BKT = { scale: 0.86, cardIn: 4, cardW: 116, cardH: 49, gap: 3, top: 0.38, bottom: 0.82, stub: 8, noDotRow: 0.13 }   // sized like the football figure's; Size (no dot) sits top right, above the hand
+const APP_BKT = { scale: 0.86, cardIn: 4, cardW: 116, cardH: 49, gap: 3, top: 0.38, bottom: 0.82, stub: 8, noDotRow: 0.115 }   /* (up a hair from 0.13: owner 12-16) */   // sized like the football figure's; Size (no dot) sits top right, above the hand
 const DB_FIGURE_SCALE = 0.86
 
 // QB anchor positions
@@ -1117,7 +1117,7 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
 
               </g>
               {/* WINGSPAN: horizontal bracket near feet (basketball's number: not on a striker) */}
-              {!isSoccer && (<>
+              {!isSoccer && (<g className="sil-measure-ws">
               <line x1={leftX} y1={wy} x2={rightX} y2={wy} stroke={col} strokeWidth={lw} strokeDasharray="7 5" opacity={op} />
               <line x1={leftX} y1={wy - tickW} x2={leftX} y2={wy + tickW} stroke={col} strokeWidth={lw * 1.3} opacity={op2} />
               <line x1={rightX} y1={wy - tickW} x2={rightX} y2={wy + tickW} stroke={col} strokeWidth={lw * 1.3} opacity={op2} />
@@ -1130,7 +1130,7 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
                 opacity={op2}
                 style={{ userSelect: 'none' }}
               >{fmtHeight(wingspanIn)} WINGSPAN</text>
-              </>)}
+              </g>)}
             </svg>
           )
         })()}

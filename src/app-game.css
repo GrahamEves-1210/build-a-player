@@ -9607,6 +9607,7 @@ html:is(.is-app, .app-look) .ag-sandbox.is-on .ag-sandbox-main { border-top-colo
 @media (max-width: 768px) { .sil-wrap.is-full .cz-lines-svg, .sil-wrap.is-full .cz-dot { display: none !important; } }
 .sil-wrap--app-bkt .cz-lines-svg .cz-line { stroke-width: .22; opacity: .6; }
 .sil-wrap--app-bkt .sil-measure-ht { display: none; }
+.sil-wrap--app-bkt .sil-measure-ws { transform: translate(0, 26px); }   /* the wingspan bracket a little lower over the arms (owner 12-16) */
 
 /* Home on a phone, the website (owner 12-16):
    - the side gutter is 20px (it was 16)
