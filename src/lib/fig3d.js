@@ -6,7 +6,7 @@
 // `matte`: the dims carry their own strength and cancel most of the gloss on parts with no colour yet (scripts/fig3d/matte-dims.mjs)
 // `dim` maps each dim layer to the build keys that clear it (WR and TE colour the arms from different traits).
 // Dev server only: always off in the production build. Flip the line below to `true` to ship it.
-export const FIG3D_LIVE = !!import.meta.env?.DEV
+export const FIG3D_LIVE = true   // (live, owner 12-17: "New player models" in the Dec 17 patch notes)
 const self = ks => Object.fromEntries(ks.map(k => [k, [k]]))
 export const FIG3D = {
   rb: { dir: '/fig3d/rb', matte: true, dim: self(['vision', 'size', 'strength', 'hands', 'carrying', 'speed', 'elusiveness']), ball: 'carrying' },

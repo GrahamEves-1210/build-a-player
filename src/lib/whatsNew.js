@@ -18,6 +18,16 @@ const DEC_17 = {
         'The close X sits in the top right in every mode',
         'Simpler sign-in, More menu and footer',
         'On phones, the menu bar hides while you scroll',
+        'Snow and a garland on the menus through Dec 27',
+      ],
+    },
+    {
+      name: 'New Player Models',
+      image: { src: '/patch/player-models.webp', alt: 'The build screen with the new quarterback model: a finished build in a mix of team colours, the trait cards on both sides and the overall under him', w: 240, h: 394 },
+      items: [
+        'New player models on the build screen for every football position, basketball and soccer',
+        'Each trait you pick paints its part of the player as it lands',
+        'Team badges redrawn as block letters in every league',
       ],
     },
     {
@@ -39,6 +49,7 @@ const DEC_17 = {
     },
     {
       name: 'GOAT Counter',
+      image: { src: '/patch/goat-counter.webp', alt: 'The Profile showcase: the gold GOAT trophy beside a big 4, GOATS, 3 seasons and 1 career, and View the builds', w: 240, h: 144 },
       items: [
         'Finish No. 1 all-time in Simulate Season, or take No. 1 on Career\'s legacy board, to earn a gold GOAT trophy',
         'Your GOAT count leads the showcase on your Profile. Tap it to see the build behind each one',
@@ -80,6 +91,7 @@ const DEC_17 = {
         'New trait slots and team badges in every sport',
         'A blueprint backdrop sits behind your player. Build Stages in the Shop switch it to the old stadium, free for everyone, or the new Chalkboard',
         'Basketball builds fit better on phones and computers',
+        'A new reveal when your build is finished',
       ],
     },
     {
@@ -98,6 +110,8 @@ const DEC_17 = {
         'Custom rosters use their own ratings',
         'Sign-in and create account fit on small phones',
         'Cards in your collection no longer cut off the top of the jersey',
+        'College Football has 690 real starting offensive linemen across every FBS school',
+        'Rosters and ratings updated, including the New Orleans and Brooklyn trade',
       ],
     },
   ],
