@@ -26,23 +26,6 @@ html.app-look:not(.is-app) .navbar--hud > .logo {
 .navbar--hud .nav-coins { flex: 0 0 auto; height: 36px; font-size: 16px; padding: 0 10px 0 5px; margin-right: 2px; }
 .navbar--hud .nav-coins .coin-ico { width: 22px; height: 22px; font-size: 10.5px; }
 
-/* a phone (the website's phone build bar): Home's phone top is the avatar, the name and the gear; here the wordmark takes
-   the middle, so the chip is its avatar alone, no coins (Home's phone top has none), and the grades switch and the gear
-   on the right (the sound is in More on a phone's build, as before) */
-@media (max-width: 768px) {
-  html.app-look:not(.is-app) .navbar.navbar--hud { padding: 0 12px; gap: 6px; }
-  .navbar--hud .nav-me .ag-player-txt { display: none; }
-  .navbar--hud .nav-me .ag-avatar { width: 36px; height: 36px; }
-  .navbar--hud .nav-me .ag-avatar svg { width: 19px; height: 19px; }
-  .navbar--hud .nav-me .avb { width: 36px !important; height: 36px !important; --avs: 36px !important; }
-  .navbar--hud .nav-coins { display: none; }
-  html.app-look:not(.is-app) .navbar--hud:has(.nav-grades) .logo-text.logo-text--small.logo-text--small { font-size: 15.2px; }   /* (a size down beside the grades switch; the sim's bar keeps the full size) */
-  .navbar--hud .nav-right .nav-grades { padding: 0 9px; letter-spacing: 1px; }
-}
-@media (max-width: 380px) {
-  html.app-look:not(.is-app) .navbar--hud:has(.nav-grades) .logo-text.logo-text--small.logo-text--small { font-size: 13px; }
-  .navbar--hud .nav-right .nav-grades { padding: 0 8px; }
-  html.app-look .navbar--hud .nav-right .nav-more-btn { width: 36px; height: 36px; }
 }
 
 /* ═══ Sound and settings as one key, wherever a menu's top shows the two side by side (owner 12-17: "make the joined
@@ -74,39 +57,23 @@ html.app-look .ag-home .ag-hud .ag-hud-sound + .ag-icon-btn svg { width: 21px; h
   html.app-look .ag-home--classic .agc-hud .ag-hud-sound + .ag-icon-btn { margin-left: -8px; border-radius: 0 13px 13px 0 !important; }
 }
 
-/* ═══ Phone (owner 12-17: "home sound/setting button too small, spin top bar looks messy on mobile, have the logo text fit
-   better"): Home's key at the avatar's height; on the build and sim bar the wordmark sits in the room between the avatar
-   and the right-hand keys, centred there and as large as that room allows, with every control the same 38px height ═══ */
+/* ═══ Phone (owner 12-17: "home sound/setting button too small"): Home's sound/settings key about 40px on screen ═══ */
 @media (max-width: 768px) {
   html.app-look .ag-home .ag-hud .ag-hud-sound.ag-icon-btn.ag-icon-btn,
   html.app-look .ag-home .ag-hud .ag-hud-sound + .ag-icon-btn.ag-icon-btn { width: 50px; height: 50px; }   /* (the phone hud is drawn at .8: about 40px on screen) */
   html.app-look .ag-home .ag-hud .ag-hud-sound.ag-icon-btn.ag-icon-btn svg { width: 25px; height: 25px; }
   html.app-look .ag-home .ag-hud .ag-hud-sound + .ag-icon-btn.ag-icon-btn svg { width: 25px; height: 25px; }
-
-  html.app-look:not(.is-app) .navbar.navbar--hud { padding: 0 12px; gap: 8px; }
-  html.app-look:not(.is-app) .navbar--hud > .logo { position: static; transform: none; order: 1; flex: 1 1 0; min-width: 0; display: flex; justify-content: center; }
-  html.app-look:not(.is-app) .navbar--hud .nav-me { order: 0; flex: 0 0 auto; }
-  html.app-look:not(.is-app) .navbar--hud .nav-right { order: 2; }
-  html.app-look:not(.is-app) .navbar--hud .logo-text.logo-text--small.logo-text--small.logo-text--small { font-size: 23px; }
-  html.app-look:not(.is-app) .navbar--hud:has(.nav-grades) .logo-text.logo-text--small.logo-text--small.logo-text--small { font-size: 21px; }
-  .navbar--hud .nav-me .ag-avatar, html.app-look .navbar--hud .nav-right .nav-more-btn.nav-more-btn { width: 38px; height: 38px; }
-  .navbar--hud .nav-me .avb { width: 38px !important; height: 38px !important; --avs: 38px !important; }
-  .navbar--hud .nav-right .nav-grades.nav-grades { height: 38px; border-radius: 19px; }
-}
-@media (max-width: 380px) {
-  html.app-look:not(.is-app) .navbar--hud:has(.nav-grades) .logo-text.logo-text--small.logo-text--small.logo-text--small { font-size: 19px; }
 }
 
-/* ═══ Phone, the build and sim bar (owner 12-17: "on mobile top nav bar its prob best to leave out the profile icon put the
-   grades on on left and center logo"): no player chip; the grades switch at the left edge, the wordmark centred on the
-   screen, the gear at the right ═══ */
+/* ═══ Phone, the build and sim bar: as the live site has it (owner 12-17: "just make mobiles like it is live with the logo
+   on left and grades next to settings"): no player chip and no coins, the wordmark at the left at its usual size, the
+   grades switch and the gear at the right ═══ */
 @media (max-width: 768px) {
-  html.app-look:not(.is-app) .navbar.navbar--hud { position: relative; justify-content: flex-end; }
-  html.app-look:not(.is-app) .navbar--hud .nav-me { display: none; }
-  html.app-look:not(.is-app) .navbar--hud > .logo.logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); flex: none; }
-  html.app-look:not(.is-app) .navbar--hud .nav-right .nav-grades.nav-grades { position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
-  html.app-look:not(.is-app) .navbar--hud:has(.nav-grades) .logo-text.logo-text--small.logo-text--small.logo-text--small { font-size: 23px; }
-}
-@media (max-width: 380px) {
-  html.app-look:not(.is-app) .navbar--hud:has(.nav-grades) .logo-text.logo-text--small.logo-text--small.logo-text--small { font-size: 21px; }
+  html.app-look:not(.is-app) .navbar.navbar--hud { padding: 0 12px; gap: 8px; }
+  html.app-look:not(.is-app) .navbar--hud .nav-me, html.app-look:not(.is-app) .navbar--hud .nav-coins { display: none; }
+  html.app-look:not(.is-app) .navbar--hud > .logo.logo { position: static; transform: none; flex: 0 1 auto; min-width: 0; margin: 0 auto 0 0; }
+  /* the sound beside the gear here too, the two as one key (owner 12-17: "have the double sound settings on mobile though too") */
+  html.app-look:not(.is-app) .navbar--hud .nav-right .nav-sound-btn.nav-sound-btn { display: grid; width: 38px; height: 38px; margin-right: 0; border-radius: 12px 0 0 12px; border-right-width: 0; }
+  html.app-look:not(.is-app) .navbar--hud .nav-right .nav-sound-btn + .nav-more-btn.nav-more-btn { width: 38px; height: 38px; margin-left: -6px; border-radius: 0 12px 12px 0; }
+  html.app-look:not(.is-app) .navbar--hud .nav-right .nav-grades.nav-grades { height: 38px; border-radius: 19px; margin-right: 2px; }
 }
