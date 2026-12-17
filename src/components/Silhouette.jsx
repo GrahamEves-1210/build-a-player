@@ -974,7 +974,7 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
   }, [measured, zonePosMap, zones, activeCategory, complete, build, czK])
 
   return (
-    <section className="field-center" style={STAGE_BLUEPRINT ? { backgroundColor: '#070d17' } : isBucket ? { backgroundColor: '#090a0d' } : undefined}>
+    <section className="field-center" style={STAGE_BLUEPRINT ? { backgroundColor: '#0d1828' } : isBucket ? { backgroundColor: '#090a0d' } : undefined}>
       {/* (a try, owner 12-16: "no images behind player, just a light faded blueprint background, simple": the stage's
           photo gives way to a faint drafting grid, every sport. STAGE_BLUEPRINT = false puts the photos back) */}
       {STAGE_BLUEPRINT && !modelOnly && <div className="stage-blueprint" aria-hidden="true" />}
