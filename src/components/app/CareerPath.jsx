@@ -274,7 +274,8 @@ export function RoadMap({ c, road, face, onOpen, celebrate = null, className = '
   }
   return <MapFrame sport={S.isBucket ? 'bucket' : S.isSoccer ? 'soccer' : S.isBaseball ? 'baseball' : 'nfl'} items={items} cur={road.cur} rowOf={roadRow} render={render} face={face} className={`cp-box--road ${className}`} label="The career, season by season" scrollKey={road.stops.length} focus={celebrate ? items.findIndex(x => x.id === celebrate) : null} tokenAt={() => [62, false]} />
 }
-const twoWord = (S, y) => (S.isSoccer ? `${y}-${String((y + 1) % 100).padStart(2, '0')}` : y)
+// (soccer, and basketball in another era, say the season as two years: 1968-69; today's basketball keeps its one)
+const twoWord = (S, y) => (S.isSoccer || (S.isBucket && S.era && !S.era.custom) ? `${y}-${String((y + 1) % 100).padStart(2, '0')}` : y)
 
 // a season's game strip, for a season's sheet: its stops in a row, each with its stars
 export function SeasonStrip({ c, sp }) {
