@@ -83,7 +83,11 @@ Then choose the TestFlight build and **Submit for Review**.
 - **New icon or splash:** replace the files in `assets/` and commit them. Codemagic runs `npm run assets:app` on every
   build, so the iOS and Android icon and splash files are made there (no generated output to commit).
   The icon: `icon-only.png` (1024, full-bleed, no transparency: iOS and the old Android icon), `icon-background.png`
-  (Android's adaptive icon, the same full-bleed art), `icon-foreground.png` (empty), `icon-source.png` (the cut-out master).
+  (Android's adaptive background: the shaded striped field alone), `icon-foreground.png` (Android's adaptive foreground,
+  transparent: goat, hexagons, name and tagline scaled into the safe zone; @capacitor/assets insets both layers 16.7%,
+  so each picture fills the 72dp the launcher shows), `icon-source.png` (the master, the same as `icon-only.png`).
+  All four are made by `node scripts/brand/app-icon/gen.mjs [previewDir]` from the pieces in `public/brand/goat/` and
+  the owner's art `assets/brand-src/goat-icon-source-v2.jpeg`; with a preview folder it also writes the 512 Play Store icon.
 
 ## Android (Google Play)
 
