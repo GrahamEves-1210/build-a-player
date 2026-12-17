@@ -127,12 +127,6 @@ const DEC_17 = {
       ],
     },
     {
-      name: 'Rosters',
-      items: [
-        'Trey Murphy III and Jordan Poole start for Brooklyn after the trade that sent Michael Porter Jr. and Terance Mann to New Orleans',
-      ],
-    },
-    {
       name: 'Fixes',
       items: [
         'Simulate Season: a finished playoff game no longer plays again when you come back from the Scoring or Playoff run tab',
