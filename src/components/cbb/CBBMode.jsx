@@ -1,5 +1,4 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
-import { SkChips } from '../app/Skeleton'
 import SpinScreen, { setGradesHidden, gradesHiddenNow } from '../SpinScreen'
 import Silhouette from '../Silhouette'
 import ReportCard from '../ReportCard'
@@ -40,7 +39,6 @@ import { buildPageAtLoad, markBuildPage } from '../../lib/buildSave'
 import Wordmark from '../Wordmark'
 import '../app/ovh-modes.css'
 import { usePhoneFit } from '../app/ovh-modes/fit'
-import SubSeg from '../app/ovh-modes/SubSeg'
 
 // ── College Basketball: a mode inside basketball (MORE WAYS TO PLAY), College Football's (components/cfb/CFBMode.jsx)
 // screen for screen. Its own screens: the position pick (guard or big), the build (basketball's spin, figure, chips,
@@ -156,7 +154,6 @@ function CBBNav({ pos, onHome, grades, era = 'current', onSwitch = null }) {
 function CBBEntry({ data, progress, seasons, era, onEra, onPick, onResume, onClose }) {
   // (phone, app overhaul: the pool and the positions on one screen; the conferences and the recent seasons are sections under them)
   const fit = usePhoneFit()
-  const [more, setMore] = useState('confs')
   const poolTag = progress && poolOf(progress.pool) === 'alltime' ? ', All-Time' : ''
   const clsTag = progress?.cls0 != null ? `, ${CLASS_NAME[classAt(progress.cls0, progress.history?.length ?? 0)]}` : ''
   // (a season still being played: no record yet, and it isn't in Recent Seasons until it's over. The season is saved as it's
@@ -197,21 +194,8 @@ function CBBEntry({ data, progress, seasons, era, onEra, onPick, onResume, onClo
             </button>
           ))}
         </div>
-        {fit && <SubSeg className="cfb-subseg" on={more} onPick={setMore} items={[['confs', 'THE CONFERENCES'], ['past', 'RECENT SEASONS', past.length || null]]} />}
-        {(!fit || more === 'confs') && <section className="cfb-confs" aria-label="Conferences">
-          <h2 className="cfb-label">THE CONFERENCES</h2>
-          <div className="cfb-conf-strip">
-            {data ? data.conferences.map(c => (
-              <span key={c.id} className="cfb-conf-chip" title={c.name}>
-                <img className="cfb-conf-plate" src={confLogo(c)} alt={c.short} loading="lazy" onError={e => { e.currentTarget.style.display = 'none' }} />
-                {IS_APP && <b className="cfb-conf-name">{c.short}</b>}
-                <small>{c.teams}</small>
-              </span>
-            )) : <SkChips n={10} label="Loading the conferences" />}
-          </div>
-        </section>}
-        {fit && more === 'past' && past.length === 0 && <p className="cr-note ovh-empty">No seasons yet</p>}
-        {(!fit || more === 'past') && past.length > 0 && (
+        {/* (the conferences strip is gone from the menu, owner 12-16; the recent seasons are the only thing under the positions) */}
+        {past.length > 0 && (
           <section className="cfb-past" aria-label="Recent seasons">
             <h2 className="cfb-label">RECENT SEASONS</h2>
             {past.slice(0, 5).map(s => (
