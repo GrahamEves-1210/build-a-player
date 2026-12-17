@@ -1,0 +1,6 @@
+/* build-a-player.com/patch-notes (PatchNotesPage.jsx), on LegalShell's reading column: each update a section, its
+   parts under a plain heading, the pictures at the game's phone width */
+.pn-sec + .pn-sec { margin-top: 18px; }
+.pn-name { margin: 0 0 6px; font-family: var(--ag-display, 'Anton', sans-serif); font-weight: 400; font-size: 20px; letter-spacing: .5px; text-transform: uppercase; color: #fff; }
+.pn-img { display: block; width: 240px; max-width: 100%; height: auto; margin: 6px 0 10px; border-radius: 8px; box-shadow: 0 0 0 1px rgba(255,255,255,.1); }
+.pn-sec .about-list { margin-top: 4px; }

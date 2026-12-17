@@ -27,7 +27,7 @@ const SLUG = {
   cfb: 'college', cbb: 'college', auction: 'auction',
   blacktop: 'blacktop', 'blacktop-build': 'blacktop/spin', 'blacktop-game': 'blacktop/game', 'pvp-leaderboard': 'blacktop/ranks',
   'versus-lobby': 'versus', 'versus-game': 'versus/game', 'versus-result': 'versus/result',
-  about: 'about', privacy: 'privacy', terms: 'terms', wiki: 'wiki',
+  about: 'about', privacy: 'privacy', terms: 'terms', wiki: 'wiki', 'patch-notes': 'patch-notes',   // (patch notes: their own page, owner 12-17)
   // Blacktop Live (?btlive=1): its menu, King of the Hill online, and a game being played (holdLiveGame)
   btlive: 'blacktop/practice', koth: 'blacktop/koth', 'btlive-play': 'blacktop/play',
 }
@@ -39,7 +39,7 @@ const SPORT_PAGE = {
   nfl: { college: 'cfb' },
 }
 // the addresses from before (and the plain ones people type)
-const ALIAS = { 'final-drive': 'final-drive', 'career/saves': 'career-intro', '': 'splash', ranks: 'leaderboard', leaderboard: 'leaderboard', simulate: 'sim', salary: 'salarycap', 'squad-build': 'squad-build', 'career-build': 'career-build' }
+const ALIAS = { patchnotes: 'patch-notes', 'patch-notes': 'patch-notes', updates: 'patch-notes', 'final-drive': 'final-drive', 'career/saves': 'career-intro', '': 'splash', ranks: 'leaderboard', leaderboard: 'leaderboard', simulate: 'sim', salary: 'salarycap', 'squad-build': 'squad-build', 'career-build': 'career-build' }
 
 // The five dock pages, Depth Chart and Career (its hub and saves, not its spin: the rail would sit on the spin) run
 // the left rail (lib/ads.js DOCK_UNITS); every other page runs the corner video and the bottom rail

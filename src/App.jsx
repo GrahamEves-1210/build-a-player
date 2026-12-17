@@ -16,6 +16,7 @@ const SimPage        = lazy(() => import('./components/SimPage'))
 const QBSalaryCap    = lazy(() => import('./components/QBSalaryCap'))
 const AboutPage      = lazy(() => import('./components/AboutPage'))
 const PrivacyPage    = lazy(() => import('./components/PrivacyPage'))
+const PatchNotesPage = lazy(() => import('./components/PatchNotesPage'))   // build-a-player.com/patch-notes (owner 12-17)
 const TermsPage      = lazy(() => import('./components/TermsPage'))
 const SharedBuildPage= lazy(() => import('./components/SharedBuildPage'))
 const DepthChart     = lazy(() => import('./components/DepthChart'))
@@ -169,7 +170,7 @@ const SEASON_PENDING = 'bap_season_pending'
 const BUILD_PAGE_OF = { squad: 'squad-build', career: 'career-build', franchise: 'franchise-build', drive: 'drive-build' }
 // What the address and the device say as the game opens: read when the page loads, and again whenever a sport switch
 // mounts this game afresh (lib/sportSwitch.js rootGen), as the reload it replaced would have
-let _sharedData, _want, _isPrivacy, _isTerms, _isProfile, _isAbout, _isDepthChart, _isWiki, _openAt, _resumeOk, _goHome, _saved, _live, _resumeAt
+let _sharedData, _want, _isPatch, _isPrivacy, _isTerms, _isProfile, _isAbout, _isDepthChart, _isWiki, _openAt, _resumeOk, _goHome, _saved, _live, _resumeAt
 let bootAt = -1
 function readBoot() {
   if (bootAt === rootGen()) return
@@ -184,6 +185,7 @@ function readBoot() {
   // the page the address names (lib/routes.js): /home, /ranks, /career… (the old /simulate, /leaderboard, /salary too)
   _want = pageAtLoad('nfl')
   _isPrivacy = _want === 'privacy'
+  _isPatch   = !_sharedData && _want === 'patch-notes'
   _isTerms   = _want === 'terms'
   _isProfile = !_sharedData && _want === 'profile'
   _isAbout   = !_sharedData && _want === 'about'
@@ -236,7 +238,7 @@ function readBoot() {
 
 export default function App() {
   readBoot()
-  const [page, setPage]               = useState(_sharedData ? 'shared' : _isPrivacy ? 'privacy' : _isTerms ? 'terms' : _isProfile ? 'profile' : _isAbout ? 'about' : _isDepthChart ? 'depth-chart' : _isWiki ? 'wiki' : _openAt ?? (!_resumeOk ? 'splash' : _resumeAt ?? (CFB_LIVE && !_sharedData && buildPageAtLoad('nfl') === 'cfb' ? 'cfb' : !_sharedData && (IS_APP || APP_LOOK) && buildPageAtLoad('nfl') === 'career' ? 'career' : 'splash')))   // opening the app lands on the menu; a saved build waits on its Resume card (a reload on the build page goes back to it)
+  const [page, setPage]               = useState(_sharedData ? 'shared' : _isPatch ? 'patch-notes' : _isPrivacy ? 'privacy' : _isTerms ? 'terms' : _isProfile ? 'profile' : _isAbout ? 'about' : _isDepthChart ? 'depth-chart' : _isWiki ? 'wiki' : _openAt ?? (!_resumeOk ? 'splash' : _resumeAt ?? (CFB_LIVE && !_sharedData && buildPageAtLoad('nfl') === 'cfb' ? 'cfb' : !_sharedData && (IS_APP || APP_LOOK) && buildPageAtLoad('nfl') === 'career' ? 'career' : 'splash')))   // opening the app lands on the menu; a saved build waits on its Resume card (a reload on the build page goes back to it)
   const [sharedBuild]                 = useState(_sharedData?.build ?? null)
   const [sharedTypes]                 = useState(_sharedData?.types ?? null)
   const [gameMode, setGameMode]         = useState(_saved?.gameMode ?? null)
@@ -1491,7 +1493,7 @@ export default function App() {
   // display:none) so a spin in flight keeps spinning, keeps its sound and
   // nothing resets. Both the game page and the parked pages render the same
   // shell, so React keeps the spin's state across the switch.
-  const KEEP_GAME_ON = new Set(['splash', 'profile', 'leaderboard', 'about', 'privacy', 'terms', 'depth-chart', 'auction'])
+  const KEEP_GAME_ON = new Set(['splash', 'profile', 'leaderboard', 'about', 'privacy', 'terms', 'patch-notes', 'depth-chart', 'auction'])
   const gameIsPlay = page === 'game' || (KEEP_GAME_ON.has(page) && lastPlayRef.current === 'game')
   const filledCount = activeTypes.filter(t => build[t]).length
   const currentAttrMap = isK ? K_ATTR : isOL ? OL_ATTR : isDL ? DL_ATTR : isLB ? LB_ATTR : isDB ? DB_ATTR : isTE ? TE_ATTR : isWR ? WR_ATTR : isRB ? RB_ATTR : ATTR
@@ -2092,6 +2094,15 @@ export default function App() {
     return (
       <Suspense fallback={null}>
         <Wiki onExit={() => { setPage('splash'); window.scrollTo({ top: 0, behavior: 'instant' }) }} />
+      </Suspense>
+    )
+  }
+
+  if (page === 'patch-notes') {
+    return withGame(
+      <Suspense fallback={null}>
+        <Navbar {...navbarProps} />
+        <PatchNotesPage onBack={() => { setPage('splash'); window.scrollTo({ top: 0, behavior: 'instant' }) }} />
       </Suspense>
     )
   }
