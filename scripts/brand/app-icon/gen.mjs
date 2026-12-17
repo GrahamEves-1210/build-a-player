@@ -116,7 +116,16 @@ put(tag, TAG_X, TAG_Y)
 // ---- the field alone (Android's adaptive background), lit by the shading layer, stripes to every edge
 const field = await svgRaw(STRIPES); shade.field(field, await svgRaw(FLAT))
 const toBuf = (f, ch) => { const out = Buffer.alloc(S * S * ch); for (let i = 0; i < S * S; i++) { for (let k = 0; k < 3; k++) out[i * ch + k] = Math.max(0, Math.min(255, Math.round(f(i, k)))); if (ch === 4) out[i * 4 + 3] = 255 } return out }
-const iconRGB = toBuf((i, k) => field[i * 3 + k] * (1 - A[i]) + P[i * 3 + k], 3)
+// (owner 12-16: "that doesn't really match the one from the preview": the preview's lit tile had a rim of light round
+// its rounded edge and an edge that darkens toward it. The iOS / legacy icon carries both now, drawn to the iPhone's own
+// icon shape (a superellipse of about n = 5, which iOS cuts the square to), so on a home screen it reads as the preview's
+// tile. The corners outside that shape keep the field, since iOS cuts them off itself. Android's adaptive layers are
+// left without a rim: the launcher's shape there varies)
+const IOS_N = 5
+const shadeIOS = makeShade({ ...sh, n: IOS_N }, S, true)
+const fieldIOS = await svgRaw(STRIPES); shadeIOS.field(fieldIOS, await svgRaw(FLAT))
+const iconRGB = toBuf((i, k) => fieldIOS[i * 3 + k] * (1 - A[i]) + P[i * 3 + k], 3)
+shadeIOS.rim(iconRGB)
 const png = (buf, ch, w = S, h = S) => sharp(buf, { raw: { width: w, height: h, channels: ch } }).png({ compressionLevel: 9 })
 await png(iconRGB, 3).toFile(R + 'assets/icon-only.png')
 await png(iconRGB, 3).toFile(R + 'assets/icon-source.png')
