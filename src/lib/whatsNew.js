@@ -3,6 +3,94 @@
 // major: true on the big ones (a new sport or mode, a few times a year): in the app, the review screen
 // (components/app/AppReview.jsx, rules in lib/reviewAsk.js) follows when its What's New closes. What's New itself opens the same either way.
 // Only what's new against the live site. ratings: the Ratings tab (data/ratings-patch.js) belongs to that one
+const DEC_17 = {
+  id: '2026-12-17',
+  date: 'DEC 17',
+  fullDate: 'DEC 17, 2026',
+  sections: [
+    {
+      name: 'A New Look',
+      items: [
+        'A new Build-A-Player logo, starring the GOAT',
+        'A cleaner Home with a new PLAY button',
+        'One blue for buttons, progress bars, Profile, Ranks, Shop and Daily in every sport',
+        'Every mode now closes with the same X in the top right',
+        'A cleaner sign-in, More menu and footer',
+        'The menu bar on phones gets out of the way while you scroll',
+      ],
+    },
+    {
+      name: 'Meet the GOAT',
+      items: [
+        'New to the game? The GOAT walks you through Home and your first build',
+        'Replay it any time from How to play',
+      ],
+    },
+    {
+      name: 'Career Eras',
+      items: [
+        'Start a football or basketball career in 1966, 1995 or today',
+        'Play against the real stars and dynasties of each era, on the teams they actually played for',
+        'Each era plays by its own rules and stats: no three-pointers in the 60s, era awards, salaries and schedules',
+        'The 60s and 90s each get their own look, from newspaper box scores to 90s TV graphics',
+      ],
+    },
+    {
+      name: 'Career',
+      items: [
+        'A new player page with your trait cards, your overall and your legacy at a glance',
+        'Up to five career saves',
+        'Superstars are now very rarely traded at the deadline, and they cost a real player when they are',
+      ],
+    },
+    {
+      name: 'The 2M Drill',
+      items: [
+        'Every snap rebuilt: real blocking, smarter quarterback reads, scrambles through real lanes and better pursuit',
+        'Your sideline calls timeouts when the clock has to stop',
+      ],
+    },
+    {
+      name: 'Franchise',
+      items: [
+        'The draft is harder: scouting shows a range instead of the truth, busts and late-round steals happen, and other teams draft smarter',
+      ],
+    },
+    {
+      name: 'Rewards',
+      items: [
+        'Players of the Day now pays double: 2,000 / 1,500 / 1,000 / 700 / 400 coins',
+        'The Players of the Day card shows where you stand, how far you are from the money and when it pays out',
+        'The daily tournament now starts between 10 AM and 5 PM ET',
+      ],
+    },
+    {
+      name: 'Build Screen',
+      items: [
+        'New trait slots and team badges for every sport',
+        'A new blueprint backdrop behind your player',
+        'Basketball builds fit better on phones and computers',
+      ],
+    },
+    {
+      name: 'Blacktop',
+      items: [
+        'Defenders matter more on every shot',
+        'Plays better on weak wifi, with less lag in the browser',
+      ],
+    },
+    {
+      name: 'Fixes',
+      items: [
+        'Soccer Squad Builder is back on soccer\'s Home',
+        'Basketball Salary Cap MVP and DPOY now match the season',
+        'Finished playoff games no longer replay',
+        'Custom rosters play by their own ratings',
+        'Sign-in and create account fit on small phones',
+      ],
+    },
+  ],
+}
 const DEC_2 = {
   id: '2026-12-02',
   date: 'DEC 2',
@@ -659,7 +747,7 @@ const NOV_5 = {
     },
   ],
 }
-export const PATCH_NOTES = [DEC_2, NOV_26, NOV_18, NOV_10, NOV_7, NOV_5]
+export const PATCH_NOTES = [DEC_17, DEC_2, NOV_26, NOV_18, NOV_10, NOV_7, NOV_5]
 export const WHATS_NEW = PATCH_NOTES[0]
 const KEY = 'bap_whatsnew'
 export const whatsNewSeen = () => { try { return localStorage.getItem(KEY) === WHATS_NEW.id } catch { return true } }
