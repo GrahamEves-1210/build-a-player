@@ -69,7 +69,7 @@ function AppLockerApp({ onClose }) {
       <div className="hub-scroll lk3-body" ref={bodyRef}>
         {(() => {
           const sl = SLOTS.find(s => s.id === slot)
-          const mine = ITEMS.filter(i => i.slot === sl.id && owns(i.id)).sort((a, b) => (sl.id === 'court' ? 0 : b.rarity - a.rarity))
+          const mine = ITEMS.filter(i => i.slot === sl.id && owns(i.id)).sort((a, b) => (sl.id === 'court' || sl.id === 'stage' ? 0 : b.rarity - a.rarity))
           const cur = p.equip?.[sl.id] ?? DEFAULTS[sl.id]
           const hasNone = DEFAULTS[sl.id] === null
           return (
@@ -155,7 +155,7 @@ function AppLockerWeb({ onClose }) {
         <div key={g.id} className="lk-group">
           <div className="lk-group-head"><SectionHead>{g.label}</SectionHead></div>
       {g.slots.map(id => SLOTS.find(s => s.id === id)).map(sl => {
-        const mine = ITEMS.filter(i => i.slot === sl.id && owns(i.id)).sort((a, b) => (sl.id === 'court' ? 0 : b.rarity - a.rarity))
+        const mine = ITEMS.filter(i => i.slot === sl.id && owns(i.id)).sort((a, b) => (sl.id === 'court' || sl.id === 'stage' ? 0 : b.rarity - a.rarity))
         const cur = p.equip?.[sl.id] ?? DEFAULTS[sl.id]
         const hasNone = DEFAULTS[sl.id] === null
         return (

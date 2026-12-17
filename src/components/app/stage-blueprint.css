@@ -15,3 +15,13 @@
   -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 48%, #000 45%, rgba(0, 0, 0, .35) 80%, transparent 100%);
   mask-image: radial-gradient(ellipse 75% 70% at 50% 48%, #000 45%, rgba(0, 0, 0, .35) 80%, transparent 100%);
 }
+
+/* The Build Stages cosmetic's previews (StageBackdrop.jsx StagePreview): a small frame of the stage, shaped like the
+   court thumbnails (app-shop.css .ip-court) and filling a court-style tile the same way */
+.ip-stage { display: block; position: relative; isolation: isolate; overflow: hidden; width: 100%; max-width: 150px; aspect-ratio: 4 / 3; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.45); }
+.ip-stage.is-big { width: 320px; max-width: 100%; border-radius: 12px; }
+.sh-sheet-stage:has(.ip-stage) { height: auto; padding: 10px; }
+.s2-tile--stage .ip-stage, .s3-deal.s2-tile--stage .ip-stage { width: 100%; max-width: none; height: 100%; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+.s2-feature-stage .ip-stage { max-width: 100%; box-shadow: none; }
+.s2-tile--stage .s2-tile-stage { padding: 0; }
+.lk-tile-stage .ip-stage { width: auto; height: 100%; max-width: 100%; }

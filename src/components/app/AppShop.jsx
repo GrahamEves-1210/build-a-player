@@ -8,7 +8,7 @@ import { IS_APP, PLAY_BILLING } from '../../lib/platform'
 import { useStorePrices } from '../../lib/iap'
 import { COIN_PACKS } from '../../lib/coins'
 import { connectDiscord, discordError } from '../../lib/discord'
-import { SLOTS, RARITY, ITEMS, itemById, itemsFor, BLURB, DEFAULTS, SLOT_GROUPS } from '../../lib/cosmetics'
+import { SLOTS, RARITY, ITEMS, itemById, itemsFor, BLURB, DEFAULTS, SLOT_GROUPS, isFresh } from '../../lib/cosmetics'
 import { achById } from '../../lib/achievements'
 import { getUsername } from '../../lib/discord'
 import { sfx, haptic, previewVictory, warmVictory, flyCoins } from '../../lib/juice'
@@ -300,6 +300,7 @@ function Flags({ item, deal }) {
   return (
     <>
       {item.pro && <span className="s2-flag s2-flag--pro"><IconCrown size={11} /> PRO</span>}
+      {!item.pro && isFresh(item) && <span className="s2-flag s2-flag--new">NEW</span>}
       {item.pass && !mine && <span className="s2-flag"><IconStar size={10} /> PASS</span>}
       {item.streak && !mine && <span className="s2-flag"><IconFlame size={10} /> STREAK</span>}
       {item.cup && !mine && <span className="s2-flag"><IconStar size={10} /> CUP</span>}
@@ -350,7 +351,7 @@ function DealsHero({ items, dealPrice, equipOf, onOpen, name, resetIn }) {
         <button className={`s2-feature s2-tile--${hero.slot}${mine ? ' is-owned' : ''}`} style={{ '--rar': RARITY[hero.rarity].color }} onClick={() => onOpen(hero.id)}>
           <span className="s2-feature-stage">
             <Flags item={hero} deal={dealPrice(hero.id)} />
-            {hero.slot === 'avatar' ? <AvatarBadge cos={{ avatar: hero.id }} name={name} size={92} /> : <ItemPreview item={hero} name={name} big={hero.slot !== 'court'} />}
+            {hero.slot === 'avatar' ? <AvatarBadge cos={{ avatar: hero.id }} name={name} size={92} /> : <ItemPreview item={hero} name={name} big={hero.slot !== 'court' && hero.slot !== 'stage'} />}
           </span>
           <span className="s2-feature-info">
             <span className="s2-feature-rar">{RARITY[hero.rarity].name.toUpperCase()}, {SLOTS.find(s => s.id === hero.slot)?.short}</span>
@@ -396,7 +397,7 @@ function DealsCarousel({ items, dealPrice, equipOf, onOpen, name, resetIn }) {
           return (
             <button key={it.id} className={`s3-deal s2-tile--${it.slot}${mine ? ' is-owned' : ''}`} style={{ '--rar': RARITY[it.rarity].color }} onClick={() => { sfx('tap'); onOpen(it.id) }}>
               <span className="s3-deal-stage">
-                {it.slot === 'avatar' ? <AvatarBadge cos={{ avatar: it.id }} name={name} size={84} /> : <ItemPreview item={it} name={name} big={it.slot !== 'court'} />}
+                {it.slot === 'avatar' ? <AvatarBadge cos={{ avatar: it.id }} name={name} size={84} /> : <ItemPreview item={it} name={name} big={it.slot !== 'court' && it.slot !== 'stage'} />}
               </span>
               <span className="s3-deal-info">
                 {deal != null && !mine && <span className="s3-deal-off">-30%</span>}
@@ -600,6 +601,7 @@ function AppShopApp({ onClose, tab: initialTab = 'featured' }) {
   const equipOf = i => p.equip?.[i.slot] === i.id
   const sellable = list => list.filter(i => sells || !i.pro || owns(i.id))
   const tiles = list => sellable(list).map(i => <ItemCard key={i.id} item={i} deal={dealPrice(i.id)} equipped={equipOf(i)} onOpen={setOpen} name={name} />)
+  const fresh = ITEMS.filter(i => isFresh(i) && (!i.vault || owns(i.id)))   // the NEW shelf (cosmetics.js fresh)
   // the lit chip stays in view in its row (a deep link to a slot far along it)
   useEffect(() => {
     const row = rootRef.current?.querySelector('.s2-sub'), on = row?.querySelector('.is-on')
@@ -671,6 +673,7 @@ function AppShopApp({ onClose, tab: initialTab = 'featured' }) {
             <DealsCarousel items={sellable(deals.map(d => itemById(d.id)).filter(Boolean))} dealPrice={dealPrice} equipOf={equipOf} onOpen={setOpen} name={name} resetIn={resetIn} />
             <FreeRow p={p} pro={pro} name={name} onInvite={() => setInvite(true)} />
             <div className="s3-pad"><PassRow /></div>
+            {fresh.length > 0 && <Shelf title="NEW" count={`${fresh.length} ${fresh.length === 1 ? 'LOOK' : 'LOOKS'}`}>{tiles(fresh)}</Shelf>}
             {reach.length > 0 && <Shelf title="WITHIN REACH" count={`${(p.coins ?? 0).toLocaleString()} COINS`}>{tiles(reach)}</Shelf>}
           </>
         ) : (() => {
@@ -740,6 +743,7 @@ function AppShopWeb({ onClose, tab: initialTab = 'featured' }) {
   const equipOf = i => p.equip?.[i.slot] === i.id
   const sellable = list => list.filter(i => sells || !i.pro || owns(i.id))
   const tiles = list => sellable(list).map(i => <ItemCard key={i.id} item={i} deal={dealPrice(i.id)} equipped={equipOf(i)} onOpen={setOpen} name={name} />)
+  const fresh = ITEMS.filter(i => isFresh(i) && (!i.vault || owns(i.id)))   // the NEW shelf (cosmetics.js fresh)
   // a deep link to a slot (shop:court) lands on its shelf
   useEffect(() => {
     if (!isShelves || !SLOTS.some(s => s.id === tab) || tab === group.tabs[0]) return
@@ -818,6 +822,7 @@ function AppShopWeb({ onClose, tab: initialTab = 'featured' }) {
             {/* (owner 12-02: free coins at the top, today's deals under them) */}
             <DealsHero items={sellable(deals.map(d => itemById(d.id)).filter(Boolean))} dealPrice={dealPrice} equipOf={equipOf} onOpen={setOpen} name={name} resetIn={resetIn} />
             <div className="s2-block s2-pass ag-promos"><PassStrip /></div>
+            {fresh.length > 0 && <Shelf title="NEW" count={`${fresh.length} ${fresh.length === 1 ? 'LOOK' : 'LOOKS'}`}>{tiles(fresh)}</Shelf>}
             {reach.length > 0 && <Shelf title="WITHIN REACH" count={`${(p.coins ?? 0).toLocaleString()} COINS`}>{tiles(reach)}</Shelf>}
             {(sells || pro) && (
               <section className="s2-vault" ref={vaultRef}>

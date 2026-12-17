@@ -27,6 +27,7 @@ const ALL_WR_PHYS = { ...WR_LEGEND_PHYSICALS, ...WR_PHYSICALS }
 import SlotCard from './SlotCard'
 import { IS_APP, APP_LOOK } from '../lib/platform'
 import AppSandbox from './app/AppSandbox'
+import StageBackdrop, { useStage, stageSectionStyle } from './app/StageBackdrop'
 
 function fmtHeight(in_) { return `${Math.floor(in_ / 12)}'${in_ % 12}"` }
 function lightenHex(hex, amt) {
@@ -82,7 +83,9 @@ const BUCKET_FIGURE_SCALE = 1.10
 // are no longer cut to RICHAR… and BOGDAN…. cardH + gap: a card's box and the least room between two rows' middles:
 // a side's rows keep to the field and, where the field is too short for the drawn spacing (a 667 phone), spread evenly
 // over what there is (bottom 0.82, from 0.96, owner 12-16: four rows a side now, stacked as close as football's); they were laid over each other there and the bottom row ran under the footer on every phone)
-// the build stage's backdrop: true = a faint blueprint grid (app/stage-blueprint.css), false = the sport's photo
+// the build stage's backdrop: true = the faint blueprint grid (app/stage-blueprint.css) is the default. Since 12-17 the
+// backdrop is a cosmetic (slot 'stage': Blueprint, Stadium (the sport's photo, owned by everyone), Chalkboard), drawn by
+// app/StageBackdrop.jsx; false makes the Stadium the default instead
 export const STAGE_BLUEPRINT = true
 const APP_BKT = { scale: 0.86, cardIn: 4, cardW: 116, cardH: 49, gap: 3, top: 0.38, bottom: 0.82, stub: 8, noDotRow: 0.115 }   /* (up a hair from 0.13: owner 12-16) */   // sized like the football figure's; Size (no dot) sits top right, above the hand
 const DB_FIGURE_SCALE = 0.86
@@ -587,6 +590,10 @@ function BaseballSilhouette(props) {
 function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDrop, activeCategory, onCategoryChange, types = TYPES, isLite = false, onReset, isRB = false, isWR = false, isTE = false, isDB = false, isOL = false, isK = false, isDL: isDLPos = false, isLB = false, isBucket = false, isSoccer = false, isBaseball = false, logoDir: logoDirProp = null, kitNick = null, isPlus = false, isCustomMode = false, onOpenCustomModal, onSandboxToggle, sandboxStarters = null, attrMap = ATTR, categoriesData = CATEGORIES, figureRef, modelOnly = false, kitTeam = null, headUrl = null }) {
   // (the build the figure paints: the one passed in, a tapped chip's slot held back until the chip lands, below)
   const [build, setBuild] = useState(buildIn)
+  // the backdrop being worn (the shop's Build Stages; the Blueprint unless STAGE_BLUEPRINT is off)
+  const stageWorn = useStage()
+  const stage = !STAGE_BLUEPRINT && stageWorn === 'stg-blueprint' ? 'stg-stadium' : stageWorn
+  const stageSport = !isBucket ? 'nfl' : isBaseball ? 'baseball' : isSoccer ? 'soccer' : 'bucket'
   // LB is drawn on the DL figure for now (LB PLACEHOLDER above): everything figure-related follows DL
   const isDL = isDLPos || isLB
   const isPit = isBaseball && baseballPos === 'pit'   // the pitcher: his own art, laid out the striker's way
@@ -976,25 +983,10 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
   }, [measured, zonePosMap, zones, activeCategory, complete, build, czK])
 
   return (
-    <section className="field-center" style={STAGE_BLUEPRINT ? { backgroundColor: '#142236' } : isBucket ? { backgroundColor: '#090a0d' } : undefined}>
-      {/* (a try, owner 12-16: "no images behind player, just a light faded blueprint background, simple": the stage's
-          photo gives way to a faint drafting grid, every sport. STAGE_BLUEPRINT = false puts the photos back) */}
-      {STAGE_BLUEPRINT && !modelOnly && <div className="stage-blueprint" aria-hidden="true" />}
-      {!STAGE_BLUEPRINT && isBucket && !modelOnly && (
-        <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', zIndex: -1, pointerEvents: 'none' }}>
-          {/* (baseball: the ballpark drawn taller from its foot, so the light towers stay above the frame: on a phone
-              their haze landed on the ends of the category tabs and read as a glow on them) */}
-          <div style={{ position: 'absolute', inset: '-20px', backgroundImage: isBaseball ? `url('${BASEBALL_SILHOUETTE.backdrop}')` : isSoccer ? "url('/soccerbackground.webp')" : "url('/bucketbackground.webp')", backgroundSize: isBaseball ? 'auto 135%' : 'cover', backgroundPosition: isBaseball ? 'center 100%' : 'center', filter: 'blur(4px) brightness(1.4)' }} />
-        </div>
-      )}
-      {!STAGE_BLUEPRINT && !isBucket && !modelOnly && (
-        <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', zIndex: -1, pointerEvents: 'none' }}>
-          {/* the new UI: the blur and the dimming are baked into the image (a live filter repainted 900px every scroll frame) */}
-          {IS_APP || APP_LOOK
-            ? <div style={{ position: 'absolute', inset: '-20px', backgroundImage: "url('/footballbackground-blur.webp')", backgroundSize: 'cover', backgroundPosition: 'center' }} />
-            : <div style={{ position: 'absolute', inset: '-20px', backgroundImage: "url('/footballbackground.webp')", backgroundSize: 'cover', backgroundPosition: 'center', filter: 'blur(4px) brightness(0.7)' }} />}
-        </div>
-      )}
+    <section className="field-center" style={stageSectionStyle(stage, stageSport)}>
+      {/* the stage's backdrop, the one worn (app/StageBackdrop.jsx): the Blueprint (owner 12-16: "no images behind player,
+          just a light faded blueprint background, simple"), the Stadium (the photos it had before) or the Chalkboard */}
+      {!modelOnly && <StageBackdrop id={stage} sport={stageSport} />}
       {!modelOnly && <HWTracker part="wall" build={build} isRB={isRB} isWR={isWR} isTE={isTE} isDB={isDB} isOL={isOL} isK={isK} isDL={isDLPos} isLB={isLB} isBucket={isBucket} />}
       {!modelOnly && <div className="category-pills">
         <HWTracker build={build} isRB={isRB} isWR={isWR} isTE={isTE} isDB={isDB} isOL={isOL} isK={isK} isDL={isDLPos} isLB={isLB} isBucket={isBucket} />

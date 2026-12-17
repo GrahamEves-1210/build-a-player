@@ -9,6 +9,7 @@ import {
 import '../../app-shop.css'
 import { RUNNER, DUNKER } from './mascotPaths'
 import { STREAK_MIN } from '../../lib/winStreak'
+import { StagePreview } from './StageBackdrop'
 
 // Cosmetics, drawn: a username with its color, effect and nameplate, and the
 // avatar badge. `cos` is { avatar, nameColor, nameFx, plate } (item ids) — the
@@ -167,6 +168,7 @@ export function ItemPreview({ item, name = 'Guest', big = false }) {
   if (item.slot === 'avatar') return <AvatarBadge cos={{ avatar: item.id }} name={name} size={big ? 96 : 58} />
   if (item.slot === 'nameColor') return <span className="ip-name"><NameText name={name} color={item.id} /></span>
   if (item.slot === 'nameFx') return <span className="ip-name"><NameText name={name} color={big ? null : 'nc-ice'} fx={item.id} /></span>
+  if (item.slot === 'stage') return <StagePreview id={item.id} big={big} />
   if (item.slot === 'court') return <img className={`ip-court${big ? ' is-big' : ''}`} src={big ? item.img : item.thumb} alt={item.name} loading="lazy" draggable={false} />
   if (item.slot === 'plate') return <span className={`ntag np ${item.id} ip-plate`}><span className="np-shine" aria-hidden="true" /><NameText name={name} /></span>
   return <span className={`ip-fx ip-fx--${item.slot}`}><span className={`ip-fx-ico ip-${item.id}`} /></span>

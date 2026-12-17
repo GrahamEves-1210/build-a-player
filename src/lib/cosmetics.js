@@ -7,7 +7,7 @@ import { FRANCHISE_LIVE } from './franchiseLive'
 // item looks like (CSS classes in app-shop.css, glyphs in NameTag.jsx, victory
 // effects and sounds in juice.js).
 //
-//   slot     avatar · nameColor · nameFx · plate · winFx · winSound · court · reel · entrance
+//   slot     avatar · nameColor · nameFx · plate · winFx · winSound · court · reel · entrance · stage
 //   rarity   0 common · 1 rare · 2 epic · 3 legendary
 //   pro      BAP Pro members only (the Pro Vault)
 //   pass     on a Builder Pass track (lib/pass.js PASS_ITEMS): claimed there, never sold
@@ -15,6 +15,7 @@ import { FRANCHISE_LIVE } from './franchiseLive'
 //   ach      an achievement reward — never sold
 //   streak   a login-streak reward (days) — never sold
 //   cup      a Weekly Cup reward (a top-10 week) — never sold
+//   fresh    shows a NEW tag in the Shop through that day (YYYY-MM-DD)
 
 export const SLOTS = [
   { id: 'avatar',    label: 'Avatars',      short: 'AVATAR' },
@@ -26,12 +27,13 @@ export const SLOTS = [
   { id: 'court',     label: 'Courts',        short: 'COURT' },
   { id: 'reel',      label: 'Reel Skins',    short: 'REEL' },
   { id: 'entrance',  label: 'Entrances',     short: 'ENTRANCE' },
+  { id: 'stage',     label: 'Build Stages',  short: 'STAGE' },
 ]
 // The slots in two groups, by where they show: on your name and card, or while you play.
 // The Shop's sections and the Locker's headings both follow these.
 export const SLOT_GROUPS = [
   { id: 'profile', label: 'Profile', note: 'On your name and card', slots: ['avatar', 'nameColor', 'nameFx', 'plate'] },
-  { id: 'ingame', label: 'In Game', note: 'While you play', slots: ['winFx', 'winSound', 'entrance', 'court', 'reel'] },
+  { id: 'ingame', label: 'In Game', note: 'While you play', slots: ['stage', 'winFx', 'winSound', 'entrance', 'court', 'reel'] },
 ]
 export const RARITY = [
   { id: 0, name: 'Common',    color: '#9fb3a8' },
@@ -40,7 +42,7 @@ export const RARITY = [
   { id: 3, name: 'Legendary', color: '#f2c94c' },
 ]
 // What everyone starts with (free, always owned)
-export const DEFAULTS = { avatar: null, nameColor: null, nameFx: null, plate: null, winFx: 'fx-confetti', winSound: 'snd-horn', court: 'ct-blacktop', reel: null, entrance: null }
+export const DEFAULTS = { avatar: null, nameColor: null, nameFx: null, plate: null, winFx: 'fx-confetti', winSound: 'snd-horn', court: 'ct-blacktop', reel: null, entrance: null, stage: 'stg-blueprint' }
 
 const it = (slot, id, name, rarity, price, extra = {}) => ({ slot, id, name, rarity, price, ...extra })
 
@@ -249,6 +251,15 @@ const CT = [
   ct('ct-space', 'Deep Space', 3, 16000),
 ]
 
+// ── Build stages: the backdrop behind the figure on the build screen (components/app/StageBackdrop.jsx draws each,
+// per sport). The Blueprint is the default (owner 12-16); the Stadium is the photo the stage had before it, owned by
+// every account (owner 12-17: "already unlocked for users, the old one"); the Chalkboard is sold.
+const STG = [
+  it('stage', 'stg-blueprint', 'Blueprint', 0, 0, { free: true }),
+  it('stage', 'stg-stadium',   'Stadium', 0, 0, { free: true, fresh: '2026-12-31' }),
+  it('stage', 'stg-chalk',     'Chalkboard', 1, 4000, { fresh: '2026-12-31' }),   // (scripts/brand/stage-chalk.mjs)
+]
+
 // ── Reel skins: the look of the spin reels on the build screen (app-shop.css .rs-*)
 const RS = [
   it('reel', 'rs-carbon',   'Carbon', 0, 450),
@@ -306,11 +317,13 @@ const cost = i => {
   return { ...i, weight: i.price, price: Math.max(150, Math.round(v / 50) * 50) }
 }
 const onPass = i => (PASS_ITEMS[i.id] ? { ...i, pass: PASS_ITEMS[i.id] } : i)
-export const ITEMS = [...AV, ...NC, ...NFX, ...PL, ...WF, ...WS, ...CT, ...RS, ...EN].map(cost).map(onPass).concat(UL)
+export const ITEMS = [...AV, ...NC, ...NFX, ...PL, ...WF, ...WS, ...CT, ...RS, ...EN, ...STG].map(cost).map(onPass).concat(UL)
 const BY_ID = Object.fromEntries(ITEMS.map(i => [i.id, i]))
 export const itemById = id => (id ? BY_ID[id] ?? null : null)
 export const itemsFor = slot => ITEMS.filter(i => i.slot === slot)
 export const isFree = i => !!i?.free
+// still new in the Shop (its NEW tag), by the local date
+export const isFresh = i => { if (!i?.fresh) return false; const d = new Date(), k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; return k <= i.fresh }
 export const forSale = i => !!i && !i.ach && !i.free && !i.pass && !i.streak && !i.cup && !i.tourney && !i.vault
 
 // One line of copy for the detail sheet
@@ -324,4 +337,5 @@ export const BLURB = {
   court: 'The court your Blacktop games are played on.',
   reel: 'The look of your spin reels when you build a player.',
   entrance: 'Plays on your seat when you join a Trait Auction or Blacktop lobby. Everyone in the lobby sees it.',
+  stage: 'The backdrop behind the player on the build screen, in every sport.',
 }
