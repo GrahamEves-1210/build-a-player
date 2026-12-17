@@ -507,6 +507,16 @@ html.ag-acct :is(.ag-screen, .prf-page), html.ag-acct body > :not(#root), .ag-me
   --btn-start: var(--bap-blue); --btn-end: var(--bap-blue); --btn-txt: var(--bap-on-blue); --btn-glow: transparent;
 }
 
+/* The Builder Pass strip on Home (PassStrip.jsx .ps) and the website's footer with its partner offer (.splash-site-footer)
+   aren't about the sport either: the same blue whichever sport's Home they sit on (owner 12-16: "shouldn't the builder
+   pass and footer stuff stay blue? seems unrelated to the chosen sport") */
+.ps, .splash-site-footer {
+  --bap-accent: var(--bap-blue); --bap-on-accent: var(--bap-on-blue); --bap-accent-ink: var(--bap-blue-ink);
+  --ag-a1: var(--bap-blue); --ag-a2: var(--bap-blue); --ag-grad: var(--bap-blue); --ag-on: var(--bap-on-blue);
+  --ag-accent: var(--bap-blue-ink); --ag-a1-ink: var(--bap-blue-ink);
+  --accent: var(--bap-blue-ink); --accent-hi: color-mix(in srgb, var(--bap-blue-ink) 55%, #fff); --accent-dk: var(--bap-blue);
+}
+
 /* Colorblind mode (lib/gradeColors.js applyColorblind): win/loss and the good/bad accents blue against orange */
 html.cb {
   --bap-win: #56b4e9; --bap-on-win: #04111a;
