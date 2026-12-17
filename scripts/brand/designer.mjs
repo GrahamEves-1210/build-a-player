@@ -40,3 +40,6 @@ export function placed(layer, txt, S = 1024) {
   const inner = txt.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')
   return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}"><svg x="${x}" y="${y}" width="${sw}" height="${sh}" viewBox="0 0 ${w} ${h}" overflow="visible">${inner}</svg></svg>`, box: [x, y, sw, sh] }
 }
+// The bottom finger on the ball without its lit grey (mascot.svg path 219; owner 12-17: it read as a fifth knuckle). The
+// site goat does the same in scripts/brand/goat-designer.mjs (BY_PATH)
+export function fingerFix(txt) { let i = -1; return txt.replace(/<path [^>]*\/>/g, m => (++i === 219 ? m.replace(/fill="#[0-9A-Fa-f]{6}"/, 'fill="#0D0E0F"') : m)) }

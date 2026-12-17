@@ -27,7 +27,7 @@ if (paths.length !== 290) throw new Error(`mascot.svg: expected 290 paths, found
 // strands and the ball's light patch.
 const TONE = { '#392316': '#29190F', '#734A2E': '#533521', '#C69C6D': '#82756C', '#A67C52': '#71573C', '#64361F': '#6C3319',
   '#42210B': '#481E05', '#412417': '#462215', '#0D0E0F': '#0D0C0F', '#1D1D20': '#1D1D1F', '#343438': '#343436', '#F2F2F2': '#F3F3F3' }
-const BY_PATH = { 232: '#8F714F', 234: '#8F714F', 205: '#AE7B4A' }   // beard lit strands; the ball's patch
+const BY_PATH = { 232: '#8F714F', 234: '#8F714F', 205: '#AE7B4A', 219: '#0D0C0F' }   // beard lit strands; the ball's patch; the bottom finger without its lit grey (owner 12-17: it read as a fifth knuckle)
 const fills = paths.map((p, i) => p.replace(/fill="(#[0-9A-Fa-f]{6})"/, (m, c) => `fill="${BY_PATH[i] ?? TONE[c.toUpperCase()] ?? c}"`))
 // his head and horns: the outline layer under the jersey (85-133) and the fills over it (229-277)
 const isHead = i => (i >= 85 && i <= 133) || (i >= 229 && i <= 277)
