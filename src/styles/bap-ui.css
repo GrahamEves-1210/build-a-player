@@ -491,6 +491,11 @@ html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
 :root { --bap-bg: #080c14; --bap-s1: #10161f; --bap-s2: #141b27; --bap-s3: #192230; }
 /* every sport, college included (owner 12-16) */
 .bap-sport--nfl, html.is-bucket, [data-sport="bucket"], .bap-sport--bucket, html.is-soccer, [data-sport="soccer"], .bap-sport--soccer { --bap-bg: #080c14; --bap-s1: #10161f; --bap-s2: #141b27; --bap-s3: #192230; }
+/* the build and sim screens' top bar on the same slate, a step above the page, one hairline under it (owner 12-17: "more
+   professional"; it kept the old black-green, brown and grey gradients after the page went slate) */
+html:is(.is-app, .app-look) .navbar.navbar.navbar { background: color-mix(in srgb, var(--bap-s1) 60%, var(--bap-bg)) !important; border-bottom: 1px solid var(--bap-rule) !important; box-shadow: 0 6px 18px rgba(0, 0, 0, .28); }
+/* (the phone build's trait strip under it, the same slate, a touch see-through for its blur) */
+.drop-bar.drop-bar { background: color-mix(in srgb, color-mix(in srgb, var(--bap-s1) 60%, var(--bap-bg)) 94%, transparent); border-bottom-color: var(--bap-hair); }
 /* a head on its own, no rule and no count (owner 12-01: the sim's "The build ———— 9") */
 .bap-sechead.is-bare::after { display: none; }
 
