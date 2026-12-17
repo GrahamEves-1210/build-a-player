@@ -1752,17 +1752,49 @@ function soundTeam(team, base) {
 // and whoever falls off the end goes the other way. The team is graded again
 // from the new roster with the same teamFit every season uses; the change the
 // sim feels is the change in the team that grading produces.
-function rosterWith(c, p, g) {
+// (pkg: a superstar's deal, the teammate who goes the other way with the pick. The room keeps its size: an old era's
+// room is bigger than the roster a career keeps, and before 12-17 the first deal cut it down to that, so several bench
+// men went off at once; now one man goes, the deepest on the bench, or the one in the package)
+function rosterWith(c, p, g, pkg = null) {
   const S = sportOf(c)
   const ro = { ...(c.roster ?? rosterOf(c, c.team)) }
   const add = man(S, g, p, rosterYrs(c))
   const slots = S.slots[g]
-  let list = (ro[g] ?? []).filter(x => x.name !== p.name)
+  const n = Math.max(S.keep[g] ?? 0, (ro[g] ?? []).length)
+  let list = (ro[g] ?? []).filter(x => x.name !== p.name && (!pkg || x.name !== pkg))
   if (slots && slots.includes(add.slot)) list = list.map(x => (x.slot === add.slot ? { ...x, slot: null } : x))
   else if (slots) add.slot = null
   list = [...list, add]
-  ro[g] = g === 'dl' ? keepLine(list, S.keep[g]) : slots ? slots.map(sl => list.find(x => x.slot === sl)).filter(Boolean).concat(list.filter(x => !slots.includes(x.slot)).sort(byOvr)).slice(0, S.keep[g]) : list.sort(byOvr).slice(0, S.keep[g])
+  ro[g] = g === 'dl' ? keepLine(list, n) : slots ? slots.map(sl => list.find(x => x.slot === sl)).filter(Boolean).concat(list.filter(x => !slots.includes(x.slot)).sort(byOvr)).slice(0, n) : list.sort(byOvr).slice(0, n)
   return ro
+}
+// The league's superstars this season: basketball's ten best, football's three best at each group (his own league's,
+// before the merger). Clubs almost never move one at the deadline (lib/scenarios.js dealTarget), and when one does it
+// takes a real player back with the pick (superPkg).
+const SUPERS = new Map()
+function superstarsOf(S, team) {
+  const lg = S.era ? leagueOf(S, team) : null
+  const key = `${S.key ?? S.id}|${S.era?.season ?? 'now'}|${lg ?? ''}`
+  if (SUPERS.has(key)) return SUPERS.get(key)
+  const inLg = p => !S.era || sameLeague(S, team, p.team)
+  const out = new Set()
+  if (S.isBucket) {
+    const best = new Map()
+    for (const g of S.groups) for (const p of S.pool[g] ?? []) if (inLg(p)) { const o = S.realOvr(g, p); if (!(best.get(p.name) >= o)) best.set(p.name, o) }
+    ;[...best].sort((a, b) => b[1] - a[1]).slice(0, 10).forEach(([nm]) => out.add(nm))
+  } else for (const g of S.groups) (S.pool[g] ?? []).filter(inLg).map(p => [p.name, S.realOvr(g, p)]).sort((a, b) => b[1] - a[1]).slice(0, 3).forEach(([nm]) => out.add(nm))
+  if (SUPERS.size > 40) SUPERS.clear()
+  SUPERS.set(key, out)
+  return out
+}
+// who goes the other way for a superstar: the man he replaces (a lineman's spot), else the club's best at that group
+// (never the career's own man)
+function superPkg(c, ro, p, g) {
+  const S = sportOf(c), list = (ro[g] ?? []).filter(x => x.name !== c.name && x.name !== p.name)
+  const slots = S.slots[g]
+  const sp = slots?.includes(p.pos ?? p.subpos) ? list.find(x => x.slot === (p.pos ?? p.subpos)) : null
+  const pick = sp ?? (g === 'dl' ? list.filter(x => dlSpotOf(x) === dlSpotOf(p)) : list).sort(byOvr)[0]
+  return pick?.name ?? null
 }
 // the team the sim plays, and its grades, with a given roster
 const teamWith = (c, roster) => { const cc = { ...c, roster }; const fit = fitFor(cc); return { fit, t: simTeam({ ...cc, benchRole: !depthChart(cc).starter }, fit) } }
@@ -1776,8 +1808,10 @@ function dealsFor(c) {
   const before = teamWith(c, ro)
   const was = Object.fromEntries((before.fit.groups ?? []).map(x => [x.k, x.v]))
   // the team graded again with him on it: the change to its offense / defense, and every grade that moved
+  const supers = superstarsOf(S, c.team)
+  const pkg = (p, g) => (supers.has(p.name) ? superPkg(c, ro, p, g) : null)
   const fx = (p, g) => {
-    const after = teamWith(c, rosterWith({ ...c, roster: ro }, p, g))
+    const after = teamWith(c, rosterWith({ ...c, roster: ro }, p, g, pkg(p, g)))
     const grades = (after.fit.groups ?? []).filter(x => was[x.k] != null && gradeOf(x.v) !== gradeOf(was[x.k])).map(x => ({ k: x.k, from: gradeOf(was[x.k]), to: gradeOf(x.v) }))
     return { off: r10(after.t.off - before.t.off), def: r10(after.t.def - before.t.def), grades }
   }
@@ -1785,6 +1819,9 @@ function dealsFor(c) {
     // (pool: an era's own candidates for the cards, lib/era.js eraDealPool; today: none, the cards read today's pools)
     ...(S.era ? { pool: eraDealPool(S, c.team) } : {}),
     ovr: (g, p) => S.realOvr(g, p),
+    // a superstar this season (the cards put him on the table only very rarely), and the teammate his club wants back
+    top: p => supers.has(p.name),
+    pkg,
     // not already here, not retired, an upgrade where he'd play that moves a grade or the team,
     // and never one who takes the career's own starting job
     ok: (p, g) => {
@@ -1797,7 +1834,7 @@ function dealsFor(c) {
       const o = S.realOvr(g, p), list = ro[g] ?? []
       const vs = g === 'dl' ? list.filter(x => dlSpotOf(x) === dlSpotOf(p)).sort(byOvr)[1] : S.slots[g] ? list.find(x => x.slot === (p.pos ?? p.subpos)) : list[Math.min(list.length, S.starters[g]) - 1]
       if (vs && o <= vs.ovr) return false
-      if (g === c.pos && startsNow && !depthChart({ ...c, roster: rosterWith({ ...c, roster: ro }, p, g) }).starter) return false
+      if (g === c.pos && startsNow && !depthChart({ ...c, roster: rosterWith({ ...c, roster: ro }, p, g, pkg(p, g)) }).starter) return false
       const f = fx(p, g)
       return f.off >= 0 && f.def >= 0 && (f.off > 0 || f.def > 0 || f.grades.length > 0)
     },
@@ -1811,14 +1848,16 @@ function signDeal(c, tr) {
   // (a card an older save still has open can name someone past his cap: no deal)
   if (!p || pastCap(S.key ?? S.id, tr.group, p.name, rosterYrs(c))) return c
   const ro = c.roster ?? rosterOf(c, c.team)
-  const roster = rosterWith({ ...c, roster: ro }, p, tr.group)
-  const left = (ro[tr.group] ?? []).filter(x => !roster[tr.group].some(y => y.name === x.name)).map(x => x.name)
+  // (a superstar's deal: the teammate in the package goes too, if he is still here; an older save's card has none)
+  const pkg = tr.pkg && (ro[tr.group] ?? []).some(x => x.name === tr.pkg) ? tr.pkg : null
+  const roster = rosterWith({ ...c, roster: ro }, p, tr.group, pkg)
+  const left = (ro[tr.group] ?? []).filter(x => !roster[tr.group].some(y => y.name === x.name)).map(x => x.name).sort((a, b) => (b === pkg) - (a === pkg))
   const next = { ...c, roster, dealt: { ...(c.dealt ?? {}), [p.name]: c.team } }
-  // (the men who go the other way, as a wire story lists them: "A, B and C". An old era's room is bigger than the roster
-  // a career keeps, so the first deal can push five off the end: the deal names the three at the top of that list, and
-  // the rest are let go without a line)
+  // (the men who go the other way, as a wire story lists them: "A, B and C". The room keeps its size (rosterWith), so
+  // that is one man, the deepest on the bench, or a superstar's package; a list longer than three names its first three)
   const named = left.slice(0, 3), list = named.length > 1 ? `${named.slice(0, -1).join(', ')} and ${named[named.length - 1]}` : named[0]
-  const text = `The ${nickOf(S, c.team)} trade for ${p.name} from the ${nickOf(S, p.team)}${named.length ? `. ${list} ${named.length > 1 ? 'go' : 'goes'} the other way` : ''}.`
+  const text = pkg ? `The ${nickOf(S, c.team)} trade for ${p.name} from the ${nickOf(S, p.team)}. ${list} and a first-round pick go the other way.`
+    : `The ${nickOf(S, c.team)} trade for ${p.name} from the ${nickOf(S, p.team)}${named.length ? `. ${list} ${named.length > 1 ? 'go' : 'goes'} the other way` : ''}.`
   return { ...next, fit: fitFor(next), events: [...c.events, { year: c.year + 1, text }] }
 }
 // Every offseason the league moves. Each side of the ball keeps PARITY_KEEP of where it stands against the

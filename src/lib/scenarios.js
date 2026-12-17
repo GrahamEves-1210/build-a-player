@@ -65,6 +65,7 @@ const OFF_KEYS = ['jumpShot', 'finishing', 'handles', 'playmaking', 'clutch']
 const DEF_KEYS = ['perimeterDefense', 'interiorDefense']
 const NBA_SCORERS = [...NBA_POOL].sort((a, b) => sumOf(b, OFF_KEYS) - sumOf(a, OFF_KEYS)).slice(0, 80)
 const NBA_STOPPERS = [...NBA_POOL].sort((a, b) => sumOf(b, DEF_KEYS) - sumOf(a, DEF_KEYS)).slice(0, 60)
+const NBA_TOP = new Set([...NBA_POOL].sort((a, b) => b.ovr - a.ovr).slice(0, 10).map(p => p.name))
 // Football deadline targets: a real pass rusher, a real weapon (from another team);
 // in a Career, a weapon and a lineman (offense), a corner and a safety (a DB) or an edge and a tackle (a DL):
 // the groups a Career roster keeps, so the man traded for is really on it
@@ -72,29 +73,51 @@ const NFL_RUSHERS = [...DLS].sort((a, b) => passRush(b) - passRush(a))
 const NFL_WEAPONS = [...WRS.map(p => ({ ...p, group: 'wr', role: 'receiver' })), ...TES.map(p => ({ ...p, group: 'te', role: 'tight end' }))].sort((a, b) => b.ovr - a.ovr)
 const NFL_LINE = OLS.map(p => ({ ...p, group: 'ol', role: 'lineman', ovr: Math.round(olOVR(p.attrs) ?? 72) })).sort((a, b) => b.ovr - a.ovr)
 // the pass rushers have no overall: usually one past the elite tier, an elite one only rarely (6%)
+// (owner 12-17: the very best, the top three, almost never: 1 call in 40)
 const nflTarget = (r, list, mine, elite, top) => {
   const pool = list.filter(p => p.team !== mine)
-  const from = r() < 0.15 ? pool.slice(0, elite) : pool.slice(elite, top)
+  const x = r()
+  const from = x < SUPER_ODDS ? pool.slice(0, 3) : x < 0.15 ? pool.slice(3, elite) : pool.slice(elite, top)
   return from[Math.floor(r() * from.length)] ?? null
 }
-// Who's on the table: a good player (84-89) most of the time; a superstar (90+)
+// Who's on the table: a good player (84-89) most of the time; a star (90+)
 // 1 call in 7 (stars rarely move at the deadline). In a Career, `ok` keeps
 // out anyone who can't come (already here, retired, no upgrade, or he'd take the job).
-const STAR = 90
-function dealTarget(r, list, mine, { lo = 84, ok = null, not = null } = {}) {
-  const pool = list.filter(p => p.team !== mine && p.name !== not && (!ok || ok(p, p.group)))
+// A true superstar (`top`: in a Career the league's ten best in basketball, the three best at a group in football,
+// that season, lib/career.js dealsFor; elsewhere the list's own best) is almost never moved at the deadline: 1 call
+// in 40 (owner 12-17: "very rare someone like Kareem is traded like that. It happened to Luka though"). Before, he was
+// in the 90+ draw like any star, and in the 60s and 90s, where the ten best are most of the 90s, one was on the table
+// about one season in three.
+const STAR = 90, SUPER_ODDS = 0.025
+const TOPS = new WeakMap()
+const topIn = list => {
+  if (TOPS.has(list)) return TOPS.get(list)
+  const by = {}
+  for (const p of list) (by[p.group ?? ''] ??= []).push(p)
+  const set = new Set(Object.values(by).flatMap(g => [...g].sort((a, b) => b.ovr - a.ovr).slice(0, 3).map(p => p.name)))
+  TOPS.set(list, set)
+  return set
+}
+function dealTarget(r, list, mine, { lo = 84, ok = null, not = null, top = null } = {}) {
+  const isTop = top ?? (p => topIn(list).has(p.name))
+  const all = list.filter(p => p.team !== mine && p.name !== not && (!ok || ok(p, p.group)))
+  const supers = all.filter(isTop), pool = all.filter(p => !isTop(p))
+  if (supers.length && r() < SUPER_ODDS) return supers[Math.floor(r() * supers.length)]
   const stars = pool.filter(p => p.ovr >= STAR), good = pool.filter(p => p.ovr >= lo && p.ovr < STAR)
   // (no good player who'd help: no call, rather than a star by default)
   // (owner 12-01: a notch better than before, 84+ and a star 1 call in 7; a short list of good players falls back to 80+)
   const from = r() < 0.15 && stars.length ? stars : good.length >= 2 ? good : pool.filter(p => p.ovr >= 80 && p.ovr < STAR)
   return from[Math.floor(r() * from.length)] ?? null
 }
+// what a superstar costs, as the card says it: a real player and the pick (a Career names the man, d.pkg)
+const superCost = (d, p) => { const m = d?.pkg?.(p, p.group); return m ? `${m} and next year's first-round pick` : 'two starters and next year\'s first-round pick' }
+const isSuper = (d, p) => (d?.top ? d.top(p) : NBA_TOP.has(p.name))
 // A deal's effect. Career: the player joins the roster and the team is graded again
 // from it (what that does to the team, and which grades move). Elsewhere: a set bump.
 const dealFx = (d, p, flat) => {
   if (!d) return { team: flat }
-  const fx = d.fx(p, p.group)
-  return { team: { off: fx.off, def: fx.def }, trade: { name: p.name, group: p.group, from: p.team, grades: fx.grades } }
+  const fx = d.fx(p, p.group), pkg = d.pkg?.(p, p.group) ?? null
+  return { team: { off: fx.off, def: fx.def }, trade: { name: p.name, group: p.group, from: p.team, grades: fx.grades, ...(pkg ? { pkg } : {}) } }
 }
 const last = n => n.split(' ').filter(w => !/^(jr\.?|sr\.?|ii|iii|iv|v)$/i.test(w)).pop()
 
@@ -485,22 +508,25 @@ function careerDeadline(c, d) {
     : c.isDef
     ? ['cb', 's'].map(sp => DBS.filter(p => (p.subpos === 's' ? 's' : 'cb') === sp).map(p => ({ ...p, group: 'db', role: sp === 's' ? 'safety' : 'corner', ovr: d.ovr('db', p) })).sort((a, b) => b.ovr - a.ovr))
     : [NFL_WEAPONS, NFL_LINE]
-  const a = dealTarget(c.r, lists[0], c.team, { ok: d.ok })
-  const b = dealTarget(c.r, lists[1], c.team, { ok: d.ok, not: a?.name })
+  const a = dealTarget(c.r, lists[0], c.team, { ok: d.ok, top: d.top })
+  const b = dealTarget(c.r, lists[1], c.team, { ok: d.ok, not: a?.name, top: d.top })
   if (!a || !b) return null
   const from = p => p.teamName ?? (c.clubName ? clubNick(c, p.team) : p.team)
+  // (a superstar: his club wants a real player back with the pick)
+  const sup = [a, b].find(p => isSuper(d, p))
+  const extra = sup ? ` For ${sup.name}, the ${from(sup)} want ${superCost(d, sup)}.` : ''
   const joins = p => (p.group === 'ol' ? `${last(p.name)} takes over at ${p.pos} the rest of the way.` : p.group === 'db' || p.group === 'dl' || p.group === 'lb' ? `${last(p.name)} lines up at ${p.role} the rest of the way.` : `${last(p.name)} is a new target at ${p.role} the rest of the way.`)
   // (an old era: a deal in the season was rare, a veteran for a draft choice, and the coach ran the club's trades;
   // today's lines stay as they were)
   if (c.old) return { kicker: 'TRADE DEADLINE', title: 'One deal before the deadline',
-    body: `${c.nick} are ${c.rec} and in the race. The front office can make one deal before the deadline, a draft choice for ${a.name} of the ${from(a)} or for ${b.name} of the ${from(b)}, and the coach wants the veterans' read.`,
+    body: `${c.nick} are ${c.rec} and in the race. The front office can make one deal before the deadline, a draft choice for ${a.name} of the ${from(a)} or for ${b.name} of the ${from(b)}, and the coach wants the veterans' read.${extra}`,
     options: [
       o('deal-a', `Trade for ${a.name}`, dealFx(d, a), joins(a)),
       o('deal-b', `Trade for ${b.name}`, dealFx(d, b), joins(b)),
       o('stand', 'Keep the draft choice', { team: { off: 0.5, def: 0.5 } }, 'No deal. The club finishes the season with the men who started it.'),
     ] }
   return { kicker: 'TRADE DEADLINE', title: 'The GM has one pick to spend',
-    body: `${c.nick} are buying, and there's one pick to spend. Two calls are live: ${a.name} from the ${from(a)} or ${b.name} from the ${from(b)}. The GM asks the leaders.`,
+    body: `${c.nick} are buying, and there's one pick to spend. Two calls are live: ${a.name} from the ${from(a)} or ${b.name} from the ${from(b)}.${extra} The GM asks the leaders.`,
     options: [
       o('deal-a', `Trade for ${a.name}`, dealFx(d, a), joins(a)),
       o('deal-b', `Trade for ${b.name}`, dealFx(d, b), joins(b)),
@@ -545,11 +571,15 @@ const NBA_ALL = [
     make: c => {
       const d = c.deals?.()
       const eraMen = d?.pool ? [...(d.pool.guard ?? []), ...(d.pool.big ?? [])].sort((a, b) => b.ovr - a.ovr) : null
-      const star = dealTarget(c.r, eraMen ?? NBA_SCORERS, c.team, { ok: d?.ok })
-      const stop = dealTarget(c.r, eraMen ?? NBA_STOPPERS, c.team, { lo: 76, ok: d?.ok, not: star?.name })
+      const top = d?.top ?? (p => NBA_TOP.has(p.name))
+      const star = dealTarget(c.r, eraMen ?? NBA_SCORERS, c.team, { ok: d?.ok, top })
+      const stop = dealTarget(c.r, eraMen ?? NBA_STOPPERS, c.team, { lo: 76, ok: d?.ok, not: star?.name, top })
       if (!star || !stop) return null
+      // (a superstar costs a real player with the pick)
+      const cost = (p, plain) => (isSuper(d, p) ? superCost(d, p) : plain)
+      const at = p => (c.clubName ? `the ${clubNick(c, p.team)}` : p.team)
       return { kicker: 'TRADE DEADLINE', title: 'The front office calls',
-        body: c.clubName ? `Two deals on the table. ${star.name} from the ${clubNick(c, star.team)} for next year's picks, or ${stop.name} from the ${clubNick(c, stop.team)} for the bench. Or stand pat.` : `Two deals on the table. ${star.name} from ${star.team} for next year's picks, or ${stop.name} from ${stop.team} for the bench. Or stand pat.`,
+        body: `Two deals on the table. ${star.name} from ${at(star)} for ${cost(star, 'next year\'s picks')}, or ${stop.name} from ${at(stop)} for ${cost(stop, 'the bench')}. Or stand pat.`,
         options: [
           o('rental', `Trade for ${star.name}`, dealFx(d, star, { off: 2 }), `${star.name} is a second scorer the rest of the way.`),
           o('depth', `Trade for ${stop.name}`, dealFx(d, stop, { def: 1.5 }), eraMen ? `${stop.name} gives the second unit a veteran's minutes the rest of the way.` : `${stop.name} takes the other team's best player in the fourth quarter.`),   // (an old era's man is any good player of that season, not a stopper)
