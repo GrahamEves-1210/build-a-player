@@ -108,15 +108,18 @@ html:is(.is-app, .app-look):not(.tl-x) .spin-panel .spin-panel-body .qb-reveal-c
 /* the trait chips: no grade-coloured outline (owner 12-15); their own hairline lightens along the top */
 html:is(.is-app, .app-look) .attr-chip, html:is(.is-app, .app-look) .game-layout.ag-drop .attr-chip { border-top-color: var(--tl-edge, rgba(226, 234, 255, .36)) !important; }
 /* the small square keys: sound, settings (bordered tiles) and the close / back X (ringed tiles) (owner 12-15) */
+/* (owner 12-16: "top light looks a little strange here": a straight line drawn 1px under a rounded key's top edge floats
+   as a stripe of its own. The light is an inset line now, which follows the key's corners and thins out down its
+   sides, over the same faint sheen) */
 html:is(.is-app, .app-look) :is(.ag-icon-btn:not(.apt-icon), .ag-round-btn) {
-  background-image: linear-gradient(90deg, rgba(255,255,255,0) 18%, rgba(255,255,255,.3) 50%, rgba(255,255,255,0) 82%), linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0) 50%);
-  background-size: 100% 1px, 100% 100%; background-position: 0 1px, 0 0; background-repeat: no-repeat;
+  background-image: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0) 50%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2);
 }
-html:is(.is-app, .app-look) .ag-home .ag-icon-btn { background-image: none; }   /* (Home's are bare glyphs, no tile) */
+html:is(.is-app, .app-look) .ag-home .ag-icon-btn { background-image: none; box-shadow: none; }   /* (Home's are bare glyphs, no tile) */
 /* every other close X that is a square tile (owner 12-16: "not all X buttons got the new toplight treatment"): the
    sheets', the team picker's, sign-in's, share's, the trophy case's, Franchise's and the draft's, and the X keys whose
    own background rule was wiping the line (Blacktop's lobby, the auction). Round ones and bare glyphs stay as they are */
 html:is(.is-app, .app-look) :is(.ss-close, .tpm-x, .auth-close, .tc-close, .share-modal-close, .ovh-sheet-x, .cr-close, .fk-x, .fsu-x, .dr-x, .dr-close, .sq-picker-x, .btl .ag-round-btn.btl-x, .btl-sheet .ag-round-btn.btl-x, .au-screen .ag-round-btn) {
-  background-image: linear-gradient(90deg, rgba(255,255,255,0) 18%, rgba(255,255,255,.3) 50%, rgba(255,255,255,0) 82%), linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0) 50%) !important;
-  background-size: 100% 1px, 100% 100% !important; background-position: 0 1px, 0 0 !important; background-repeat: no-repeat !important;
+  background-image: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0) 50%) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2) !important;   /* (the light follows the rounded corners, as the sound and settings keys') */
 }
