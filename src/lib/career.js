@@ -72,7 +72,7 @@ import { seasonRaw, seasonAnalytics, careerBests } from './careerStats'
 import { HOOP_SPOTS, hoopSpotsOf, leanSpot } from './hoopSpot'
 import { isTwoWay, TW_TYPES, TW_ATTR, TW_LABEL, dbBuildOf, wrBuildOf, twoWayShare, scaledPoints, defTotals, DEF_KEYS } from './twoWay'
 // (a career in another time, or on an imported roster: lib/era.js lays that league over the tables below)
-import { eraSetup, eraTableOf, eraTableFor, eraRosterKey, eraRoster, careerEraReady, ensureCareerEra, eraReady, ensureEra, eraMissing, eraNextClub, eraMoveLine, eraMoves, eraFirstSeason, eraSchedule, eraSimLay, eraGames, leagueOf, eraMade, eraPlayoffPlan, eraStandings, shownVote, eraHas, eraMoney, toModern, eraRecords, eraTeamRecords, eraDollars, dollarText, eraPending, isEraClub, eraDealPool, sameLeague, eraSayAll, eraSay, eraCode, eraClubName, eraLens, eraAward, NOW, eraShape, SCORE_GAP, eraRealSeasons, eraRealLine, customHoopEnv, customHoopBars } from './era.js'
+import { eraSetup, eraTableOf, eraTableFor, eraRosterKey, eraRoster, careerEraReady, ensureCareerEra, eraReady, ensureEra, eraMissing, eraNextClub, eraMoveLine, eraMoves, eraFirstSeason, eraSchedule, eraSimLay, eraGames, leagueOf, eraMade, eraPlayoffPlan, eraStandings, shownVote, eraHas, eraSkipped, eraMoney, toModern, eraRecords, eraTeamRecords, eraDollars, dollarText, eraPending, isEraClub, eraDealPool, sameLeague, eraSayAll, eraSay, eraCode, eraClubName, eraLens, eraAward, NOW, eraShape, SCORE_GAP, eraRealSeasons, eraRealLine, customHoopEnv, customHoopBars } from './era.js'
 import { ERA_META } from './eraMeta.js'
 export { eraReady, ensureEra, eraMissing, careerEraReady, ensureCareerEra }
 
@@ -3142,7 +3142,7 @@ export function advanceWeek(c, D) {
     const ab = S.isBucket ? allStarBeat({ ...c, active: { ...a, ...beats } }, D, k) : null
     if (ab) { for (const x of ab.notes ?? []) told.push({ k, ...x }); Object.assign(beats, ab.set ?? {}); if (ab.stop) halt = true }
     // (basketball: the All-Star teams named at the break off the season so far, and the game that Sunday: lib/allStarGame.js)
-    if (S.isBucket && !S.x?.season) {
+    if (S.isBucket && !S.x?.season && !eraSkipped(S, 'asg')) {
       const hurt = a.out || a.injury || D.sat?.includes(k) ? ([...(c.injuries ?? [])].reverse().find(i => i.year === c.year + 1)?.kind ?? 'injury') : null
       const prior = (c.seasons ?? []).filter(x => x.proBowl).length
       const ag = asgBeat({ ...c, active: { ...a, ...beats } }, D, k, { at: allStarGame(c), hurt, first: prior === 0, count: prior })
@@ -4104,7 +4104,7 @@ export function bookSeason(c) {
     wins: myW, losses: myL, playoffs: (S.era ? !!f.playoffs : S.made(f)) && !(po?.line?.[0]?.name === 'Play-In' && !po.line[0].won), champion: !!po?.won, rounds, sb: fin ? { won: fin.won, mySc: fin.mySc, oppSc: fin.oppSc, series: fin.series } : null,
     ...(dl ? { from: { team: dl.from, teamName: dl.fromName, games: dl.k, wins: dl.there?.wins ?? 0, losses: dl.there?.losses ?? 0, teamWins: f.wins, teamLosses: f.losses } } : {}),
     stats, adv: seasonRaw(c.pos, f, started), award, awardName, ...(vote ? { race: keptVote(vote, c, back), ...(mvpToo ? { mvp: true } : {}), ...(twDpoy ? { twDpoy: true } : {}), ...(cpoy ? { cpoy: true } : {}) } : {}), ...(shared.length ? { shared } : {}), ...(hoopRace && Object.keys(hoopRace).length ? { race: hoopRace } : {}), ...(smoy ? { smoy: true } : {}), // (basketball: the All-Star teams named at the break: lib/allStarGame.js)
-    proBowl: c.active.asg ? (!!c.active.asg.sel || award) : ((can('honor') && S.proBowl[c.pos](jS, jc) && (!M || eraKeeps(c, 'proBowl', 11))) || award || allPro),
+    proBowl: eraSkipped(S, 'asg') ? false : c.active.asg ? (!!c.active.asg.sel || award) : ((can('honor') && S.proBowl[c.pos](jS, jc) && (!M || eraKeeps(c, 'proBowl', 11))) || award || allPro),
     // (an old era: the same season on today's scale, kept beside it: what seasonScore, the legacy and next year's ballots read)
     ...(M ? { eq: { stats: Object.fromEntries(Object.entries(jS).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v * 10) / 10 : v])), wins: Math.round(myW * (jf.wins || 1) / (f.wins || 1)) || 0 } } : {}),
     // (2026-12-03, a player: MVP and great seasons, never All-NBA. Since 11-24 this key sat inside the comment above, so no

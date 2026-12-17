@@ -1399,6 +1399,10 @@ const SINCE = {
   nfl: { OPOY: 1972, DPOY: 1971, CPOY: 1972, PROTECTOR: 2025, freeAgency: 1993, rookieScale: 2011, combine: 1982, shoe: 1985, overtime: 1974 },
   bucket: { DPOY: 1983, SMOY: 1983, MIP: 1986, CLUTCH: 2023, allNba3: 1989, allDef: 1969, fmvp: 1969, cfmvp: 2022, three: 1986, dunk: 1984, freeAgency: 1989, rookieScale: 1996, minGames: 2024, combine: 2000, shoe: 1973, steals: 1974, turnovers: 1978, fivePos: 1980 },
 }
+// ...and the ones not held one season after they began (basketball: the 1998-99 lockout took the All-Star Game, and
+// with it the All-Star teams; the year is the one the season ended)
+const SKIPPED = { bucket: { asg: [1999] } }
+export const eraSkipped = (S, what) => { const E = S?.era; return !!E && !E.custom && !!SKIPPED[S.id]?.[what]?.includes(E.season) }
 export const eraHas = (S, what) => { const E = S?.era; if (!E || E.custom) return true; const y = SINCE[S.id]?.[what]; return y == null || E.season >= y }
 
 // ── money ────────────────────────────────────────────────────────────────────

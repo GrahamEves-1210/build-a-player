@@ -9,6 +9,7 @@
 // Read-only: nothing here changes a save, a sim, a rating or an award.
 import { sportOf, weekOfGame, deadlineGame, canDeadlineTrade, byeNow, breakNow, januaryNow, januaryOffers, legacyOf, legacyTiers, HOF_LEGACY, careerRecordsFor, careerTotals, retireAge, maxSeasons, clubCode, seasonRecord } from './career.js'
 import { allStarGame, aswOpen, invitesFor } from './allStarBreak.js'
+import { eraSkipped } from './era.js'   // (the 1998-99 lockout: no All-Star weekend)
 import { gameNorm, gameStars, readLog } from './careerGrade.js'
 
 const pad2 = n => String(n).padStart(2, '0')
@@ -37,8 +38,8 @@ function specialsOf(c, S, total, k, a, booked) {
     const dk = deadlineGame(c)
     if (dk != null && dk < total) out.push({ at: dk, kind: 'deadline', label: 'THE TRADE DEADLINE', short: 'DEADLINE', state: st(dk, canDeadlineTrade(c), !canDeadlineTrade(c)) })
     // All-Star weekend (basketball)
-    if (S.isBucket && !S.x) { const at = allStarGame(c); if (at > 0 && at < total) out.push({ at, kind: 'allstar', label: 'ALL-STAR WEEKEND', short: 'ALL-STAR', state: st(at, aswOpen(c), !aswOpen(c)) }) }
-  } else if (booked && S.isBucket && !S.x) {
+    if (S.isBucket && !S.x && !eraSkipped(S, 'asg')) { const at = allStarGame(c); if (at > 0 && at < total) out.push({ at, kind: 'allstar', label: 'ALL-STAR WEEKEND', short: 'ALL-STAR', state: st(at, aswOpen(c), !aswOpen(c)) }) }
+  } else if (booked && S.isBucket && !S.x && !eraSkipped(sportOf({ ...c, season: booked.season, phase: 'season' }), 'asg')) {
     const at = allStarGame({ season: booked.season, active: { base: { games: { length: total } } } })
     if (at > 0 && at < total) out.push({ at, kind: 'allstar', label: 'ALL-STAR WEEKEND', short: 'ALL-STAR', state: 'done' })
   }
