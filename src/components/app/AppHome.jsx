@@ -39,9 +39,15 @@ import GoatLockup from '../GoatLockup'
 import { NEW_WORDMARK } from '../../lib/wordmark'
 import './play-word.css'
 import './pool-dim.css'
+import './calm-cards.css'
 // PLAY in the Build-A-Player lettering, cut from the wordmark, in black on a silver key like the letters' own face
 // (owner 12-16; scripts/brand/play-word.mjs, play-word.css). Where the new
 // wordmark shows (NEW_WORDMARK: the website); the app keeps its typed PLAY, as it keeps its own wordmark
+// More Ways to Play as calmer cards (owner 12-16, a try): each card its art, its name and its one line; the extras inside
+// them (Career's RINGS / MVPS / HOF banners, the Auction card's tournament panel, the 2M Drill's scoreboard bug) are
+// left to the modes' own screens. app/calm-cards.css; false puts them back
+const CALM_CARDS = true
+if (typeof document !== 'undefined') document.documentElement.classList.toggle('calm-cards', CALM_CARDS)
 const PlayWord = () => NEW_WORDMARK
   ? <b className="play-word"><img src="/brand/wordmark/play-black-120.webp" srcSet="/brand/wordmark/play-black-120.webp 120w, /brand/wordmark/play-black-240.webp 240w, /brand/wordmark/play-black-360.webp 360w, /brand/wordmark/play-black.webp 453w" sizes="120px" width="453" height="145" alt="PLAY" draggable={false} /></b>
   : <b>PLAY</b>

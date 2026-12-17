@@ -1,0 +1,8 @@
+/* More Ways to Play, calmer (AppHome.jsx CALM_CARDS, owner 12-16: "a lot to look at"): every card is its picture, its
+   name and its one line. Career's three hanging banners, the Trait Auction card's tournament panel and the 2M Drill's
+   scoreboard bug go; the tournament stays a tap away in the Auction, the trophies on Career's own screens */
+html.calm-cards .ag-home .ag-way--career .ag-rafters { display: none; }
+html.calm-cards .ag-home .ag-way--auction .tn-ev--card { display: none; }
+html.calm-cards .ag-home .ag-way--auction.has-tn { grid-template-columns: minmax(0, 1fr) !important; }
+html.calm-cards .ag-home .ag-way--auction .ag-au-floor { width: auto; }
+html.calm-cards .ag-home .ag-mc--drive .ag-drive-bug { display: none; }
