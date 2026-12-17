@@ -162,3 +162,5 @@ html.is-app.is-soccer .tut-ring, html.is-soccer .tut-tour--goat .tut-ring { bord
 @keyframes tut-ring { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.12, 1.3); } }
 @media (prefers-reduced-motion: reduce) { .tut-ring { animation: none; } }
 html.bap-reduce-motion .tut-ring { animation: none; }
+/* the first build's hint (Tutorial.jsx SpinHint): over the top bar's SPIN on a phone, so above the bar */
+.tut-hand.tut-hand--hint { z-index: 1200; }

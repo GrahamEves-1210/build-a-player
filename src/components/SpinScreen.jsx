@@ -1,6 +1,6 @@
 ﻿import { useRef, useEffect, useLayoutEffect, useMemo, useCallback, useState } from 'react'
 import { noteChipTap } from '../lib/chipFly'
-import { isGuided } from './app/Tutorial'
+import { isGuided, SpinHint } from './app/Tutorial'
 import { QBS, ATTR, TYPES, CATEGORIES, QB_PHYSICALS, LITE_TYPES } from '../data/qbs'
 import { TEAMS } from '../data/nfl-teams'
 import { RB_CATEGORIES } from '../data/rbs'
@@ -881,6 +881,7 @@ export default function SpinScreen({ build, activeDrag, onDragStart, onDragEnd, 
 
   return (
     <div className="spin-panel-wrap">
+      <SpinHint empty={pickedN === 0} />
       {IS_APP && onReset && <QuitConfirm open={resetAsk} eyebrow="" z={1400} title="Reset the build?"
         body={`${pickedN} of ${types.length} ${pickedN === 1 ? 'trait is' : 'traits are'} picked. A reset clears the build and starts it over.`}
         stay="KEEP THE BUILD" leave="RESET" onStay={() => setResetAsk(false)} onLeave={() => { setResetAsk(false); onReset() }} />}

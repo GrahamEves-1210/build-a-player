@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { track } from '../../lib/track'
 import { createRoot } from 'react-dom/client'
+import { createPortal } from 'react-dom'
 import { IS_APP, APP_LOOK } from '../../lib/platform'
 import { SOCCER_LIVE } from '../../lib/soccerLive'
 import { IconArrow } from './icons'
@@ -436,6 +437,49 @@ function Hand({ r, step }) {
       <span className="tut-hand-tap" />
     </div>
   )
+}
+
+// ── The first build's hint (owner 12-16: "for first time non logged in players, similar to the flashing How to play,
+// have the hand pointer point to the spin button (on mobile just the one that opens the spin drop down), then the
+// first click it disappears, super light and not annoying"): the same flat hand, under SPIN, once per device, for a
+// signed-out player with nothing picked and no tutorial running. It comes in, taps three times and stays still; the
+// first press anywhere takes it away for good. Mounted by SpinScreen.
+const SPIN_HINT_KEY = 'bap_spin_hint'
+export function SpinHint({ empty = true }) {
+  const [r, setR] = useState(null)
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    if (!empty || state.phase !== 'idle') return
+    try { if (localStorage.getItem(SPIN_HINT_KEY) === '1') return } catch { return }
+    let live = true
+    const t = setTimeout(async () => {
+      try { const { data } = (await supabase?.auth?.getSession?.()) ?? {}; if (data?.session?.user) return } catch {}
+      if (live && state.phase === 'idle') setOn(true)
+    }, 900)
+    return () => { live = false; clearTimeout(t) }
+  }, [empty])
+  useEffect(() => {
+    if (!on) return
+    const target = () => (window.matchMedia('(max-width: 767px)').matches ? document.querySelector('.drop-bar-spin') : null) || document.querySelector('.spin-btn') || document.querySelector('.drop-bar-spin')
+    let raf = 0
+    const place = () => { raf = 0; const el = target(); const b = el?.getBoundingClientRect(); setR(b && b.width ? { left: b.left, top: b.top, width: b.width, height: b.height } : null) }
+    const soon = () => { if (!raf) raf = requestAnimationFrame(place) }
+    place()
+    const done = () => { try { localStorage.setItem(SPIN_HINT_KEY, '1') } catch {} setOn(false) }
+    window.addEventListener('pointerdown', done, { capture: true, once: true })
+    window.addEventListener('resize', soon); document.addEventListener('scroll', soon, { capture: true, passive: true })
+    return () => { window.removeEventListener('pointerdown', done, { capture: true }); window.removeEventListener('resize', soon); document.removeEventListener('scroll', soon, { capture: true }); if (raf) cancelAnimationFrame(raf) }
+  }, [on])
+  if (!on || !r) return null
+  const x = r.left + r.width / 2, y = r.top + Math.min(r.height * 0.62, r.height - 8)
+  return createPortal(
+    <div className="tut-hand tut-hand--hint" style={{ transform: `translate(${x - 16}px, ${y - 2}px)` }} aria-hidden="true">
+      <svg viewBox="30 -10 260 380" width="54" height="79">
+        <path d={HAND} transform="translate(-44 34)" fill="rgba(4,8,6,.55)" />
+        <path d={HAND} fill="#fff" stroke="rgba(4,8,6,.35)" strokeWidth="4" strokeLinejoin="round" />
+      </svg>
+      <span className="tut-hand-tap" />
+    </div>, document.body)
 }
 
 // ── Coach marks for the guided game ───────────────────────────────────────────
