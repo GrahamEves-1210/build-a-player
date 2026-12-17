@@ -41,3 +41,7 @@
 
 /* the app's sheet draws the board at .8 (ovh-home.css): the small type sized to read 13px there */
 html.is-app .ovh-sheet--potd .ag-potd-xp .ag-potd-note { font-size: 16.5px; }
+
+/* the card itself as the Builder Pass's (owner 12-17: "more like builder pass one, no outline"): no gold edge, the pass's
+   flat panel and its hairline */
+html body .ag-potd.ag-potd { border: 0; background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-hair); }
