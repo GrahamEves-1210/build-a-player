@@ -2293,7 +2293,21 @@ function draftOrder(c) {
   const r = seeded(`draft-${c.seed}`)
   // (football: by today's rosters and staffs, the same ratings the team cards show)
   const now = S.talent ? rateBase(S).year0 : null
-  return S.teams.map(t => ({ ...S.teamOf(t.short), ...(now?.[t.short] ?? {}) })).sort((a, b) => (a.off + a.def + r() * 3) - (b.off + b.def + r() * 3)).map(t => t.short)
+  const order = S.teams.map(t => ({ ...S.teamOf(t.short), ...(now?.[t.short] ?? {}) })).sort((a, b) => (a.off + a.def + r() * 3) - (b.off + b.def + r() * 3)).map(t => t.short)
+  return S.isBucket && !S.isSoccer ? nbaLottery(order, r) : order
+}
+// (basketball, 12-17, a player: "always drafted to the Nets": the order was worst-first, so the same two or three teams
+// held the top picks every time.) The NBA's lottery since 2019: the 14 teams out of the playoffs draw for the first four
+// picks at the real odds (14, 14, 14, 12.5, 10.5, 9, 7.5, 6, 4.5, 3, 2, 1.5, 1, 0.5 per cent); the rest follow in order
+const LOTTO = [140, 140, 140, 125, 105, 90, 75, 60, 45, 30, 20, 15, 10, 5]
+function nbaLottery(order, r) {
+  const pool = order.slice(0, LOTTO.length).map((t, i) => ({ t, w: LOTTO[i] })), won = []
+  for (let k = 0; k < 4; k++) {
+    let roll = r() * pool.reduce((s, x) => s + x.w, 0), i = 0
+    while (i < pool.length - 1 && (roll -= pool[i].w) > 0) i++
+    won.push(pool.splice(i, 1)[0].t)
+  }
+  return [...won, ...pool.map(x => x.t), ...order.slice(LOTTO.length)]
 }
 
 // ── The football draft (2026-11-16, from a player's report the owner passed on: a quarterback whose stock had
