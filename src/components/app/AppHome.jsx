@@ -4,7 +4,7 @@ import { APP_BADGE_URL as APP_STORE_URL } from '../../lib/storeLinks'
 import { POS_OPTIONS, hsUrl, StackedSilhouette, SPLASH_ATTRS } from '../SplashScreen'
 import { teamHint } from '../../lib/teamHint'
 import { getUsername } from '../../lib/discord'
-import { useProgress, fetchPlayersOfDay, cachedPlayersOfDay, myToday, msToReset, POTD_COINS } from '../../lib/progress'
+import { useProgress, fetchPlayersOfDay, cachedPlayersOfDay, myToday, msToReset, POTD_COINS, dayKey } from '../../lib/progress'
 import { IconProfile, IconClose, IconGear, IconBaseball, IconPlay, IconCoin, IconTrophy, IconRing, IconMedal, IconLock, IconCaret, IconFlame } from './icons'
 import { sfx, haptic } from '../../lib/juice'
 import SoundToggle from './SoundToggle'
@@ -61,6 +61,9 @@ import './app-brand.css'    // the Setup sheet's sport tiles and soccer's blue (
 import './sport-lock.css'   // chains and a padlock over a sport's button that isn't open yet
 // the daily Trait Auction tournament: a panel inside the Trait Auction's card (football, basketball and soccer Home)
 import TourneyEvent, { TourneyTag, useTourneyShown } from './TourneyEvent'
+// MORE WAYS TO PLAY on a phone as one row with a drop-down of every mode (WaysDrop.jsx)
+import WaysDrop, { saveWayPick } from './WaysDrop'
+import { FRANCHISE_ART, NBA_FRANCHISE_ART, franchiseCard, nbaFranchiseCard } from '../../lib/franchiseLive'
 
 // Home screen — a game main menu. The app and the website (APP_LOOK) both use
 // it in place of the old splash; same callbacks, so nothing else changes.
@@ -132,6 +135,37 @@ function useCompact() {
     return () => m.removeEventListener?.('change', f)
   }, [])
   return on
+}
+
+// MORE WAYS TO PLAY on the website's phones (owner 12-17, a try): one row, the mode the player last chose with PLAY
+// beside it, a tap on it dropping the list of every mode (WaysDrop.jsx). Computers keep the cards; the app keeps its
+// own Home. false: the cards on phones too
+const WAYS_DROPDOWN = true
+const WAYS_Q = '(max-width: 767px)'
+function useWaysDrop() {
+  const ok = WAYS_DROPDOWN && !IS_APP && typeof matchMedia === 'function'
+  const [on, setOn] = useState(() => ok && matchMedia(WAYS_Q).matches)
+  useEffect(() => {
+    if (!ok) return undefined
+    const m = matchMedia(WAYS_Q), f = () => setOn(m.matches)
+    m.addEventListener?.('change', f)
+    return () => m.removeEventListener?.('change', f)
+  }, [ok])
+  return on
+}
+// the Trait Auction's line in the list: the day's tournament when there is one (TourneyTag: LIVE 12 LEFT, the clock
+// to the start, NEXT), otherwise who's in it now
+function AuctionLine({ live, line }) {
+  const tn = useTourneyShown()
+  return tn ? <TourneyTag /> : <LiveLine n={live} line={line} dot={false} />
+}
+// the 2M Drill's line: today's result once it's played on this device (lib/finalDrive/store.js)
+const drillLine = () => {
+  try {
+    const d = JSON.parse(localStorage.getItem('bap_fd_v1'))?.daily
+    if (d?.key === dayKey() && d.score != null) return `Today: ${d.score}, ${d.result === 'W' ? 'won' : d.result === 'T' ? 'tied' : 'lost'}${d.final?.length ? ` ${d.final.join('–')}` : ''}`
+  } catch {}
+  return "Today's drive"
 }
 
 export const HoopU = () => (
@@ -744,6 +778,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   const howtoFlash = useHowtoFlash(user)   // HOW TO PLAY flashes once for a new, signed-out visitor
   const prog = useProgress()
   const compact = useCompact()
+  const waysDrop = useWaysDrop()
   const [sheet, setSheet] = useState(null)   // the phone hub's sheets: 'modes' | 'potd'
   // the app's Home (v2, owner 12-15): the mode PLAY starts, remembered a sport at a time, and its full-screen picker
   // (a sport switch from inside the picker opens the other sport's Home with the picker still up)
@@ -1030,7 +1065,36 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
       ])}
     </section>
   )
-  const modes = useMemo(() => modesFor((id, fn) => fn), [sp, sport, isBucket, isSoccer, isBaseball, soon, career, crLine, auLine, btLine, btLive, sqLine, here.blacktop, auHere, onCareer, onBlacktop, onAuction, onSquad, onSixty, onDepthChart, onFinalDrive, hasCFB, hasCBB, hasFranchise, !!onNbaFranchise, !!squad])   // eslint-disable-line react-hooks/exhaustive-deps
+
+  // the phone row's list (WAYS_DROPDOWN): the same modes in the same order as the cards, each with its card's colour
+  // and art (shown in small), its line and what its card does
+  const wayModes = () => {
+    const nfl = !isBucket && !isSoccer && !isBaseball
+    const salaryArt = isBaseball ? <BaseballFees /> : isSoccer ? <Fees /> : <span className="ag-mc-shot" aria-hidden="true"><img src={`/modes/${sp}-salary.webp`} alt="" loading="lazy" decoding="async" draggable={false} /></span>
+    const fr = nfl ? franchiseCard() : nbaFranchiseCard()
+    const frArt = art => <span className="ag-fr-art" aria-hidden="true"><img src={art.card} alt="" width="450" height="300" loading="lazy" decoding="async" draggable={false} /></span>
+    const band = (list, cbb) => <span className="ag-cfb-band" aria-hidden="true">{list.map(s => <img key={s} src={cbb ? s : `/logos/cfb/${s}.png`} alt="" width="56" height="56" loading="lazy" decoding="async" draggable={false} onError={e => { e.currentTarget.style.display = 'none' }} />)}</span>
+    const all = [
+      onCareer && { id: 'career', title: 'CAREER', line: crLine, soon: !!soon?.career, run: onCareer,
+        cls: `ag-mc--career ag-way--career${career?.fit?.color ? ' has-team' : ''}`, style: career?.fit?.color ? { '--team': career.fit.color } : undefined,
+        art: <><Rafters career={career} sport={isSoccer || isBaseball ? sport : undefined} />{nfl && <Art src="fig-qb" cls="ag-art--hero" />}</> },
+      onAuction && { id: 'auction', title: 'TRAIT AUCTION', line: <AuctionLine live={auHere} line={auLine} />, run: onAuction, cls: 'ag-mc--auction ag-way--auction', art: <GavelArt /> },
+      isBucket && onBlacktop && { id: 'blacktop', title: 'BLACKTOP', line: <LiveLine n={btLive ? 0 : here.blacktop} line={btLine} dot={false} />, run: () => { markSeen('blacktop'); onBlacktop() },
+        cls: 'ag-mc--blacktop ag-way--blacktop', art: <><img className="ag-mc-court" src="/courts/thumbs/ct-blacktop.webp" alt="" loading="lazy" decoding="async" draggable={false} /><span className="ag-paint" aria-hidden="true"><b>1V1</b><b>2V2</b><b>KOTH</b></span></> },
+      { id: 'salary', title: 'SALARY CAP', line: 'Daily grid', soon: !!soon?.salary, run: () => startRef.current('salarycap'), cls: 'ag-mc--salary ag-way--quick', art: salaryArt },
+      nfl && onFinalDrive && DRILL_LIVE && { id: 'drive', title: 'THE 2M DRILL', line: drillLine(), run: () => { markSeen('drive'); markSeen('drive-upd'); onFinalDrive() }, cls: 'ag-mc--drive ag-way--quick', art: <DriveArt /> },
+      nfl && !(onFinalDrive && DRILL_LIVE) && onDepthChart && { id: 'depth', title: 'DEPTH CHART', line: 'Mini game', run: onDepthChart, cls: 'ag-mc--depth ag-way--quick', art: <DepthArt /> },
+      nfl && hasCFB && { id: 'cfb', title: 'COLLEGE FOOTBALL', line: 'All FBS schools', run: () => cfbRef.current?.(), cls: 'ag-mc--cfb', art: band(CFB_CARD_SCHOOLS) },
+      isBucket && hasCBB && { id: 'cbb', title: 'COLLEGE BASKETBALL', line: cbbLine(), run: () => cbbRef.current?.(), cls: 'ag-mc--cfb ag-mc--cbb', art: band(CBB_CARD_LOGOS, true) },
+      nfl && hasFranchise && { id: 'franchise', title: 'FRANCHISE', line: fr?.line ?? 'Run the front office', run: () => frRef.current?.(), cls: 'ag-mc--fr', style: fr?.color ? { '--fr-team': fr.color } : undefined, art: frArt(FRANCHISE_ART) },
+      isBucket && onNbaFranchise && { id: 'nbafr', title: 'FRANCHISE', line: fr?.line ?? 'Run the front office', run: () => nbaRef.current?.(), cls: 'ag-mc--fr', style: fr?.color ? { '--fr-team': fr.color } : undefined, art: frArt(NBA_FRANCHISE_ART) },
+      ((nfl && !hasFranchise) || isSoccer || isBaseball) && onSquad && { id: 'squad', title: 'SQUAD BUILDER', line: sqLine, soon: !!soon?.squad, run: onSquad, cls: 'ag-mc--squad ag-way--squad', art: isBaseball ? <Diamond /> : isSoccer ? <Formation /> : <TeamRow /> },
+      isBaseball && onSixty && { id: 'sixty', title: 'SIXTY FEET', line: 'Online 1v1 duel', run: onSixty, cls: 'ag-mc--sixty ag-way--blacktop', art: <SixtyArt /> },
+    ]
+    return all.filter(Boolean)
+  }
+  // (a mode opened from its card becomes the phone row's pick too: WaysDrop)
+  const modes = useMemo(() => modesFor((id, fn) => (...a) => { saveWayPick(sport, id); return fn?.(...a) }), [sp, sport, isBucket, isSoccer, isBaseball, soon, career, crLine, auLine, btLine, btLive, sqLine, here.blacktop, auHere, onCareer, onBlacktop, onAuction, onSquad, onSixty, onDepthChart, onFinalDrive, hasCFB, hasCBB, hasFranchise, !!onNbaFranchise, !!squad])   // eslint-disable-line react-hooks/exhaustive-deps
 
   // the app: the hero is a featured card that swipes between the build, Players of the Day and the missions (AppHero)
   const online = useOnline()
@@ -1490,7 +1554,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
 
         {startEl}
 
-        {modes}
+        {waysDrop ? <WaysDrop sport={sport} modes={wayModes()} playWord={<PlayWord />} /> : modes}
 
         {/* website: an ad under the mode cards, above the Builder Pass: the full width, no margins of its own (collapses when there's none) */}
         {!IS_APP && (
