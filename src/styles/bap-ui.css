@@ -523,3 +523,7 @@ html.cb {
   --bap-loss: #e69f00; --bap-on-loss: #1a1000;
   --bap-tier-96: #f0e442; --bap-tier-90: #cc79a7; --bap-tier-85: #0072b2;
 }
+
+/* Career's NOW WITH ERAS tag on Home's mode card (and the website's How it plays card): the Build-A-Player blue with
+   white type, not the gold the other mode tags wear (owner 12-16) */
+.ag-mc-tag.ag-mc-tag--eras.ag-mc-tag--eras { background: var(--bap-blue); color: var(--bap-on-blue); }
