@@ -10,6 +10,7 @@ const DEC_17 = {
   sections: [
     {
       name: 'A New Look',
+      image: { src: '/patch/new-look.webp', alt: 'Football Home: the GOAT over the Build-A-Player logo, the sport picker, the quarterback and the new PLAY button', w: 240, h: 478 },
       items: [
         'A new Build-A-Player logo, starring the GOAT',
         'A cleaner Home with a new PLAY button',
@@ -20,19 +21,20 @@ const DEC_17 = {
       ],
     },
     {
-      name: 'Meet the GOAT',
-      items: [
-        'New to the game? The GOAT walks you through Home and your first build',
-        'Replay it any time from How to play',
-      ],
-    },
-    {
       name: 'Career Eras',
+      image: { src: '/patch/career-eras.webp', alt: 'A basketball career in the 1998-99 season, in the 90s look: the season in a purple score bug over the player\'s name, his team, contract and overall', w: 240, h: 356 },
       items: [
         'Start a football or basketball career in 1966, 1995 or today',
         'Play against the real stars and dynasties of each era, on the teams they actually played for',
         'Each era plays by its own rules and stats: no three-pointers in the 60s, era awards, salaries and schedules',
         'The 60s and 90s each get their own look, from newspaper box scores to 90s TV graphics',
+      ],
+    },
+    {
+      name: 'Meet the GOAT',
+      items: [
+        'New to the game? The GOAT walks you through Home and your first build',
+        'Replay it any time from How to play',
       ],
     },
     {
