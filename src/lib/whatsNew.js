@@ -47,23 +47,18 @@ const DEC_17 = {
       ],
     },
     {
-      name: 'New in College Football: OL',
-      image: { src: '/patch/cfb-ol.webp', alt: 'A College Football offensive line build: the new lineman model in Arkansas State\'s 68, college linemen on all nine traits, 81 overall', w: 240, h: 400 },
-      items: [
-        'Build an offensive lineman from this season\'s 690 starting linemen at all 138 FBS schools, left tackle to right tackle',
-        'He gets a lineman\'s line in each game and a grade for the season',
-        'Linemen can win the Outland Trophy and make the five-man All-America line',
-        'Enter the NFL Draft to take him into Career',
-        'College Football also shows your Season so far line and a game log while the season plays',
-      ],
-    },
-    {
       name: 'GOAT Counter',
       image: { src: '/patch/goat-counter.webp', alt: 'The Profile showcase: the gold GOAT trophy beside a big 4, GOATS, 3 seasons and 1 career, and View the builds', w: 240, h: 144 },
       items: [
         'Finish No. 1 on GOAT Status in a football or basketball Simulate Season, or take a Career to No. 1 on the all-time board, and you earn a gold GOAT trophy',
         'Your GOAT count leads the showcase on your Profile. Tap it to see the build behind each one',
         'GOAT Status now weighs the whole build along with the title, the awards and the stat line. Nothing under 98 overall reaches No. 1, and Sandbox builds don\'t count',
+      ],
+    },
+    {
+      name: 'College Football',
+      items: [
+        'OL is here: build a lineman from this season\'s real starters and take him through college and into the NFL Draft',
       ],
     },
     {
