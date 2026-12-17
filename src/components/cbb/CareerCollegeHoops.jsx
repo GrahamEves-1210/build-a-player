@@ -5,7 +5,7 @@ import { BUCKET_ATTR } from '../../data/nba-attrs'
 import { calcBucketOVR, getBucketGuardArchetype, getBucketBigArchetype } from '../../utils/bucketSimulation'
 import { valToGrade, HEADSHOT_BASE } from '../../utils/simulation'
 import { collegeOVR } from '../../utils/cfbOvr'
-import { starsFor, rankFor, barAt, offersFor, startsOver } from './cbbRecruit'
+import { starsFor, rankFor, barAt, offersFor, moreOffers, startsOver } from './cbbRecruit'
 import { Stars, OfferBoard, CommitBar } from './CBBOffers'
 import { loadCBB } from '../../lib/cbbLoad'
 import { sfx } from '../../lib/juice'
@@ -347,7 +347,8 @@ export default function CareerCollegeHoops({ c, setCareer, onExit }) {
 
   // ── recruiting ──────────────────────────────────────────────────────────
   const offers = col.offers ?? []
-  const sel = picked ? offers.find(o => o.short === picked) : null
+  const more = data ? moreOffers(data, { stars, ovr: cOvr, pos: c.pos, spot, skip: offers.map(o => o.short) }) : []
+  const sel = picked ? [...offers, ...more].find(o => o.short === picked) : null
   return (
     <div className="ag-screen cfb-screen cfbr">
       <div className="ag-screen-head">
@@ -384,7 +385,7 @@ export default function CareerCollegeHoops({ c, setCareer, onExit }) {
         </section>
         <section>
           <h2 className="cfb-label">OFFERS</h2>
-          <OfferBoard compete={!isUnder(classAt(cls0, 0))} pos={c.pos} teamsBy={teamsBy} confOf={confOf} offers={offers} picked={picked} onPick={short => { setPicked(short); sfx('tap') }} />
+          <OfferBoard compete={!isUnder(classAt(cls0, 0))} pos={c.pos} teamsBy={teamsBy} confOf={confOf} offers={offers} more={more} picked={picked} onPick={short => { setPicked(short); sfx('tap') }} />
         </section>
         <CommitBar label={sel ? `COMMIT TO ${schoolOf(sel.short)}` : 'PICK A SCHOOL'} on={!!sel} onGo={() => sel && begin(sel.short)} />
       </div>

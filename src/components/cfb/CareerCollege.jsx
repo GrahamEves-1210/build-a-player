@@ -8,7 +8,7 @@ import { DB_TYPES, DB_ATTR } from '../../data/dbs'
 import { LB_TYPES, LB_ATTR } from '../../data/lbs'
 import { calcOVR, calcOVRRB, calcOVRWR, calcOVRTE, calcOVRDL, calcOVRDB, calcOVRLB, getArchetype, getArchetypeRB, getArchetypeWR, getArchetypeTE, getArchetypeDL, getArchetypeDB, getArchetypeLB, valToGrade, HEADSHOT_BASE } from '../../utils/simulation'
 import { collegeOVR } from '../../utils/cfbOvr'
-import { starsFor, rankFor, barAt, offersFor, startsOver } from './cfbRecruit'
+import { starsFor, rankFor, barAt, offersFor, moreOffers, startsOver } from './cfbRecruit'
 import { Stars, OfferBoard, CommitBar } from './CFBOffers'
 import { loadCFB } from '../../lib/cfbLoad'
 import { sfx } from '../../lib/juice'
@@ -381,7 +381,8 @@ function CareerCollegeIn({ c, setCareer, onExit }) {
 
   // ── recruiting ──────────────────────────────────────────────────────────
   const offers = col.offers ?? []
-  const sel = picked ? offers.find(o => o.short === picked) : null
+  const more = data ? moreOffers(data, { stars, ovr: cOvr, pos: c.pos, sub: spotOf(c.pos, c.build), skip: offers.map(o => o.short) }) : []
+  const sel = picked ? [...offers, ...more].find(o => o.short === picked) : null
   return (
     <div className="ag-screen cfb-screen cfbr">
       <div className="ag-screen-head">
@@ -418,7 +419,7 @@ function CareerCollegeIn({ c, setCareer, onExit }) {
         </section>
         <section>
           <h2 className="cfb-label">OFFERS</h2>
-          <OfferBoard compete={!isUnder(classAt(cls0, 0))} pos={c.pos} teamsBy={teamsBy} confOf={confOf} offers={offers} picked={picked} onPick={short => { setPicked(short); sfx('tap') }} />
+          <OfferBoard compete={!isUnder(classAt(cls0, 0))} pos={c.pos} teamsBy={teamsBy} confOf={confOf} offers={offers} more={more} picked={picked} onPick={short => { setPicked(short); sfx('tap') }} />
         </section>
         <CommitBar label={sel ? `COMMIT TO ${schoolOf(sel.short)}` : 'PICK A SCHOOL'} on={!!sel} onGo={() => sel && begin(sel.short)} />
       </div>

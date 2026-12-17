@@ -1,5 +1,6 @@
 import { cbbLogo, cbbLogoDark } from './cbbShared'
 import { LEAVES } from './cbbRecruit'
+import { MoreOffers } from '../cfb/CFBOffers'
 
 // The recruiting screens' pieces, shared by Career's Start in College (CareerCollegeHoops.jsx) and the one-off
 // mode's offers and transfer portal (CBBMode.jsx): the stars, the offer board, the commit button.
@@ -23,31 +24,36 @@ function jobLine(o, pos, compete) {
 // order the sport ranks them (titles, Final Fours, NBA players), then everyone else by this year's AP poll and BPI
 const PRESTIGE = ['DUKE', 'KAN', 'UKY', 'UNC', 'CONN', 'UCLA', 'IND', 'MSU', 'VILL', 'ARIZ', 'GONZ', 'LOU', 'FLA', 'HOU', 'PUR', 'SYR', 'MICH', 'OSU', 'GTWN', 'ARK', 'TEX']
 const standing = (o, t) => { const k = PRESTIGE.indexOf(o.short); return k >= 0 ? k : 100 + Math.min(t?.ap ?? 99, (t?.bpiRank ?? 999) / 2 + 20) * 10 + (t?.bpiRank ?? 999) / 100 }
-export function OfferBoard({ offers, teamsBy, confOf, pos, picked, onPick, compete = false }) {
+// more: every other school that offered (cfbRecruit moreOffers), under the board in MoreOffers
+export function OfferBoard({ offers, more = null, teamsBy, confOf, pos, picked, onPick, compete = false }) {
   const list = offers.filter(o => teamsBy[o.short]).sort((a, b) => standing(a, teamsBy[a.short]) - standing(b, teamsBy[b.short]))
+  const row = (o, i) => {
+    const t = teamsBy[o.short]
+    const on = picked === o.short
+    return (
+      <button key={o.short} type="button" role="radio" aria-checked={on} className={`cfbr-board-row${on ? ' is-on' : ''}${o.stay ? ' is-stay' : ''}`} onClick={() => onPick(o.short)}>
+        <span className="cfbr-board-school">
+          {i != null && <i className="cfbr-board-n">{i + 1}</i>}
+          <img src={cbbLogoDark(t.short)} alt="" onError={e => { if (!e.currentTarget.dataset.f) { e.currentTarget.dataset.f = 1; e.currentTarget.src = cbbLogo(t.short) } }} />
+          <b>{t.school}</b>
+          {o.stay && <em>NOW</em>}
+        </span>
+        <span className="is-conf">{confOf[t.conf]?.short ?? ''}</span>
+        <span className="is-num">{t.bpiRank ?? '–'}</span>
+        <span className="is-num">{t.ap ?? '–'}</span>
+        <span className="is-role"><i className={o.starts ? 'is-start' : ''}>{o.starts ? 'STARTER' : compete ? 'COMPETES' : 'BENCH'}</i></span>
+        {on && <span className="cfbr-board-job">{jobLine(o, pos, compete)}</span>}
+      </button>
+    )
+  }
   return (
+    <>
     <div className="cfbr-board" role="radiogroup" aria-label="Offers">
       <div className="cfbr-board-row is-head" aria-hidden="true"><span>SCHOOL</span><span className="is-conf">CONF</span><span>BPI</span><span>AP</span><span className="is-role">ROLE</span></div>
-      {list.map((o, i) => {
-        const t = teamsBy[o.short]
-        const on = picked === o.short
-        return (
-          <button key={o.short} type="button" role="radio" aria-checked={on} className={`cfbr-board-row${on ? ' is-on' : ''}${o.stay ? ' is-stay' : ''}`} onClick={() => onPick(o.short)}>
-            <span className="cfbr-board-school">
-              <i className="cfbr-board-n">{i + 1}</i>
-              <img src={cbbLogoDark(t.short)} alt="" onError={e => { if (!e.currentTarget.dataset.f) { e.currentTarget.dataset.f = 1; e.currentTarget.src = cbbLogo(t.short) } }} />
-              <b>{t.school}</b>
-              {o.stay && <em>NOW</em>}
-            </span>
-            <span className="is-conf">{confOf[t.conf]?.short ?? ''}</span>
-            <span className="is-num">{t.bpiRank ?? '–'}</span>
-            <span className="is-num">{t.ap ?? '–'}</span>
-            <span className="is-role"><i className={o.starts ? 'is-start' : ''}>{o.starts ? 'STARTER' : compete ? 'COMPETES' : 'BENCH'}</i></span>
-            {on && <span className="cfbr-board-job">{jobLine(o, pos, compete)}</span>}
-          </button>
-        )
-      })}
+      {list.map((o, i) => row(o, i))}
     </div>
+    {more?.length > 0 && <MoreOffers more={more} teamsBy={teamsBy} confOf={confOf} picked={picked} row={row} order={(a, b) => standing(a, teamsBy[a.short]) - standing(b, teamsBy[b.short])} />}
+    </>
   )
 }
 // the commit button, pinned above the dock and the website's ad rail

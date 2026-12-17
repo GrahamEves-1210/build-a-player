@@ -76,6 +76,18 @@ export function offersFor(data, { stars, ovr, pos, sub = null, seed, skip = [], 
   return pick.map(x => ({ short: x.t.short, tier: x.tier, starts: x.need > 0, bar: x.bar ? { name: x.bar.name, ovr: x.bar.ovr, year: x.bar.year } : null }))
 }
 
+// Every other school that offered him: the top of his list is offersFor; a recruit's full list is longer. Every
+// program at his level or below takes a player that good (a 5-star hears from the whole country, a 2-star from his
+// own level), so he can sign with a smaller school than the ones recruiting him hardest (owner, 2026-12-17: players
+// wanted a 5-star at a small school). skip: the schools already on his board
+export function moreOffers(data, { stars, ovr, pos, sub = null, skip = [] }) {
+  const tierOfConf = Object.fromEntries(data.conferences.map(c => [c.id, c.tier]))
+  return data.teams.filter(t => !skip.includes(t.short) && tierOf(t, tierOfConf[t.conf]) <= Math.max(2, stars)).map(t => {
+    const bar = barAt(data, t.short, pos, sub)
+    return { short: t.short, tier: tierOf(t, tierOfConf[t.conf]), starts: !bar || ovr > (bar.ovr ?? 0), bar: bar ? { name: bar.name, ovr: bar.ovr, year: bar.year } : null, more: true }
+  })
+}
+
 // ── The one-off mode's scale: the build is made of college players, so his OVR is already a college OVR ──
 // His stars are where he'd rank among the country's real starters at his spot (QB1 and RB1, a receiver among the
 // three starting receivers), cut at the size of each level: as good as the starters at the 18 top-level programs
