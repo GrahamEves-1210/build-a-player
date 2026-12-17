@@ -17,7 +17,7 @@ const set = (name, widths, full) => widths.map(w => `/brand/goat/${name}${w === 
 const at = (tall, desk, phone) => `(min-width: 1024px) and (min-height: 880px) ${tall}px, (min-width: 1024px) ${desk}px, ${phone}px`
 // the figure behind the letters: 'goat' (his art as drawn), 'goat-brown' (the head recoloured), 'qb' (the
 // helmeted quarterback). Owner 12-16 asked to try each; all four are the same size and cut (scripts/brand/goat-variants.mjs)
-const FIGURE = 'goat-brown'
+const FIGURE = 'goat-gd'   // (12-17: the icon designer's drawing in the brown goat's tones, scripts/brand/goat-designer.mjs)
 // the lettering: 'line' (BUILD-A-PLAYER on one line with small hyphens, owner 12-16) or 'stack' (BUILD A over PLAYER)
 const LAYOUT = 'line'
 const PIC = {
