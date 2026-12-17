@@ -29,10 +29,6 @@ const TONE = { '#392316': '#29190F', '#734A2E': '#533521', '#C69C6D': '#82756C',
   '#42210B': '#481E05', '#412417': '#462215', '#0D0E0F': '#0D0C0F', '#1D1D20': '#1D1D1F', '#343438': '#343436', '#F2F2F2': '#F3F3F3' }
 const BY_PATH = { 232: '#8F714F', 234: '#8F714F', 205: '#AE7B4A' }   // beard lit strands; the ball's patch
 const fills = paths.map((p, i) => p.replace(/fill="(#[0-9A-Fa-f]{6})"/, (m, c) => `fill="${BY_PATH[i] ?? TONE[c.toUpperCase()] ?? c}"`))
-// the elbow behind the ball (owner 12-17: "remove the glow from this back one, it'll look like the elbow it's intended to
-// be"): his lit grey on the back shape (path 208, which also lights the knuckle below it) laid over in the jersey's dark,
-// over that shape only
-fills[208] += `<clipPath id="elb"><rect x="92" y="400" width="70" height="43"/></clipPath>` + paths[208].replace(/fill="#[0-9A-Fa-f]{6}"/, `fill="${TONE['#0D0E0F']}" clip-path="url(#elb)"`)
 // his head and horns: the outline layer under the jersey (85-133) and the fills over it (229-277)
 const isHead = i => (i >= 85 && i <= 133) || (i >= 229 && i <= 277)
 

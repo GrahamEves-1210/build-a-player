@@ -40,12 +40,3 @@ export function placed(layer, txt, S = 1024) {
   const inner = txt.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')
   return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}"><svg x="${x}" y="${y}" width="${sw}" height="${sh}" viewBox="0 0 ${w} ${h}" overflow="visible">${inner}</svg></svg>`, box: [x, y, sw, sh] }
 }
-// The elbow behind the ball (owner 12-17: "remove the glow from this back one, it'll look like the elbow it's intended
-// to be"): his lit grey on that shape (mascot.svg path 208, which also lights the knuckle below it) covered in the
-// jersey's dark, over that shape only. The site goat does the same in scripts/brand/goat-designer.mjs
-export function elbowFix(txt) {
-  let i = -1
-  return txt.replace(/<path [^>]*\/>/g, m => (++i === 208
-    ? m + `<clipPath id="elb"><rect x="92" y="400" width="70" height="43"/></clipPath>` + m.replace(/fill="#[0-9A-Fa-f]{6}"/, 'fill="#0D0E0F" clip-path="url(#elb)"')
-    : m))
-}

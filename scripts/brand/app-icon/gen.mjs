@@ -18,7 +18,7 @@
 // (The raster version, from the cut pieces in public/brand/goat/, is in git history before 12-17.)
 import { createRequire } from 'module'; import fs from 'fs'
 import { getShading, makeShade, ROOT } from './shading.mjs'
-import { readSvg, recolour, iconLayout, placed, BLUE, elbowFix } from '../designer.mjs'
+import { readSvg, recolour, iconLayout, placed, BLUE } from '../designer.mjs'
 const sharp = createRequire(ROOT + 'package.json')('sharp')
 const R = ROOT, S = 1024, PREV = process.argv[2]
 if (PREV) fs.mkdirSync(PREV, { recursive: true })
@@ -42,7 +42,7 @@ const LAY = Object.fromEntries(iconLayout().map(l => [l.name, l]))
 const layer = async (name, txt) => { const p = placed(LAY[name], txt ?? readSvg(LAY[name].file), S); return { ...(await raw(Buffer.from(p.svg))), box: p.box } }
 const hexes = {}; for (const [b, n] of [['arm', 'mark 01'], ['brain', 'mark 02'], ['bolt', 'mark 03']]) hexes[b] = await layer(n, recolour(readSvg(LAY[n].file), BLUE))
 const title = await layer('title')
-const mascots = { light: await layer('mascot', elbowFix(readSvg(LAY.mascot.file))), dark: await layer('mascot dark mode') }
+const mascots = { light: await layer('mascot'), dark: await layer('mascot dark mode') }
 for (const [b, im] of Object.entries(hexes)) console.log('hexagon', b, 'at', im.box.map(v => Math.round(v)).join(' '))
 console.log('goat at', mascots.light.box.map(v => Math.round(v)).join(' '), '; name at', title.box.map(v => Math.round(v)).join(' '))
 const shadow = async (src, blur, op) => { const w = src.info.width, h = src.info.height, pad = Math.ceil(blur * 3); const a = Buffer.alloc(w * h); for (let i = 0; i < w * h; i++) a[i] = src.data[i * 4 + 3] > 200 ? 255 : 0; const b = await sharp(a, { raw: { width: w, height: h, channels: 1 } }).extend({ top: pad, bottom: pad, left: pad, right: pad, background: '#000' }).blur(blur).toColourspace('b-w').raw().toBuffer(); const W2 = w + pad * 2, H2 = h + pad * 2, out = Buffer.alloc(W2 * H2 * 4); for (let i = 0; i < W2 * H2; i++) out[i * 4 + 3] = Math.round(b[i] * op); return { data: out, info: { width: W2, height: H2 }, pad } }
