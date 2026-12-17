@@ -1814,7 +1814,11 @@ function signDeal(c, tr) {
   const roster = rosterWith({ ...c, roster: ro }, p, tr.group)
   const left = (ro[tr.group] ?? []).filter(x => !roster[tr.group].some(y => y.name === x.name)).map(x => x.name)
   const next = { ...c, roster, dealt: { ...(c.dealt ?? {}), [p.name]: c.team } }
-  const text = `The ${nickOf(S, c.team)} trade for ${p.name} from the ${nickOf(S, p.team)}${left.length ? `. ${left.join(' and ')} ${left.length > 1 ? 'go' : 'goes'} the other way` : ''}.`
+  // (the men who go the other way, as a wire story lists them: "A, B and C". An old era's room is bigger than the roster
+  // a career keeps, so the first deal can push five off the end: the deal names the three at the top of that list, and
+  // the rest are let go without a line)
+  const named = left.slice(0, 3), list = named.length > 1 ? `${named.slice(0, -1).join(', ')} and ${named[named.length - 1]}` : named[0]
+  const text = `The ${nickOf(S, c.team)} trade for ${p.name} from the ${nickOf(S, p.team)}${named.length ? `. ${list} ${named.length > 1 ? 'go' : 'goes'} the other way` : ''}.`
   return { ...next, fit: fitFor(next), events: [...c.events, { year: c.year + 1, text }] }
 }
 // Every offseason the league moves. Each side of the ball keeps PARITY_KEEP of where it stands against the
