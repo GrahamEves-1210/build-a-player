@@ -113,7 +113,7 @@ export default function SiteFooter({ sport = 'nfl', onWiki, home = false }) {
         </div>
         <nav className="sft-cols" aria-label="Site">
           <div className="sft-col">
-            <div className="sft-head">Play</div>
+            <div className="sft-head">Games</div>
             <a className="sft-link" href="https://32-0game.com" {...EXT}>32-0</a>
             <a className="sft-link" href="https://whosthatprospect.com" {...EXT}>Who's That Prospect</a>
             {/* Depth Chart left Home for Final Drive (owner 11-30): it lives here, under Who's That Prospect */}
