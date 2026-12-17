@@ -294,13 +294,13 @@ html.is-app .ag-pro-plan span { text-wrap: balance; }   /* (no "42%" alone on a 
 .pro-item {
   position: relative; display: grid; gap: 14px; align-content: start;
   width: 100%; padding: 14px; border: 0; border-radius: var(--bap-r-1, 5px); text-align: left; cursor: pointer;
-  background: color-mix(in srgb, #d4af37 6%, var(--bap-s1)); box-shadow: inset 0 0 0 1.5px rgba(212,175,55,.5);   /* (the premium item: a dark-gold tint and a thin gold edge, as Players of the Day's) */
+  background: var(--bap-s1); box-shadow: inset 0 0 0 1px var(--bap-hair);   /* (the Builder Pass's panel and hairline, no gold edge: owner 12-17, as Players of the Day's) */
   color: var(--ag-text); font: inherit;
   -webkit-tap-highlight-color: transparent;
   transition: transform var(--press);
 }
 .pro-item:active { transform: scale(.985); }
-@media (hover: hover) and (pointer: fine) { .pro-item:hover { box-shadow: inset 0 0 0 1.5px rgba(212,175,55,.8); } }
+@media (hover: hover) and (pointer: fine) { .pro-item:hover { box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); } }
 .ag-home .pro-item { border-radius: 10px; }   /* (as the pass beside it: .ag-home .ps) */
 .pro-item:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .pro-item .pc-sale { top: -9px; right: 14px; }
