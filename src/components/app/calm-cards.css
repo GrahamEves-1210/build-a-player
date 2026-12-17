@@ -1,8 +1,13 @@
 /* More Ways to Play, calmer (AppHome.jsx CALM_CARDS, owner 12-16: "a lot to look at"): every card is its picture, its
-   name and its one line. Career's three hanging banners, the Trait Auction card's tournament panel and the 2M Drill's
-   scoreboard bug go; the tournament stays a tap away in the Auction, the trophies on Career's own screens */
+   name and its one line. Career's three hanging banners and the 2M Drill's scoreboard bug go (the Trait Auction card keeps its live
+   tournament panel: owner 12-16); the trophies are on Career's own screens */
 html.calm-cards .ag-home .ag-way--career .ag-rafters { display: none; }
-html.calm-cards .ag-home .ag-way--auction .tn-ev--card { display: none; }
-html.calm-cards .ag-home .ag-way--auction.has-tn { grid-template-columns: minmax(0, 1fr) !important; }
-html.calm-cards .ag-home .ag-way--auction .ag-au-floor { width: auto; }
 html.calm-cards .ag-home .ag-mc--drive .ag-drive-bug { display: none; }
+
+/* phones: the Trait Auction card is exactly Career's height whatever it says (owner 12-16: "still taller on mobile than
+   Career and it's the player count"): the count sits in the card's head with the title instead of adding a row */
+@media (max-width: 767px) {
+  html body .ag-home .ag-mc.ag-mc.ag-way--auction, html body .ag-home .ag-mc.ag-mc.ag-way--career { height: 124px !important; min-height: 124px !important; max-height: 124px !important; overflow: hidden; }
+  html .ag-home .ag-way--auction .ag-mc-head { gap: 2px; }
+  html .ag-home .ag-way--auction .ag-mc-live { margin-top: 2px; }
+}
