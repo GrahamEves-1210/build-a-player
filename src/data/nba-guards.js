@@ -152,7 +152,7 @@ export const NBA_GUARD_PLAYERS = [
   // ─── DEN ───────────────────────────────────────────────────────
   { name: 'Christian Braun', short: 'Braun', team: 'DEN', starter: true, captain: false, number: 0, height: 77, weight: 218, wingspan: 79, skin: '#cf9e88', position: 'SG', faceCenter: [49, 41],
     attrs: { jumpShot: 7, finishing: 6, passing: 4, handles: 3, perimeterDefense: 6, speed: 6, bounce: 6, size: 7, basketballIQ: 3, clutch: 3 } },
-  { name: 'Cameron Johnson', short: 'Johnson', team: 'DEN', starter: false, captain: false, number: 23, height: 80, weight: 215, wingspan: 82, skin: '#985d42', position: 'SF', faceCenter: [49, 42],
+  { name: 'Cameron Johnson', short: 'Johnson', team: 'DEN', starter: true, captain: false, number: 23, height: 80, weight: 215, wingspan: 82, skin: '#985d42', position: 'SF', faceCenter: [49, 42],
     attrs: { jumpShot: 8, finishing: 5, passing: 3, handles: 3, perimeterDefense: 4, speed: 5, bounce: 6, size: 7, basketballIQ: 4, clutch: 4 } },
   { name: 'Tyus Jones', short: 'Jones', team: 'DEN', starter: true, captain: false, number: 5, height: 72, weight: 183, wingspan: 77, skin: '#a3785f', position: 'PG', faceCenter: [51, 39],
     attrs: { jumpShot: 5, finishing: 3, passing: 9, handles: 6, perimeterDefense: 3, speed: 5, bounce: 4, size: 3, basketballIQ: 7, clutch: 6 } },
@@ -238,14 +238,8 @@ export const NBA_GUARD_PLAYERS = [
     attrs: { jumpShot: 5, finishing: 3, passing: 5, handles: 5, perimeterDefense: 3, speed: 5, bounce: 4, size: 0, basketballIQ: 4, clutch: 3 } },
 
   // ─── LAC ───────────────────────────────────────────────────────
-  { name: 'Kris Dunn', short: 'Dunn', team: 'LAC', starter: false, captain: false, number: 8, height: 76, weight: 210, wingspan: 82, skin: '#8d5c44', position: 'PG', faceCenter: [50, 39],
-    attrs: { jumpShot: 4, finishing: 3, passing: 4, handles: 4, perimeterDefense: 6, speed: 5, bounce: 4, size: 6, basketballIQ: 4, clutch: 3 } },
   { name: 'Darius Garland', short: 'Garland', team: 'LAC', starter: true, captain: false, number: 10, height: 73, weight: 192, wingspan: 77, skin: '#9e6547', position: 'PG', faceCenter: [51, 40],
     attrs: { jumpShot: 6, finishing: 5, passing: 8, handles: 7, perimeterDefense: 1, speed: 8, bounce: 3, size: 3, basketballIQ: 6, clutch: 7 } },
-  { name: 'Rui Hachimura', short: 'Hachimura', team: 'LAC', starter: false, captain: false, number: 28, height: 80, weight: 230, wingspan: 86, skin: '#8b5639', position: 'SF', faceCenter: [50, 42],
-    attrs: { jumpShot: 7, finishing: 5, passing: 3, handles: 4, perimeterDefense: 2, speed: 5, bounce: 6, size: 10, basketballIQ: 2, clutch: 4 } },
-  { name: 'Derrick Jones Jr.', short: 'Jones Jr.', team: 'LAC', starter: false, captain: false, number: 5, height: 79, weight: 210, wingspan: 84, skin: '#9c694e', position: 'SF', faceCenter: [50, 37],
-    attrs: { jumpShot: 7, finishing: 7, passing: 2, handles: 2, perimeterDefense: 7, speed: 8, bounce: 10, size: 7, basketballIQ: 3, clutch: 3 } },
   { name: 'Kawhi Leonard', short: 'Kawhi', team: 'TOR', starter: true, captain: false, number: 2, height: 79, weight: 225, wingspan: 87, skin: '#85584c', position: 'SF', faceCenter: [50, 38],
     attrs: { jumpShot: 9, finishing: 7, passing: 6, handles: 7, perimeterDefense: 9, speed: 7, bounce: 8, size: 8, basketballIQ: 8, clutch: 9 } },
   { name: 'Bennedict Mathurin', short: 'Mathurin', team: 'NOP', starter: false, captain: false, number: 24, height: 78, weight: 215, wingspan: 81, skin: '#8e563f', position: 'SG', faceCenter: [50, 43],
@@ -611,6 +605,12 @@ export const NBA_GUARD_PLAYERS = [
   // 2026-27 additions
   { name: 'DeMar DeRozan', short: 'DeRozan', team: 'DEN', starter: false, captain: false, number: 10, height: 78, weight: 220, wingspan: 81, skin: '#8b533a', position: 'SF', faceCenter: [50, 40],
     attrs: { jumpShot: 5, finishing: 7, passing: 4, handles: 5, perimeterDefense: 4, speed: 5, bounce: 4, size: 6, basketballIQ: 7, clutch: 7 } },
+  { name: 'Rui Hachimura', short: 'Hachimura', team: 'DEN', starter: false, captain: false, number: 28, height: 80, weight: 230, wingspan: 86, skin: '#8b5639', position: 'SF', faceCenter: [50, 42],
+    attrs: { jumpShot: 7, finishing: 5, passing: 3, handles: 4, perimeterDefense: 2, speed: 5, bounce: 6, size: 10, basketballIQ: 2, clutch: 4 } },
+  { name: 'Derrick Jones Jr.', short: 'Jones Jr.', team: 'DEN', starter: false, captain: false, number: 5, height: 79, weight: 210, wingspan: 84, skin: '#9c694e', position: 'SF', faceCenter: [50, 37],
+    attrs: { jumpShot: 7, finishing: 7, passing: 2, handles: 2, perimeterDefense: 7, speed: 8, bounce: 10, size: 7, basketballIQ: 3, clutch: 3 } },
+  { name: 'Kris Dunn', short: 'Dunn', team: 'DEN', starter: false, captain: false, number: 8, height: 76, weight: 210, wingspan: 82, skin: '#8d5c44', position: 'PG', faceCenter: [50, 39],
+    attrs: { jumpShot: 4, finishing: 3, passing: 4, handles: 4, perimeterDefense: 6, speed: 5, bounce: 4, size: 6, basketballIQ: 4, clutch: 3 } },
   { name: 'Bradley Beal', short: 'Beal', team: 'LAC', starter: true, captain: false, number: 3, height: 76, weight: 207, wingspan: 80, skin: '#9d6953', position: 'SG', faceCenter: [51, 44],
     attrs: { jumpShot: 6, finishing: 5, passing: 5, handles: 6, perimeterDefense: 3, speed: 5, bounce: 4, size: 4, basketballIQ: 7, clutch: 6 } },
   { name: 'Ben Simmons', short: 'Simmons', team: 'SAC', starter: false, captain: false, number: 25, height: 82, weight: 240, wingspan: 84, skin: '#a26d50', position: 'PG', faceCenter: [50, 40],

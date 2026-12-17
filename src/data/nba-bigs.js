@@ -82,14 +82,10 @@ export const NBA_BIG_PLAYERS = [
   // ─── DEN ───────────────────────────────────────────────────────
   { name: 'Marvin Bagley III', short: 'Bagley III', team: 'DEN', starter: false, captain: false, number: 3, height: 83, weight: 234, wingspan: 84, skin: '#966548', position: 'PF', faceCenter: [49, 41],
     attrs: { jumpShot: 5, finishing: 5, rebounding: 5, playmaking: 5, interiorDefense: 4, speed: 3, bounce: 3, size: 6, basketballIQ: 4, clutch: 4 } },
-  { name: 'Aaron Gordon', short: 'Gordon', team: 'DEN', starter: true, captain: false, number: 32, height: 80, weight: 235, wingspan: 84, skin: '#a36f59', position: 'PF', faceCenter: [50, 47], faceAdjust: { dx: 0, dy: -1, scale: 1.1 },
-    attrs: { jumpShot: 5, finishing: 8, rebounding: 4, playmaking: 5, interiorDefense: 5, speed: 6, bounce: 6, size: 5, basketballIQ: 7, clutch: 6 } },
   { name: 'DaRon Holmes II', short: 'Holmes II', team: 'DEN', starter: false, captain: false, number: 14, height: 81, weight: 220, wingspan: 85, skin: '#8d5337', position: 'PF', faceCenter: [50, 40],
     attrs: { jumpShot: 4, finishing: 5, rebounding: 5, playmaking: 2, interiorDefense: 6, speed: 3, bounce: 3, size: 6, basketballIQ: 4, clutch: 3 } },
   { name: 'Nikola Jokic', short: 'Jokic', team: 'DEN', starter: true, captain: true, number: 15, height: 83, weight: 284, wingspan: 87, skin: '#c48c76', position: 'C', faceCenter: [50, 42], faceAdjust: { dx: 0, dy: 0, scale: 1.05 },
     attrs: { jumpShot: 8, finishing: 11, rebounding: 11, playmaking: 11, interiorDefense: 3, speed: 7, bounce: 3, size: 10, basketballIQ: 11, clutch: 10 } },
-  { name: 'Zeke Nnaji', short: 'Nnaji', team: 'DEN', starter: false, captain: false, number: 22, height: 83, weight: 240, wingspan: 86, skin: '#8e5b3f', position: 'PF', faceCenter: [49, 44],
-    attrs: { jumpShot: 3, finishing: 5, rebounding: 5, playmaking: 2, interiorDefense: 6, speed: 3, bounce: 3, size: 7, basketballIQ: 3, clutch: 3 } },
 
   // ─── DET ───────────────────────────────────────────────────────
   { name: 'John Collins', short: 'Collins', team: 'DET', starter: true, captain: false, number: 20, height: 81, weight: 235, wingspan: 83, skin: '#8d5d46', position: 'PF', faceCenter: [50, 39],
@@ -138,6 +134,10 @@ export const NBA_BIG_PLAYERS = [
     attrs: { jumpShot: 5, finishing: 4, rebounding: 4, playmaking: 4, interiorDefense: 8, speed: 0, bounce: 0, size: 9, basketballIQ: 7, clutch: 6 } },
   { name: 'Yanic Konan Niederhauser', short: 'Niederhauser', team: 'LAC', starter: true, captain: false, number: 14, height: 83, weight: 242, wingspan: 87, skin: '#946953', position: 'C', faceCenter: [51, 45],
     attrs: { jumpShot: 4, finishing: 5, rebounding: 5, playmaking: 2, interiorDefense: 6, speed: 4, bounce: 5, size: 7, basketballIQ: 4, clutch: 3 } },
+  { name: 'Aaron Gordon', short: 'Gordon', team: 'LAC', starter: true, captain: false, number: 32, height: 80, weight: 235, wingspan: 84, skin: '#a36f59', position: 'PF', faceCenter: [50, 47], faceAdjust: { dx: 0, dy: -1, scale: 1.1 },
+    attrs: { jumpShot: 5, finishing: 8, rebounding: 4, playmaking: 5, interiorDefense: 5, speed: 6, bounce: 6, size: 5, basketballIQ: 7, clutch: 6 } },
+  { name: 'Zeke Nnaji', short: 'Nnaji', team: 'LAC', starter: false, captain: false, number: 22, height: 83, weight: 240, wingspan: 86, skin: '#8e5b3f', position: 'PF', faceCenter: [49, 44],
+    attrs: { jumpShot: 3, finishing: 5, rebounding: 5, playmaking: 2, interiorDefense: 6, speed: 3, bounce: 3, size: 7, basketballIQ: 3, clutch: 3 } },
 
   // ─── LAL ───────────────────────────────────────────────────────
   { name: 'Walker Kessler', short: 'Kessler', team: 'LAL', starter: true, captain: false, number: 14, height: 85, weight: 241, wingspan: 88, skin: '#d8baac', position: 'C', faceCenter: [49, 40],
