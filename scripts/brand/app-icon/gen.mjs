@@ -21,7 +21,14 @@ const hexc = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).
 const L = hexc(sh.light), D = hexc(sh.dark), ST = sh.stripes
 // the stripes, flat (the shading layer lights them), and the dark stripe as the "dark" the layer closes toward
 const STRIPES = `<rect width="${S}" height="${S}" fill="${D}"/>${[0, 2, 4].map(i => `<rect x="${ST[i] * S}" width="${(ST[i + 1] - ST[i]) * S}" height="${S}" fill="${L}"/>`).join('')}`
+// (owner 12-17, "change to yard lines blue": the sheet's YARD LINES field under the blue hexagons) the turf in bands,
+// the yard lines across and two columns of hash marks, exactly as on the test sheet
+const YARD = `<rect width="${S}" height="${S}" fill="#149a3c"/>${[0, 2, 4, 6].map(i => `<rect y="${i * S / 7}" width="${S}" height="${S / 7}" fill="#1cb048"/>`).join('')}${[1, 2, 3, 4, 5, 6].map(i => `<rect y="${i * S / 7 - 4}" width="${S}" height="8" fill="#fff" fill-opacity=".85"/>`).join('')}${Array.from({ length: 28 }, (_, k) => [0.36, 0.64].map(f => `<rect x="${S * f - 16}" y="${(k + 0.5) * S / 28 - 3}" width="32" height="6" fill="#fff" fill-opacity=".8"/>`).join('')).join('')}`
+const FIELD = 'yard'   // 'stripes' | 'yard'
+const BG = FIELD === 'yard' ? YARD : STRIPES
 const FLAT = `<rect width="${S}" height="${S}" fill="${D}"/>`
+// the flat copy the shading layer closes toward: the stripes' dark stripe, or the turf smoothed (as on the sheet)
+const flatRaw = () => (FIELD === 'yard' ? svgRaw(YARD, 36) : svgRaw(FLAT))
 const svgRaw = async (inner, blur) => { let s = sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}">${inner}</svg>`)).removeAlpha(); if (blur) s = s.blur(blur); return Float32Array.from(await s.raw().toBuffer()) }
 const raw = async (input, w, h) => { let s = sharp(input).ensureAlpha(); if (w) s = h ? s.resize(Math.round(w), Math.round(h), { kernel: 'lanczos3', fit: 'fill' }) : s.resize(Math.round(w), null, { kernel: 'lanczos3' }); return s.raw().toBuffer({ resolveWithObject: true }) }
 // ---- layout: the first art's places (the goat and two hexagons stand exactly where they did), then whatever the
@@ -151,7 +158,7 @@ for (const b of Object.keys(BADGE)) if (b !== 'bolt') put(badge['blue' + b], bpo
 put(nameSh, NAME_X - nameSh.pad, NAME_Y - nameSh.pad + 5, null, false); put(name, NAME_X, NAME_Y)
 put(tag, TAG_X, TAG_Y)
 // ---- the field alone (Android's adaptive background), lit by the shading layer, stripes to every edge
-const field = await svgRaw(STRIPES); shade.field(field, await svgRaw(FLAT))
+const field = await svgRaw(BG); shade.field(field, await flatRaw())
 const toBuf = (f, ch) => { const out = Buffer.alloc(S * S * ch); for (let i = 0; i < S * S; i++) { for (let k = 0; k < 3; k++) out[i * ch + k] = Math.max(0, Math.min(255, Math.round(f(i, k)))); if (ch === 4) out[i * 4 + 3] = 255 } return out }
 // (owner 12-16: "that doesn't really match the one from the preview": the preview's lit tile had a rim of light round
 // its rounded edge and an edge that darkens toward it. The iOS / legacy icon carries both now, drawn to the iPhone's own
@@ -160,7 +167,7 @@ const toBuf = (f, ch) => { const out = Buffer.alloc(S * S * ch); for (let i = 0;
 // left without a rim: the launcher's shape there varies)
 const IOS_N = 5
 const shadeIOS = makeShade({ ...sh, n: IOS_N }, S, true)
-const fieldIOS = await svgRaw(STRIPES); shadeIOS.field(fieldIOS, await svgRaw(FLAT))
+const fieldIOS = await svgRaw(BG); shadeIOS.field(fieldIOS, await flatRaw())
 const iconRGB = toBuf((i, k) => fieldIOS[i * 3 + k] * (1 - A[i]) + P[i * 3 + k], 3)
 shadeIOS.rim(iconRGB)
 const png = (buf, ch, w = S, h = S) => sharp(buf, { raw: { width: w, height: h, channels: ch } }).png({ compressionLevel: 9 })
