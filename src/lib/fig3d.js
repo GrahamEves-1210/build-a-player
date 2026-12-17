@@ -3,23 +3,24 @@
 //   base   the unlit figure (the paint goes over it, cut to its outline)
 //   shade  light on the figure (multiply)      lift  the key light's extra (color-dodge)      shine  gloss (screen)
 //   dim-*  black over one trait slot's parts until that slot is filled; dim-ball over the ball until `ball` is
+// `matte`: the dims carry their own strength and cancel most of the gloss on parts with no colour yet (scripts/fig3d/matte-dims.mjs)
 // `dim` maps each dim layer to the build keys that clear it (WR and TE colour the arms from different traits).
 // Dev server only: always off in the production build. Flip the line below to `true` to ship it.
 export const FIG3D_LIVE = !!import.meta.env?.DEV
 const self = ks => Object.fromEntries(ks.map(k => [k, [k]]))
 export const FIG3D = {
-  rb: { dir: '/fig3d/rb', dim: self(['vision', 'size', 'strength', 'hands', 'carrying', 'speed', 'elusiveness']), ball: 'carrying' },
-  wr: { dir: '/fig3d/wr', dim: { ...self(['awareness', 'size', 'hands', 'speed', 'routeRunning']), arms: ['afterCatch', 'strength'] }, ball: 'hands' },
-  te: { dir: '/fig3d/te', dim: { ...self(['awareness', 'size', 'hands', 'speed', 'routeRunning']), arms: ['afterCatch', 'strength'] }, ball: 'hands' },   // the receiver's figure, built thicker
+  rb: { dir: '/fig3d/rb', matte: true, dim: self(['vision', 'size', 'strength', 'hands', 'carrying', 'speed', 'elusiveness']), ball: 'carrying' },
+  wr: { dir: '/fig3d/wr', matte: true, dim: { ...self(['awareness', 'size', 'hands', 'speed', 'routeRunning']), arms: ['afterCatch', 'strength'] }, ball: 'hands' },
+  te: { dir: '/fig3d/te', matte: true, dim: { ...self(['awareness', 'size', 'hands', 'speed', 'routeRunning']), arms: ['afterCatch', 'strength'] }, ball: 'hands' },   // the receiver's figure, built thicker
   // (ol: the facemask and face as they were before the 12-16 merge, owner 12-16 "looked better before": the live
   //  picture's own visor shown in the eye opening over the light. `visor` is [width, height, outline], `live` the picture.
   //  The drawn front in Visor3d.jsx (VISORS.ol, public/fig3d/ol/front.webp) is left unused)
-  ol: { dir: '/fig3d/ol', dim: self(['discipline', 'blitzPickup', 'size', 'length', 'passPro', 'anchor', 'runBlock', 'mobility']),
+  ol: { dir: '/fig3d/ol', matte: true, dim: self(['discipline', 'blitzPickup', 'size', 'length', 'passPro', 'anchor', 'runBlock', 'mobility']),
     live: '/ol-silhouette.webp', visor: [1184, 1718, 'M523 191Q560 191.5 600 191Q630 190 648 188.5Q660 186 700 173.5L711 168Q712 168 712 170L710 213Q708 226 696 235Q680 243 665 244.5Q630 247.5 600 247Q560 245 530 239.5L506 235Q503 234 504 231L520 193Q521 191 523 191Z'] },
-  dl: { dir: '/fig3d/dl', dim: self(['playRecognition', 'size', 'strength', 'finesseMoves', 'blockShed', 'powerMoves', 'bend', 'speed', 'getOff']) },
-  lb: { dir: '/fig3d/lb', dim: self(['playRecognition', 'leadership', 'size', 'power', 'blockShed', 'tackling', 'passRush', 'zoneInstincts', 'range']) },
-  db: { dir: '/fig3d/db', dim: { ...self(['size', 'press', 'hands', 'speed', 'fluidity', 'manCoverage', 'runSupport']), head: ['zoneIQ', 'playRecognition'] } },
-  k: { dir: '/fig3d/k', dim: self(['clutch', 'power', 'accuracy']), ball: 'accuracy' },
+  dl: { dir: '/fig3d/dl', matte: true, dim: self(['playRecognition', 'size', 'strength', 'finesseMoves', 'blockShed', 'powerMoves', 'bend', 'speed', 'getOff']) },
+  lb: { dir: '/fig3d/lb', matte: true, dim: self(['playRecognition', 'leadership', 'size', 'power', 'blockShed', 'tackling', 'passRush', 'zoneInstincts', 'range']) },
+  db: { dir: '/fig3d/db', matte: true, dim: { ...self(['size', 'press', 'hands', 'speed', 'fluidity', 'manCoverage', 'runSupport']), head: ['zoneIQ', 'playRecognition'] } },
+  k: { dir: '/fig3d/k', matte: true, dim: self(['clutch', 'power', 'accuracy']), ball: 'accuracy' },
   bkt: { dir: '/fig3d/bkt', dim: self(['basketballIQ', 'clutch', 'size', 'speed', 'bounce']) },   // basketball, guards and bigs
   st: { dir: '/fig3d/st', dim: self(['basketballIQ', 'clutch', 'handles', 'speed', 'finishing', 'perimeterDefense']) },   // the striker (the build arrives under the basketball keys); his ball stays lit
   // the pitcher: his build arrives under the basketball keys (lib/baseballUi.js BASEBALL_AS_BUCKET.pit)

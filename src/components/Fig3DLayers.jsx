@@ -3,7 +3,7 @@
 import { VisorLens } from './Visor3d'
 export default function Fig3DLayers({ fig, build }) {
   const img = (name, cls = '') => <img key={name} src={`${fig.dir}/${name}.webp`} alt="" className={`qb3d-l ${cls}`} draggable={false} />
-  const off = keys => (keys.some(k => build?.[k]) ? ' qb3d-dim--off' : '')
+  const off = keys => (fig.matte ? ' qb3d-dim--matte' : '') + (keys.some(k => build?.[k]) ? ' qb3d-dim--off' : '')
   return (<>
     {img('shade', 'qb3d-l--shade')}
     {img('lift', 'qb3d-l--lift')}

@@ -1295,8 +1295,8 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
           <img src={QB3D.lift} alt="" className="qb3d-l qb3d-l--lift" draggable={false} />
           <img src={QB3D.shine} alt="" className="qb3d-l qb3d-l--shine" draggable={false} />
           <img src={QB3D.hard} alt="" className="qb3d-l" draggable={false} />
-          {QB3D_DIM.map(k => <img key={k} src={`/qb3d/dim-${k}.webp`} alt="" className={`qb3d-l qb3d-dim${build?.[k] ? ' qb3d-dim--off' : ''}`} draggable={false} />)}
-            <img src="/qb3d/dim-ball.webp" alt="" className={`qb3d-l qb3d-dim qb3d-dim--ball${build?.accuracy ? ' qb3d-dim--off' : ''}`} draggable={false} />
+          {QB3D_DIM.map(k => <img key={k} src={`/qb3d/dim-${k}.webp`} alt="" className={`qb3d-l qb3d-dim qb3d-dim--matte${build?.[k] ? ' qb3d-dim--off' : ''}`} draggable={false} />)}
+            <img src="/qb3d/dim-ball.webp" alt="" className={`qb3d-l qb3d-dim qb3d-dim--ball qb3d-dim--matte${build?.accuracy ? ' qb3d-dim--off' : ''}`} draggable={false} />
         </>)}
         {isK && (
           <div style={{ position: 'absolute', inset: 0, transform: kTransform, transformOrigin: 'center center' }}>
