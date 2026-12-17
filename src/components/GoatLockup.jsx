@@ -8,7 +8,10 @@ import './goat-lockup.css'
 //   - pictures: public/brand/goat/, cut from assets/brand-src/goat-icon-source.png, sized by scripts/brand/goat-lockup.py
 //     (lossless; three widths each, the browser takes the one the slot needs at the screen's density)
 //   - layout: goat-lockup.css, all in em of the lockup's own size, so it is one shape at every size
-const set = (name, widths, full) => widths.map(w => `/brand/goat/${name}${w === full ? '' : `-${w}`}.webp ${w}w`).join(', ')
+// (?v=2 on the files: on 12-17 the edge kept a page-not-found answer for badge-arm-blue.webp from before the push, for a
+// week; a new address skips it)
+const V = '?v=2'
+const set = (name, widths, full) => widths.map(w => `/brand/goat/${name}${w === full ? '' : `-${w}`}.webp${V} ${w}w`).join(', ')
 // (sizes: how wide each is drawn: desktop on a tall window, desktop, a phone. goat-lockup.css sets the real sizes)
 const at = (tall, desk, phone) => `(min-width: 1024px) and (min-height: 880px) ${tall}px, (min-width: 1024px) ${desk}px, ${phone}px`
 // the figure behind the letters: 'goat' (his art as drawn), 'goat-brown' (the head recoloured), 'qb' (the
@@ -26,7 +29,7 @@ const PIC = {
 }
 const Pic = ({ name, file = name, alt = '' }) => {
   const p = PIC[name]
-  return <img className={`gl-${name}`} src={`/brand/goat/${file}-${p.widths[0]}.webp`} srcSet={set(file, p.widths, p.w)} sizes={p.sizes} width={p.w} height={p.h} alt={alt} decoding="async" draggable={false} />
+  return <img className={`gl-${name}`} src={`/brand/goat/${file}-${p.widths[0]}.webp${V}`} srcSet={set(file, p.widths, p.w)} sizes={p.sizes} width={p.w} height={p.h} alt={alt} decoding="async" draggable={false} />
 }
 
 // The owner's picks (12-16, after trying the others on a dev switch that is gone now): the brown head, the name on

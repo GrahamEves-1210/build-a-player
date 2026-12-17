@@ -422,7 +422,7 @@ function Tour({ sport }) {
 // ── The pointing hand (app only; the dev server's app preview too): the flat white hand from the owner's reference
 // with its dark offset shadow. It sits under the button to tap, comes in, taps twice and then stays still; it taps
 // once more only after a few seconds with nothing tapped (three times at most), and leaves when the step moves on.
-const handOn = () => IS_APP || (import.meta.env.DEV && document.documentElement.classList.contains('dev-brand'))
+const handOn = () => IS_APP || document.documentElement.classList.contains('dev-brand')
 const HAND = 'M93 8 118 0 140 88 162 80 170 92 190 78 205 88 230 78 260 92 272 200 270 250 275 252 272 310 150 328 135 275 80 178 105 150 100 110Z'
 function Hand({ r, step }) {
   if (!r || !handOn()) return null

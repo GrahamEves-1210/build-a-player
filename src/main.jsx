@@ -169,8 +169,10 @@ if (!IS_APP) import('./lib/railLayer').then(m => m.startRailLayer()).catch(() =>
 // and measured into --web-rail, which every layout keeps clear of (lib/railWatch.js)
 if (!IS_APP) import('./lib/railWatch').then(m => m.startRailWatch()).catch(() => {})
 // dev server only: ?rail puts a simulated rail on the page and outlines anything left under it (lib/railGuard.js)
-// dev server only: the new app icon's look on the website's Home too, to see it on localhost (components/app/app-brand.css)
-if (import.meta.env.DEV) document.documentElement.classList.add('dev-brand')
+// the sport tiles, soccer's colour on every screen and the tutorial's hand on SPIN (components/app/app-brand.css): on the
+// website too, as the owner saw and approved them on localhost (owner 12-17: the push was missing them, they were
+// dev-server only). The class keeps its old name
+document.documentElement.classList.add('dev-brand')
 if (import.meta.env.DEV && !IS_APP) import('./lib/railGuard').then(m => m.startRailGuard()).catch(() => {})
 
 // dev server only: ?sixty=play opens SIXTY FEET's game screen on practice against the CPU, ?sixty=turn its turn screen
