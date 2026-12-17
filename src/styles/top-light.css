@@ -106,7 +106,13 @@ html:is(.is-app, .app-look):not(.tl-x) .spin-panel .spin-panel-body .qb-reveal-c
   background-size: 100% 1px, 100% 100% !important; background-position: 0 1px, 0 0 !important; background-repeat: no-repeat !important;
 }
 /* the trait chips: no grade-coloured outline (owner 12-15); their own hairline lightens along the top */
-html:is(.is-app, .app-look) .attr-chip, html:is(.is-app, .app-look) .game-layout.ag-drop .attr-chip { border-top-color: var(--tl-edge, rgba(226, 234, 255, .36)) !important; }
+/* (owner 12-16: "work on top light on attribute chips": a lighter top border met the grey sides in a slanted seam at each
+   corner. The border is one grey all round now, and the light is a fine line just inside the top edge, brightest
+   mid-way and gone before the corners, as on the SKILLS / PHYSICAL / MENTAL tabs) */
+html:is(.is-app, .app-look) .attr-chip::before {
+  content: ""; position: absolute; z-index: 1; top: 0; left: 8%; right: 8%; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.34) 50%, rgba(255,255,255,0));
+}
 /* the small square keys: sound, settings (bordered tiles) and the close / back X (ringed tiles) (owner 12-15) */
 /* (owner 12-16: "top light looks a little strange here": a straight line drawn 1px under a rounded key's top edge floats
    as a stripe of its own. The light is an inset line now, which follows the key's corners and thins out down its
