@@ -65,7 +65,18 @@ console.log('name: face', Math.round(NL.face.w * nsc), 'x', Math.round(NL.face.h
 const tbox = sh.lettering?.tag || { x: 0.21, y: 0.85, w: 0.58, h: 0.024 }
 const tagAt = async ls => sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="3400" height="220"><text x="60" y="150" font-family="Avenir Next, Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="${process.env.TAGW || 500}" font-size="100" letter-spacing="${ls}" fill="${process.env.TAGC || '#cdd0cf'}">MAKE THE GOAT</text></svg>`)).trim({ threshold: 40 }).png().toBuffer({ resolveWithObject: true })
 let ls = 60, tg; for (let i = 0; i < 12; i++) { tg = await tagAt(ls); const want = tbox.w / tbox.h, got = tg.info.width / tg.info.height; if (Math.abs(got - want) < 0.05) break; ls += (want - got) * tg.info.height / 12 }   // (12 gaps and a space carry the tracking)
-const tag = await raw(tg.data, tbox.w * S, tbox.h * S), TAG_X = Math.round(tbox.x * S), TAG_Y = Math.round(tbox.y * S)
+let tag = await raw(tg.data, tbox.w * S, tbox.h * S), TAG_X = Math.round(tbox.x * S), TAG_Y = Math.round(tbox.y * S)
+if (sh.file) {
+  // his own letters (see OWNER above): a box round the measured line with a little room, coverage from lightness
+  const PAD = Math.round(0.012 * S), x0 = Math.max(0, Math.round(tbox.x * S) - PAD), y0 = Math.max(0, Math.round(tbox.y * S) - PAD), w = Math.min(S - x0, Math.round(tbox.w * S) + PAD * 2), h = Math.min(S - y0, Math.round(tbox.h * S) + PAD * 2)
+  const big = await sharp(sh.file).extract({ left: sh.box[0], top: sh.box[1], width: sh.box[2], height: sh.box[2] }).resize(S, S, { kernel: 'lanczos3' }).extract({ left: x0, top: y0, width: w, height: h }).removeAlpha().raw().toBuffer()
+  const lum = i => (big[i] * 0.3 + big[i + 1] * 0.59 + big[i + 2] * 0.11), vals = []
+  for (let i = 0; i < w * h; i++) vals.push(lum(i * 3)); const sorted = [...vals].sort((a, b) => a - b)
+  const lo = sorted[Math.floor(sorted.length * 0.6)] + 12, hi = sorted[Math.floor(sorted.length * 0.995)], col = Math.round(hi)
+  const out = Buffer.alloc(w * h * 4); for (let i = 0; i < w * h; i++) { const c = Math.max(0, Math.min(1, (vals[i] - lo) / Math.max(1, hi - lo - 10))); out[i * 4] = out[i * 4 + 1] = out[i * 4 + 2] = col; out[i * 4 + 3] = Math.round(c * 255) }
+  tag = { data: out, info: { width: w, height: h } }; TAG_X = x0; TAG_Y = y0
+  console.log('tagline: his own letters, light', col, 'over', Math.round(lo))
+}
 console.log('tagline: letter-spacing', (ls / 100).toFixed(2) + 'em', '->', tag.info.width, 'x', tag.info.height, 'px (cap height', Math.round(tbox.h * S) + ')')
 // ---- his body below the cut. The cut ends at his waist (the first art's two-line name covered the rest). The
 // owner's new art shows him to the bottom edge, so that part is taken from it: every pixel there that is not field
@@ -101,6 +112,30 @@ const shadow = async (src, blur, op) => { const w = src.info.width, h = src.info
 const bevel = src => { const w = src.info.width, h = src.info.height, d = Buffer.from(src.data); let y0 = h, y1 = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 240) { if (y < y0) y0 = y; if (y > y1) y1 = y } for (let y = y0; y <= y1; y++) { const t = (y - y0) / (y1 - y0), lift = t < 0.5 ? sh.badge.lift * (1 - t / 0.5) : 0, dim = t > 0.45 ? (1 - sh.badge.dim) * Math.min(1, (t - 0.45) / 0.3) : 0; for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (d[i + 3] < 240) continue; for (let k = 0; k < 3; k++) d[i + k] = Math.max(0, Math.min(255, d[i + k] + (255 - d[i + k]) * lift - d[i + k] * dim)) } } return { data: d, info: src.info } }
 const nameSh = await shadow(name, 5, 0.4), bsh = {}
 for (const k of Object.keys(badge)) { bsh[k] = await shadow(badge[k], 9, 0.1); badge[k] = bevel(badge[k]) }
+// ---- (owner 12-16: "make font exact too", and the hexagons' shine like his): both are taken from his art itself.
+// OWNER is his art at the icon's size over its squircle. Each blue hexagon's face is his red hexagon's own pixels with
+// the red turned to the cobalt (the way scripts/brand/badges-green.mjs recolours: a pixel is white mixed with a shade of
+// the red, and keeps that mix in blue), inside our cut's own outline (its edge pixels keep the cut's colour, since his
+// edges are mixed with the green round them). The tagline is his own letters: their lightness off the dark under them
+// as the coverage, in the letters' own light grey.
+const OWNER = sh.file ? await sharp(sh.file).extract({ left: sh.box[0], top: sh.box[1], width: sh.box[2], height: sh.box[2] }).resize(S, S, { kernel: 'lanczos3' }).blur(0.9).removeAlpha().raw().toBuffer() : null   // (a touch soft: the JPEG's 8px blocks would show once recoloured)
+if (OWNER) {
+  const TO = [0x00, 0x57, 0xC4], RED = 252
+  for (const b of Object.keys(BADGE)) {
+    const im = badge['blue' + b], w = im.info.width, h = im.info.height, d = im.data, [ox, oy] = bpos[b]
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4, al = d[i + 3] / 255; if (al <= 0) continue
+      const X = ox + x, Y = oy + y; if (X < 0 || Y < 0 || X >= S || Y >= S) continue
+      const o = (Y * S + X) * 3, r = OWNER[o], g = OWNER[o + 1], bl = OWNER[o + 2]
+      const a = Math.min(g, bl) / 255, sv = a >= 0.999 ? 1 : Math.max(0, Math.min(1.15, (r - a * 255) / ((1 - a) * RED)))
+      // (his pixel inside, the cut's own at the soft edge, and wherever his pixel there isn't the badge's red or white:
+      // where the goat's shoulder overlaps the bolt's hexagon in his art)
+      const isBadge = a > 0.75 || r - Math.max(g, bl) > 60
+      const t = isBadge ? Math.max(0, Math.min(1, (al - 0.82) / 0.16)) : 0
+      for (let k = 0; k < 3; k++) d[i + k] = Math.round(d[i + k] * (1 - t) + Math.max(0, Math.min(255, a * 255 + (1 - a) * TO[k] * sv)) * t)
+    }
+  }
+}
 // ---- the foreground, in the full-bleed icon's own places: a premultiplied RGBA layer (P colour, A alpha) built in
 // the order the icon is drawn, so field * (1 - A) + P is exactly the icon. `main` marks what must stay in the safe zone
 // (everything but the lower body, which may run off the edge as it does on the full-bleed icon)
@@ -109,8 +144,10 @@ const put = (src, ox, oy, f, isMain = true) => { const w = src.info.width, h = s
 const shade = makeShade(sh, S, false)
 for (const b of Object.keys(BADGE)) put(bsh['blue' + b], bpos[b][0] - bsh['blue' + b].pad, bpos[b][1] - bsh['blue' + b].pad + 7, null, false)
 if (LB.shaded) put(LB.layer, 0, LB.top, null, false); else put(LB.layer, 0, 0, shade.figure, false)
+// (the bolt's hexagon sits behind his shoulder in the owner's art; the other two in front)
+put(badge['bluebolt'], bpos.bolt[0], bpos.bolt[1])
 put(goats.brown, GX, GY, shade.figure)
-for (const b of Object.keys(BADGE)) put(badge['blue' + b], bpos[b][0], bpos[b][1])
+for (const b of Object.keys(BADGE)) if (b !== 'bolt') put(badge['blue' + b], bpos[b][0], bpos[b][1])
 put(nameSh, NAME_X - nameSh.pad, NAME_Y - nameSh.pad + 5, null, false); put(name, NAME_X, NAME_Y)
 put(tag, TAG_X, TAG_Y)
 // ---- the field alone (Android's adaptive background), lit by the shading layer, stripes to every edge
