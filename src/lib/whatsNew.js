@@ -12,12 +12,12 @@ const DEC_17 = {
       name: 'A New Look',
       image: { src: '/patch/new-look.webp', alt: 'Football Home: the GOAT over the Build-A-Player logo, the sport picker, the quarterback and the new PLAY button', w: 240, h: 478 },
       items: [
-        'A new Build-A-Player logo, starring the GOAT',
-        'A cleaner Home with a new PLAY button',
-        'One blue for buttons, progress bars, Profile, Ranks, Shop and Daily in every sport',
-        'Every mode now closes with the same X in the top right',
-        'A cleaner sign-in, More menu and footer',
-        'The menu bar on phones gets out of the way while you scroll',
+        'New Build-A-Player logo with the GOAT',
+        'Cleaner Home and a new PLAY button',
+        'Buttons, progress bars, Profile, Ranks, Shop and Daily use one blue in every sport',
+        'The close X sits in the top right in every mode',
+        'Simpler sign-in, More menu and footer',
+        'On phones, the menu bar hides while you scroll',
       ],
     },
     {
@@ -25,70 +25,79 @@ const DEC_17 = {
       image: { src: '/patch/career-eras.webp', alt: 'A basketball career in the 1998-99 season, in the 90s look: the season in a purple score bug over the player\'s name, his team, contract and overall', w: 240, h: 365 },
       items: [
         'Start a football or basketball career in 1966, 1995 or today',
-        'Play against the real stars and dynasties of each era, on the teams they actually played for',
-        'Each era plays by its own rules and stats: no three-pointers in the 60s, era awards, salaries and schedules',
-        'The 60s and 90s each get their own look, from newspaper box scores to 90s TV graphics',
+        'Rosters are real for each year, so you face that era\'s stars on the teams they played for',
+        'Era rules apply. There\'s no three-point line in the 60s, and awards, salaries and schedules match the year',
+        'The 60s look like the newspaper sports page. The 90s look like TV graphics from the time',
       ],
     },
     {
       name: 'Meet the GOAT',
       items: [
-        'New to the game? The GOAT walks you through Home and your first build',
-        'Replay it any time from How to play',
+        'The GOAT walks new players through Home and their first build',
+        'Replay it from How to play',
+      ],
+    },
+    {
+      name: 'GOAT Counter',
+      items: [
+        'Finish No. 1 all-time in Simulate Season, or take No. 1 on Career\'s legacy board, to earn a gold GOAT trophy',
+        'Your GOAT count leads the showcase on your Profile. Tap it to see the build behind each one',
+        'The all-time list weighs the whole build and the season now. Nothing under 98 overall reaches No. 1, and Sandbox builds don\'t count',
       ],
     },
     {
       name: 'Career',
       items: [
-        'A new player page with your trait cards, your overall and your legacy at a glance',
+        'New player page with your trait cards, overall and legacy',
         'Up to five career saves',
-        'Superstars are now very rarely traded at the deadline, and they cost a real player when they are',
+        'Superstars rarely get traded at the deadline now. When one is, it costs a real player',
       ],
     },
     {
       name: 'The 2M Drill',
       items: [
-        'Every snap rebuilt: real blocking, smarter quarterback reads, scrambles through real lanes and better pursuit',
-        'Your sideline calls timeouts when the clock has to stop',
+        'Blocking, quarterback reads, scrambles and pursuit were rebuilt',
+        'Your sideline calls a timeout when the clock needs stopping',
       ],
     },
     {
       name: 'Franchise',
       items: [
-        'The draft is harder: scouting shows a range instead of the truth, busts and late-round steals happen, and other teams draft smarter',
+        'Drafting is harder. Scouts give a range instead of the true rating, busts and late steals happen, and other teams draft smarter',
       ],
     },
     {
       name: 'Rewards',
       items: [
-        'Players of the Day now pays double: 2,000 / 1,500 / 1,000 / 700 / 400 coins',
-        'The Players of the Day card shows where you stand, how far you are from the money and when it pays out',
-        'The daily tournament now starts between 10 AM and 5 PM ET',
+        'Players of the Day pays double: 2,000 / 1,500 / 1,000 / 700 / 400 coins',
+        'Its card shows your place, how far you are from a paid spot and when it pays',
+        'The daily tournament starts between 10 AM and 5 PM ET',
       ],
     },
     {
       name: 'Build Screen',
       items: [
-        'New trait slots and team badges for every sport',
-        'A new blueprint backdrop behind your player',
+        'New trait slots and team badges in every sport',
+        'A blueprint backdrop sits behind your player. Build Stages in the Shop switch it to the old stadium, free for everyone, or the new Chalkboard',
         'Basketball builds fit better on phones and computers',
       ],
     },
     {
       name: 'Blacktop',
       items: [
-        'Defenders matter more on every shot',
-        'Plays better on weak wifi, with less lag in the browser',
+        'Defense matters more on shots',
+        'Less lag, and it holds up better on weak wifi',
       ],
     },
     {
       name: 'Fixes',
       items: [
         'Soccer Squad Builder is back on soccer\'s Home',
-        'Basketball Salary Cap MVP and DPOY now match the season',
-        'Finished playoff games no longer replay',
-        'Custom rosters play by their own ratings',
+        'Basketball Salary Cap MVP and DPOY match the season now',
+        'Finished playoff games don\'t replay',
+        'Custom rosters use their own ratings',
         'Sign-in and create account fit on small phones',
+        'Cards in your collection no longer cut off the top of the jersey',
       ],
     },
   ],
