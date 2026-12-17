@@ -45,6 +45,7 @@
 .lbd-pod-spot--1 { --medal: var(--bap-gold, #f2c94c); }
 .lbd-pod-spot--2 { --medal: var(--bap-silver, #c9d2d6); }
 .lbd-pod-name { max-width: 100%; display: flex; justify-content: center; min-width: 0; overflow: hidden; font-family: var(--bap-body); font-size: 14px; font-weight: 700; color: #fff; white-space: nowrap; }
+.lbd-pod-name { gap: 5px; align-items: center; }
 .lbd-pod-name .ntag, .lbd-pod-name .ntag-link { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .lbd-pod-block {
   width: 100%; display: grid; justify-items: center; align-content: start; gap: 2px; padding: 8px 4px 10px; box-sizing: border-box;

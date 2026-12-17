@@ -21,6 +21,7 @@ import { SeasonShareSheet } from './app/SeasonShare'
 import { buildBody } from './ReportCard'
 import { leaderBoard, trueWire } from '../lib/seasonFacts'
 import { Promo32, SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, RecordHero, PulseFrame, Ticker, MomentCard, MilestoneList, WeekStrip, GameList, StatSheet, StatStrip, LeadersList, StandingsTable, AwardRows, ScoreBug, SpeedControl, SeriesPips, Between, EndCard, ResultHero, RankList, StoryList, SectionHead, SheetShell, GoatScreen, GoatHead, GoatChecking, GoatTicker, GoatMiss, GoatBanner } from './sim/SimKit'
+import GoatBadge from './app/GoatBadge'
 import { bucketSeasonCard } from '../utils/seasonCard'
 import { bucketSeasonAwards, placeWord } from '../lib/bucketAwards'
 import SiteFooter from './SiteFooter'
@@ -1948,7 +1949,7 @@ function ScreenFinal({ result, startOvr = null, awards, build, types, attrMap, o
           <div className={`bap-row bap-row--stripe sk-lead${goatRank ? ' is-gold' : ''}`}>
             <span className="bap-row-rank">{goatRank ? `#${goatRank}` : '—'}</span>
             <span className="bap-row-main"><span className="sk-lead-name">{goatRank ? 'Top 75 players of all time' : 'Outside the all-time top 75'}</span><span className="bap-row-sub">All-time rank{goatRank ? `, ${goatRank <= 5 ? 'Legend' : goatRank <= 15 ? 'Elite' : goatRank <= 35 ? 'Great' : 'Qualified'}` : ''}</span></span>
-            <span />
+            {goatRank === 1 ? <GoatBadge label="GOAT" title="GOAT: No. 1 all-time" /> : <span />}
           </div>
         </div>
       </section>
