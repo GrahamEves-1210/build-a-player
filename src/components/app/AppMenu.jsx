@@ -13,7 +13,8 @@ import { useStorePrices, PRO_PLAN_ID } from '../../lib/iap'
 import { openCheckout, openBillingPortal, billingDue, restorePro, PRO_PRICE, perMonth } from '../../lib/webCheckout'
 import { sellsHere } from '../../lib/storefront'
 import { isPro } from '../../lib/progress'
-import { IconQuestion, IconInfo, IconChat, IconDiscord, IconX, IconClose, IconShield, IconDoc, IconPodium, IconPlay, IconCrown, IconHome, IconGear, IconStar, IconFlame, IconTarget, IconClipboard } from './icons'
+import { IconQuestion, IconInfo, IconChat, IconDiscord, IconX, IconClose, IconShield, IconDoc, IconPodium, IconPlay, IconCrown, IconHome, IconGear, IconStar, IconFlame, IconTarget, IconClipboard, IconSound, IconSpin, IconEye } from './icons'
+import './menu-v2.css'
 import { SectionHead } from '../ui/Bap'
 import { WHATS_NEW } from '../../lib/whatsNew'
 import { useProgress } from '../../lib/progress'
@@ -216,6 +217,7 @@ export default function AppMenu({ sport, onClose, initialView = 'menu' }) {
           <ProView onVault={go(() => nav('shop:vault'))} />
         ) : (
           <>
+            <div className="ag-mcols"><div className="ag-mcol">
             <SectionHead small>Play</SectionHead>
             <div className="bap-list ag-mlist">
               {/* website: the dock isn't on the game pages, so Home lives here too (Sign in and
@@ -234,25 +236,23 @@ export default function AppMenu({ sport, onClose, initialView = 'menu' }) {
               <Row tone="ink" Icon={IconX} title="Follow" end="@BUILD_A_PLAYER" onClick={goOut(() => window.open('https://x.com/Build_A_Player', '_blank'))} />
               <Row tone="discord" Icon={IconDiscord} title="Discord" onClick={goOut(() => window.open('https://discord.gg/zdZBu2VjUD', '_blank'))} />
             </div>
+            </div><div className="ag-mcol">
             <SectionHead small>Settings</SectionHead>
             <div className="bap-list ag-mlist">
-            <button className={`ag-row-btn${muted ? ' ag-sound--off' : ''}`} onClick={() => { setMuted(!muted); setMutedState(!muted) }}>
-              <span className="ag-sound-lbl">SOUND</span>
+            <button className={`ag-row-btn${muted ? ' ag-sound--off' : ''}`} role="switch" aria-checked={!muted} onClick={() => { setMuted(!muted); setMutedState(!muted) }}>
+              <IconSound size={18} /><span className="ag-sound-lbl">SOUND</span>
               <span className="ag-sound-switch"><span className="ag-sound-knob" /></span>
-              <span className="ag-sound-state">{muted ? 'OFF' : 'ON'}</span>
             </button>
             <button className={`ag-row-btn${calm ? '' : ' ag-sound--off'}`} role="switch" aria-checked={calm} onClick={() => { setReduceMotion(!calm); setCalm(!calm) }}>
-              <span className="ag-sound-lbl">REDUCE MOTION</span>
+              <IconSpin size={18} /><span className="ag-sound-lbl">REDUCE MOTION</span>
               <span className="ag-sound-switch"><span className="ag-sound-knob" /></span>
-              <span className="ag-sound-state">{calm ? 'ON' : 'OFF'}</span>
             </button>
             <button className={`ag-row-btn${cb ? '' : ' ag-sound--off'}`} role="switch" aria-checked={cb} onClick={flipCb}>
-              <span className="ag-sound-lbl">COLORBLIND MODE</span>
+              <IconEye size={18} /><span className="ag-sound-lbl">COLORBLIND MODE</span>
               <span className="ag-sound-switch"><span className="ag-sound-knob" /></span>
-              <span className="ag-sound-state">{cb ? 'ON' : 'OFF'}</span>
             </button>
             <button className="ag-row-btn" onClick={() => setView('settings')}>
-              <IconGear size={18} /><span className="ag-sound-lbl">SETTINGS</span>
+              <IconGear size={18} /><span className="ag-sound-lbl">SETTINGS</span><svg className="ag-mchev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
             </button>
             {/* testing tool: only in a local dev build, never for players */}
             {import.meta.env.DEV && IS_APP && (
@@ -262,7 +262,7 @@ export default function AppMenu({ sport, onClose, initialView = 'menu' }) {
             )}
             {!IS_APP && (
               <button className="ag-row-btn" onClick={go(() => nav('wiki'))}>
-                <IconDoc size={19} /><span className="ag-sound-lbl">PLAYER WIKI</span>
+                <IconDoc size={19} /><span className="ag-sound-lbl">PLAYER WIKI</span><svg className="ag-mchev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
               </button>
             )}
             </div>
@@ -271,6 +271,7 @@ export default function AppMenu({ sport, onClose, initialView = 'menu' }) {
               <button onClick={go(() => { window.location.href = '/terms' })}><IconDoc size={15} /> Terms</button>
               <button onClick={go(() => nav('about'))}><IconInfo size={15} /> About</button>
             </div>
+            </div></div>
           </>
         )}
         </motion.div>

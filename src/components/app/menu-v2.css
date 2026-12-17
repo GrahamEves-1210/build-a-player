@@ -1,0 +1,22 @@
+/* The More sheet, cleaned up (owner 12-16: "fix more page UI too"):
+   - every row's icon in one ink, the list's own grey (it was a different colour on every row: mint, sky, red, violet,
+     orange, pink, discord blue); BAP Pro keeps its gold, as its name does
+   - the switch rows carry an icon like every other row, so the names line up without a blank gap
+   - a switch says ON or OFF by its own knob and fill: the words beside it are gone
+   - on a computer the sheet is wider and in two columns, PLAY and COMMUNITY beside SETTINGS, so it fits without scrolling */
+.ag-menu .ag-mrow:not(.ag-mrow--gold) .ag-mrow-ico { color: var(--bap-text-2); }
+.ag-menu .bap-list > .ag-row-btn > svg { color: var(--bap-text-2); }
+.ag-menu .ag-row-btn .ag-sound-switch { margin-left: auto; }
+
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  html.app-look .ag-menu-overlay .ag-menu:not(:has(.ag-pro-view)) { max-width: 860px; width: calc(100vw - 64px); }
+  .ag-menu .ag-mcols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; align-items: start; }
+  .ag-menu .ag-mcol > .bap-sechead--sm:first-child { margin-top: 2px; }
+}
+/* (the second column's head keeps the space above it on a phone, where the columns stack) */
+.ag-menu .ag-mcol + .ag-mcol > .bap-sechead--sm:first-child { margin-top: 14px; }
+/* Settings and the wiki open a page like the rows above them, so they end in the same arrow */
+.ag-menu .bap-list > .ag-row-btn > svg.ag-mchev { width: 16px; margin-left: auto; color: var(--bap-text-3); }
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .ag-menu .ag-mcols .ag-mcol + .ag-mcol > .bap-sechead--sm:first-child { margin-top: 2px; }
+}
