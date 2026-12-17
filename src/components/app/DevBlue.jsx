@@ -3,16 +3,19 @@ import { createRoot } from 'react-dom/client'
 
 // DEV ONLY (localhost): a switch to try shades of the Build-A-Player blue (owner 12-16: "add test toggle for shades of
 // blue, keep similar"). It sets --bap-blue / --bap-blue-ink (styles/bap-ui.css) and the build screen's trait cards,
-// lines and dots, which still name the blue outright. Remembered in this browser. Nothing here ships: main.jsx only
+// lines and dots, which still name the blue outright, and the logo's three badges (baked pictures: a filter stands in). Remembered in this browser. Nothing here ships: main.jsx only
 // loads it on the dev server. Pick the shade, then the chosen hex goes into bap-ui.css, slot-card.css and index.css.
+// [name, hex, the filter that turns the logo's baked blue badges (#004bd4, public/brand/goat/badge-*-blue.webp) into
+// that shade: hue turned by the hue difference, brightness by the ratio of the brightest channel, saturation by the
+// ratio of chroma; a close stand-in for re-baking them, good enough to judge]
 const SHADES = [
-  ['DEEPER', '#0038a8'],
-  ['DEEP', '#0042c0'],
-  ['NOW', '#004bd4'],
-  ['BRIGHT', '#0656e6'],
-  ['BRIGHTER', '#1a62f2'],
-  ['COBALT', '#0057c4'],
-  ['INDIGO', '#2a4ed6'],
+  ['DEEPER', '#0038a8', 'hue-rotate(1deg) brightness(.79)'],
+  ['DEEP', '#0042c0', 'hue-rotate(1deg) brightness(.906)'],
+  ['NOW', '#004bd4', ''],
+  ['BRIGHT', '#0656e6', 'brightness(1.085) saturate(.97)'],
+  ['BRIGHTER', '#1a62f2', 'hue-rotate(1deg) brightness(1.14) saturate(.89)'],
+  ['COBALT', '#0057c4', 'hue-rotate(-5deg) brightness(.925)'],
+  ['INDIGO', '#2a4ed6', 'hue-rotate(9deg) brightness(1.01) saturate(.8)'],
 ]
 const KEY = 'bap_dev_blue'
 const ink = c => `color-mix(in srgb, ${c} 68%, #fff)`
@@ -22,7 +25,8 @@ const css = c => `:root{--bap-blue:${c};--bap-blue-ink:${ink(c)}}
 .cz-card{background:${c}!important}
 .cz-line{stroke:${c}!important}
 .cz-qb-name{color:${ink(c)}!important}
-.ag-bc.ag-bc--quick{--bcq-c:${c}}`
+.ag-bc.ag-bc--quick{--bcq-c:${c}}
+.goat-lock img[class^="gl-badge"]{filter:${SHADES.find(x => x[1] === c)?.[2] || 'none'}}`
 
 function DevBlue() {
   const [pick, setPick] = useState(() => { try { return localStorage.getItem(KEY) || '#004bd4' } catch { return '#004bd4' } })
