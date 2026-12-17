@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
 import { clubWord } from '../../lib/clubWord'
 import { LegacyIco, withLegacy } from './GainIcons'
 import AsgBox from './AsgBox'
-import { noPhotoName, photoOr } from '../../lib/noPhoto'
+import { noPhotoName, noPhoto, photoOr } from '../../lib/noPhoto'
 import { seeded } from '../../lib/rng'
 import { playoffWeather } from '../../utils/simulation'
 import { createPortal } from 'react-dom'
@@ -180,7 +180,10 @@ const artLg = c => (c?.sport === 'bucket' ? 'nba' : c?.sport === 'nfl' || !c?.sp
 // (a man who came from another club, a signing or a trade: in the app's art he wears this club's jersey, by his name.
 // His photo is his old team's, and Skattebo stood in New York blue among New Orleans' starters: audit 12-15)
 const movedPic = (c, p, team) => (team == null && artLg(c) && !c?.era && p?.name && p.from && c?.team && p.from !== c.team ? noPhotoName(p.name, artLg(c), c.team) : null)
-const picOf = (c, p, team = null) => movedPic(c, p, team) ?? photoSrc(p?.photo) ?? (artLg(c) && p?.name ? noPhotoName(p.name, artLg(c), team === false || c?.era ? null : team ?? p.team ?? c?.team) : null)
+// (another era: the number the man wears that season, lib/era.js numberPool, in his club's colours of the day. By name
+// alone the art finds no old-timer and draws a number from a hash: a 1967 left tackle in 18)
+const eraPic = (c, p) => { if (!c?.era || !artLg(c) || p?.number == null || p.you) return null; const t = sportOf(c).teamOf?.(p.team ?? c.team); return noPhoto({ number: p.number, team: null, position: p.pos ?? p.position, color: t?.color, color2: t?.color2 }, artLg(c)) }
+const picOf = (c, p, team = null) => movedPic(c, p, team) ?? photoSrc(p?.photo) ?? eraPic(c, p) ?? (artLg(c) && p?.name ? noPhotoName(p.name, artLg(c), team === false || c?.era ? null : team ?? p.team ?? c?.team) : null)
 const LEGACY_COLOR = { Starter: '#b9c4bd', Star: '#6FD23C', Superstar: '#b79bff', 'All-Time Great': '#f5dc8a', 'Squad Player': '#b9c4bd', 'World Class': '#b79bff', Legend: '#f5dc8a' }
 export const legacyColor = c => LEGACY_COLOR[legacyOf(c).tier] ?? '#b9c4bd'
 // his own drawn face (lib/careerFace.js), in his club's colour: never the account's avatar, never a real man's photo
