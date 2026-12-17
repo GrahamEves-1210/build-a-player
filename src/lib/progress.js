@@ -616,7 +616,7 @@ export async function fetchPlayersOfDay(key = dayKey()) {
 }
 // Yesterday's board, for the payout: a player's tally for that day is either still
 // "today" on their profile (they haven't played since) or moved to "yday"
-export const POTD_COINS = [1000, 750, 500, 350, 200]   // the top 5 are paid (the board's length too)
+export const POTD_COINS = [2000, 1500, 1000, 700, 400]   // the top 5 are paid (the board's length too); doubled 12-16 (owner: "make the players of the day more coins"; was 1000, 750, 500, 350, 200)
 export async function fetchPlayersOfDayFor(day) {
   if (!supabase) return { rows: [], error: true }
   const c = await cached('potd', day)
