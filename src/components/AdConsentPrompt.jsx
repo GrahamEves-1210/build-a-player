@@ -51,7 +51,7 @@ export default function AdConsentPrompt({ user }) {
       <div className="adc-modal" role="dialog" aria-modal="true" aria-labelledby="adc-title">
         <div className="adc-mark"><Wordmark /></div>
         <h2 className="adc-title" id="adc-title">Help keep Build-A-Player free</h2>
-        <p className="adc-lead">Share a scrambled (hashed) version of your account email with our ad partner, Playwire, so the ads you see are more relevant. Your email itself is never shared, and the game works the same either way.</p>
+        <p className="adc-lead">Share a scrambled version of your account email with our ad partner, Playwire, so the ads you see are more relevant. Your email itself is never shared, and the game works the same either way.</p>
         <p className="adc-copy">You can change this any time in Profile. <a href="/privacy" target="_blank" rel="noopener">Learn more</a></p>
         {err && <div className="adc-error" role="alert">{err}</div>}
         <div className="adc-btns">
