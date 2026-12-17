@@ -5160,7 +5160,14 @@ export function nextSeason(c) {
   const ovr = ovrOf(c.pos, build, sportKey(at))
   // (a club that moved or took a new name is still his club: San Francisco's Warriors as Golden State in 1971, no "new team" card)
   const n = { ...c, ...dura, age, year: c.year + 1, season: c.season + 1, build, ovr, phase: 'preseason', offers: null, aging: notes, off: null, traded: false, ...(E ? { team: club, ...(club !== c.team ? { relocated: { from: c.team, to: club }, relocations: [...(c.relocations ?? []), [c.team, club]] } : {}), roster: c.roster?.team === club ? c.roster : makeRoster(club, rosterKey(at), 0, []), dealt: {}, gone: [] } : {}) }
-  return { ...n, fit: fitFor(n) }
+  const out = { ...n, fit: fitFor(n) }
+  // (football: a starter who comes back to camp behind the men at his spot has lost his job, and the history says so.
+  // A player: "after I hit my 30s I suddenly stopped getting targeted"; the aging had put him at WR4, a third of the snaps)
+  if (!S.isSoccer && !S.isBucket && !S.x && c.lastRole === 'Starter' && out.team === c.team) {
+    const dc = depthChart(out)
+    if (!dc.starter && dc.ahead.length) out.events = [...(out.events ?? []), { year: out.year, text: `Lost the starting job: ${c.name} opens the season as the ${dc.label}, behind ${dc.ahead[dc.ahead.length - 1].name}.` }]
+  }
+  return out
 }
 export const canRetire = c => c.age >= 29 || c.seasons.length >= 8
 // The end of the road: the body (40, quarterbacks 42), the most seasons a career

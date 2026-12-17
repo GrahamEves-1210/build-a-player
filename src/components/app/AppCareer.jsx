@@ -9,7 +9,7 @@ import { createPortal } from 'react-dom'
 import {
   POS_LABEL, POS_NAME, POS_ATTR, OFFENSE_POS, pastCareers, syncPastCareers, saveCareer, clearCareer, stockOf, answerInterview, setupInterviews, runDraft,
   startSeason, resumeSeason, advanceWeek, chooseMoment, resolveInjury, hotHand, canHotHand, hotHandOn, hotGames, finishRegular, playoffRound, bookSeason, recordCombine, skipCombine, spendDev, demandTrade, nextSeason,
-  OFF_STEPS, offStep, campDrill, CAMP_LEGACY, dbSpot, dlSpot, dlSpotLabel, olSpot, OL_SPOT_NAME, combinePos, lineup, depthChart, gradeOf, gradeOfOvr, ovrGradeVal, SPORT, sportOf,
+  OFF_STEPS, backupShare, offStep, campDrill, CAMP_LEGACY, dbSpot, dlSpot, dlSpotLabel, olSpot, OL_SPOT_NAME, combinePos, lineup, depthChart, gradeOf, gradeOfOvr, ovrGradeVal, SPORT, sportOf,
   openTalks, ask, closeTalks, acceptTalks, ASKS, askOdds, leverageOf, canPushMoney,
   retire, canRetire, mustRetire, careerTotals, legacyOf, ALL_TIME, STAT_LABEL, HEADLINE_STATS, EXTRA_STATS, AWARD_NAME, awardWord, awardTitle, careerRecordsFor, seasonRecordsFor, retireReason, goalsFor, stockText, pickText, loadSlots, maxedTrait, trainWindow, ladderNote, specialtyNote, specialtyOf, GOAL_POINT_AT, canUpgrade, upgradeCost, trainable, vetWork, bodyWork, canBodyWork, bodyCost, bodyMaxed, BODY_MAX, upgradeBlock, legacyExtras,
   compsFor, seasonScore, unretire, canUnretire, comebackYear, COMEBACK_SEASONS, inTeamColors, captainOf, roundOdds, playoffGame, playoffPlan, gameCast,
@@ -1423,7 +1423,9 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
   const move = c.phase === 'preseason' ? spotMove(c) : null
 
   // the pre-season card's two parts that move: his place in the team, and the kick-off
-  const preDepth = c.phase === 'preseason' ? (() => { const dc = depthChart(c); if (S.x?.depthLine) return <p className={`cr-depthline${dc.starter ? ' is-on' : ''}`}>{S.x.depthLine(c, dc)}</p>; if (S.isSoccer) { const role = soccerRole(c); return <p className={`cr-depthline${dc.starter ? ' is-on' : ''}`}>{role === 'Starter' ? 'FIRST CHOICE, leads the line' : `${role.toUpperCase()}, behind ${dc.ahead[dc.ahead.length - 1].name}`}</p> } return <p className={`cr-depthline${dc.starter ? ' is-on' : ''}`}>{dc.starter ? `${dc.label}, the starter` : `${dc.label}, backup behind ${dc.ahead[dc.ahead.length - 1].name}`}</p> })() : null
+  // (football: last year's starter now behind the men at his spot, on the same club: lost the job, said at the top in red)
+  const lostJob = c.phase === 'preseason' && !S.isSoccer && !S.isBucket && !S.x && c.lastRole === 'Starter' && !depthChart(c).starter
+  const preDepth = c.phase === 'preseason' ? (() => { const dc = depthChart(c); if (S.x?.depthLine) return <p className={`cr-depthline${dc.starter ? ' is-on' : ''}`}>{S.x.depthLine(c, dc)}</p>; if (S.isSoccer) { const role = soccerRole(c); return <p className={`cr-depthline${dc.starter ? ' is-on' : ''}`}>{role === 'Starter' ? 'FIRST CHOICE, leads the line' : `${role.toUpperCase()}, behind ${dc.ahead[dc.ahead.length - 1].name}`}</p> } if (lostJob) { const u = backupShare(c.pos, dc.idx - dc.starters); return <div className="cr-lostjob"><b>LOST THE STARTING JOB</b><p>{dc.label}, behind {dc.ahead[dc.ahead.length - 1].name}. {u > 0 ? `In for about ${[[0.5, 'half'], [0.45, 'under half'], [0.33, 'a third'], [0.25, 'a quarter'], [0.18, 'a fifth'], [0.15, 'a sixth'], [0.1, 'a tenth']].reduce((b, x) => (Math.abs(x[0] - u) < Math.abs(b[0] - u) ? x : b))[1]} of a starter's snaps until he wins it back.` : 'He doesn\'t play until he wins it back.'}</p></div> } return <p className={`cr-depthline${dc.starter ? ' is-on' : ''}`}>{dc.starter ? `${dc.label}, the starter` : `${dc.label}, backup behind ${dc.ahead[dc.ahead.length - 1].name}`}</p> })() : null
   // the press conference comes first (his first with the team, or media day), then the camp's question, then the season
   const press = c.phase === 'preseason' ? pressFor(c) : null, said = c.phase === 'preseason' ? pressSaid(c) : null
   const preGo = c.phase !== 'preseason' ? null
@@ -1517,11 +1519,11 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
           <section className="ag-card cr-sec ag-pop">
             <div className="ag-card-head"><span className="ag-eyebrow">SEASON {twoYear(S) ? seasonOf(c.season) : c.season}, {(S.x?.isDown?.(c) ? S.x.tier2Name(c.team) : c.fit.status).toUpperCase()}</span></div>
             {/* (soccer: his place and the kick-off first, above the fold; the goals, the ageing and the deal under them) */}
-            {lead && preDepth}
+            {(lead || lostJob) && preDepth}
             {lead && preGo}
             {c.aging?.length > 0 && <ul className="cr-bul">{c.aging.map((t, i) => <li key={i}>{/^(Still growing|A step forward|Experience)/.test(t) ? <IconFlame size={13} /> : /^(Offseason work|Body work|Hasn.t lost a step|The leg is still there)/.test(t) ? <IconShield size={13} /> : <IconArrow size={13} className="cr-down" />} {t.replace(/^A step slower/, 'Father Time')}</li>)}</ul>}
             <div className="cr-goals"><span className="ag-eyebrow">THIS YEAR'S GOALS{S.isBaseball ? '' : `, MEET ${GOAL_POINT_AT} FOR A DEV POINT`}</span>{goalsFor(c).map(g => <span key={g.k} className="cr-goal">{g.label}</span>)}</div>
-            {!lead && preDepth}
+            {!lead && !lostJob && preDepth}
             <p className="cr-note">{c.loan ? `On loan from ${S.teamOf(c.loan.from).name} for the season. ` : ''}{c.contract.left} {c.contract.left === 1 ? 'year' : 'years'} left on the deal ({pay(c, c.contract.perYear)}{S.isSoccer && !c.loan && (c.contract.noTrade || dealClause(c) != null) ? `, release clause${dealClause(c) != null ? ` ${clauseText(dealClause(c), c.team)}` : ''}` : ''}). {c.contract.left === 1 && !c.loan ? (S.isSoccer ? 'The last year of the deal: play for the next one.' : 'Contract year: play for the next one.') : ''}</p>
             {S.isSoccer && soccerAhead(c).map((t, i) => <p key={i} className="cr-note">{t}</p>)}
             {!lead && preGo}
