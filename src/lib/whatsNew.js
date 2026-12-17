@@ -44,7 +44,6 @@ const DEC_17 = {
         'Start from the template and change the teams, their colours and their players. A league has 4 to 40 teams, and each rating is a grade from F to S',
         'Export your roster to send to a friend, or import one you\'ve been sent',
         'Community Rosters lists the leagues players have shared, most downloaded first. Tap one to look it over and play it, and sign in to share up to 20 of your own',
-        'Teams play as well as the players you give them. In basketball, the three-point shooting follows the shooters in your league',
       ],
     },
     {
