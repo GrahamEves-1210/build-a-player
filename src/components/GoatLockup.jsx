@@ -27,8 +27,11 @@ const PIC = {
   'badge-bolt': { w: 184, h: 223, widths: [46, 92, 184], sizes: at(57, 46, 23) },
   'badge-brain': { w: 299, h: 309, widths: [75, 150, 299], sizes: at(92, 75, 37) },
 }
-const Pic = ({ name, file = name, alt = '' }) => {
+const Pic = ({ name, file = name, alt = '', svg = false }) => {
   const p = PIC[name]
+  // (the hexagons are SVG, owner 12-17: the icon designer's marks in the blue, on the same frame as the webp cuts they
+  // replace, scripts/brand/web-badges.mjs; one file serves every size)
+  if (svg) return <img className={`gl-${name}`} src={`/brand/goat/${file}.svg`} width={p.w} height={p.h} alt={alt} decoding="async" draggable={false} />
   return <img className={`gl-${name}`} src={`/brand/goat/${file}-${p.widths[0]}.webp${V}`} srcSet={set(file, p.widths, p.w)} sizes={p.sizes} width={p.w} height={p.h} alt={alt} decoding="async" draggable={false} />
 }
 
@@ -40,13 +43,13 @@ export default function GoatLockup({ name = 'Build A Player' }) {
   const fig = FIGURE, lay = LAYOUT
   return (
     <div className={`goat-lock goat-lock--${lay}`} role="img" aria-label={`${name}: Make the GOAT. The goat quarterback, ball in hand, behind the BUILD A PLAYER lettering`}>
-      <Pic name="badge-bolt" file="badge-bolt-blue" />
+      <Pic name="badge-bolt" file="hex-bolt-blue" svg />
       <Pic name="goat" file={fig} />
-      <Pic name="badge-arm" file="badge-arm-blue" />
+      <Pic name="badge-arm" file="hex-arm-blue" svg />
       <Pic name={lay} alt={name} />
       {/* (the tagline under the one-line lettering, from the owner's icon art, 12-16) */}
       {lay === 'line' && <span className="gl-tag">MAKE THE GOAT</span>}
-      <Pic name="badge-brain" file="badge-brain-blue" />
+      <Pic name="badge-brain" file="hex-brain-blue" svg />
     </div>
   )
 }
