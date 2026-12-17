@@ -30,9 +30,9 @@
      Ranks, Shop, Daily, Settings, sign-in: the ACCOUNT SCREENS block below). The sport's own colour (--bap-accent)
      keeps the dock, Home's picked card, the position chip, the sport screens' headings and the wheels. Flat fills:
      white type on the blue reads 7.1:1; the ink is the blue as a word or a hairline on the dark page. ── */
-  --bap-blue: #004bd4;
+  --bap-blue: #0057c4;   /* cobalt (owner 12-16, picked on the dev switch; it was #004bd4) */
   --bap-on-blue: #ffffff;
-  --bap-blue-ink: #3d7bff;
+  --bap-blue-ink: #3b8cf5;
   --bap-btn-fill: var(--bap-blue);      /* a primary key's fill ... */
   --bap-btn-on: var(--bap-on-blue);     /* ... and its label */
   --bap-meter: var(--bap-blue);         /* a meter's fill */

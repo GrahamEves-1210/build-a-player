@@ -5,8 +5,8 @@
 import { createRequire } from 'module'
 const sharp = createRequire(new URL('../../package.json', import.meta.url))('sharp')
 const RED = 252
-// (blue, #004bd4, is the lockup's colour: owner 12-16, "going with brown head, one line, blue"; the green ones stay beside them)
-for (const [tag, TO] of [['jade', [0x00, 0xC2, 0x8A]], ['blue', [0x00, 0x4B, 0xD4]]]) for (const [name, small] of [['badge-arm', [75, 150]], ['badge-bolt', [46, 92]], ['badge-brain', [75, 150]]]) {
+// (blue, #0057c4 (cobalt, owner 12-16; it was #004bd4), is the lockup's colour: owner 12-16, "going with brown head, one line, blue"; the green ones stay beside them)
+for (const [tag, TO] of [['jade', [0x00, 0xC2, 0x8A]], ['blue', [0x00, 0x57, 0xC4]]]) for (const [name, small] of [['badge-arm', [75, 150]], ['badge-bolt', [46, 92]], ['badge-brain', [75, 150]]]) {
   const { data, info } = await sharp(`public/brand/goat/${name}.webp`).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
   for (let i = 0; i < info.width * info.height; i++) {
     const o = i * 4, r = data[o], g = data[o + 1], b = data[o + 2]

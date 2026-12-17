@@ -30,7 +30,7 @@ const Pic = ({ name, file = name, alt = '' }) => {
 }
 
 // The owner's picks (12-16, after trying the others on a dev switch that is gone now): the brown head, the name on
-// one line, the badges in the build screen's blue (#004bd4, baked into their own pictures by
+// one line, the badges in the build screen's blue (#0057c4, baked into their own pictures by
 // scripts/brand/badges-green.mjs). FIGURE and LAYOUT above are those picks; the other pictures stay in
 // public/brand/goat for the scripts that make these.
 export default function GoatLockup({ name = 'Build A Player' }) {

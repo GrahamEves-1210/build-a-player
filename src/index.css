@@ -2998,7 +2998,7 @@ a:focus-visible {
   z-index: 10;
   overflow: visible;
 }
-/* (the build figure's accent on football is blue, #004bd4: the logo tester's BLUE badge colour, owner 12-16; it was the red #e8192c. #3d7bff is its light, for hairlines and small type on the dark field) */
+/* (the build figure's accent on football is blue, #0057c4: the logo tester's BLUE badge colour, owner 12-16; it was the red #e8192c. #3b8cf5 is its light, for hairlines and small type on the dark field) */
 
 .cz-layer {
   position: absolute;
@@ -3013,8 +3013,8 @@ a:focus-visible {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #004bd4;
-  border: 1.5px solid #3d7bff;
+  background: #0057c4;
+  border: 1.5px solid #3b8cf5;
   box-shadow: none;
   transform: translate(-50%, -50%) scale(1);
   z-index: 10;
@@ -3118,7 +3118,7 @@ a:focus-visible {
   display: block;
   width: 100%;
   text-align: center;
-  background: #004bd4;
+  background: #0057c4;
   color: #fff;
   font-size: 13px;
   font-weight: 900;
@@ -3173,7 +3173,7 @@ a:focus-visible {
 .cz-qb-name {
   font-size: 14px !important;
   font-weight: 900;
-  color: #3d7bff;
+  color: #3b8cf5;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   overflow: hidden;

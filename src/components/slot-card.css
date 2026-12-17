@@ -4,12 +4,12 @@
    the app's panels), the team's colour as a solid block, the grade on a tile in its colour. A card under 140px wide
    (the phone layouts) is the same card scaled down. */
 
-.sil-wrap.slots-sport-football   { --sl-c: #004bd4; --sl-on: #fff; }   /* (blue, the logo tester's BLUE: owner 12-16; it was #e8192c) */
+.sil-wrap.slots-sport-football   { --sl-c: #0057c4; --sl-on: #fff; }   /* (blue, the logo tester's BLUE: owner 12-16; it was #e8192c) */
 /* (every sport's trait cards, lines and dots are the one blue, owner 12-16: "the blue stuff on football should stay blue
    across sports"; the sport's own colour stays on its keys, SPIN for one. They were orange, white and red) */
-.sil-wrap.slots-sport-basketball { --sl-c: #004bd4; --sl-on: #fff; }
-.sil-wrap.slots-sport-soccer     { --sl-c: #004bd4; --sl-on: #fff; }
-.sil-wrap.slots-sport-baseball   { --sl-c: #004bd4; --sl-on: #fff; }
+.sil-wrap.slots-sport-basketball { --sl-c: #0057c4; --sl-on: #fff; }
+.sil-wrap.slots-sport-soccer     { --sl-c: #0057c4; --sl-on: #fff; }
+.sil-wrap.slots-sport-baseball   { --sl-c: #0057c4; --sl-on: #fff; }
 .sil-wrap.sl-lt { --sl-light: inset 0 1px 0 rgba(255, 255, 255, .16); --sl-r: 7px; }
 
 /* the box: nothing of the old card's own look */

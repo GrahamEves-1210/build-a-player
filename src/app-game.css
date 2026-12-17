@@ -2719,7 +2719,7 @@ html.app-look .ag-bc { padding-bottom: 0; }
    colour, the number on a tile in its tier's colour, the build's name on the plate, the top light. It wipes on from
    the tab as a trait card does, the number rises into its tile as it counts, and it leaves the same way. Low on the
    figure so the face and the cards stay clear; no scrim, nothing under it blocked */
-.ag-bc.ag-bc--quick { background: none; pointer-events: none; cursor: default; place-items: start center; padding: 0 16px; animation: none; --bcq-c: #004bd4; --bcq-on: #fff; }
+.ag-bc.ag-bc--quick { background: none; pointer-events: none; cursor: default; place-items: start center; padding: 0 16px; animation: none; --bcq-c: #0057c4; --bcq-on: #fff; }
 .bcq { --h: 68px; --light: inset 0 1px 0 rgba(255, 255, 255, .16); margin-top: 62vh; max-width: 100%; display: flex; flex-direction: column; align-items: flex-start; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .5)); animation: bcq-out .26s cubic-bezier(.4, 0, 1, 1) 1.82s both; }
 .bcq-tab {
   display: flex; align-items: center; height: 24px; padding: 2px 13px 0; border-radius: 5px 5px 0 0; background: var(--bcq-c); color: var(--bcq-on); box-shadow: var(--light);
