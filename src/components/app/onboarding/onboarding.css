@@ -22,9 +22,9 @@
 /* the sport picked on the last beat re-themes the screen, as Home's switch does */
 .ob--bucket { --ob-accent: #f97316; --ob-on: #1c0a02; --ob-b1: #fdba74; --ob-b2: #ea580c; --ob-bg: #0b0806; --ob-s1: #1a1410; --ob-s2: #1d1612; --ob-s3: #241c16; }
 /* soccer: the cup-night blue (owner 12-15), white type on its fills; the lighter ink for its words on the dark */
-.ob--soccer { --ob-accent: #8C91FF; --ob-on: #fff; --ob-b1: #0E1290; --ob-b2: #0E1290; --ob-bg: #08090b; --ob-s1: #131416; --ob-s2: #141518; --ob-s3: #1a1b1e; }
-.ob--soccer .ob-finish, .ob--soccer .ob-finish::before { background: #0E1290; }
-.ob--soccer .ob-finish-ball { color: #0E1290; }
+.ob--soccer { --ob-accent: #A08CFF; --ob-on: #fff; --ob-b1: #2A1496; --ob-b2: #2A1496; --ob-bg: #08090b; --ob-s1: #131416; --ob-s2: #141518; --ob-s3: #1a1b1e; }
+.ob--soccer .ob-finish, .ob--soccer .ob-finish::before { background: #2A1496; }
+.ob--soccer .ob-finish-ball { color: #2A1496; }
 .ob { transition: background-color .35s ease; }
 .ob button { font: inherit; color: inherit; -webkit-appearance: none; appearance: none; }
 .ob img { -webkit-user-drag: none; user-select: none; }
@@ -232,7 +232,7 @@
 /* the sport's own colour when it's the one (football green, basketball orange, soccer cup-night blue) */
 .ob-sport--nfl { --ob-sp: var(--fb-green); --ob-sp-on: #06120d; }
 .ob-sport--bucket { --ob-sp: #f97316; --ob-sp-on: #1c0a02; }
-.ob-sport--soccer { --ob-sp: #0E1290; --ob-sp-on: #fff; }
+.ob-sport--soccer { --ob-sp: #2A1496; --ob-sp-on: #fff; }
 .ob-sport.is-on { background: var(--ob-sp); border-color: var(--ob-sp); color: var(--ob-sp-on) !important; }
 .ob-sport.is-on .ob-sport-txt small { color: var(--ob-sp-on); opacity: .75; }
 /* ── the finish: the sport's colour wipes up over everything, the player's name on it ─────────────────────── */

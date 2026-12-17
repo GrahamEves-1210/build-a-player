@@ -18,7 +18,7 @@
 }
 html.is-app .gs { --gs-b: calc(max(var(--gs-lift, 0px), var(--app-bottom, 90px)) + 8px); }
 /* soccer's accent is a deep blue that can't be read on the dark: its lighter ink (as the tutorial's ring) */
-html.is-soccer .gs { --gs-ink: #8C91FF; --gs-on: #06071c; }
+html.is-soccer .gs { --gs-ink: #A08CFF; --gs-on: #06071c; }
 .gs--bottom { bottom: var(--gs-b); }
 .gs--top { top: var(--gs-t); animation-name: gs-in-top; }
 /* the two insets, measured by the script to choose a side (never seen) */

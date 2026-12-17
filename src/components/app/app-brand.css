@@ -10,7 +10,7 @@
 /* The dev server (npm run dev / localhost) shows it on the website's Home too, at every width, so the owner can see it
    (html.dev-brand: main.jsx sets it only under import.meta.env.DEV; a production build never does). */
   :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) {
-    --q-nfl: var(--fb-green); --q-bucket: #F97316; --q-soccer: #0E1290;
+    --q-nfl: var(--fb-green); --q-bucket: #F97316; --q-soccer: #2A1496;
     --q-big: 18px; --q-small: 5px;
   }
 
@@ -86,12 +86,12 @@
    the blue fills; the lighter ink for blue words on the dark. */
 /* (every soccer screen, not only Home: Ranks, Profile, its sheets and popups; owner 12-15) */
 :is(html.is-app, html.dev-brand).is-soccer, :is(html.is-app, html.dev-brand) :is([data-sport="soccer"], .bap-sport--soccer) {
-  --bap-accent: #0E1290; --bap-on-accent: #fff; --bap-accent-ink: #8C91FF;
+  --bap-accent: #2A1496; --bap-on-accent: #fff; --bap-accent-ink: #A08CFF;
 }
-:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) { --hm-a: #0E1290; --hm-on: #fff; --q-soccer: #0E1290; }
-:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-modes > .ag-mode:first-child.is-on { background: #0E1290 !important; color: #fff !important; }
+:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) { --hm-a: #2A1496; --hm-on: #fff; --q-soccer: #2A1496; }
+:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-modes > .ag-mode:first-child.is-on { background: #2A1496 !important; color: #fff !important; }
 :is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-modes > .ag-mode:first-child.is-on :is(.ag-mode-title, .ag-mode-line) { color: #fff !important; }
-:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ovh-rail-all { color: #8C91FF !important; }
+:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ovh-rail-all { color: #A08CFF !important; }
 
 
 /* football's and basketball's figures sit lower, so the head and arm clear the tile's top (owner 12-15) */
@@ -104,11 +104,11 @@
 :is(html.is-app, html.dev-brand).is-soccer .ag-dock :is(.ag-play, .ag-tab.is-on) { color: #fff !important; }
 :is(html.is-app, html.dev-brand).is-soccer .ag-dock :is(.ag-play, .ag-tab.is-on) :is(svg, span, b, small) { color: #fff !important; }
 /* soccer's purple words on the dark (the playing counts) in its lighter ink */
-:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-mc-live.is-type b { color: #8C91FF !important; }
+:is(html.is-app .ag-home--soccer.ovh-hub, html.dev-brand .ag-home--soccer) .ag-mc-live.is-type b { color: #A08CFF !important; }
 :is(html.is-app .ag-home.ovh-hub, html.dev-brand .ag-home) .ag-sport .ag-sport-btn--soccer::after { right: -4%; left: 4%; }   /* (placed like basketball's, owner 12-15) */
 /* switching to soccer: the sport bar's lit block slides over in soccer's blue, not the old soccer white (owner 12-15:
    "soccer top bar load color is still white"), its word white on it */
-:is(html.is-app, html.dev-brand).ag-sport-leaving[data-sport-to="soccer"] .ag-home .ag-sport .ag-sport-thumb { background: #0E1290 !important; }
+:is(html.is-app, html.dev-brand).ag-sport-leaving[data-sport-to="soccer"] .ag-home .ag-sport .ag-sport-thumb { background: #2A1496 !important; }
 :is(html.is-app, html.dev-brand).ag-sport-leaving[data-sport-to="soccer"] .ag-home .ag-sport-btn.ag-sport-btn--soccer { color: #fff !important; }
 /* the top light on the sport tiles in every state, so it never blinks out while a switch plays (owner 12-15): the
    resting tiles, the lit one (and the one a switch is going to) brighter, the one being left keeps its ring and light */
@@ -125,5 +125,5 @@
 /* soccer's build screen: the position chip in the top bar in the sport's blue with white type (owner 12-16). (SPIN and
    SIMULATE SEASON are the Build-A-Player blue in every sport now: styles/bap-ui.css --bap-btn-fill.) */
 /* (SPIN stays the sport's colour, owner 12-16: "spin is more sport specific": the phone's SPIN key in the soccer blue) */
-:is(html.is-app, html.dev-brand) [data-sport="soccer"] .drop-bar-spin:not(.is-pick), :is(html.is-app, html.dev-brand).is-soccer .drop-bar-spin:not(.is-pick) { background: #0E1290 !important; color: #fff !important; box-shadow: 0 4px 14px rgba(0, 0, 0, .4); }
-:is(html.is-app, html.dev-brand) [data-sport="soccer"] .nav-pos-badge, :is(html.is-app, html.dev-brand).is-soccer .nav-pos-badge { background: #0E1290; color: #fff; }
+:is(html.is-app, html.dev-brand) [data-sport="soccer"] .drop-bar-spin:not(.is-pick), :is(html.is-app, html.dev-brand).is-soccer .drop-bar-spin:not(.is-pick) { background: #2A1496 !important; color: #fff !important; box-shadow: 0 4px 14px rgba(0, 0, 0, .4); }
+:is(html.is-app, html.dev-brand) [data-sport="soccer"] .nav-pos-badge, :is(html.is-app, html.dev-brand).is-soccer .nav-pos-badge { background: #2A1496; color: #fff; }

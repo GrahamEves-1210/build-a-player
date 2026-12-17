@@ -101,7 +101,7 @@ html.is-app .splash-features { display: none !important; }
   text-transform: uppercase; color: #fff;
 }
 
-/* A sport whose accent is too dark to read as type on the dark page (the app's soccer, the cup-night blue #0E1290)
+/* A sport whose accent is too dark to read as type on the dark page (the app's soccer, the cup-night blue #2A1496)
    says its words and links in the accent's ink (--bap-accent-ink); its fills keep the accent. Every rule that sets
    type in the accent reads --ag-a1-ink first. Football, basketball and baseball don't set it: their accent reads as
    type and nothing changes for them (audit 12-15: PICK, CHANGE, SEASON REWARDS and Sign in were navy on near-black). */
