@@ -11,7 +11,7 @@ export const VISORS = {
   //  and Blender tried to mold a face there"): a dark lens like the defence's, fitted inside the opening's bars)
   // (owner 12-17, drawn on a screenshot: the lower corners cut away, a straight diagonal up to the left edge and a
   //  curve up into the right one, so the lens follows the cage's opening)
-  rb: { dark: true, vb: [1148, 1730], keys: ['vision'], d: 'M373 171L584 171L582 211Q579 226 572 230Q565 234 556 235.5Q490 246 426 244L379 236L375 212Z' },
+  rb: { dark: true, vb: [1148, 1730], keys: ['vision'], d: 'M373 171L584 171L582 211.5L579 216L575.8 220.6L571.5 225.3L567.7 229.3L563.7 232.7L559.5 234.4L555.6 235.4Q490 246 426 244L379 236L375 212Z' },
   // (ol more: the face opening as the owner drew it, all skin, painted under the light so the figure's own face shows on it)
   ol: { vb: [888, 1289], keys: ['discipline'], skin: 'blitzPickup', more: 'M393.5 188.8L505.6 188.8L505.0 207.8L500.7 224.1L489.8 233.3L465.9 236.0L435.5 230.6L413.8 226.2L401.6 220.8L394.8 210.0Z', d: 'M530.5 131.0L508.0 136.7L506.1 139.4L488.5 141.6L462.9 142.6L431.2 142.6L395.1 141.3L394.8 166.3L404.9 177.9L449.1 180.9L479.0 181.2L503.4 180.4L516.7 178.2L521.8 172.5L522.9 169.0L524.0 168.4L524.0 166.5L525.4 165.7L525.4 163.5L527.3 158.1L529.5 145.5Z',
     art: { href: '/fig3d/ol/front.webp', x: 314.76, y: 83.75, w: 245.90, h: 180.76, face: 'M530.5 131.0L508.0 136.7L506.1 139.4L488.5 141.6L462.9 142.6L431.2 142.6L395.1 141.3L394.8 166.3L404.9 177.9L449.1 180.9L479.0 181.2L503.4 180.4L516.7 178.2L521.8 172.5L522.9 169.0L524.0 168.4L524.0 166.5L525.4 165.7L525.4 163.5L527.3 158.1L529.5 145.5Z' } },
