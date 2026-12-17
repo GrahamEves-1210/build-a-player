@@ -124,7 +124,7 @@
 @keyframes nfx-aura { to { transform: rotate(360deg); } }
 
 /* ── Nameplates ────────────────────────────────────────────────────────────── */
-.ntag { display: inline-flex; align-items: center; min-width: 0; max-width: 100%; }
+.ntag { display: inline-flex; align-items: center; min-width: 0; max-width: 100%; font-weight: 400; }   /* (every username at 400, owner 12-17) */
 .ntag .nt { overflow: hidden; text-overflow: ellipsis; padding: .32em .5em; margin: -.32em -.5em; }
 .ntag .nt::before, .ntag .nt::after { padding: inherit; box-sizing: border-box; }
 .ntag .nfx-crown::before, .ntag .nfx-crown::after { padding: 0; }   /* (not copies of the name: no padding of their own) */
