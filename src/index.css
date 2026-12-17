@@ -5411,6 +5411,7 @@ a:focus-visible {
 /* the slogan strip (Build a player, Play the season ...) is the home page's only: off on the build screens */
 .build-site-features { display: none !important; }
 .pp-head { margin-bottom: 8px; text-align: center; }
+.pp-wrap .pp-head { color: #fff; }   /* (owner 12-17: white, not the green of the other footer headings) */
 .pp-banner {
   position: relative; display: flex; align-items: center; overflow: hidden; height: 156px; padding: 0 0 0 28px; gap: 26px; border-radius: 8px;
   color: #fff; text-decoration: none; isolation: isolate;
