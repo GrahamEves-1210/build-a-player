@@ -559,7 +559,7 @@ export default function CBBMode({ user, onHome, onCareer }) {
     if (!offering || !data || !complete) return null
     const card = cardFor(data, data, pos, ovrNow)
     const offers = offersFor(data, { stars: card.stars, ovr: ovrNow, pos, seed: `oneoff-${pos}-${buildKey}`, n: 10 })
-    return { card, offers, more: moreOffers(data, { stars: card.stars, ovr: ovrNow, pos, skip: offers.map(o => o.short) }) }
+    return { card, offers, more: moreOffers(data, { stars: card.stars, ovr: ovrNow, pos, skip: offers.map(o => o.short), seed: `oneoff-${pos}-${buildKey}` }) }
   }, [offering, data, complete, pos, ovrNow, buildKey])
   const portal = useMemo(() => {
     if (!moving || !data || !result) return null

@@ -381,7 +381,7 @@ function CareerCollegeIn({ c, setCareer, onExit }) {
 
   // ── recruiting ──────────────────────────────────────────────────────────
   const offers = col.offers ?? []
-  const more = data ? moreOffers(data, { stars, ovr: cOvr, pos: c.pos, sub: spotOf(c.pos, c.build), skip: offers.map(o => o.short) }) : []
+  const more = data ? moreOffers(data, { stars, ovr: cOvr, pos: c.pos, sub: spotOf(c.pos, c.build), skip: offers.map(o => o.short), seed: c.seed }) : []
   const sel = picked ? [...offers, ...more].find(o => o.short === picked) : null
   return (
     <div className="ag-screen cfb-screen cfbr">

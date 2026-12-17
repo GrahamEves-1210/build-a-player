@@ -27,11 +27,12 @@ const standing = (o, t) => { const k = PRESTIGE.indexOf(o.short); return k >= 0 
 // more: every other school that offered (cfbRecruit moreOffers), under the board in MoreOffers
 export function OfferBoard({ offers, more = null, teamsBy, confOf, pos, picked, onPick, compete = false }) {
   const list = offers.filter(o => teamsBy[o.short]).sort((a, b) => standing(a, teamsBy[a.short]) - standing(b, teamsBy[b.short]))
-  const row = (o, i) => {
+  // lite: the rest of the list (MoreOffers): the school, its conference and his role, without the numbers
+  const row = (o, i, lite = false) => {
     const t = teamsBy[o.short]
     const on = picked === o.short
     return (
-      <button key={o.short} type="button" role="radio" aria-checked={on} className={`cfbr-board-row${on ? ' is-on' : ''}${o.stay ? ' is-stay' : ''}`} onClick={() => onPick(o.short)}>
+      <button key={o.short} type="button" role="radio" aria-checked={on} className={`cfbr-board-row${on ? ' is-on' : ''}${o.stay ? ' is-stay' : ''}${lite ? ' is-lite' : ''}`} onClick={() => onPick(o.short)}>
         <span className="cfbr-board-school">
           {i != null && <i className="cfbr-board-n">{i + 1}</i>}
           <img src={cbbLogoDark(t.short)} alt="" onError={e => { if (!e.currentTarget.dataset.f) { e.currentTarget.dataset.f = 1; e.currentTarget.src = cbbLogo(t.short) } }} />
@@ -39,8 +40,8 @@ export function OfferBoard({ offers, more = null, teamsBy, confOf, pos, picked, 
           {o.stay && <em>NOW</em>}
         </span>
         <span className="is-conf">{confOf[t.conf]?.short ?? ''}</span>
-        <span className="is-num">{t.bpiRank ?? '–'}</span>
-        <span className="is-num">{t.ap ?? '–'}</span>
+        {!lite && <span className="is-num">{t.bpiRank ?? '–'}</span>}
+        {!lite && <span className="is-num">{t.ap ?? '–'}</span>}
         <span className="is-role"><i className={o.starts ? 'is-start' : ''}>{o.starts ? 'STARTER' : compete ? 'COMPETES' : 'BENCH'}</i></span>
         {on && <span className="cfbr-board-job">{jobLine(o, pos, compete)}</span>}
       </button>
@@ -52,7 +53,7 @@ export function OfferBoard({ offers, more = null, teamsBy, confOf, pos, picked, 
       <div className="cfbr-board-row is-head" aria-hidden="true"><span>SCHOOL</span><span className="is-conf">CONF</span><span>BPI</span><span>AP</span><span className="is-role">ROLE</span></div>
       {list.map((o, i) => row(o, i))}
     </div>
-    {more?.length > 0 && <MoreOffers more={more} teamsBy={teamsBy} confOf={confOf} picked={picked} row={row} order={(a, b) => standing(a, teamsBy[a.short]) - standing(b, teamsBy[b.short])} />}
+    {more?.length > 0 && <MoreOffers more={more} teamsBy={teamsBy} picked={picked} row={row} order={(a, b) => standing(a, teamsBy[a.short]) - standing(b, teamsBy[b.short])} />}
     </>
   )
 }

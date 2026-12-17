@@ -29,11 +29,12 @@ const standing = (o, t) => { const k = PRESTIGE.indexOf(o.short); return k >= 0 
 // more: every other school that offered (cfbRecruit moreOffers), under the board in MoreOffers
 export function OfferBoard({ offers, more = null, teamsBy, confOf, pos, picked, onPick, compete = false }) {
   const list = offers.filter(o => teamsBy[o.short]).sort((a, b) => standing(a, teamsBy[a.short]) - standing(b, teamsBy[b.short]))
-  const row = (o, i) => {
+  // lite: the rest of the list (MoreOffers): the school, its conference and his role, without the numbers
+  const row = (o, i, lite = false) => {
     const t = teamsBy[o.short]
     const on = picked === o.short
     return (
-      <button key={o.short} type="button" role="radio" aria-checked={on} className={`cfbr-board-row${on ? ' is-on' : ''}${o.stay ? ' is-stay' : ''}`} onClick={() => onPick(o.short)}>
+      <button key={o.short} type="button" role="radio" aria-checked={on} className={`cfbr-board-row${on ? ' is-on' : ''}${o.stay ? ' is-stay' : ''}${lite ? ' is-lite' : ''}`} onClick={() => onPick(o.short)}>
         <span className="cfbr-board-school">
           {i != null && <i className="cfbr-board-n">{i + 1}</i>}
           <img src={cfbLogoDark(t.short)} alt="" onError={e => { e.currentTarget.src = cfbLogo(t.short) }} />
@@ -41,8 +42,8 @@ export function OfferBoard({ offers, more = null, teamsBy, confOf, pos, picked, 
           {o.stay && <em>NOW</em>}
         </span>
         <span className="is-conf">{confOf[t.conf]?.short ?? ''}</span>
-        <span className="is-num">{t.fpiRank ?? '–'}</span>
-        <span className="is-num">{t.ap ?? '–'}</span>
+        {!lite && <span className="is-num">{t.fpiRank ?? '–'}</span>}
+        {!lite && <span className="is-num">{t.ap ?? '–'}</span>}
         <span className="is-role"><i className={o.starts ? 'is-start' : ''}>{o.starts ? 'STARTER' : compete ? 'COMPETES' : 'BACKUP'}</i></span>
         {on && <span className="cfbr-board-job">{jobLine(o, pos, compete)}</span>}
       </button>
@@ -54,42 +55,30 @@ export function OfferBoard({ offers, more = null, teamsBy, confOf, pos, picked, 
       <div className="cfbr-board-row is-head" aria-hidden="true"><span>SCHOOL</span><span className="is-conf">CONF</span><span>FPI</span><span>AP</span><span className="is-role">ROLE</span></div>
       {list.map((o, i) => row(o, i))}
     </div>
-    {more?.length > 0 && <MoreOffers more={more} teamsBy={teamsBy} confOf={confOf} picked={picked} row={row} order={(a, b) => standing(a, teamsBy[a.short]) - standing(b, teamsBy[b.short])} />}
+    {more?.length > 0 && <MoreOffers more={more} teamsBy={teamsBy} picked={picked} row={row} order={(a, b) => standing(a, teamsBy[a.short]) - standing(b, teamsBy[b.short])} />}
     </>
   )
 }
-// Every other school that offered, under the board: shut, one button with the count; open, a search and the schools
-// by conference (the conference's level first, its best programs first). A pick here is a pick like any other.
-// row: the board's own row (OfferBoard), so a school reads the same in both lists
-export function MoreOffers({ more, teamsBy, confOf, picked, row, order }) {
+// The rest of his offers, under the board: shut, one button with the count; open, one list in the board's order
+// (prestige), each school with its conference and his role there. A pick here is a pick like any other.
+// row: the board's own row (OfferBoard), drawn lite (no FPI or AP), so a school reads the same in both lists
+export function MoreOffers({ more, teamsBy, picked, row, order }) {
   const [open, setOpen] = useState(() => more.some(o => o.short === picked))
-  const [q, setQ] = useState('')
-  const find = q.trim().toLowerCase()
-  const shown = more.filter(o => teamsBy[o.short] && (!find || [teamsBy[o.short].school, teamsBy[o.short].conf, confOf[teamsBy[o.short].conf]?.short, confOf[teamsBy[o.short].conf]?.name].some(v => String(v ?? '').toLowerCase().includes(find))))
-  const confs = [...new Set(shown.map(o => teamsBy[o.short].conf))]
-    .map(id => ({ id, c: confOf[id], list: shown.filter(o => teamsBy[o.short].conf === id).sort(order) }))
-    .sort((a, b) => Math.max(...b.list.map(o => o.tier)) - Math.max(...a.list.map(o => o.tier)) || order(a.list[0], b.list[0]))
+  const list = more.filter(o => teamsBy[o.short]).sort(order)
   if (!open) {
     return (
       <button type="button" className="cfbr-more-btn" onClick={() => setOpen(true)}>
-        <b>EVERY SCHOOL THAT OFFERED</b><i>{more.length} MORE</i>
+        <b>MORE OFFERS</b><i>{list.length}</i>
       </button>
     )
   }
   return (
     <div className="cfbr-more">
       <div className="cfbr-more-head">
-        <h3>EVERY SCHOOL THAT OFFERED<i>{more.length}</i></h3>
-        <button type="button" onClick={() => { setOpen(false); setQ('') }}>HIDE</button>
+        <h3>MORE OFFERS<i>{list.length}</i></h3>
+        <button type="button" onClick={() => setOpen(false)}>HIDE</button>
       </div>
-      <input className="cfbr-more-find" value={q} onChange={e => setQ(e.target.value)} placeholder="FIND A SCHOOL OR CONFERENCE" aria-label="Find a school" autoComplete="off" spellCheck={false} enterKeyHint="search" />
-      {confs.map(g => (
-        <div key={g.id} className="cfbr-more-conf">
-          <h4>{(g.c?.name ?? g.c?.short ?? g.id).toUpperCase()}</h4>
-          <div className="cfbr-board" role="radiogroup" aria-label={g.c?.name ?? 'Offers'}>{g.list.map(o => row(o, null))}</div>
-        </div>
-      ))}
-      {!confs.length && <p className="cfbr-more-none">No school by that name offered.</p>}
+      <div className="cfbr-board" role="radiogroup" aria-label="More offers">{list.map(o => row(o, null, true))}</div>
     </div>
   )
 }
