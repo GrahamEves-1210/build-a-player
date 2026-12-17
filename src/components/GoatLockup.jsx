@@ -1,4 +1,5 @@
 import './goat-lockup.css'
+import { WM_LINE } from '../lib/wordmark'
 
 // The website's logo on Home (owner 12-16: "on menu enlarge text and use the goat mascot over the text placed
 // delicately, use all the assets around that that make sense"): his icon art, taken apart and laid out for the page.
@@ -22,13 +23,15 @@ const LAYOUT = 'line'
 const PIC = {
   goat: { w: 765, h: 665, widths: [192, 384, 765], sizes: at(236, 192, 96) },
   stack: { w: 727, h: 303, widths: [291, 582, 727], sizes: at(320, 270, 206) },
-  line: { w: 1388, h: 145, widths: [380, 760, 1388], sizes: at(500, 440, 340) },   // BUILD-A-PLAYER on one line, small hyphens (scripts/brand/wordmark-hyphen.mjs)
+  line: { w: 1388, h: 145, widths: [380, 760, 1388], sizes: at(500, 440, 340) },   // BUILD-A-PLAYER on one line: the designer's lettering, WM_LINE (scripts/brand/wordmark-designer.mjs)
   'badge-arm': { w: 299, h: 308, widths: [75, 150, 299], sizes: at(92, 75, 37) },
   'badge-bolt': { w: 184, h: 223, widths: [46, 92, 184], sizes: at(57, 46, 23) },
   'badge-brain': { w: 299, h: 309, widths: [75, 150, 299], sizes: at(92, 75, 37) },
 }
-const Pic = ({ name, file = name, alt = '', svg = false }) => {
+const Pic = ({ name, file = name, alt = '', svg = false, src = null }) => {
   const p = PIC[name]
+  // (the lettering is the designer's SVG, owner 12-17: the same file as every other wordmark on the site, lib/wordmark.js)
+  if (src) return <img className={`gl-${name}`} src={src} width={p.w} height={p.h} alt={alt} decoding="async" draggable={false} />
   // (the hexagons are SVG, owner 12-17: the icon designer's marks in the blue, on the same frame as the webp cuts they
   // replace, scripts/brand/web-badges.mjs; one file serves every size)
   if (svg) return <img className={`gl-${name}`} src={`/brand/goat/${file}.svg`} width={p.w} height={p.h} alt={alt} decoding="async" draggable={false} />
@@ -46,9 +49,9 @@ export default function GoatLockup({ name = 'Build A Player' }) {
       <Pic name="badge-bolt" file="hex-bolt-blue" svg />
       <Pic name="goat" file={fig} />
       <Pic name="badge-arm" file="hex-arm-blue" svg />
-      <Pic name={lay} alt={name} />
-      {/* (the tagline under the one-line lettering, from the owner's icon art, 12-16) */}
-      {lay === 'line' && <span className="gl-tag">MAKE THE GOAT</span>}
+      <Pic name={lay} alt={name} src={lay === 'line' ? WM_LINE.src : null} />
+      {/* (the tagline under the one-line lettering: the designer's own MAKE THE GOAT, 12-17; it was typed before) */}
+      {lay === 'line' && <img className="gl-tag" src="/brand/wordmark/bap-tag.svg" width="623.7" height="26.8" alt="" decoding="async" draggable={false} />}
       <Pic name="badge-brain" file="hex-brain-blue" svg />
     </div>
   )
