@@ -105,6 +105,8 @@ export default function HSLogo({ school, size = 48, className = '' }) {
   const [A, B] = school?.colors ?? ['#13294b', '#f2b632']
   const t = String(school?.abbr || 'HS').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3) || 'HS'
   const Mark = MARKS[((school?.logo ?? 0) % MARKS.length + MARKS.length) % MARKS.length]
+  // (his own logo, uploaded on the new-career screen: a square picture in place of the drawn mark)
+  if (school?.img) return <img className={`hs-logo hs-logo--img ${className}`} src={school.img} width={size} height={size} alt="" draggable={false} />
   return (
     <svg className={`hs-logo ${className}`} width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
       <Mark A={A} B={B} t={t} id={`hs${uid}`} s={school} />

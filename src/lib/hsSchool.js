@@ -87,6 +87,34 @@ export function cleanSchoolName(raw) {
   if (nm === nm.toLowerCase() || nm === nm.toUpperCase()) nm = nm.toLowerCase().replace(/(^|[\s.'-])([a-z])/g, (m, a, b) => a + b.toUpperCase())
   return nm
 }
+// his own team name (owner 12-18: "import their own logo and name too"): the same rules as the school's, 2 to 16
+// letters, no "High School" trim; null when it won't do
+export function cleanMascot(raw) {
+  let nm = String(raw ?? '').replace(/\s+/g, ' ').trim()
+  if (nm.length < 2 || nm.length > 16 || !/^[A-Za-z][A-Za-z .'-]*$/.test(nm) || !/[A-Za-z]{2}/.test(nm) || !cleanWords(nm)) return null
+  if (nm === nm.toLowerCase() || nm === nm.toUpperCase()) nm = nm.toLowerCase().replace(/(^|[\s.'-])([a-z])/g, (m, a, b) => a + b.toUpperCase())
+  return nm
+}
+export const typeMascot = raw => typeSchoolName(raw).slice(0, 16)
+// his own logo off his phone or computer: cut to the middle square, 160 by 160, a small WebP (PNG where WebP can't be
+// written) kept on the save as a data URL. Resolves null when the file isn't a picture.
+export function readLogoFile(file) {
+  return new Promise(res => {
+    if (!file || !/^image\//.test(file.type)) return res(null)
+    const url = URL.createObjectURL(file), img = new Image()
+    img.onload = () => {
+      const S = 160, side = Math.min(img.naturalWidth, img.naturalHeight)
+      const cv = document.createElement('canvas'); cv.width = S; cv.height = S
+      cv.getContext('2d').drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, S, S)
+      URL.revokeObjectURL(url)
+      let out = cv.toDataURL('image/webp', 0.86)
+      if (!out.startsWith('data:image/webp')) out = cv.toDataURL('image/png')
+      res(out)
+    }
+    img.onerror = () => { URL.revokeObjectURL(url); res(null) }
+    img.src = url
+  })
+}
 // what the name field lets through as he types: the characters a name can have, one space at a time, 24 at most
 export const typeSchoolName = raw => String(raw ?? '').replace(/[^A-Za-z .'-]/g, '').replace(/\s{2,}/g, ' ').replace(/^\s+/, '').slice(0, 24)
 

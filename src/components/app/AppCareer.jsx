@@ -53,7 +53,7 @@ import { PathSeason, PathRoad, PathLead, WrapIf } from './CareerPath'
 import { CFB_LIVE } from '../../lib/cfbLive'
 import { CBB_LIVE } from '../../lib/cbbLive'
 import { HS_LIVE } from '../../lib/hsLive'   // (HIGH SCHOOL, the third start: his school named on the new-career form)
-import { newSchool, cleanSchoolName, schoolName, schoolTitle, typeSchoolName } from '../../lib/hsSchool'
+import { newSchool, cleanSchoolName, schoolName, schoolTitle, typeSchoolName, cleanMascot, typeMascot, readLogoFile } from '../../lib/hsSchool'
 import HSLogo from '../hs/HSLogo'
 import { hsLine } from '../../lib/hs/recruit'
 import { hasEras, isCustomEra, eraMeta } from '../../lib/eraMeta'
@@ -370,9 +370,16 @@ function NewSlot({ S, onStart, onCancel }) {
   const hsName = cleanSchoolName(hsRaw)
   const hsLast = useRef(hsName)   // (a name that won't do, half typed or refused: the logo keeps the last good one's letters)
   if (hsName) hsLast.current = hsName
-  const school = newSchool(hsSeed, hsLast.current)
+  // (owner 12-18: his own team name and his own logo too; the dice deal a new name and team name, his logo stays)
+  const dealt = newSchool(hsSeed, hsLast.current)
+  const [mascRaw, setMascRaw] = useState(() => dealt.mascot)
+  const masc = cleanMascot(mascRaw)
+  const [hsImg, setHsImg] = useState(null)
+  const school = { ...dealt, mascot: masc ?? dealt.mascot, ...(hsImg ? { img: hsImg } : {}) }
   const hsPick = hsOn && start === 'hs'
-  const reSchool = () => { const k = Math.random().toString(36).slice(2, 10); setHsSeed(k); setHsRaw(schoolName(k, hsName)); sfx('tap') }
+  const reSchool = () => { const k = Math.random().toString(36).slice(2, 10); setHsSeed(k); setHsRaw(schoolName(k, hsName)); setMascRaw(newSchool(k).mascot); sfx('tap') }
+  const logoIn = useRef(null)
+  const onLogo = async e => { const f = e.target.files?.[0]; e.target.value = ''; const d = await readLogoFile(f); if (d) { setHsImg(d); sfx('tap') } }
   const [nation, setNation] = useState(() => (S.isSoccer ? lastNation() ?? 'ENG' : null))
   const [nationOpen, setNationOpen] = useState(false)
   // his face: a coherent random man to start, keyed by this name step (lib/careerFace.js)
@@ -387,7 +394,7 @@ function NewSlot({ S, onStart, onCancel }) {
   const pickNation = n => { if (S.isSoccer && n !== nation && !made) setFace(newCareerFace(keyOf(n), { ...fc, nation: n })); setNation(n) }
   const nat = S.isSoccer ? sx().nationColors?.(nation) : null
   const shirt = nat ? soccerShirt(`nat-${nation}`, nat[0], nat[1]) : '#3a4048'
-  const ok = first.trim().length >= 2 && last.trim().length >= 2 && (!hsPick || !!hsName)
+  const ok = first.trim().length >= 2 && last.trim().length >= 2 && (!hsPick || (!!hsName && !!masc))
   // (owner 12-02: the jersey number picked as he's made, not only once he's signed; null = the usual one for his spot)
   const [number, setNum] = useState(null)
   const [numOpen, setNumOpen] = useState(false)
@@ -459,10 +466,16 @@ function NewSlot({ S, onStart, onCancel }) {
           {/* his high school: the logo, the name (typed, or off the dice) and the team it makes, "Cedar Ridge Manatees" */}
           {hsPick && (
             <div className="cr-hs">
-              <HSLogo school={school} size={52} className="cr-hs-logo" />
+              <button type="button" className="cr-hs-logo-key" onClick={() => logoIn.current?.click()} aria-label="Upload a logo" title="Upload a logo">
+                <HSLogo school={school} size={56} className="cr-hs-logo" />
+                <span className="cr-hs-up">{hsImg ? 'CHANGE' : 'UPLOAD'}</span>
+              </button>
+              <input ref={logoIn} type="file" accept="image/*" hidden onChange={onLogo} />
               <input className="cr-name-in cr-hs-in" value={hsRaw} onChange={e => setHsRaw(typeSchoolName(e.target.value))} placeholder="High school" autoComplete="off" autoCapitalize="words" spellCheck={false} maxLength={24} aria-label="High school name" />
               <button type="button" className="cr-name-rand cr-hs-rand" onClick={reSchool} aria-label="Random high school" title="Random high school"><IconSpin size={18} /></button>
-              <b className={`cr-hs-team${hsName ? '' : ' is-off'}`} aria-live="polite">{hsName ? schoolTitle({ ...school, name: hsName }) : school.mascot}</b>
+              <input className="cr-name-in cr-hs-masc" value={mascRaw} onChange={e => setMascRaw(typeMascot(e.target.value))} placeholder="Team name" autoComplete="off" autoCapitalize="words" spellCheck={false} maxLength={16} aria-label="Team name" />
+              {hsImg && <button type="button" className="cr-hs-clear" aria-label="Remove the logo" onClick={() => { setHsImg(null); sfx('tap') }}>Remove</button>}
+              <b className={`cr-hs-team${hsName && masc ? '' : ' is-off'}`} aria-live="polite">{hsName && masc ? schoolTitle({ ...school, name: hsName }) : 'Name the school and the team'}</b>
             </div>
           )}
         </>
