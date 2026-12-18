@@ -49,12 +49,13 @@ import { RingCeremony, SeasonRewards } from './app/AppSeason'
 import { createDirector } from '../lib/seasonDirector'
 import { Pulse, RecordOverlay, useDirectedReveal, MomentsToggle } from './app/AppSeasonPlus'
 import { leaderBoard, nflAwardLeaderLines, trueWire } from '../lib/seasonFacts'
+import { footballDetail } from '../lib/gameDetail'
 import { useRailOn } from '../lib/ads'
 import { savePos } from '../lib/seasonLive'
 import { SeasonShareSheet } from './app/SeasonShare'
 import { sfx } from '../lib/juice'
 import { buildBody } from './ReportCard'
-import { Promo32, SimFrame, SimHeader, SimAd, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, DepthList, RecordHero, PulseFrame, Ticker, PlayByPlay, MomentCard, WeekStrip, GameList, StatSheet, sheetRows, rankTag, LeadersList, PlayoffPath, Between, EndCard, ResultHero, RankList, StoryList, AwardRows, SectionHead, StatStrip, GoatScreen, GoatHead, GoatChecking, GoatTicker, GoatMiss, GoatBanner } from './sim/SimKit'
+import { Promo32, SimFrame, SimHeader, SimAd, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, DepthList, RecordHero, Ticker, PlayByPlay, MomentCard, GameList, SeasonLog, GameDetail, StatSheet, sheetRows, rankTag, LeadersList, PlayoffPath, Between, EndCard, ResultHero, RankList, StoryList, AwardRows, SectionHead, StatStrip, GoatScreen, GoatHead, GoatChecking, GoatTicker, GoatMiss, GoatBanner } from './sim/SimKit'
 import GoatBadge from './app/GoatBadge'
 import { nflSeasonCard } from '../utils/seasonCard'
 import { useOnLeave } from './simFlow'
@@ -410,17 +411,48 @@ const scheduleRows = (games, total, kind) => Array.from({ length: total }, (_, i
   return { key: g.wk, when: `WK ${g.wk}`, logo: TEAM_OF[g.opponent]?.logo, vs: g.home ? 'vs' : '@', opp: nickOf(g.opponent), result: g.won ? 'W' : 'L', score: `${g.mySc}–${g.oppSc}`, line: lineFor(g, kind), tag: g.tags?.[0] ?? null }
 })
 
-// The season board: the record and its line, then the week strip and the schedule
-function SeasonBoard({ games, all, total, sub, tone, kind, children, momentsPill, after = null, schedule = true }) {
+// what a game opens to (the game log): his line for the position, a count stat shown only when he had one
+const GAME_BOX = {
+  qb: [['passYds', 'Pass yds'], ['tds', 'TD'], ['ints', 'INT'], ['rating', 'Rating'], ['rushYds', 'Rush yds'], ['rushTDs', 'Rush TD', 1], ['sacks', 'Sacked']],
+  rb: [['carries', 'Car'], ['rushYds', 'Yds'], ['ypc', 'Avg'], ['rushTDs', 'TD'], ['recs', 'Rec'], ['recYds', 'Rec yds'], ['recTDs', 'Rec TD', 1], ['long', 'Long'], ['fumbles', 'Fum', 1]],
+  wr: [['rec', 'Rec'], ['targets', 'Tgt'], ['recYds', 'Yds'], ['ypr', 'Avg'], ['recTDs', 'TD'], ['long', 'Long'], ['drops', 'Drops', 1]],
+  db: [['tackles', 'Tkl'], ['ints', 'INT'], ['pbus', 'PD'], ['tfl', 'TFL'], ['ff', 'FF', 1], ['pickSixes', 'Pick-6', 1]],
+  dl: [['sacks', 'Sacks'], ['tackles', 'Tkl'], ['tfl', 'TFL'], ['qbHits', 'QB hits'], ['ff', 'FF', 1], ['fr', 'FR', 1], ['pbus', 'PD', 1], ['safeties', 'Safety', 1]],
+  lb: [['tackles', 'Tkl'], ['tfl', 'TFL'], ['sacks', 'Sacks'], ['qbHits', 'QB hits'], ['pds', 'PD'], ['ints', 'INT', 1], ['ff', 'FF', 1], ['fr', 'FR', 1], ['pickSixes', 'Pick-6', 1]],
+  ol: [['snaps', 'Snaps'], ['pancakes', 'Pancakes'], ['sacks', 'Sacks allowed'], ['pressures', 'Pressures allowed'], ['penalties', 'Penalties']],
+}
+GAME_BOX.te = GAME_BOX.wr
+const gameBox = (g, kind) => {
+  if (g.sat) return []
+  if (kind === 'k') return [[`${g.fgm ?? 0}/${g.fga ?? 0}`, 'FG'], [g.long || '–', 'Long'], [`${g.xpm ?? 0}/${g.xpa ?? 0}`, 'XP'], [g.pts ?? 0, 'Pts']]
+  return (GAME_BOX[kind] ?? []).filter(([k, , opt]) => g[k] != null && !(opt && !g[k])).map(([k, label]) => [g[k], label])
+}
+// the game log's rows: played games open to the score by quarter, his line, the scoring plays and the headlines
+// they made (director: the season's headlines, by the game they came in after)
+const logRows = (games, total, kind, { team, name, seedKey, headlines = [], fate = null }) => scheduleRows(games, total, kind).map((r, i) => {
+  const g = games[i]
+  if (!g) return r
+  return { ...r, detail: () => {
+    const d = footballDetail(g, kind, name, seedKey)
+    const opp = TEAM_OF[g.opponent]
+    const me = { key: 'me', short: team?.short ?? '', logo: team?.logo, name: nickOf(team?.name), q: d.q[0], t: g.mySc, win: g.won }
+    const them = { key: 'op', short: opp?.short ?? nickOf(g.opponent), logo: opp?.logo, name: nickOf(g.opponent), q: d.q[1], t: g.oppSc, win: !g.won }
+    const notes = trueWire(headlines.filter(h => h.at === i + 1), fate).map(h => h.text)
+    return <GameDetail status={d.ot ? 'Final, OT' : 'Final'} teams={g.home ? [them, me] : [me, them]} name={name} stats={gameBox(g, kind)} plays={d.plays}
+      notes={g.sat ? ['Did not play', ...notes] : notes} myLogo={team?.logo} opLogo={opp?.logo} />
+  } }
+})
+
+// The season board: the record and its line, then the game log (owner 12-18: the season is the list, a game a tap
+// to open; the week strip and the season's chart came off, the list says the same)
+function SeasonBoard({ games, total, sub, tone, children, momentsPill, log }) {
   const w = games.filter(g => g.won).length
   return (
     <>
       <SectionHead end={momentsPill}>Regular season</SectionHead>
       <RecordHero w={w} l={games.length - w} label={games.length < total ? `Week ${games.length} of ${total}` : `Final, ${total} games`} sub={sub} tone={tone} />
       {children}
-      <WeekStrip games={all} revealed={games.length} total={total} />
-      {after}
-      {schedule && <GameList title="Schedule" count={`${games.length}/${total}`} rows={scheduleRows(games, total, kind)} />}
+      <SeasonLog title="Schedule" count={`${games.length}/${total}`} rows={log} />
     </>
   )
 }
@@ -465,13 +497,12 @@ function ScreenSeason({ result, onNext, kind, adsDisabled = false, build = null,
       {!IS_APP && final && director && pool && <NflLeaders pos={leaderPos} pool={pool} seed={director.seed} name={userName} team={result.team} value={leaderValue(final, leaderPos)} award={seasonAward(final, kind)} />}
       {depth && <div className="sk-desk">{depth}</div>}
     </>} mainLabel="Season" tabs={IS_APP && [
-      { key: 'sched', label: 'Schedule', desk: 'main', node: <GameList title="Schedule" count={`${shown.length}/${total}`} rows={scheduleRows(shown, total, kind)} /> },
       final && { key: 'stats', label: 'Stats', node: <NflSheet kind={kind} r={final} build={build} userName={userName} director={director} pool={pool} /> },
       final && director && pool && { key: 'leaders', label: 'Leaders', node: <NflLeaders pos={leaderPos} pool={pool} seed={director.seed} name={userName} team={result.team} value={leaderValue(final, leaderPos)} award={seasonAward(final, kind)} /> },
     ]}>
       {/* (the milestones under the W/L strip came off, owner 12-18) */}
-      <SeasonBoard schedule={!IS_APP} games={shown} all={director ? director.games : games} total={total} sub={sub} tone={tone} kind={kind} momentsPill={momentsPill} after={null}>
-        {director && <PulseFrame><Pulse games={dr.games} all={director.games} pace={240} total={dr.total} playoffWins={10} /></PulseFrame>}
+      <SeasonBoard games={shown} total={total} sub={sub} tone={tone} momentsPill={momentsPill}
+        log={logRows(shown, total, kind, { team: result.team, name: userName, seedKey: director?.seed ?? result.team?.short ?? '', headlines: director ? dr.headlines : [], fate: { clinched: !!playoffs, eliminated: !playoffs } })}>
         {director && <Ticker items={trueWire(dr.headlines, { clinched: !!playoffs, eliminated: !playoffs })} />}
         {/* only the moments get a card: a card per game flashed by too fast to read */}
         {director && dr.moment && <MomentCard moment={dr.moment} onPick={dr.choose} onTurnOff={dr.turnOff} />}

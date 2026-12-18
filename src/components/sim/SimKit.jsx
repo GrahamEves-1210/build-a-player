@@ -18,7 +18,7 @@
 //               GoatMiss, GoatBanner, RankList), StoryList
 //   Sheets      SheetShell (bottom sheet on a phone, a centred sheet on a computer, always a close button)
 // ═════════════════════════════════════════════════════════════════════════════════════════════════════════════
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import './simKit.css'
 import '../app/ovh-sim.css'
@@ -443,6 +443,114 @@ export function GameList({ rows, title = null, count = null, onRow = null, end =
         })}
       </div>
     </section>
+  )
+}
+
+// The season's game log (owner 12-18: the season as a list, any game a tap to open). A row a game, the latest on top
+// as the season plays; a played game opens under its row (one at a time) and closes on a second tap. A long season
+// (82 games) comes in months, the latest on top: the month being played is open, the finished ones fold to one row
+// (its record and his averages) that opens to its games. Line scores show the badge, never the code beside it.
+//   rows: GameList's rows, each with detail: () => node (what the game opens to)
+//   groups: [{ key, label, state ('done' | 'now' | 'up'), rec, sub, rows }] in place of rows
+export function SeasonLog({ rows = null, groups = null, title = 'Schedule', count = null, end = null }) {
+  // (the latest game on top, so it's in view as it lands: owner 12-18, the season as a list you watch fill in)
+  const latest = list => list.filter(r => r.result).reverse()
+  const [open, setOpen] = useState(null)
+  const [picked, setPicked] = useState({})   // the months opened or closed by hand (the rest follow the season)
+  const toggle = k => { sfx('tap'); setOpen(o => (o === k ? null : k)) }
+  const game = r => {
+    const played = !!r.result && !!r.detail
+    const on = played && open === r.key
+    const El = played ? 'button' : 'div'
+    return (
+      <Fragment key={r.key}>
+        <El type={played ? 'button' : undefined} onClick={played ? () => toggle(r.key) : undefined} aria-expanded={played ? on : undefined}
+          className={cx('bap-row bap-row--stripe sk-game', r.result === 'W' ? 'is-w' : r.result === 'L' ? 'is-l' : r.result === 'T' ? 'is-t' : 'is-up', on && 'is-open')}>
+          <span className="sk-game-when">{r.when}</span>
+          <span className="sk-game-mid">
+            <span className="sk-game-opp">
+              {r.logo ? <img src={r.logo} alt={isCode(r.opp) ? r.opp : ''} loading="lazy" onError={e => { e.currentTarget.style.visibility = 'hidden' }} /> : <i className="sk-game-nologo" />}
+              <span className="sk-game-vs">{r.vs}</span>{!(r.logo && isCode(r.opp)) && <span className="sk-game-name">{r.opp}</span>}
+              {r.tag && <span className="bap-chip sk-game-tag">{r.tag}</span>}
+            </span>
+            {r.line && <span className="sk-game-line">{r.line}</span>}
+          </span>
+          <span className="sk-game-res">
+            {r.result ? <><b className="sk-game-wl">{r.result}</b><span className="sk-game-score">{r.score}</span></> : <span className="sk-game-up">{r.upcoming ?? '—'}</span>}
+            {played && <span className="sk-log-chev" aria-hidden="true">{Ico.chev}</span>}
+          </span>
+        </El>
+        {on && <div className="sk-gx">{r.detail()}</div>}
+      </Fragment>
+    )
+  }
+  return (
+    <section className="sk-sec sk-log">
+      {title && <SectionHead small count={count} end={end}>{title}</SectionHead>}
+      <div className="bap-list sk-games">
+        {groups ? [...groups].filter(gr => gr.state !== 'up').reverse().map(gr => {
+          const can = gr.state !== 'up'
+          const on = can && (picked[gr.key] ?? gr.state === 'now')
+          return (
+            <Fragment key={gr.key}>
+              <button type="button" disabled={!can} aria-expanded={can ? on : undefined} onClick={() => { sfx('tap'); setPicked(p => ({ ...p, [gr.key]: !on })) }}
+                className={cx('bap-row sk-month', gr.state === 'up' && 'is-up', on && 'is-open')}>
+                <span className="sk-month-main"><b>{gr.label}</b>{gr.sub && <small>{gr.sub}</small>}</span>
+                <span className="sk-month-rec">{gr.rec}</span>
+                <span className="sk-log-chev" aria-hidden="true">{can ? Ico.chev : null}</span>
+              </button>
+              {on && latest(gr.rows).map(game)}
+            </Fragment>
+          )
+        }) : latest(rows).map(game)}
+      </div>
+    </section>
+  )
+}
+
+// What a game opens to: the score by quarter, his line, the scoring plays, the headlines it made.
+//   status: 'Final' | 'Final, OT' · teams: [{ key, short, logo, name?, q: [], t, win }] (away first, as a scoreboard has it)
+//   name: the player's label · stats: [[v, label]] · plays: footballDetail's plays (mine marked) · notes: [text]
+//   myShort / opShort: the teams' codes for the scoring plays
+export function GameDetail({ status = 'Final', teams, name, stats = [], plays = null, notes = [], myLogo = null, opLogo = null }) {
+  const nq = Math.max(...teams.map(t => t.q?.length ?? 0))
+  return (
+    <div className="sk-gx-in">
+      <div className="sk-gx-ls" style={{ '--nq': nq }} role="table" aria-label="Score by quarter">
+        <div className="sk-gx-ls-row is-head" role="row"><span>{status}</span>{Array.from({ length: nq }, (_, i) => <span key={i}>{i < 4 ? i + 1 : 'OT'}</span>)}<span>T</span></div>
+        {teams.map(t => (
+          <div key={t.key} className={cx('sk-gx-ls-row', t.win === true && 'is-win', t.win === false && 'is-lose')} role="row">
+            <span className="sk-gx-team">{t.logo ? <img src={t.logo} alt={t.short} onError={e => { e.currentTarget.style.visibility = 'hidden' }} /> : <b>{t.short}</b>}{t.name && <span className="sk-gx-name">{t.name}</span>}</span>
+            {Array.from({ length: nq }, (_, i) => <span key={i}>{t.q?.[i] ?? 0}</span>)}
+            <span className="sk-gx-t">{t.t}</span>
+          </div>
+        ))}
+      </div>
+      {stats.length > 0 && (
+        <div className="sk-gx-sec">
+          <span className="sk-gx-h">{name}</span>
+          <div className="sk-gx-stats">{stats.map(([v, label]) => <span key={label} className="sk-gx-stat"><b>{v}</b><small>{label}</small></span>)}</div>
+        </div>
+      )}
+      {plays?.length > 0 && (
+        <div className="sk-gx-sec">
+          <span className="sk-gx-h">Scoring</span>
+          <ol className="sk-gx-plays">
+            {plays.map((p, i) => (
+              <li key={i} className={cx(p.mine && 'is-me', p.his && 'is-his')}>
+                <span className="sk-gx-at">{p.when}</span>
+                <span className="sk-gx-logo">{(p.mine ? myLogo : opLogo) ? <img src={p.mine ? myLogo : opLogo} alt="" onError={e => { e.currentTarget.style.visibility = 'hidden' }} /> : null}</span>
+                <span className="sk-gx-what">{p.text}</span>
+                <span className="sk-gx-score">{p.my}–{p.op}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+      {notes.length > 0 && (
+        <ul className="sk-gx-notes">{notes.map((n, i) => <li key={i}>{n}</li>)}</ul>
+      )}
+    </div>
   )
 }
 

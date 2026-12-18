@@ -20,7 +20,8 @@ import { teamHint } from '../lib/teamHint'
 import { SeasonShareSheet } from './app/SeasonShare'
 import { buildBody } from './ReportCard'
 import { leaderBoard, trueWire } from '../lib/seasonFacts'
-import { Promo32, SimFrame, SimHeader, SimAd, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, RecordHero, PulseFrame, Ticker, MomentCard, WeekStrip, GameList, StatSheet, StatStrip, LeadersList, StandingsTable, AwardRows, ScoreBug, SpeedControl, SeriesPips, Between, EndCard, ResultHero, RankList, StoryList, SectionHead, SheetShell, GoatScreen, GoatHead, GoatChecking, GoatTicker, GoatMiss, GoatBanner } from './sim/SimKit'
+import { hoopsQuarters, nbaMonths } from '../lib/gameDetail'
+import { Promo32, SimFrame, SimHeader, SimAd, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, RecordHero, Ticker, MomentCard, GameList, SeasonLog, GameDetail, StatSheet, StatStrip, LeadersList, StandingsTable, AwardRows, ScoreBug, SpeedControl, SeriesPips, Between, EndCard, ResultHero, RankList, StoryList, SectionHead, SheetShell, GoatScreen, GoatHead, GoatChecking, GoatTicker, GoatMiss, GoatBanner } from './sim/SimKit'
 import GoatBadge from './app/GoatBadge'
 import { bucketSeasonCard } from '../utils/seasonCard'
 import { bucketSeasonAwards, placeWord } from '../lib/bucketAwards'
@@ -791,20 +792,38 @@ function ConferenceStandings({ standings, myShort, conf }) {
   return <StandingsTable title={`${CONF_LABEL[conf] ?? ''} Conference`} rows={rows} lines={{ 6: 'Play-in', 10: 'Out' }} />
 }
 
-// a stretch of the season (the last ten games): the record and his averages
-function Stretch({ games, from, to }) {
-  const slice = games.slice(from, to)
-  if (!slice.length) return null
-  const w = slice.filter(g => g.won).length
-  const avg = k => (slice.reduce((s, g) => s + (g[k] ?? 0), 0) / slice.length).toFixed(1)
-  return (
-    <div className="bap-panel sk-stretch">
-      <span className="bap-eyebrow">{slice.length >= 10 ? 'Last 10 games' : `First ${slice.length} ${slice.length === 1 ? 'game' : 'games'}`}, {from + 1}–{to}</span>
-      <StatStrip items={[[`${w}–${slice.length - w}`, 'Record', w >= slice.length - w ? 'w' : 'l'], [avg('pts'), 'PPG'], [avg('reb'), 'RPG'], [avg('ast'), 'APG']]} size={26} />
-    </div>
-  )
+// The season's game log by month (owner 12-18: the season is the list, a game a tap to open). The month being played
+// is open; a finished month folds to its record and his averages and opens to its games.
+const nbaLogo = s => `/logos/nba/${s}.png`
+function seasonMonths(all, played, { team, name, seedKey, headlines = [], fate = null, done = false }) {
+  const avg = (gs, k) => (gs.reduce((t, g) => t + (g[k] ?? 0), 0) / gs.length).toFixed(1)
+  return nbaMonths(all.length).map(m => {
+    const games = all.slice(m.from, m.to)
+    const seen = games.slice(0, Math.max(0, played - m.from))
+    const state = played <= m.from && !done ? 'up' : played >= m.to && (done || played > m.to) ? 'done' : seen.length ? 'now' : 'up'
+    const w = seen.filter(g => g.won).length
+    const rows = games.map((g, j) => {
+      const i = m.from + j
+      if (i >= played) return { key: `up-${i}`, when: `G ${i + 1}`, logo: nbaLogo(g.opponent), vs: g.home ? 'vs' : '@', opp: g.opponent, result: null, upcoming: '' }
+      return {
+        key: `g-${i}`, when: `G ${g.g ?? i + 1}`, logo: nbaLogo(g.opponent), vs: g.home ? 'vs' : '@', opp: g.opponent,
+        result: g.won ? 'W' : 'L', score: `${g.mySc}–${g.oppSc}`, line: `${g.pts} pts, ${g.reb} reb, ${g.ast} ast`,
+        detail: () => {
+          const q = hoopsQuarters(g, seedKey)
+          const me = { key: 'me', short: team?.short ?? '', logo: team?.short ? nbaLogo(team.short) : null, q: q[0], t: g.mySc, win: g.won }
+          const them = { key: 'op', short: g.opponent, logo: nbaLogo(g.opponent), q: q[1], t: g.oppSc, win: !g.won }
+          const notes = trueWire(headlines.filter(h => h.at === i + 1), fate).map(h => h.text)
+          return <GameDetail teams={g.home ? [them, me] : [me, them]} name={name} stats={[[g.pts, 'Pts'], [g.reb, 'Reb'], [g.ast, 'Ast']]} notes={notes} />
+        },
+      }
+    })
+    return {
+      key: m.key, label: m.label, state, rows,
+      rec: state === 'up' ? `${games.length} games` : `${w}–${seen.length - w}`,
+      sub: state === 'up' ? null : `${avg(seen, 'pts')} pts, ${avg(seen, 'reb')} reb, ${avg(seen, 'ast')} ast`,
+    }
+  })
 }
-
 
 // place: his finish in the race when someone else won it (2 = 2nd)
 const awardRow = (key, award, x, line, place = null, who = 'Guest') => x && ({
@@ -880,18 +899,12 @@ function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime =
     ]}>
       <SectionHead end={momentsPill}>{isAllTime ? 'All-Time regular season' : 'Regular season'}</SectionHead>
       <RecordHero w={w} l={shown.length - w} label={allDone ? `Final, ${total} games` : `Game ${shown.length} of ${total}`} sub={seedLabel} tone={allDone ? (madePlayoffs ? 'w' : 'l') : null} />
-      {director && <PulseFrame><Pulse games={dr.games} all={director.games} pace={70} total={dr.total} playoffWins={44} /></PulseFrame>}
       {director && <Ticker items={trueWire(dr.headlines, fate)} />}
       {/* only the moments get a card: a card per game flashed by too fast to read */}
       {director && dr.moment && <MomentCard moment={dr.moment} onPick={dr.choose} onTurnOff={dr.turnOff} />}
       {director && dr.record && <RecordOverlay record={dr.record} name={userName} onClose={dr.clearRecord} />}
-      <section className="sk-sec">
-        <SectionHead small count={`${shown.length}/${total}`}>The season</SectionHead>
-        <WeekStrip games={director ? director.games : games} revealed={shown.length} total={total} />
-      </section>
-      {director && dr.k >= 10 && !dr.moment && (
-        <Stretch games={director.games} from={Math.max(0, dr.k - 10)} to={dr.k} />
-      )}
+      <SeasonLog title="Schedule" count={`${shown.length}/${total}`}
+        groups={seasonMonths(director ? director.games : games, shown.length, { team, name: userName, seedKey: director?.seed ?? team?.short ?? '', headlines: director ? dr.headlines : [], fate, done: allDone })} />
       {!IS_APP && allDone && <ConferenceStandings standings={standings} myShort={team?.short} conf={conference} />}
     </SimGrid>
   )
