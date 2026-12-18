@@ -221,9 +221,10 @@ export function boardOk(S, frozen) {
     for (let ti = 0; ti < TIERS.length; ti++) {
       const cell = col[ti]
       if (!cell || Number(cell.price) !== TIERS[ti] || typeof cell.name !== 'string') return false
+      // (a man who has since left the rosters stays on the day's board: it was dealt before he went, and his
+      // ratings are frozen on it; 12-17, Tua Tagovailoa on the day of the push)
       const real = S.pool.find(p => p.name === cell.name)
-      if (!real) return false
-      if (real.legend && ++legends > 2) return false
+      if (real?.legend && ++legends > 2) return false
     }
   }
   return true
@@ -267,7 +268,10 @@ export function checkSalaryCap({ sport, date, infinite = false, picks, pos = 'gu
   for (let ci = 0; ci < picks.length; ci++) {
     const p = picks[ci]
     if (!p || typeof p.name !== 'string' || salTier(p.price) < 0) return { error: 'bad pick' }
+    // (a daily pick no longer on the rosters: the frozen board's own card for him, if he's on it)
+    const cell = !infinite && Array.isArray(frozen) ? frozen.flat().find(c => c?.name === p.name) : null
     const r = S.pool.find(x => x.name === p.name && (!p.team || x.team === p.team)) ?? S.pool.find(x => x.name === p.name)
+      ?? (cell ? { name: cell.name, team: cell.team, attrs: frozenAttrs(cell, null) } : null)
     if (!r) return { error: `unknown player ${p.name}` }
     real.push(r)
   }
