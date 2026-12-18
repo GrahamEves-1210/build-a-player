@@ -109,9 +109,9 @@ export function XmasSheet({ open, onClose }) {
             <ul className="xb-list" aria-label="In the bundle">
               <li><span className="xb-ico"><AvatarBadge cos={{ avatar: 'av-xmas-goat' }} name="G" size={42} /></span><b>HOLIDAY GOAT</b><small>AVATAR</small></li>
               <li><span className="xb-ico xb-ico--stage" aria-hidden="true" style={{ backgroundImage: ART }} /><b>CHRISTMAS NIGHT</b><small>BUILD STAGE</small></li>
-              <li><span className="xb-ico"><span className="coin-ico" aria-hidden="true" /></span><b>{COINS} COINS</b><small>FOR THE SHOP</small></li>
+              <li><span className="xb-ico"><span className="coin-ico" aria-hidden="true" /></span><b>{COINS} COINS</b><small /></li>
             </ul>
-            <p className="sh-sheet-blurb xb-blurb">The Holiday Goat and Christmas Night are sold only in this bundle and stay on the account for good. One bundle per account.</p>
+            <p className="sh-sheet-blurb xb-blurb">Only in this bundle. One per account.</p>
             {owned ? (
               <div className="sh-sheet-row">
                 <button className="sh-equip is-on" onClick={() => { sfx('tap'); onClose(); nav('locker') }}>OWNED · OPEN THE LOCKER</button>

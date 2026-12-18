@@ -120,3 +120,18 @@
 }
 .xb-ban .xb-price::after { content: ''; width: 8px; height: 8px; margin-left: 2px; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: rotate(-45deg); opacity: .85; }
 @media (max-width: 768px) { .xb-ban .xb-price { height: 38px; font-size: 21px; background: transparent; box-shadow: none; padding-right: 2px; } }
+
+/* (owner 12-18: the card was too large) a tighter sheet: a shorter picture, smaller avatar and title, slimmer rows */
+@media (min-width: 769px) { .sh-sheet.xb-sheet { width: min(460px, calc(100% - 32px)); } }
+.xb-hero { aspect-ratio: 21 / 9; margin-bottom: 10px; }
+@media (min-width: 769px) { .xb-hero { aspect-ratio: 5 / 2; } }
+.xb-hero-av .avb { width: 64px !important; height: 64px !important; --avs: 64px !important; }
+.xb-coins--hero { height: 32px; font-size: 17px; }
+.xb-sheet .xb-title { margin-bottom: 8px; font-size: clamp(24px, 6.6vw, 30px); }
+.xb-list { margin-bottom: 10px; }
+.xb-list li { grid-template-columns: 52px minmax(0, 1fr) auto; min-height: 44px; gap: 10px; }
+.xb-list b { font-size: 17px; }
+.xb-ico { width: 52px; height: 34px; }
+.xb-ico .avb { width: 34px !important; height: 34px !important; --avs: 34px !important; }
+.xb-ico .coin-ico { width: 28px; height: 28px; }
+.xb-buy { height: 50px; font-size: 21px; }
