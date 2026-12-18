@@ -81,8 +81,8 @@ const Follow = ({ where }) => (
   <div className={`sft-follow sft-follow--${where}`}>
     <div className="sft-head">Follow</div>
     <div className="sft-keys">
-      <a className="sft-key" href={X_URL} {...EXT} aria-label="Build-A-Player on X"><IconX size={18} /></a>
       <a className="sft-key" href={DISCORD_URL} {...EXT} aria-label="Join the Build-A-Player Discord"><IconDiscord size={21} /></a>
+      <a className="sft-key" href={X_URL} {...EXT} aria-label="Build-A-Player on X"><IconX size={18} /></a>
     </div>
   </div>
 )
