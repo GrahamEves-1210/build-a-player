@@ -193,6 +193,12 @@ function CBBEntry({ data, progress, seasons, era, onEra, onPick, onResume, onClo
           ))}
         </div>
         {/* (the conferences strip is gone from the menu, owner 12-16; the recent seasons are the only thing under the positions) */}
+        {/* 32-0, the owner's college basketball game, a link out (owner 12-18) */}
+        <a className="cfb-resume cbb-32" href="https://32-0game.com" target="_blank" rel="noopener noreferrer" onClick={() => sfx('tap')}>
+          <img className="cbb-32-logo" src="/32-0logocutout.png" alt="" loading="lazy" decoding="async" draggable={false} />
+          <span className="cbb-32-txt"><b>PLAY 32-0</b></span>
+          <span className="cbb-32-go" aria-hidden="true">32-0GAME.COM ↗</span>
+        </a>
         {past.length > 0 && (
           <section className="cfb-past" aria-label="Recent seasons">
             <h2 className="cfb-label">RECENT SEASONS</h2>

@@ -70,3 +70,10 @@ html.is-cbb:not(.ag-screen-open) .cfb-screen .ag-screen-head { background: var(-
 html.bap-reduce-motion .cbbn-kept, html.bap-reduce-motion .cbbn-sway { animation: none; }
 html.bap-reduce-motion .cbbn-confetti { display: none; }
 @media (prefers-reduced-motion: reduce) { .cbbn-kept, .cbbn-sway { animation: none; } .cbbn-confetti { display: none; } }
+
+/* the 32-0 link (owner 12-18): the game's logo, its name, where it goes */
+.cbb-32 { margin: 14px 0 4px; text-decoration: none; }
+.cbb-32-logo { width: 54px; height: 54px; padding: 5px; object-fit: contain; flex: none; border-radius: 10px; background: #f2f2f2; }   /* (a light plate: the logo's lettering is black) */
+.cbb-32-txt { flex: 1; min-width: 0; }
+.cbb-32-txt b { font-family: var(--ag-display, 'Anton', sans-serif); font-weight: 400; font-size: 22px; letter-spacing: .02em; line-height: 1; }
+.cbb-32-go { flex: none; font-family: var(--ag-font, 'Bebas Neue', sans-serif); font-size: 15px; letter-spacing: .08em; color: rgba(255,255,255,.75); }
