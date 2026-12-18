@@ -9687,18 +9687,3 @@ html.app-look:not(.is-app) .navbar .logo-text.logo-text--small, html.app-look:no
 html:not(.is-app) .ag-slot:not(.is-filled) { background: rgba(255,255,255,.07); }
 /* (and the attribute chips you pick a trait from, a shade lighter, owner 12-18) */
 html.app-look:not(.is-app) .attr-chip.attr-chip, html.app-look:not(.is-app) .game-layout.ag-drop .attr-chip.attr-chip { background: #1b2433 !important; }
-
-/* Website, phones (owner 12-18: "the spin a team UI gets pushed up by bottom rail and you have to scroll down on it"):
-   the new-look page (.ag-page) had no rail allowance on the spin drop-down, so its last rows (the ad slot, the grip)
-   hung under the bottom ad rail and the sheet scrolled. It stops above the rail now, and on a short screen (an iPhone
-   with Safari's bars shows ~660 tall) the reels' window is shorter so the whole sheet fits without scrolling */
-@media (max-width: 768px) {
-  html.app-look.ag-page:not(.is-app) .game-layout.ag-drop .drop-sheet { max-height: calc(100% - var(--web-rail, 0px) - 8px); }
-}
-@media (max-width: 768px) and (max-height: 760px) {
-  html.app-look:not(.is-app) .game-layout.ag-drop .reel-window { height: 114px !important; }
-  html.app-look:not(.is-app) .game-layout.ag-drop .reel-track { margin-top: -53px; }
-  html.app-look:not(.is-app) .game-layout.ag-drop .reel-selector { top: 35px !important; }
-  html.app-look:not(.is-app) .game-layout.ag-drop .reel-tri { top: 58.1px !important; }
-  html.app-look:not(.is-app) .game-layout.ag-drop .spin-panel-scroll { padding-top: 0 !important; }
-}
