@@ -8,7 +8,6 @@ import { BIG_TYPES } from '../data/nba-bigs'
 import { NBA_TEAMS } from '../data/nba-teams'
 import { valToGrade, HEADSHOT_BASE } from '../utils/simulation'
 import NBA_HEADSHOTS from '../data/nba-headshots.json'
-import { rampAdd } from '../lib/ads'
 import { NameTag } from './app/NameTag'
 import GoatBadge from './app/GoatBadge'
 import { IS_APP as _LB_APP, APP_LOOK as _LB_LOOK } from '../lib/platform'
@@ -204,16 +203,6 @@ export default function BucketLeaderboardPage({ onBack, currentUser, adsDisabled
     setExpanded(null)
   }
 
-
-  useEffect(() => {
-    if (adsDisabled || window.innerWidth > 768 || loading || !rows.length) return
-    const count = isGoatView ? rows.length : SLOTS
-    const ads = []
-    for (let i = 10; i <= count; i += 10) {
-      ads.push({ type: 'standard_iab_cntr1', selectorId: `ramp-cntr1-lb-mob-${i}` })
-    }
-    if (ads.length) rampAdd(ads)
-  }, [loading])
 
   useEffect(() => {
     if (!supabase) { setLoading(false); return }
@@ -452,10 +441,6 @@ export default function BucketLeaderboardPage({ onBack, currentUser, adsDisabled
             {display.flatMap((row, i) => {
                             const topCls = i < 3 ? ` lb-row-top${i + 1}` : ''
               const metric = metrics.find(m => m.key === sortKey)
-              const adAfter = !adsDisabled && (i + 1) % 10 === 0
-              const adEl = adAfter
-                ? <div key={`lb-mob-ad-${i+1}`} id={`ramp-cntr1-lb-mob-${i+1}`} className="ad-cntr1-mobile lb-list-ad" />
-                : null
 
               let rowEl
 
@@ -567,7 +552,7 @@ export default function BucketLeaderboardPage({ onBack, currentUser, adsDisabled
                 )
               }
 
-              return adEl ? [rowEl, adEl] : [rowEl]
+              return [rowEl]
             })}
           </div>
         )}

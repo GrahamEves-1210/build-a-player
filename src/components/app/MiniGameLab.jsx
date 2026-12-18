@@ -3,7 +3,7 @@ import { motion } from 'motion/react'
 import MiniGame from './MiniGame'
 import MiniGameSimple from './MiniGameSimple'
 import MgStage from './MgStage'
-import { minigameOpen } from '../../lib/ads'
+import { minigameOpen, mgResultAdOk, rampMgResultAd, MG_AD_ID } from '../../lib/ads'
 import { DUNKS } from '../../lib/mg/dunkcontest'
 import { GAMES, PLAYOFF_GAMES, COMBINE_GAMES, momentsOf } from '../../lib/minigames'
 import { GAME_IDS } from '../../lib/mg'
@@ -25,8 +25,17 @@ const AfterKeys = ({ res, again, back }) => IS_APP ? (
   <div className="pr-after">
     {res && <button className="ag-btn" onClick={again}>GO AGAIN</button>}
     <button className="ag-btn ag-btn--ghost" onClick={back}>ALL GAMES</button>
+    {res && <MgResultAd />}
   </div>
 )
+// the result screen's 320x50 (owner 12-18; lib/ads.js rampMgResultAd): under the keys, so GO AGAIN never moves, with its
+// 60px held from the start. Website phones only (app-game.css hides it elsewhere); drawn only when an ad may be asked for
+// (not ad-free, not within RAIL_GAP_MS of the last one), and taken down as it unmounts (GO AGAIN, ALL GAMES, closing)
+function MgResultAd() {
+  const [on] = useState(mgResultAdOk)
+  useEffect(() => (on ? rampMgResultAd() : undefined), [on])
+  return on ? <div className={`mg-ad-slot${import.meta.env.DEV ? ' is-dev' : ''}`}><div id={MG_AD_ID} /></div> : null
+}
 import { SPRING_LAYOUT } from '../../lib/motion'
 import { sfx } from '../../lib/juice'
 import { IconClose } from './icons'
