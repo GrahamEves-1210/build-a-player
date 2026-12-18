@@ -8,8 +8,10 @@
 // claim_coin_purchases() and, seeing the pack, owns the two looks (lib/progress.js). The row stays in coin_purchases,
 // so every device signed in to the account owns them (checkXmasBundle), not just the one that collected it.
 //
-// Dev only: ?xmasbundle=1 shows the banner and the Shop's listing outside the window (kept for the tab's later loads),
-// ?xmasbundle=0 hides them, ?xmasbundle=auto goes back to the dates.
+// Dev only (owner 12-18: the phone, on the dev server by its own address, never had the tab's ?xmasbundle=1, so the
+// banner wasn't there): the dev server shows the banner and the Shop's listing from now until the window closes, on
+// every tab and device. ?xmasbundle=0 hides them (kept for the tab's later loads), ?xmasbundle=1 shows them,
+// ?xmasbundle=auto goes back to that.
 import { IS_APP } from './platform'
 
 export const XMAS_PACK = 'bap_xmas_bundle_2026'
@@ -37,5 +39,6 @@ export function xmasBundleOn(now = Date.now()) {
   if (IS_APP) return false
   const o = devOverride()
   if (o != null) return o
+  if (import.meta.env.DEV) return now < XMAS_END
   return now >= XMAS_START && now < XMAS_END
 }

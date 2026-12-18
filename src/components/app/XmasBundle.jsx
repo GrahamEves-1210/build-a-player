@@ -7,14 +7,14 @@ import { xmasBundleOn, XMAS_PACK, XMAS_COINS, XMAS_USD } from '../../lib/xmasBun
 import { IS_APP } from '../../lib/platform'
 import { getUsername } from '../../lib/discord'
 import { sfx, haptic } from '../../lib/juice'   // (the coin-pack sound plays on its own: progress.js bap:coinpack)
-import { AvatarBadge, NameTag } from './NameTag'
+import { AvatarBadge } from './NameTag'
 import StageBackdrop from './StageBackdrop'
 import { useSheetDrag, sheetMotion, overlayMotion } from './Sheet'
 import './xmas-bundle.css'
 
-// The Exclusive Christmas Bundle's pieces on the website (rules, dates and the purchase: lib/xmasBundle.js): the small
-// banner over Home's MORE WAYS TO PLAY, the Shop's featured row, the sheet both open (a look at the two exclusives and
-// BUY), and the moment the two looks unlock after the checkout. Nothing of it shows in the app.
+// The Exclusive Christmas Bundle's pieces on the website (rules, dates and the purchase: lib/xmasBundle.js): the banner
+// over Home's MORE WAYS TO PLAY, the Shop's featured card, the sheet both open (Christmas Night full width, what's in
+// it, BUY on the site's primary key), and the moment the two looks unlock after the checkout. Nothing shows in the app.
 
 const PRICE = `$${XMAS_USD.toFixed(2)}`
 const COINS = XMAS_COINS.toLocaleString('en-US')
@@ -27,23 +27,49 @@ function useBundle() {
   return { on: !IS_APP && xmasBundleOn(), owned: ownsXmasBundle() }
 }
 
-// the strip: the Holiday Goat, the name, what's in it, a window onto Christmas Night, the price
-function Strip({ owned = false, onClick }) {
+const DATES = 'DEC 24 – JAN 1'
+const ART = "url('/stages/xmas.webp')"
+
+// Home's banner: Christmas Night itself behind it (the tree and the lit decks on the right), the Holiday Goat, the
+// name, what's in it and the price on the site's primary key. A computer: one row; a phone: the art over a bar.
+function Banner({ onClick }) {
   return (
-    <button type="button" className={`xb-strip${owned ? ' is-owned' : ''}`} onClick={onClick}
-      aria-label={`Exclusive Christmas Bundle: ${COINS} coins, the Holiday Goat avatar and the Christmas Night stage, ${owned ? 'owned' : PRICE}`}>
-      <span className="xb-strip-av" aria-hidden="true"><AvatarBadge cos={{ avatar: 'av-xmas-goat' }} name="G" size={42} /></span>
-      <span className="xb-strip-txt">
+    <button type="button" className="xb-ban" onClick={onClick}
+      aria-label={`Exclusive Christmas Bundle, ${DATES}: the Holiday Goat avatar, the Christmas Night stage and ${COINS} coins, ${PRICE}`}>
+      <span className="xb-ban-art" aria-hidden="true" style={{ backgroundImage: ART }} />
+      <span className="xb-ban-av" aria-hidden="true"><AvatarBadge cos={{ avatar: 'av-xmas-goat' }} name="G" size={84} /></span>
+      <span className="xb-ban-txt">
+        <small className="xb-ban-when">LIMITED TIME · {DATES}</small>
         <b>EXCLUSIVE CHRISTMAS BUNDLE</b>
-        <small>{COINS} COINS + 2 EXCLUSIVES</small>
+        <span className="xb-ban-in"><span className="xb-ban-long">HOLIDAY GOAT AVATAR · CHRISTMAS NIGHT STAGE · </span><span className="xb-ban-short">2 EXCLUSIVES + </span><i>{COINS} COINS</i></span>
       </span>
-      <span className="xb-strip-view" aria-hidden="true" />
-      <span className="xb-strip-price">{owned ? 'OWNED' : PRICE}</span>
+      <span className="xb-price">{PRICE}</span>
     </button>
   )
 }
 
-// a look at it: the stage with the avatar and the player's name in front, what comes in it, BUY
+// the Shop's Featured: a deal card like TODAY'S DEALS' big one (the look on top, the name and price under it)
+function ShopCard({ owned, onClick }) {
+  return (
+    <button type="button" className={`s2-feature xb-card${owned ? ' is-owned' : ''}`} onClick={onClick}
+      aria-label={`Exclusive Christmas Bundle: the Holiday Goat avatar, the Christmas Night stage and ${COINS} coins, ${owned ? 'owned' : PRICE}`}>
+      <span className="xb-card-stage" aria-hidden="true" style={{ backgroundImage: ART }}>
+        <span className="xb-card-av"><AvatarBadge cos={{ avatar: 'av-xmas-goat' }} name="G" size={76} /></span>
+        <span className="xb-coins"><span className="coin-ico" />{COINS}</span>
+      </span>
+      <span className="xb-card-info">
+        <span className="xb-card-txt">
+          <span className="s2-feature-rar">BUNDLE, ONE PER ACCOUNT</span>
+          <span className="s2-feature-name">Exclusive Christmas Bundle</span>
+          <span className="xb-card-in">Holiday Goat avatar · Christmas Night stage · {COINS} coins</span>
+        </span>
+        {owned ? <span className="s2-own is-on">OWNED</span> : <span className="xb-price">{PRICE}</span>}
+      </span>
+    </button>
+  )
+}
+
+// a look at it: Christmas Night full width with the Holiday Goat and the coins on it, what comes in it, BUY
 export function XmasSheet({ open, onClose }) {
   const p = useProgress()
   const { owned } = useBundle()
@@ -71,32 +97,33 @@ export function XmasSheet({ open, onClose }) {
     <AnimatePresence>
       {open && (
         <motion.div key="xb" className="sh-sheet-overlay xb-overlay" {...overlayMotion} onClick={e => e.target === e.currentTarget && onClose()}>
-          <motion.div className="sh-sheet xb-sheet" role="dialog" aria-label="Exclusive Christmas Bundle" {...sheetMotion('bottom')} {...dragProps}>
+          <motion.div className="sh-sheet s2-sheet xb-sheet" role="dialog" aria-label="Exclusive Christmas Bundle" {...sheetMotion('bottom')} {...dragProps}>
             <div className="sh-grab" onClick={tap(onClose)} onPointerDown={startDrag} />
-            <div className="xb-stage">
+            <div className="xb-hero">
               <StageBackdrop id="stg-xmas" />
-              <span className="xb-stage-who"><AvatarBadge cos={{ avatar: 'av-xmas-goat' }} name={name} size={60} /><NameTag self name={name} className="xb-stage-name" /></span>
+              <span className="xb-hero-av" aria-hidden="true"><AvatarBadge cos={{ avatar: 'av-xmas-goat' }} name="G" size={88} /></span>
+              <span className="xb-coins xb-coins--hero"><span className="coin-ico" />{COINS} COINS</span>
             </div>
-            <span className="xb-kicker">EXCLUSIVE, ON SALE THROUGH JAN 1</span>
-            <h2 className="xb-title">Exclusive Christmas Bundle</h2>
-            <ul className="xb-list">
-              <li><span className="xb-ico"><AvatarBadge cos={{ avatar: 'av-xmas-goat' }} name="G" size={38} /></span><b>HOLIDAY GOAT</b><small>AVATAR</small></li>
-              <li><span className="xb-ico xb-ico--stage" aria-hidden="true" /><b>CHRISTMAS NIGHT</b><small>BUILD STAGE</small></li>
-              <li><span className="xb-ico"><span className="coin-ico" aria-hidden="true" /></span><b>{COINS} COINS</b><small>TO SPEND IN THE SHOP</small></li>
+            <span className="sh-sheet-rar xb-when">LIMITED TIME · {DATES}</span>
+            <h2 className="sh-sheet-name xb-title">Exclusive Christmas Bundle</h2>
+            <ul className="xb-list" aria-label="In the bundle">
+              <li><span className="xb-ico"><AvatarBadge cos={{ avatar: 'av-xmas-goat' }} name="G" size={42} /></span><b>HOLIDAY GOAT</b><small>AVATAR</small></li>
+              <li><span className="xb-ico xb-ico--stage" aria-hidden="true" style={{ backgroundImage: ART }} /><b>CHRISTMAS NIGHT</b><small>BUILD STAGE</small></li>
+              <li><span className="xb-ico"><span className="coin-ico" aria-hidden="true" /></span><b>{COINS} COINS</b><small>FOR THE SHOP</small></li>
             </ul>
-            <p className="xb-blurb">The two looks are not sold anywhere else and stay on the account for good. One bundle per account.</p>
+            <p className="sh-sheet-blurb xb-blurb">The Holiday Goat and Christmas Night are sold only in this bundle and stay on the account for good. One bundle per account.</p>
             {owned ? (
               <div className="sh-sheet-row">
-                <button className="sh-equip is-on" onClick={() => { sfx('tap'); onClose(); nav('locker') }}>OWNED, OPEN THE LOCKER</button>
+                <button className="sh-equip is-on" onClick={() => { sfx('tap'); onClose(); nav('locker') }}>OWNED · OPEN THE LOCKER</button>
               </div>
             ) : (
               <div className="sh-sheet-row">
-                <button className="sh-equip xb-buy" onClick={buy} disabled={busy}>
-                  {busy ? <span className="bt-dots bt-dots--btn" aria-label="Working"><i /><i /><i /></span> : <>BUY {PRICE}</>}
+                <button className="xb-buy" onClick={buy} disabled={busy}>
+                  {busy ? <span className="bt-dots bt-dots--btn" aria-label="Working"><i /><i /><i /></span> : <>BUY<b>{PRICE}</b></>}
                 </button>
               </div>
             )}
-            <p className="sh-hint">{note || (owned ? `${name} owns the bundle.` : walletOpen() ? 'Paid through Stripe.' : 'Sign in to buy.')}</p>
+            <p className="sh-hint xb-hint">{note || (owned ? `${name} owns the bundle.` : walletOpen() ? 'Paid through Stripe. On sale through Jan 1.' : 'Sign in to buy. On sale through Jan 1.')}</p>
           </motion.div>
         </motion.div>
       )}
@@ -135,7 +162,7 @@ export function XmasHomeBanner() {
   if (IS_APP) return null
   return (
     <>
-      {on && !owned && <div className="xb-home"><Strip onClick={() => { sfx('tap'); setOpen(true) }} /></div>}
+      {on && !owned && <div className="xb-home"><Banner onClick={() => { sfx('tap'); setOpen(true) }} /></div>}
       <XmasSheet open={open} onClose={() => setOpen(false)} />
       <Unlocked />
     </>
@@ -149,8 +176,8 @@ export function XmasShopFeature() {
   if (!on) return null
   return (
     <section className="s2-block xb-shop">
-      <header className="s2-head"><h2>LIMITED TIME</h2><span className="s2-head-end">THROUGH JAN 1</span></header>
-      <Strip owned={owned} onClick={() => { sfx('tap'); setOpen(true) }} />
+      <header className="s2-head"><h2>LIMITED TIME</h2><span className="s2-head-end">{DATES}</span></header>
+      <ShopCard owned={owned} onClick={() => { sfx('tap'); setOpen(true) }} />
       <XmasSheet open={open} onClose={() => setOpen(false)} />
     </section>
   )
