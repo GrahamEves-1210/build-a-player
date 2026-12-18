@@ -1,10 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
-import { motion } from 'motion/react'
-import { SPRING_LAYOUT } from '../../lib/motion'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import './ovh-hub.css'
 import { SkRows } from './Skeleton'
 import { XpIco } from './GainIcons'
-import { useProgress, dailyState, retryDaily, fetchDailyBoard, dailyScore, fetchWeeklyCup, weekOf, weekEnds, CUP_COINS, CUP_ITEM, msToReset, claimMission, claimStreak, missionDef, STREAK_REWARDS, buyFreeze, FREEZE_PRICE, FREEZE_MAX, streakLost, restoreStreak, dayKey, dayIndex, walletOpen } from '../../lib/progress'
+import { useProgress, dailyState, retryDaily, fetchDailyBoard, dailyScore, fetchWeeklyCup, weekOf, weekEnds, CUP_COINS, CUP_ITEM, msToReset, claimMission, claimStreak, missionDef, STREAK_REWARDS, buyFreeze, FREEZE_PRICE, FREEZE_MAX, streakLost, restoreStreak, walletOpen } from '../../lib/progress'
 import { sfx, haptic, claimFx } from '../../lib/juice'
 import { IS_APP } from '../../lib/platform'
 import WatchVideo from './WatchVideo'
@@ -23,7 +21,7 @@ import { ScreenFooter } from '../SiteFooter'
 
 const nav = to => window.dispatchEvent(new CustomEvent('bap:nav', { detail: to }))
 
-function useCountdown() {
+export function useCountdown() {
   const [ms, setMs] = useState(msToReset)
   useEffect(() => { const t = setInterval(() => setMs(msToReset()), 30000); return () => clearInterval(t) }, [])
   const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000)
@@ -46,31 +44,6 @@ function Freeze({ p }) {
       </span>
       <button className="ag-freeze-buy" disabled={full} onClick={go}>{full ? 'FULL' : <><IconCoin size={14} /> {FREEZE_PRICE}</>}</button>
     </div>
-  )
-}
-
-// The last seven days, today at the end: each day the streak covers is lit (a real game's login calendar)
-function WeekStrip({ st }) {
-  const today = dayKey()
-  const last = st.last ? dayIndex(st.last) : null
-  const first = last != null ? last - Math.max(0, (st.count || 0) - 1) : null
-  const days = Array.from({ length: 7 }, (_, k) => dayKey(k - 6))
-  return (
-    <section className="dv3-week" aria-label="The last seven days">
-      <header className="dv2-head"><h2>THIS WEEK</h2><span className="dv2-head-end">{st.count > 0 ? `${st.count} IN A ROW` : 'LOG IN TO START'}</span></header>
-      <div className="dv3-week-row">
-        {days.map(k => {
-          const i = dayIndex(k), on = last != null && i >= first && i <= last
-          const wd = new Date(`${k}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' }).toUpperCase()
-          return (
-            <span key={k} className={`dv3-day${on ? ' is-on' : ''}${k === today ? ' is-today' : ''}`}>
-              <small>{k === today ? 'TODAY' : wd}</small>
-              <span className="dv3-day-dot">{on ? <IconFlame size={16} /> : <i />}</span>
-            </span>
-          )
-        })}
-      </div>
-    </section>
   )
 }
 
@@ -122,7 +95,7 @@ function Streak({ p }) {
 }
 
 // why a finished Daily isn't on the board (lib/progress.js dailyWhy)
-const WHY = {
+export const WHY = {
   scouted: "Not on the board: today's Daily was already played here.",
   spins: "Not on the board: this build doesn't match today's spins.",
   ratings: "Not on the board: a rating in this build doesn't match today's ratings.",
@@ -132,7 +105,7 @@ const WHY = {
 }
 
 // Today's Daily Challenge board: the hero shows the player's rank from it, the standings list it
-function useDailyBoard(dc) {
+export function useDailyBoard(dc) {
   const [board, setBoard] = useState(null)
   useEffect(() => { fetchDailyBoard(dc.key).then(setBoard) }, [dc.key, dc.done, dc.posted])
   return board
@@ -293,66 +266,8 @@ function Missions({ p }) {
   )
 }
 
-// The day in one screen (app overhaul 12-02): three tabs under a fixed bar. TODAY is what to play (the Challenge,
-// Salary Cap) and the missions; STREAK is the login streak and its rewards; BOARDS the day's board and the Cup.
-// A tab with something to claim carries a red count; Daily opens on the streak when a reward is waiting there.
-const TABS = [['today', 'TODAY'], ['streak', 'STREAK'], ['boards', 'BOARDS']]
-
-// the app overhaul (12-02): the phone app only; the website keeps its own Daily (AppDailyWeb, below)
-function AppDailyApp({ sport, onClose }) {
-  const p = useProgress()
-  const reset = useCountdown()
-  const isBucket = sport === 'bucket'
-  const dc = dailyState()
-  const board = useDailyBoard(dc)
-  const streakReady = STREAK_REWARDS.filter(r => p.streak.count >= r.days && !p.streak.claimed?.[r.days]).length
-  const missionsReady = (p.day?.missions ?? []).filter(m => !m.claimed && m.n >= (missionDef(m.id)?.goal ?? Infinity)).length
-  const [tab, setTab] = useState(() => (streakReady && !missionsReady ? 'streak' : 'today'))
-  const bodyRef = useRef(null)
-  const pick = id => { if (id === tab) return; setTab(id); sfx('tap'); haptic('light'); bodyRef.current?.scrollTo({ top: 0 }) }
-  const count = { today: missionsReady, streak: streakReady, boards: 0 }
-  return (
-    <div className={`ag-screen ag-screen--${sport} dv2 hub-fit`}>
-      <header className="dv2-top hub-top">
-        <div className="hub-bar">
-          <h1 className="hub-title">Daily</h1>
-          <div className="hub-bar-end">
-            <span className="dv2-reset"><small>RESETS IN</small><b>{String(reset).toUpperCase()}</b></span>   {/* (2H 57M, as the Shop's NEW IN 3H 11M) */}
-            <button className="ag-round-btn ovh-root-x" onClick={onClose} aria-label="Close"><IconClose size={16} /></button>
-          </div>
-        </div>
-        <nav className="hub-tabs hub-tabs--fill" role="tablist" aria-label="Daily">
-          {TABS.map(([id, label]) => (
-            <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'is-on' : ''} onClick={() => pick(id)}>
-              {id === 'streak' && <IconFlame size={14} />}{label}{id === 'streak' && p.streak.count > 0 && !count.streak && <em className="dv3-tab-n">{p.streak.count}</em>}
-              {count[id] > 0 && <span className="hub-dot">{count[id]}</span>}
-              {tab === id && <motion.span layoutId="dv3-tab-line" className="hub-tab-line" transition={SPRING_LAYOUT} />}
-            </button>
-          ))}
-        </nav>
-      </header>
-      <div className={`dv2-body dv3-body dv3-body--${tab} hub-scroll`} ref={bodyRef}>
-        {tab === 'today' && (
-          <>
-            <section className="dv3-today" aria-label="Today">
-              <Challenge p={p} sport={sport} dc={dc} board={board} />
-              {/* Salary Cap: Home's own Salary Cap art, as a row under the Challenge */}
-              <button className="dv3-sal hub-press" onClick={() => { onClose(); window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'salarycap' })) }}>
-                <span className="dv3-sal-txt"><small>DAILY GRID</small><b>SALARY CAP</b></span>
-                <span className="dv3-sal-shot" aria-hidden="true"><img src={isBucket ? '/modes/bucket-salary.webp' : '/modes/nfl-salary.webp'} alt="" loading="lazy" decoding="async" draggable={false} /></span>
-                <span className="dv3-sal-go">PLAY <IconArrow size={14} /></span>
-              </button>
-            </section>
-            <Missions p={p} />
-          </>
-        )}
-        {tab === 'streak' && <><Streak p={p} /><WeekStrip st={p.streak} /></>}
-        {tab === 'boards' && <Standings p={p} board={board} />}
-        <ScreenFooter sport={sport} />
-      </div>
-    </div>
-  )
-}
+// The phone app's Daily is UI2's (owner 12-17: ui2/DailyScreen.jsx, its own chunk, so the website never loads it)
+const DailyScreen = IS_APP ? lazy(() => import('./ui2/DailyScreen')) : null
 
 // The website's Daily, as it was before the app overhaul (the overhaul is the phone app's only)
 function AppDailyWeb({ sport, onClose }) {
@@ -397,5 +312,5 @@ function AppDailyWeb({ sport, onClose }) {
 }
 
 export default function AppDaily(props) {
-  return IS_APP ? <AppDailyApp {...props} /> : <AppDailyWeb {...props} />
+  return IS_APP ? <Suspense fallback={<div className="ag-screen ag-screen--wait" />}><DailyScreen {...props} /></Suspense> : <AppDailyWeb {...props} />
 }
