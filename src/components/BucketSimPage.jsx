@@ -774,7 +774,7 @@ function StatCard({ r, name, board = null }) {
     { label: 'Per game', cells: { gp, pts: n(r.ppg)?.toFixed(1), reb: n(r.rpg)?.toFixed(1), ast: n(r.apg)?.toFixed(1), stl: n(r.spg)?.toFixed(1), blk: n(r.bpg)?.toFixed(1), tov: n(r.tov)?.toFixed(1), fg: pct(r.fgPct), tp: pct(r.threePct), ft: pct(r.ftPct), per: r.per } },
   ]
   const tag = board?.rank ? { text: board.rank === 1 ? 'Leads the league in scoring' : `No. ${board.rank} in the league in scoring`, top: board.rank === 1 } : null
-  return <StatSheet name={name} meta={`${r.team?.short ?? '—'}, ${r.position === 'big' ? 'Big' : 'Guard'}`} cols={cols} rows={rows} lead="pts" per={6} tags={tag ? [tag] : []} color={r.team?.color} />
+  return <StatSheet name={name} meta={`${r.team?.short ?? '—'}, ${r.position === 'big' ? 'Big' : 'Guard'}`} cols={cols} rows={rows} lead="pts" color={r.team?.color} />
 }
 
 // ─── Screen 1: Regular Season ─────────────────────────────────────────────────
@@ -897,13 +897,13 @@ function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime =
       allDone && board && { key: 'leaders', label: 'Leaders', node: <LeadersList name={userName} board={board} /> },
       allDone && { key: 'table', label: 'Table', desk: 'main', node: <ConferenceStandings standings={standings} myShort={team?.short} conf={conference} /> },
     ]}>
-      <SectionHead end={momentsPill}>{isAllTime ? 'All-Time regular season' : 'Regular season'}</SectionHead>
+      <SectionHead end={allDone ? null : momentsPill}>{isAllTime ? 'All-Time regular season' : 'Regular season'}</SectionHead>
       <RecordHero w={w} l={shown.length - w} label={allDone ? `Final, ${total} games` : `Game ${shown.length} of ${total}`} sub={seedLabel} tone={allDone ? (madePlayoffs ? 'w' : 'l') : null} />
       {director && <Ticker items={trueWire(dr.headlines, fate)} />}
       {/* only the moments get a card: a card per game flashed by too fast to read */}
       {director && dr.moment && <MomentCard moment={dr.moment} onPick={dr.choose} onTurnOff={dr.turnOff} />}
       {director && dr.record && <RecordOverlay record={dr.record} name={userName} onClose={dr.clearRecord} />}
-      <SeasonLog title="Schedule" count={`${shown.length}/${total}`}
+      <SeasonLog title="Schedule" count={shown.length < total ? `${shown.length}/${total}` : null}
         groups={seasonMonths(director ? director.games : games, shown.length, { team, name: userName, seedKey: director?.seed ?? team?.short ?? '', headlines: director ? dr.headlines : [], fate, done: allDone })} />
       {!IS_APP && allDone && <ConferenceStandings standings={standings} myShort={team?.short} conf={conference} />}
     </SimGrid>
@@ -995,7 +995,8 @@ function ScreenGOAT({ result, awards, onNext, userName = 'Guest', iqPhoto = null
         )}
         {phase === 'miss' && <GoatMiss ovr={ovr} {...(sandbox ? { title: 'Not ranked', note: 'Sandbox builds are not ranked' } : {})} />}
         {phase === 'revealed' && qualified && <GoatBanner who={<><NameTag name={userName} self /> is ranked</>} rank={playerRank} />}
-        {rows && <>{key}<RankList rows={rows} listRef={listRef} />{key}</>}
+        {/* (missed the cut: only the last few places, the bar he didn't clear, and one key: owner 12-18) */}
+        {rows && (phase === 'miss' ? <><RankList rows={rows.slice(0, 5)} listRef={listRef} />{key}</> : <>{key}<RankList rows={rows} listRef={listRef} />{key}</>)}
       </GoatScreen>
       {goat && <GoatMoment goat={goat} name={userName} eyebrow="GOAT status" whoSub={team?.name ?? null}
         deck={goatLine} onClose={closeGoat} />}
@@ -1953,7 +1954,7 @@ function ScreenFinal({ result, startOvr = null, awards, build, types, attrMap, o
       </> },
       result.story && { key: 'story', label: 'Story', desk: 'main', node: <StoryList story={result.story} sport="bucket" fate={{ clinched: result.seed <= 6, eliminated: result.seed > 10 }} /> },
     ]}>
-      <ResultHero tone={tone} eyebrow={`${team?.name ?? ''}, ${wins}–${losses}`} title={title}
+      <ResultHero tone={tone} title={title}
         line={champion && lastSeries ? `${lastSeries.wins}–${lastSeries.losses} vs ${lastSeries.opponent?.short ?? ''} in the Finals` : lastSeries ? `${lastSeries.wins ?? lastSeries.games.filter(g => g === 'W').length}–${lastSeries.losses ?? lastSeries.games.filter(g => g === 'L').length} vs ${lastSeries.opponent?.short ?? ''}` : null}
         record={`${wins}–${losses}`} ovr={ovr} trophy={champion ? '/trophybasketball.webp' : null}>
         <div className="sk-result-bottom">
@@ -2110,7 +2111,8 @@ function TeamStarters({ teamShort, teamColor, isBig, iqPhoto, isAllTime = false,
       {five.map((p, k) => {
         const isMe  = !!p.you
         const hid   = !isMe && NBA_HEADSHOTS[p.name]
-        const photo = isMe ? teamHint(iqPhoto, teamShort) : (hid ? `${HEADSHOT_BASE}/nba/${hid}.webp` : null)
+        const photo = isMe ? teamHint(iqPhoto, teamShort, build?.clutch?.number) :   // (his jersey's number, the figure's: owner 12-18, the lineup said 15 while the figure wore 5)
+           (hid ? `${HEADSHOT_BASE}/nba/${hid}.webp` : null)
         return (
           <div key={isMe ? 'you' : p.name} className={`sk-five-p${isMe ? ' is-me' : ''}`}>
             <QBAvatar photo={photo} team={isMe ? teamShort : p.team} color={teamColor} size={42} logoDir="/logos/nba/" who={isMe ? null : p} />

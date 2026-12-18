@@ -473,7 +473,8 @@ export function SeasonLog({ rows = null, groups = null, title = 'Schedule', coun
               <span className="sk-game-vs">{r.vs}</span>{!(r.logo && isCode(r.opp)) && <span className="sk-game-name">{r.opp}</span>}
               {r.tag && <span className="bap-chip sk-game-tag">{r.tag}</span>}
             </span>
-            {r.line && <span className="sk-game-line">{r.line}</span>}
+            {/* (open, the box under it has his full line: the row's short one would say it twice, owner 12-18) */}
+            {r.line && !on && <span className="sk-game-line">{r.line}</span>}
           </span>
           <span className="sk-game-res">
             {r.result ? <><b className="sk-game-wl">{r.result}</b><span className="sk-game-score">{r.score}</span></> : <span className="sk-game-up">{r.upcoming ?? '—'}</span>}
@@ -512,7 +513,7 @@ export function SeasonLog({ rows = null, groups = null, title = 'Schedule', coun
 //   status: 'Final' | 'Final, OT' · teams: [{ key, short, logo, name?, q: [], t, win }] (away first, as a scoreboard has it)
 //   name: the player's label · stats: [[v, label]] · plays: footballDetail's plays (mine marked) · notes: [text]
 //   myShort / opShort: the teams' codes for the scoring plays
-export function GameDetail({ status = 'Final', teams, name, stats = [], plays = null, notes = [], myLogo = null, opLogo = null }) {
+export function GameDetail({ status = '', teams, name, stats = [], plays = null, notes = [], myLogo = null, opLogo = null }) {
   const nq = Math.max(...teams.map(t => t.q?.length ?? 0))
   return (
     <div className="sk-gx-in">
@@ -584,7 +585,8 @@ export function StatSheet({ title = 'Season stats', name, meta = null, cols, row
   const unit = !pg && main.label && !/^season$/i.test(main.label) ? main.label.toLowerCase() : null
   // (the head says only what the page doesn't: the games played; his name, team and position are already on the
   // page: owner 12-18, "all that unnecessary info up there")
-  const head = [unit, gpVal != null && gpVal !== '' ? `${gpVal} ${gpCol.key === 'apps' ? 'apps' : 'games'}` : null].filter(Boolean).join(' · ') || null
+  // (games played is on the record over it, "Final, 17 games": not here a second time, owner 12-18)
+  const head = unit
   return (
     <section className="sk-ss" style={color ? { '--team': color } : undefined} aria-label={title}>
       <div className="sk-ss-head">
@@ -634,7 +636,8 @@ export function LeadersList({ board, name = 'Guest', title = 'League Leaders' })
   const fmt = v => (typeof v === 'number' && !Number.isInteger(v) ? v.toFixed(1) : typeof v === 'number' ? v.toLocaleString() : v)
   return (
     <section className="sk-sec">
-      <SectionHead small end={board.rank ? <span className="sk-rank-note"><NameTag name={name} self />&nbsp;#{board.rank}</span> : null}>{`${title}, ${board.label}`}</SectionHead>
+      {/* (his place is his highlighted row: no "Guest #29" over it as well, owner 12-18) */}
+      <SectionHead small>{`${title}, ${board.label}`}</SectionHead>
       <div className="bap-list">
         {board.rows.map((r, i) => (
           <div key={r.name + i} className={cx('bap-row bap-row--stripe sk-lead', r.me && 'is-me')}>
@@ -1024,7 +1027,8 @@ export function StoryList({ story, sport = 'nfl', fate = null }) {
         ))}
         {top.map((h, i) => (
           <div key={`h${i}`} className="bap-row sk-story-row">
-            <span className="sk-story-at">NEWS</span>
+            {/* (when it happened, not the same NEWS tag on every row: owner 12-18) */}
+            <span className="sk-story-at">{h.at ? (sport === 'bucket' ? `GM ${h.at}` : `WK ${h.at}`) : ''}</span>
             <span className="sk-story-txt">{h.text}</span>
             <span />
           </div>

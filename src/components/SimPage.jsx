@@ -438,7 +438,7 @@ const logRows = (games, total, kind, { team, name, seedKey, headlines = [], fate
     const me = { key: 'me', short: team?.short ?? '', logo: team?.logo, name: nickOf(team?.name), q: d.q[0], t: g.mySc, win: g.won }
     const them = { key: 'op', short: opp?.short ?? nickOf(g.opponent), logo: opp?.logo, name: nickOf(g.opponent), q: d.q[1], t: g.oppSc, win: !g.won }
     const notes = trueWire(headlines.filter(h => h.at === i + 1), fate).map(h => h.text)
-    return <GameDetail status={d.ot ? 'Final, OT' : 'Final'} teams={g.home ? [them, me] : [me, them]} name={name} stats={gameBox(g, kind)} plays={d.plays}
+    return <GameDetail teams={g.home ? [them, me] : [me, them]} name={name} stats={gameBox(g, kind)} plays={d.plays}
       notes={g.sat ? ['Did not play', ...notes] : notes} myLogo={team?.logo} opLogo={opp?.logo} />
   } }
 })
@@ -452,7 +452,7 @@ function SeasonBoard({ games, total, sub, tone, children, momentsPill, log }) {
       <SectionHead end={momentsPill}>Regular season</SectionHead>
       <RecordHero w={w} l={games.length - w} label={games.length < total ? `Week ${games.length} of ${total}` : `Final, ${total} games`} sub={sub} tone={tone} />
       {children}
-      <SeasonLog title="Schedule" count={`${games.length}/${total}`} rows={log} />
+      <SeasonLog title="Schedule" count={games.length < total ? `${games.length}/${total}` : null} rows={log} />
     </>
   )
 }
@@ -501,7 +501,7 @@ function ScreenSeason({ result, onNext, kind, adsDisabled = false, build = null,
       final && director && pool && { key: 'leaders', label: 'Leaders', node: <NflLeaders pos={leaderPos} pool={pool} seed={director.seed} name={userName} team={result.team} value={leaderValue(final, leaderPos)} award={seasonAward(final, kind)} /> },
     ]}>
       {/* (the milestones under the W/L strip came off, owner 12-18) */}
-      <SeasonBoard games={shown} total={total} sub={sub} tone={tone} momentsPill={momentsPill}
+      <SeasonBoard games={shown} total={total} sub={sub} tone={tone} momentsPill={shown.length < total ? momentsPill : null}
         log={logRows(shown, total, kind, { team: result.team, name: userName, seedKey: director?.seed ?? result.team?.short ?? '', headlines: director ? dr.headlines : [], fate: { clinched: !!playoffs, eliminated: !playoffs } })}>
         {director && <Ticker items={trueWire(dr.headlines, { clinched: !!playoffs, eliminated: !playoffs })} />}
         {/* only the moments get a card: a card per game flashed by too fast to read */}
@@ -519,7 +519,7 @@ const SHEET_TOP = { qb: ['yds', 'td', 'rtg'], rb: ['rushYds', 'rushTD', 'ypc'], 
 function NflSheet({ kind, r, build, userName, director = null, pool = null }) {
   const cols = statCols(kind, r)
   const board = useMemo(() => (director && pool ? leaderBoard({ sport: 'nfl', pos: kind, pool, seed: director.seed, you: { name: userName, team: r.team?.short, value: leaderValue(r, kind) }, league: r.team?.isAllTime ? LEAGUE[kind] : null, lines: nflAwardLeaderLines(seasonAward(r, kind)) }) : null), [r]) // eslint-disable-line react-hooks/exhaustive-deps
-  return <StatSheet name={userName} meta={`${r.team?.short ?? '—'}, ${statPos(kind, r, build)}`} cols={cols} rows={sheetRows(cols, r.games?.length ?? 0)} lead={SHEET_LEAD[kind]} top={SHEET_TOP[kind]} tags={[rankTag(board)].filter(Boolean)} color={r.team?.color} />
+  return <StatSheet name={userName} meta={`${r.team?.short ?? '—'}, ${statPos(kind, r, build)}`} cols={cols} rows={sheetRows(cols, r.games?.length ?? 0)} lead={SHEET_LEAD[kind]} top={SHEET_TOP[kind]} color={r.team?.color} />
 }
 // the league's leaders at his position, with his place (worked out once)
 function NflLeaders({ pos, pool, seed, name, team, value, award = null }) {
@@ -756,7 +756,8 @@ function ScreenGOAT({ kind, result, wonAward, onNext, userName = 'Guest', buildP
         )}
         {phase === 'miss' && <GoatMiss ovr={result.ovr} {...(sandbox ? { title: 'Not ranked', note: 'Sandbox builds are not ranked' } : {})} />}
         {phase === 'revealed' && <GoatBanner who={<><NameTag name={userName} self /> is ranked</>} rank={playerRank} />}
-        {rows && <>{key}<RankList rows={rows} listRef={listRef} />{key}</>}
+        {/* (missed the cut: only the last few places, the bar he didn't clear, and one key: owner 12-18) */}
+        {rows && (phase === 'miss' ? <><RankList rows={rows.slice(0, 5)} listRef={listRef} />{key}</> : <>{key}<RankList rows={rows} listRef={listRef} />{key}</>)}
       </GoatScreen>
       {goat && <GoatMoment goat={goat} name={userName} eyebrow="GOAT status" whoSub={team?.name ?? null}
         deck={goatLine} onClose={closeGoat} />}
@@ -830,7 +831,7 @@ function ScreenFinal({ result, startOvr, build, types, kind, onReset, onBack, mv
       </> },
       result.story && { key: 'story', label: 'Story', desk: 'main', node: <StoryList story={result.story} sport="nfl" fate={{ clinched: !!result.playoffs, eliminated: !result.playoffs }} /> },
     ]} railTab={IS_APP ? 'Legacy' : null}>
-      <ResultHero tone={tone} eyebrow={`${team?.name ?? ''}, ${wins}–${losses}`} title={title}
+      <ResultHero tone={tone} title={title}
         line={lastPo ? `${lastPo.won ? 'W' : 'L'} ${lastPo.mySc}–${lastPo.oppSc}${lastPo.overtime ? ' OT' : ''} ${lastPo.home || /^super bowl/i.test(lastPo.round) ? 'vs' : 'at'} ${lastPo.opponent}` : null}
         record={`${wins}–${losses}`} ovr={ovr} trophy={champion ? '/trophy.webp' : null}>
         <div className="sk-result-bottom">
@@ -921,7 +922,14 @@ export default function SimPage({ result: baseResult, build, types = TYPES, onBa
     if (continuation) setMvpContinuation(() => continuation)
   }
 
+  const skipPoRef = useRef(false)
   const next = () => {
+    // (owner 12-18: missed the playoffs, the Playoffs step only said so again: the award, then straight to GOAT status)
+    if (screen === 1 && !result.playoffs && !mvpResult) {
+      skipPoRef.current = true
+      triggerMVP()
+      return
+    }
     // SB players get award pre-SB via onPreSuperBowl — skip here
     if (screen === 2 && !mvpResult && !reachesSB) {
       triggerMVP()
@@ -935,6 +943,9 @@ export default function SimPage({ result: baseResult, build, types = TYPES, onBa
     if (mvpContinuation) {
       mvpContinuation()
       setMvpContinuation(null)
+    } else if (skipPoRef.current) {
+      skipPoRef.current = false
+      advancePage(); advancePage()   // (past the empty Playoffs step to GOAT status)
     } else {
       advancePage()
     }
