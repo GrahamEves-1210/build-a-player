@@ -1,0 +1,134 @@
+/* UI2 phase 3C: the overlays every screen shares, set in the kit. App only: every rule is under html.is-app.
+     The toasts (AppToasts.jsx): small slanted plates dropped under the HUD, clear of the notch.
+     The confirm sheets (LiveLeave.jsx, QuitConfirm.jsx and every .ll-sheet): the drawer's notched edge, the title
+       leaning, the one primary key and the way out as a slanted outline.
+     The sign-in sheet (AuthModal.jsx through AuthDrawer.jsx): the form in the notched drawer. */
+
+/* ═══ TOASTS ═══ */
+html.is-app .ag-toasts { top: calc(var(--safe-top, 0px) + 8px); left: var(--u2-gut); right: var(--u2-gut); gap: 8px; }
+html.is-app.u2-hud-on .ag-toasts { top: calc(var(--safe-top, 0px) + var(--u2-hud-h, 64px) + 4px); }
+html.is-app .ag-toast {
+  position: relative; isolation: isolate; min-width: 0; width: auto; max-width: 340px; gap: 11px; padding: 8px 20px 8px 14px; min-height: 48px;
+  border: 0 !important; border-radius: 0; background: none !important; box-shadow: none; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+html.is-app .ag-toast::before {   /* the slanted plate, a bright rim, a hard shadow under it */
+  content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--u2-skew)); border-radius: 4px;
+  background: linear-gradient(180deg, #152241 0%, #0a1226 100%); border: 1.5px solid var(--u2-line-hi);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 8px 0 -4px rgba(0, 0, 0, .55), 0 14px 26px rgba(0, 0, 0, .55);
+}
+html.is-app .ag-toast--card::before { border-color: color-mix(in srgb, var(--rc) 70%, transparent); }
+html.is-app .ag-toast--ach::before, html.is-app .ag-toast--coins::before { border-color: rgba(242, 201, 76, .65); }
+html.is-app .ag-toast-icon { width: 30px; height: 32px; color: var(--u2-accent-ink); filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .5)); }
+html.is-app .ag-toast-icon svg { width: 22px; height: 22px; }
+html.is-app .ag-toast--streak .ag-toast-icon { color: #ff8a3d; }
+html.is-app :is(.ag-toast--coins, .ag-toast--ach) .ag-toast-icon { color: #f2c94c; }
+html.is-app .ag-toast-txt { gap: 3px; transform: skewX(var(--u2-skew)); transform-origin: left center; }
+html.is-app .ag-toast-title { font-family: var(--u2-display); font-weight: 400; font-size: 17px; letter-spacing: .03em; line-height: 1.05; text-transform: uppercase; }
+html.is-app .ag-toast-sub { font-family: var(--u2-label); font-weight: 400; font-size: 15px; letter-spacing: .08em; line-height: 1; color: var(--u2-accent-ink); }
+html.is-app .ag-toast--card .ag-toast-sub { color: var(--u2-text-2); }
+
+/* ═══ CONFIRM SHEETS (.ll-overlay > .ll-sheet) ═══ */
+html.is-app .ll-overlay { background: rgba(2, 4, 10, .62); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.is-app .ll-sheet {
+  --notch-w: 34%; --notch-h: 22px;
+  position: relative; isolation: isolate; max-width: 520px; gap: 12px; padding: calc(var(--notch-h) + 18px) var(--u2-gut) calc(var(--safe-bottom, 0px) + 20px);
+  border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important;
+  filter: drop-shadow(0 -10px 24px rgba(0, 0, 0, .6));
+}
+html.is-app .ll-sheet::before, html.is-app .ll-sheet::after {   /* rim, then face: the drawer's notched outline twice */
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  clip-path: polygon(0 calc(var(--notch-h) + 16px), 16px var(--notch-h), calc(50% - var(--notch-w) / 2) var(--notch-h), calc(50% - var(--notch-w) / 2 + 22px) 0, calc(50% + var(--notch-w) / 2 - 22px) 0, calc(50% + var(--notch-w) / 2) var(--notch-h), calc(100% - 16px) var(--notch-h), 100% calc(var(--notch-h) + 16px), 100% 100%, 0 100%);
+}
+html.is-app .ll-sheet::before { z-index: -2; background: var(--u2-line-hi); }
+html.is-app .ll-overlay:not(.qc-overlay) > .ll-sheet:has(.ll-leave)::before { background: #ff5a5a; }   /* a forfeit: the rim in the loss's red */
+html.is-app .ll-sheet::after { z-index: -1; top: 2px; background: linear-gradient(180deg, #0d1427 0%, var(--u2-bg) 140px); }
+html.is-app .ll-sheet .qc-grab { display: none; }
+html.is-app .ll-head { position: absolute; top: calc(var(--notch-h) + 10px); right: var(--u2-gut); left: auto; z-index: 2; }
+html.is-app .ll-head .ag-eyebrow { display: none; }
+html.is-app .ll-head .ag-round-btn {
+  position: relative; isolation: isolate; width: 42px; height: 38px; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; color: #fff;
+}
+html.is-app .ll-head .ag-round-btn::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--u2-skew)); border-radius: var(--u2-r);
+  background: linear-gradient(180deg, var(--u2-navy-hi), var(--u2-navy-lo)); border: 1.5px solid var(--u2-navy-line);
+}
+html.is-app .ll-title {
+  align-self: flex-start; max-width: calc(100% - 56px); font-family: var(--u2-display); font-size: 30px; line-height: 1.04; letter-spacing: .01em;
+  transform: skewX(var(--u2-skew)); transform-origin: left bottom; text-shadow: 0 3px 0 rgba(0, 0, 0, .55); padding-left: 2px;
+}
+html.is-app .ll-body { font-family: var(--u2-body); font-weight: 500; font-size: 16px; line-height: 1.45; color: var(--u2-text-2); margin-bottom: 8px; }
+html.is-app .ll-actions { gap: 12px; padding: 0 6px; }
+html.is-app .ll-actions .ag-btn.ag-cta, html.is-app .ll-actions > .ag-btn:first-child:not(.ag-btn--ghost) {   /* the one primary key */
+  position: relative; isolation: isolate; height: 56px; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important;
+  color: var(--u2-on-accent) !important; font-family: var(--u2-display) !important; font-size: 24px !important; letter-spacing: .02em !important;
+  transform: skewX(var(--u2-skew));
+}
+html.is-app .ll-actions .ag-btn.ag-cta::before, html.is-app .ll-actions > .ag-btn:first-child:not(.ag-btn--ghost)::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: var(--u2-r);
+  background: linear-gradient(180deg, var(--u2-btn-hi), var(--u2-btn-lo)); border: 1.5px solid color-mix(in srgb, var(--u2-btn-hi) 70%, #fff);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .5), inset 0 -4px 0 rgba(0, 0, 0, .16), 0 0 22px var(--u2-glow), 0 12px 22px -6px rgba(0, 0, 0, .7);
+}
+html.is-app .ll-actions .ag-btn.ag-cta:active, html.is-app .ll-actions > .ag-btn:first-child:not(.ag-btn--ghost):active { transform: skewX(var(--u2-skew)) translateY(2px) scale(.975); }
+html.is-app .ll-leave {   /* the way out: a slanted outline in the loss's red (the tutorial's: the text's own grey) */
+  height: 48px; border-radius: var(--u2-r) !important; transform: skewX(var(--u2-skew));
+  border: 1.5px solid rgba(255, 90, 90, .7) !important; background: rgba(255, 70, 70, .08) !important; color: #ff8f8f !important;
+  font-family: var(--u2-display) !important; font-size: 18px !important; letter-spacing: .03em !important;
+}
+html.is-app .ll-leave:not(:disabled):active { transform: skewX(var(--u2-skew)) scale(.97); }
+html.is-app .qc-leave { border-color: var(--u2-line-hi) !important; background: rgba(0, 0, 0, .25) !important; color: var(--u2-text-2) !important; }
+html.is-app .ll-actions > :is(.ag-btn--ghost, .ag-btn:not(:first-child)) { transform: skewX(var(--u2-skew)); border-radius: var(--u2-r) !important; font-family: var(--u2-display) !important; letter-spacing: .03em !important; }
+
+/* ═══ THE SIGN-IN SHEET (the drawer: .u2-drawer.u2-auth) ═══ */
+html.is-app .u2-drawer.u2-auth { height: auto; min-height: 0; max-height: calc(100% - var(--safe-top, 0px) - 18px); }
+html.is-app .u2-auth .u2-drawer-body { gap: 0; padding-top: 4px; }
+html.is-app .u2-auth :is(.auth-apple, .auth-discord) {
+  width: 100%; height: 54px !important; min-height: 54px; margin: 0 0 10px; padding: 0 16px; display: flex; align-items: center; justify-content: center; gap: 10px;
+  border-radius: 12px !important; font: 600 18px/1 var(--u2-body) !important; letter-spacing: 0 !important; transform: none;
+}
+html.is-app .u2-auth .auth-apple { background: #fff !important; color: #000 !important; border: 0 !important; }   /* Apple's own white key, first and as large as any */
+html.is-app .u2-auth .auth-apple svg { width: 20px; height: 20px; }
+html.is-app .u2-auth .auth-discord { background: #5865f2 !important; color: #fff !important; border: 0 !important; }
+html.is-app .u2-auth .auth-discord svg { width: 22px; height: 22px; }
+html.is-app .u2-auth .auth-discord-note { margin: -2px 0 0; text-align: center; font: 500 14px/1.35 var(--u2-body) !important; color: var(--u2-text-3) !important; }
+html.is-app .u2-auth .auth-or {
+  display: flex; align-items: center; gap: 12px; margin: 16px 0 10px; font-family: var(--u2-label) !important; font-size: 15px !important; letter-spacing: .16em; color: var(--u2-text-3) !important;
+}
+html.is-app .u2-auth .auth-or::before, html.is-app .u2-auth .auth-or::after { content: ''; flex: 1; height: 1px; background: var(--u2-line-hi); }
+html.is-app .u2-auth .auth-form { display: flex; flex-direction: column; gap: 12px; }
+html.is-app .u2-auth .auth-field { display: flex; flex-direction: column; gap: 6px; }
+html.is-app .u2-auth .auth-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+html.is-app .u2-auth .auth-label { font-family: var(--u2-label) !important; font-weight: 400 !important; font-size: 15px !important; letter-spacing: .14em !important; text-transform: uppercase !important; color: var(--u2-text-3) !important; }
+html.is-app .u2-auth .auth-input {
+  min-height: 52px; height: 52px; padding: 0 16px; border: 1.5px solid var(--u2-line-hi) !important; border-radius: 12px !important; background: var(--u2-panel-2) !important;
+  color: #fff !important; font: 500 17px/1 var(--u2-body); outline: none; width: 100%;
+}
+html.is-app .u2-auth select.auth-input { -webkit-appearance: none; appearance: none; }
+html.is-app .u2-auth .auth-input:focus { border-color: var(--u2-accent) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--u2-accent) 18%, transparent) !important; }
+html.is-app .u2-auth .auth-bday { margin-bottom: 12px; }
+html.is-app .u2-auth .auth-bday-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+html.is-app .u2-auth .auth-forgot { display: block; margin: 12px auto 0; padding: 8px 10px; border: 0; background: none; font: 600 15px/1.2 var(--u2-body) !important; color: var(--u2-accent-ink) !important; }
+html.is-app .u2-auth .auth-forgot--inline { margin: 0; padding: 4px 0; font-size: 14px !important; }
+html.is-app .u2-auth .auth-forgot-note { margin: 0 0 12px; font: 500 15px/1.45 var(--u2-body) !important; color: var(--u2-text-2) !important; }
+html.is-app .u2-auth .auth-error { padding: 10px 12px; border-radius: 10px; border: 1.5px solid rgba(255, 90, 90, .55); background: rgba(255, 70, 70, .1); color: #ffb0b0; font: 600 15px/1.35 var(--u2-body); }
+html.is-app .u2-auth .auth-submit {   /* SIGN IN: the sheet's one primary key, leaning, lit */
+  position: relative; isolation: isolate; width: 100%; height: 58px !important; min-height: 58px; margin: 8px 0 0; padding: 0 16px;
+  border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; transform: skewX(var(--u2-skew));
+  color: var(--u2-on-accent) !important; font-family: var(--u2-display) !important; font-size: 27px !important; letter-spacing: .03em !important; text-transform: uppercase;
+}
+html.is-app .u2-auth .auth-submit::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: var(--u2-r);
+  background: linear-gradient(180deg, var(--u2-btn-hi), var(--u2-btn-lo)); border: 1.5px solid color-mix(in srgb, var(--u2-btn-hi) 70%, #fff);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .5), inset 0 -4px 0 rgba(0, 0, 0, .16), 0 0 24px var(--u2-glow), 0 12px 22px -6px rgba(0, 0, 0, .7);
+}
+html.is-app .u2-auth .auth-submit:not(:disabled):active { transform: skewX(var(--u2-skew)) translateY(2px) scale(.975); }
+html.is-app .u2-auth .auth-submit:disabled { opacity: .55; }
+html.is-app .u2-auth .auth-switch { margin: 18px 0 0; text-align: center; font: 500 15px/1.4 var(--u2-body); color: var(--u2-text-2); }
+html.is-app .u2-auth .auth-switch button { border: 0; background: none; padding: 6px 2px; font: inherit; font-weight: 700; color: var(--u2-accent-ink); cursor: pointer; }
+html.is-app .u2-auth .auth-settings { margin-top: 4px; color: var(--u2-text-3) !important; text-decoration: none; }
+html.is-app .u2-auth :is(.auth-forgot, .auth-switch button) { text-decoration: none !important; }
+/* (the Career number sheet's head names whose number it is: kept, as a slanted plate beside the close key) */
+html.is-app .cr-num-sheet .ll-head { position: static; display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+html.is-app .cr-num-sheet .ll-head .ag-eyebrow {
+  display: inline-block; padding: 4px 10px 3px; transform: skewX(var(--u2-skew)); border-radius: 2px; border: 1.5px solid var(--u2-line-hi);
+  font-family: var(--u2-label); font-size: 14px; letter-spacing: .12em; line-height: 1; color: var(--u2-text-2);
+}

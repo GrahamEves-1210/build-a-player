@@ -10,7 +10,7 @@ import { salaryKit } from '../lib/salaryCore'
 import { loadDailyBoard, hydrateCell, withShuffle, shuffleOnBoard, picksOnBoard } from '../lib/salaryBoard'
 import { supabase } from '../lib/supabase'
 import { valToGrade, nflHeadshot } from '../utils/simulation'
-import { APP_ART } from '../lib/platform'
+import { APP_ART, IS_APP } from '../lib/platform'
 import { noPhoto as jerseyOf } from '../lib/noPhoto'
 // no photo: the website shows his team's logo, the app his team's jersey with his number (lib/noPhoto.js)
 const noPhoto = p => jerseyOf(p, 'nfl') ?? `/logos/${p.team}.png`
@@ -987,8 +987,9 @@ export default function QBSalaryCap({ onConfirm, onBack, user, initialDateStr })
       <div className="sc-header">
         {/* the board's position is the title; its mode (the day, or Infinite) the label under it */}
         <div className="sc-title-block">
-          <div className="sc-title">{S.label} <span style={{ color: '#a855f7' }}>SALARY</span></div>
-          <div className="sc-title-mode">{mode === 'infinite' ? 'INFINITE' : `DAILY, ${activeDate.label.toUpperCase()}`}</div>
+          {/* (the app, UI2 phase 3C: the board's name, the position and the day under it) */}
+          <div className="sc-title">{IS_APP ? 'SALARY CAP' : <>{S.label} <span style={{ color: '#a855f7' }}>SALARY</span></>}</div>
+          <div className="sc-title-mode">{IS_APP ? `${S.label} · ` : ''}{mode === 'infinite' ? 'INFINITE' : `DAILY, ${activeDate.label.toUpperCase()}`}</div>
         </div>
         <div className="sc-footer-icons">
           <PositionButton position={position} onPick={handlePosition} />

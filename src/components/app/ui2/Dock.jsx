@@ -3,6 +3,8 @@ import { SPRING_LAYOUT } from '../../../lib/motion'
 import { haptic } from '../../../lib/juice'
 import { IconHome } from '../icons'
 import './hud.css'
+import './overlays.css'   // (phase 3C: the toasts and the confirm sheets on the kit; every rule is html.is-app's)
+import './modes.css'      // (phase 3C: Salary Cap, the auction room, the tournament, Practice; html.is-app's too)
 
 // (the house in outline, for HOME when it isn't lit: the app's icon set has only the filled one)
 const GlyphHomeLine = ({ size = 24 }) => (

@@ -34,6 +34,9 @@ import { spectrumColor } from '../../lib/gradeColors'
 import './ovh-modes.css'
 import { Foot, FootSlot, useFootSlot } from './ovh-modes/Foot'
 import SubSeg from './ovh-modes/SubSeg'
+import { IS_APP } from '../../lib/platform'
+// the app's lobby (UI2, phase 3C: ui2/BlacktopLobby.jsx), its own chunk, loaded only in the app
+const BlacktopLobby = IS_APP ? lazy(() => import('./ui2/BlacktopLobby')) : null
 // Blacktop's chat is off (owner 12-01: "remove chat from blacktop, no one uses it"); the worker still carries it
 const CHAT_ON = false
 
@@ -146,7 +149,11 @@ const HUB_MODES = [
   { key: 'koth', tag: 'KING OF THE HILL', line: '3 PLAYERS, EVERY MAN FOR HIMSELF', count: 'bt:koth', stats: 'btk', wide: true },
 ]
 const HUB_MODE_KEY = 'bap_bt_mode'   // the game picked last time (this browser only; an old '3', 3v3, opens 1v1)
-export function BlacktopHubView({ onJoin2v2 = null, onJoin1v1 = null, onJoinKoth = null, onPickup, onFriend, onJoinCode, onBack, notice = null, onNotice = null, onPractice = null, onWatch = null, rating = 800, live = {}, onCourt = 0, waiting = null }) {
+export function BlacktopHubView(props) {
+  if (IS_APP) return <Suspense fallback={<div className="ag-screen u2l" />}><BlacktopLobby {...props} /></Suspense>
+  return <BlacktopHubWeb {...props} />
+}
+function BlacktopHubWeb({ onJoin2v2 = null, onJoin1v1 = null, onJoinKoth = null, onPickup, onFriend, onJoinCode, onBack, notice = null, onNotice = null, onPractice = null, onWatch = null, rating = 800, live = {}, onCourt = 0, waiting = null }) {
   const court = useCourt()
   const join = { '1v1': onJoin1v1, '2v2': onJoin2v2, koth: onJoinKoth }
   const modes = HUB_MODES.filter(m => m.key === '1v1' || join[m.key])
@@ -241,7 +248,7 @@ export function BlacktopHubView({ onJoin2v2 = null, onJoin1v1 = null, onJoinKoth
 }
 
 // The court your games are played on: the ones you own (each one's own picture), the rest in the shop
-function CourtPicker() {
+export function CourtPicker() {
   const court = useCourt()
   const mine = COURTS.filter(c => owns(c.id))
   return (
@@ -264,7 +271,7 @@ function CourtPicker() {
 
 // ── Live now: every game on the Blacktop, most watched first; WATCH is a seat in the stands ──
 const SHOW_LIVE = 3
-function LiveGames({ live, onWatch }) {
+export function LiveGames({ live, onWatch }) {
   const [all, setAll] = useState(false)
   const [now, setNow] = useState(Date.now())
   const list = useMemo(() => [3, 2, 1].flatMap(s => live?.[s] ?? []).sort((a, b) => (b.watchers ?? 0) - (a.watchers ?? 0) || b.started - a.started), [live])

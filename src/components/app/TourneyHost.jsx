@@ -7,6 +7,7 @@ import { IconClose, IconTrophy } from './icons'
 import { sfx, victory } from '../../lib/juice'
 import { setLiveLock } from '../../lib/liveLock'
 import './ovh-modes.css'
+import { IS_APP } from '../../lib/platform'   // (the app labels no one "you": UI2 phase 3C)
 import './tourney.css'
 const AppAuction = lazy(() => import('./AppAuction'))
 const TourneyBracket = lazy(() => import('./TourneyBracket'))   // the bracket sheet (opened from the panel or this screen)
@@ -101,7 +102,7 @@ function Host({ t, user }) {
   else if (au.phase === 'result' && room?.status !== 'done') {
     // the room's just ended and the hub hasn't said yet: what the room's own ranking says
     const mine = au.ranked.find(p => p.vid === me.seat?.vid)
-    verdict = mine?.place === 1 && !mine.forfeit ? { k: 'through', big: 'YOU GO THROUGH', line: 'Waiting on the other rooms' } : { k: 'out', big: `OUT IN ROUND ${info.round}`, line: `${fmt(info.remaining)} still playing` }
+    verdict = mine?.place === 1 && !mine.forfeit ? { k: 'through', big: IS_APP ? 'THROUGH TO THE NEXT ROUND' : 'YOU GO THROUGH', line: 'Waiting on the other rooms' } : { k: 'out', big: `OUT IN ROUND ${info.round}`, line: `${fmt(info.remaining)} still playing` }
   } else if (!me.alive || (room?.code && QUIT.has(room.code))) verdict = { k: 'out', big: `OUT IN ROUND ${me.outRound ?? info.round}`, line: `${fmt(info.remaining)} still playing` }
   else if (room?.status === 'done' && room.won) verdict = { k: 'through', big: `THROUGH TO ROUND ${info.round + 1}`, line: info.roomsLeft ? `Waiting on ${info.roomsLeft} room${info.roomsLeft === 1 ? '' : 's'}` : 'The next round is being drawn' }
   else if (!room || room.status === 'pending') verdict = { k: 'wait', big: `ROUND ${info.round}`, line: 'The room is being set' }

@@ -3,6 +3,7 @@ import { TN_SPORT_NAME } from '../../lib/tourneyCore'
 import { useProgress, myCosmetics } from '../../lib/progress'
 import { IconTrophy } from './icons'
 import { sfx } from '../../lib/juice'
+import { IS_APP } from '../../lib/platform'   // (the app labels no one "you": UI2 phase 3C)
 import './tourney.css'
 
 // THE DAILY TOURNAMENT, as part of the Trait Auction: its event panel inside the auction's card on Home (where="card"),
@@ -89,7 +90,7 @@ export default function TourneyEvent({ where = 'card' }) {
     : k.kind === 'join' ? <Slab onClick={join} disabled={t.busy}><b>{k.word}</b><small>{k.sub}</small></Slab>
     : k.kind === 'in' ? (
       <span className="tn-keys">
-        <Slab cls="is-in"><b>YOU'RE IN</b><small>{k.sub}</small></Slab>
+        <Slab cls="is-in"><b>{IS_APP ? 'IN THE FIELD' : "YOU'RE IN"}</b><small>{k.sub}</small></Slab>
         <button type="button" className="tn-leave" onClick={() => { sfx('tap'); tnLeave() }} disabled={t.busy}>LEAVE</button>
       </span>
     )

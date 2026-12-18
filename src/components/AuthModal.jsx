@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, lazy, Suspense } from 'react'
 import { track } from '../lib/track'
 import { supabase } from '../lib/supabase'
 import { signInWithDiscord, signInWithApple } from '../lib/discord'
@@ -9,6 +9,8 @@ import Wordmark from './Wordmark'
 import { IS_APP } from '../lib/platform'
 import { IconClose } from './app/icons'
 import './app/auth-v2.css'
+// the app's sheet (UI2, phase 3C: the same form in the kit's notched drawer, ui2/AuthDrawer.jsx), loaded only in the app
+const AuthDrawer = IS_APP ? lazy(() => import('./app/ui2/AuthDrawer')) : null
 
 // Supabase requires an email internally — we derive one from the username silently
 const toEmail = (username) => `${username.trim().toLowerCase()}@buildaplayer.app`
@@ -185,6 +187,137 @@ export default function AuthModal({ onClose, onAuth }) {
     setLoading(false)
   }
 
+  // the form and the keys under the title: the same in the website's modal and the app's drawer (close: the sheet's own)
+  const content = close => (
+    <>
+          {tab === 'signup' && blocked ? (
+            <p className="auth-forgot-note">Sorry, you need to be 13 or older to make an account. You can still play as a guest.</p>
+          ) : (<>
+          {tab === 'signup' && (
+            <div className="auth-field auth-bday">
+              <label className="auth-label">Birthday</label>
+              <div className="auth-bday-row">
+                <select className="auth-input" aria-label="Birth month" value={bMonth} onChange={e => setBMonth(e.target.value)}>
+                  <option value="" disabled>Month</option>
+                  {MONTHS.map((m, i) => <option key={m} value={i}>{m}</option>)}
+                </select>
+                <select className="auth-input" aria-label="Birth year" value={bYear} onChange={e => setBYear(e.target.value)}>
+                  <option value="" disabled>Year</option>
+                  {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
+                </select>
+              </div>
+            </div>
+          )}
+
+          <button type="button" className="auth-apple" onClick={handleApple} disabled={loading}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.86-.76-1.47.02-2.83.86-3.59 2.17-1.53 2.66-.39 6.6 1.1 8.76.73 1.06 1.6 2.24 2.73 2.2 1.1-.04 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.41 1.2-2.47-.03-.01-2.28-.88-2.3-3.5zM14.2 6.13c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.31-.56.65-1.05 1.68-.92 2.67.97.08 1.96-.49 2.56-1.22z"/></svg>
+            <span>Continue with Apple</span>
+          </button>
+          {/* In the app, Discord opens in an in-app browser and returns to the app (lib/appAuth.js) */}
+          <button type="button" className="auth-discord" onClick={handleDiscord} disabled={loading}>
+            <IconDiscord />
+            <span>Continue with Discord</span>
+          </button>
+          <div className="auth-discord-note">Also joins you to the Build-A-Player Discord</div>
+          <div className="auth-or"><span>or</span></div>
+
+          {forgot ? (
+            <form className="auth-form" onSubmit={sendReset}>
+              {sent ? (
+                <p className="auth-forgot-note">If <b>{username.trim()}</b> has an email on file, a reset link is on its way. Check your inbox (and spam) for an email from Build-A-Player.</p>
+              ) : (
+                <>
+                  <p className="auth-forgot-note">Enter your username. We'll email a reset link to the address you signed up with.</p>
+                  <div className="auth-field">
+                    <label className="auth-label">Username</label>
+                    <input className="auth-input" type="text" placeholder="YourUsername" value={username} onChange={e => setUsername(e.target.value)}
+                      required autoComplete="username" autoCapitalize="none" inputMode="text" style={{ touchAction: 'manipulation' }} />
+                  </div>
+                  {error && <div className="auth-error">{error}</div>}
+                  <button className="auth-submit" type="submit" disabled={loading}>{loading ? 'Please wait…' : 'Email me a reset link'}</button>
+                </>
+              )}
+              <button type="button" className="auth-forgot" onClick={() => { setForgot(false); reset() }}>Back to sign in</button>
+            </form>
+          ) : (
+          <form className="auth-form" onSubmit={handleSubmit}>
+            <div className="auth-field">
+              <label className="auth-label">Username</label>
+              <input
+                className="auth-input"
+                type="text"
+                placeholder="YourUsername"
+                value={username}
+                onChange={e => setUsername(e.target.value)}
+                required
+                autoComplete="username"
+                autoCapitalize="none"
+                inputMode="text"
+                style={{ touchAction: 'manipulation' }}
+              />
+            </div>
+
+            {tab === 'signup' && (
+              <div className="auth-field">
+                <label className="auth-label">Email</label>
+                <input
+                  className="auth-input"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={contactEmail}
+                  onChange={e => setContactEmail(e.target.value)}
+                  required
+                  autoComplete="email"
+                  style={{ touchAction: 'manipulation' }}
+                />
+              </div>
+            )}
+
+            <div className="auth-field">
+              <div className="auth-label-row">
+                <label className="auth-label">Password</label>
+                {tab === 'signin' && <button type="button" className="auth-forgot auth-forgot--inline" onClick={() => { setForgot(true); reset() }}>Forgot password?</button>}
+              </div>
+              <input
+                className="auth-input"
+                type="password"
+                placeholder={tab === 'signup' ? 'Min. 6 characters' : '••••••••'}
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                required
+                minLength={6}
+                autoComplete={tab === 'signin' ? 'current-password' : 'new-password'}
+                style={{ touchAction: 'manipulation' }}
+              />
+            </div>
+
+            {error && <div className="auth-error">{error}</div>}
+
+            <button className="auth-submit" type="submit" disabled={loading}>
+              {loading ? 'Please wait…' : tab === 'signin' ? 'Sign In' : 'Create Account'}
+            </button>
+          </form>
+          )}
+          </>)}
+          {!forgot && (
+            <p className="auth-switch">
+              {tab === 'signin' ? 'New to Build-A-Player?' : 'Already have an account?'}{' '}
+              <button type="button" onClick={() => { setTab(tab === 'signin' ? 'signup' : 'signin'); setForgot(false); reset() }}>{tab === 'signin' ? 'Create an account' : 'Sign in'}</button>
+            </p>
+          )}
+          {/* the app: a guest's Profile tab opens this sheet, so settings and sound are reachable from it too (Home v2 has
+              no gear, owner 12-15) */}
+          {IS_APP && <button type="button" className="auth-forgot auth-settings" onClick={() => { close(); setTimeout(() => window.dispatchEvent(new CustomEvent('bap:menu')), 0) }}>Settings and sound</button>}
+    </>
+  )
+  if (IS_APP) {
+    return (
+      <Suspense fallback={null}>
+        <AuthDrawer title={forgot ? 'RESET PASSWORD' : tab === 'signin' ? 'SIGN IN' : 'CREATE ACCOUNT'} onClose={onClose}>{content}</AuthDrawer>
+      </Suspense>
+    )
+  }
+
   return (
     <div className="auth-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
       <div className={`auth-modal${tab === 'signup' ? ' auth-modal--signup' : ''}`}>
@@ -197,124 +330,7 @@ export default function AuthModal({ onClose, onAuth }) {
         <div className="auth-logo"><Wordmark /></div>
         <h2 className="auth-title">{forgot ? 'Reset your password' : tab === 'signin' ? 'Sign in' : 'Create your account'}</h2>
 
-        {tab === 'signup' && blocked ? (
-          <p className="auth-forgot-note">Sorry, you need to be 13 or older to make an account. You can still play as a guest.</p>
-        ) : (<>
-        {tab === 'signup' && (
-          <div className="auth-field auth-bday">
-            <label className="auth-label">Birthday</label>
-            <div className="auth-bday-row">
-              <select className="auth-input" aria-label="Birth month" value={bMonth} onChange={e => setBMonth(e.target.value)}>
-                <option value="" disabled>Month</option>
-                {MONTHS.map((m, i) => <option key={m} value={i}>{m}</option>)}
-              </select>
-              <select className="auth-input" aria-label="Birth year" value={bYear} onChange={e => setBYear(e.target.value)}>
-                <option value="" disabled>Year</option>
-                {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
-              </select>
-            </div>
-          </div>
-        )}
-
-        <button type="button" className="auth-apple" onClick={handleApple} disabled={loading}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.86-.76-1.47.02-2.83.86-3.59 2.17-1.53 2.66-.39 6.6 1.1 8.76.73 1.06 1.6 2.24 2.73 2.2 1.1-.04 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.41 1.2-2.47-.03-.01-2.28-.88-2.3-3.5zM14.2 6.13c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.31-.56.65-1.05 1.68-.92 2.67.97.08 1.96-.49 2.56-1.22z"/></svg>
-          <span>Continue with Apple</span>
-        </button>
-        {/* In the app, Discord opens in an in-app browser and returns to the app (lib/appAuth.js) */}
-        <button type="button" className="auth-discord" onClick={handleDiscord} disabled={loading}>
-          <IconDiscord />
-          <span>Continue with Discord</span>
-        </button>
-        <div className="auth-discord-note">Also joins you to the Build-A-Player Discord</div>
-        <div className="auth-or"><span>or</span></div>
-
-        {forgot ? (
-          <form className="auth-form" onSubmit={sendReset}>
-            {sent ? (
-              <p className="auth-forgot-note">If <b>{username.trim()}</b> has an email on file, a reset link is on its way. Check your inbox (and spam) for an email from Build-A-Player.</p>
-            ) : (
-              <>
-                <p className="auth-forgot-note">Enter your username. We'll email a reset link to the address you signed up with.</p>
-                <div className="auth-field">
-                  <label className="auth-label">Username</label>
-                  <input className="auth-input" type="text" placeholder="YourUsername" value={username} onChange={e => setUsername(e.target.value)}
-                    required autoComplete="username" autoCapitalize="none" inputMode="text" style={{ touchAction: 'manipulation' }} />
-                </div>
-                {error && <div className="auth-error">{error}</div>}
-                <button className="auth-submit" type="submit" disabled={loading}>{loading ? 'Please wait…' : 'Email me a reset link'}</button>
-              </>
-            )}
-            <button type="button" className="auth-forgot" onClick={() => { setForgot(false); reset() }}>Back to sign in</button>
-          </form>
-        ) : (
-        <form className="auth-form" onSubmit={handleSubmit}>
-          <div className="auth-field">
-            <label className="auth-label">Username</label>
-            <input
-              className="auth-input"
-              type="text"
-              placeholder="YourUsername"
-              value={username}
-              onChange={e => setUsername(e.target.value)}
-              required
-              autoComplete="username"
-              autoCapitalize="none"
-              inputMode="text"
-              style={{ touchAction: 'manipulation' }}
-            />
-          </div>
-
-          {tab === 'signup' && (
-            <div className="auth-field">
-              <label className="auth-label">Email</label>
-              <input
-                className="auth-input"
-                type="email"
-                placeholder="you@example.com"
-                value={contactEmail}
-                onChange={e => setContactEmail(e.target.value)}
-                required
-                autoComplete="email"
-                style={{ touchAction: 'manipulation' }}
-              />
-            </div>
-          )}
-
-          <div className="auth-field">
-            <div className="auth-label-row">
-              <label className="auth-label">Password</label>
-              {tab === 'signin' && <button type="button" className="auth-forgot auth-forgot--inline" onClick={() => { setForgot(true); reset() }}>Forgot password?</button>}
-            </div>
-            <input
-              className="auth-input"
-              type="password"
-              placeholder={tab === 'signup' ? 'Min. 6 characters' : '••••••••'}
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              required
-              minLength={6}
-              autoComplete={tab === 'signin' ? 'current-password' : 'new-password'}
-              style={{ touchAction: 'manipulation' }}
-            />
-          </div>
-
-          {error && <div className="auth-error">{error}</div>}
-
-          <button className="auth-submit" type="submit" disabled={loading}>
-            {loading ? 'Please wait…' : tab === 'signin' ? 'Sign In' : 'Create Account'}
-          </button>
-        </form>
-        )}
-        </>)}
-        {!forgot && (
-          <p className="auth-switch">
-            {tab === 'signin' ? 'New to Build-A-Player?' : 'Already have an account?'}{' '}
-            <button type="button" onClick={() => { setTab(tab === 'signin' ? 'signup' : 'signin'); setForgot(false); reset() }}>{tab === 'signin' ? 'Create an account' : 'Sign in'}</button>
-          </p>
-        )}
-        {/* the app: a guest's Profile tab opens this sheet, so settings and sound are reachable from it too (Home v2 has
-            no gear, owner 12-15) */}
-        {IS_APP && <button type="button" className="auth-forgot auth-settings" onClick={() => { onClose(); setTimeout(() => window.dispatchEvent(new CustomEvent('bap:menu')), 0) }}>Settings and sound</button>}
+        {content(onClose)}
       </div>
     </div>
   )

@@ -53,6 +53,7 @@ import { getUsername } from '../lib/discord'
 import { BUCKET_SAL_POOL as ALL_PLAYERS, GOAT_SALARY_PLAYERS, SAL_COLS, playerPosGroup, salTypesFor as typesFor, salColVal } from '../data/nba-salary'
 import './app/ovh-cap.css'
 import { IconClose } from './app/icons'
+import { IS_APP } from '../lib/platform'
 export { SAL_COLS }
 
 // ─── Seeded RNG (mulberry32 variant) ──────────────────────────────────────────
@@ -949,7 +950,10 @@ export default function BucketSalaryCap({ onConfirm, onBack, user, initialDateSt
   return (
     <div className="sc-screen">
       <div className="sc-header">
-        <div className="sc-title">BUILD<span style={{ color: '#a855f7' }}>-A-</span>PLAYER <span style={{ color: '#a855f7' }}>SALARY</span></div>
+        {/* (the app, UI2 phase 3C: the board's name, the sport and the day under it) */}
+        {IS_APP
+          ? <div className="sc-title-block"><div className="sc-title">SALARY CAP</div><div className="sc-title-mode">BASKETBALL · {mode === 'infinite' ? 'INFINITE' : `DAILY, ${activeDate.label.toUpperCase()}`}</div></div>
+          : <div className="sc-title">BUILD<span style={{ color: '#a855f7' }}>-A-</span>PLAYER <span style={{ color: '#a855f7' }}>SALARY</span></div>}
         <div className="sc-footer-icons">
           {(effectiveShufflesLeft > 0 || effectiveScoutsLeft > 0) && (mode === 'infinite' || !alreadyPlayed) && (
             <div className="sc-power-wrap">

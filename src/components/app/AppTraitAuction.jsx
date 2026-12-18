@@ -15,7 +15,10 @@ import './ovh-modes.css'
 import { Foot, FootSlot, useFootSlot } from './ovh-modes/Foot'
 import SubSeg from './ovh-modes/SubSeg'
 import TourneyEvent from './TourneyEvent'   // the daily tournament (lib/tourney.js)
+import { IS_APP } from '../../lib/platform'
 const AppAuction = lazy(() => import('./AppAuction'))
+// the app's lobby and queue (UI2, phase 3C: ui2/AuctionLobby.jsx), its own chunk, loaded only in the app
+const AuctionLobby = IS_APP ? lazy(() => import('./ui2/AuctionLobby')) : null
 
 // TRAIT AUCTION, the mode's own screen (Compete's old place, owner 11-26): the lobby
 // (how it works, the position, your record, find an auction), then the queue, the
@@ -151,6 +154,14 @@ export default function AppTraitAuction({ au, sport, onHome }) {
   const inQueue = au.phase === 'queue'
   const nSearching = searching(waiting, `au:${sportKey}-${AUCTION_ANY}`)
   const nCollege = collegeKey ? searching(waiting, `au:${collegeKey}-${AUCTION_ANY}`) : null
+  if (IS_APP && (!live || inQueue) && au.phase !== 'busy') {
+    return (
+      <Suspense fallback={<div className="ag-screen u2l" />}>
+        <AuctionLobby au={au} sportKey={sportKey} sportName={sportName} collegeKey={collegeKey} isCollege={isCollege} joinCollege={joinCollege} joining={joining}
+          testCpu={import.meta.env.DEV ? testCpu : null} onHome={onHome} here={here} rating={rating} nSearching={nSearching} nCollege={nCollege} />
+      </Suspense>
+    )
+  }
   if ((!live || inQueue) && au.phase !== 'busy') {
     return (
       <FootSlot.Provider value={FS.el}>
