@@ -58,14 +58,14 @@ html.is-app {
   --u2-bronze: linear-gradient(176deg, #ffd9b8 4%, #e0965e 38%, #8a4a1c 56%, #c8783e 72%, #f1b987 96%);
   --u2-gold-ring: #e2b13c; --u2-silver-ring: #b9c4d0; --u2-bronze-ring: #c9763a;
 
-  /* ── the sport (football by default; owner 11-25: accent #62E29F, keys #86ECBA to #2FCB7E) ── */
-  --u2-accent: #62E29F;
-  --u2-accent-ink: #62E29F;      /* the accent as type or a line on the night */
-  --u2-btn-hi: #86ECBA;
-  --u2-btn-lo: #2FCB7E;
-  --u2-on-accent: #04140b;
-  --u2-glow: rgba(98, 226, 159, .45);
-  --u2-warm: #62E29F;            /* the stage's lit side (the sport's own colour) */
+  /* ── the sport (football by default): the website's jade (bap-ui.css --fb-*, owner 12-18: same green as the site) ── */
+  --u2-accent: var(--fb-green, #00C28A);
+  --u2-accent-ink: var(--fb-green, #00C28A);      /* the accent as type or a line on the night */
+  --u2-btn-hi: var(--fb-btn-top, #33cea1);
+  --u2-btn-lo: var(--fb-btn-bot, #009f71);
+  --u2-on-accent: var(--fb-on, #06120d);
+  --u2-glow: rgba(0, 194, 138, .45);
+  --u2-warm: var(--fb-green, #00C28A);            /* the stage's lit side (the sport's own colour) */
 
   /* ── motion ── */
   --u2-ease: cubic-bezier(.16, 1, .3, 1);
@@ -87,8 +87,8 @@ html.is-app.is-baseball, html.is-app .u2-sport--baseball {
   --u2-glow: rgba(200, 16, 46, .5); --u2-warm: #c8102e;
 }
 html.is-app .u2-sport--nfl {
-  --u2-accent: #62E29F; --u2-accent-ink: #62E29F; --u2-btn-hi: #86ECBA; --u2-btn-lo: #2FCB7E; --u2-on-accent: #04140b;
-  --u2-glow: rgba(98, 226, 159, .45); --u2-warm: #62E29F;
+  --u2-accent: var(--fb-green, #00C28A); --u2-accent-ink: var(--fb-green, #00C28A); --u2-btn-hi: var(--fb-btn-top, #33cea1); --u2-btn-lo: var(--fb-btn-bot, #009f71); --u2-on-accent: var(--fb-on, #06120d);
+  --u2-glow: rgba(0, 194, 138, .45); --u2-warm: var(--fb-green, #00C28A);
 }
 
 /* ═══ SLANT HELPERS ═══ */
