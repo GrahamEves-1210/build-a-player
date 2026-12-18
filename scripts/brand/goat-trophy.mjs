@@ -1,8 +1,8 @@
 // The GOAT trophy: the brand goat's head (public/brand/goat/goat-head-brown.webp; owner 12-18: the head, not the bust
-// holding the football) cast in polished gold and stood on a plinth, for
+// holding the football) cast in polished gold (the head alone, no plinth: owner 12-18), for
 // the GOAT counter (lib/progress.js goats; the Profile showcase and the season / career celebrations, GoatTrophy.jsx).
 // The goat's own shading is read as a height map and gradient-mapped onto gold, with a key light from the top left and
-// an embossed rim off its silhouette; the plinth is drawn here. The source art is only read.
+// an embossed rim off its silhouette. The source art is only read.
 //   node scripts/brand/goat-trophy.mjs
 //   -> public/brand/goat/goat-trophy.webp (840 wide) + goat-trophy-420.webp + goat-trophy-210.webp + goat-trophy-64.webp (the row badge)
 import { createRequire } from 'node:module'
@@ -57,40 +57,8 @@ for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
 }
 const goat = await sharp(out, { raw: { width: W, height: H, channels: 4 } }).png().toBuffer()
 
-// the plinth: a gold collar, a black lacquered block with gold edges and a gold plate, a gold foot
-const CW = 840, GW = 540, GH = Math.round(H * GW / W), TOP = 18, PY = TOP + GH - 34, CH = PY + 250
-const plinth = `<svg xmlns="http://www.w3.org/2000/svg" width="${CW}" height="${CH}">
-  <defs>
-    <linearGradient id="g" x1="0" x2="1" y1="0" y2="0">
-      <stop offset="0" stop-color="#6b4510"/><stop offset=".18" stop-color="#c99a3c"/><stop offset=".34" stop-color="#fbe7a4"/>
-      <stop offset=".5" stop-color="#d9ab4c"/><stop offset=".74" stop-color="#8a5c17"/><stop offset=".9" stop-color="#d6a84a"/><stop offset="1" stop-color="#5a3a0c"/>
-    </linearGradient>
-    <linearGradient id="gv" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff3c8" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2a1804" stop-opacity=".45"/></linearGradient>
-    <linearGradient id="blk" x1="0" x2="1" y1="0" y2="0">
-      <stop offset="0" stop-color="#060606"/><stop offset=".22" stop-color="#2a2a2c"/><stop offset=".36" stop-color="#3a3a3d"/><stop offset=".55" stop-color="#141415"/><stop offset="1" stop-color="#050505"/>
-    </linearGradient>
-    <linearGradient id="blkv" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>
-  </defs>
-  <!-- the collar the statue stands in -->
-  <rect x="${CW / 2 - 250}" y="${PY}" width="500" height="34" rx="6" fill="url(#g)"/>
-  <rect x="${CW / 2 - 250}" y="${PY}" width="500" height="34" rx="6" fill="url(#gv)"/>
-  <!-- the block -->
-  <path d="M${CW / 2 - 232} ${PY + 34} H${CW / 2 + 232} L${CW / 2 + 262} ${PY + 196} H${CW / 2 - 262} Z" fill="url(#blk)"/>
-  <path d="M${CW / 2 - 232} ${PY + 34} H${CW / 2 + 232} L${CW / 2 + 262} ${PY + 196} H${CW / 2 - 262} Z" fill="url(#blkv)"/>
-  <rect x="${CW / 2 - 232}" y="${PY + 34}" width="464" height="3" fill="#d9ab4c" opacity=".7"/>
-  <!-- the plate -->
-  <rect x="${CW / 2 - 130}" y="${PY + 84}" width="260" height="64" rx="4" fill="url(#g)"/>
-  <rect x="${CW / 2 - 130}" y="${PY + 84}" width="260" height="64" rx="4" fill="url(#gv)"/>
-  <rect x="${CW / 2 - 122}" y="${PY + 92}" width="244" height="48" rx="2" fill="none" stroke="#5a3a0c" stroke-opacity=".55" stroke-width="2"/>
-  <!-- the foot -->
-  <rect x="${CW / 2 - 280}" y="${PY + 196}" width="560" height="30" rx="5" fill="url(#g)"/>
-  <rect x="${CW / 2 - 280}" y="${PY + 196}" width="560" height="30" rx="5" fill="url(#gv)"/>
-</svg>`
-
-const goatSized = await sharp(goat).resize({ width: GW, kernel: 'lanczos3' }).png().toBuffer()
-const full = await sharp({ create: { width: CW, height: CH, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
-  .composite([{ input: Buffer.from(plinth), top: 0, left: 0 }, { input: goatSized, top: TOP, left: Math.round((CW - GW) / 2) - 10 }])
-  .png().toBuffer()
+// (no plinth since 12-18, owner: "just get rid of the platform, the goats will be the gold goat head")
+const full = await sharp(goat).resize({ width: 840, kernel: 'lanczos3' }).png().toBuffer()
 const trimmed = await sharp(full).trim({ threshold: 1 }).png().toBuffer()
 const { width: tw, height: th } = await sharp(trimmed).metadata()
 await sharp(trimmed).webp({ quality: 90, alphaQuality: 100, effort: 6 }).toFile(path.join(OUT, 'goat-trophy.webp'))

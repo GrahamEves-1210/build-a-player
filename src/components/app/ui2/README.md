@@ -29,15 +29,13 @@ Check it with before/after website screenshots at 390x844 and 1280x800 and a pix
 - **Type:** `--u2-display` (Anton: titles, numbers, keys), `--u2-label` (Bebas: small caps labels, tabs),
   `--u2-body` (Outfit: names, sentences). Sizes run from `--u2-t-hero` (50) through `--u2-t-1` to `--u2-t-6`.
   `--u2-t-6` is 13px, and nothing is ever smaller.
-- **The sport:** `--u2-accent`, `--u2-accent-ink`, `--u2-btn-hi` / `--u2-btn-lo` (the primary key's gradient),
-  `--u2-on-accent`, `--u2-glow`, `--u2-warm` (the stage's lit side). These are set per sport from `html.is-bucket`,
-  `is-soccer` and `is-baseball`, or from a `.u2-sport--<id>` wrapper. The values:
-  - Football: green `#62E29F`, keys `#86ECBA` to `#2FCB7E` (owner 11-25, CLAUDE.md).
-  - Basketball: orange.
-  - Soccer: chalk white.
-  - Baseball: red.
-
-  There is one accent per sport. Never add a second accent colour to a screen.
+- **The accent is the Build-A-Player cobalt** (owner 12-18): `--u2-accent`, `--u2-accent-ink`, `--u2-btn-hi` / `--u2-btn-lo`
+  (the primary key's gradient), `--u2-on-accent`, `--u2-glow` read the website's `--bap-blue` in every sport.
+- **The sport** marks only what stands for the sport: `--u2-sport`, `--u2-sport-ink`, `--u2-sport-hi` / `--u2-sport-lo`,
+  `--u2-on-sport`, `--u2-warm` (the stage's light). Used by the sport picker's dots, the sport's name in the mode drawer,
+  the floor under Home's figure and the lit dock tab (as on the website). Set from `html.is-bucket` / `is-soccer` /
+  `is-baseball` or a `.u2-sport--<id>` wrapper: football jade, basketball orange, soccer the cup-night purple
+  (`#2A1496`, ink `#A08CFF`), baseball red.
 - **The night:** `--u2-bg`, `--u2-panel` to `--u2-panel-3`, `--u2-line`, `--u2-line-hi`, `--u2-text` to `--u2-text-3`.
   The secondary key is navy steel: `--u2-navy-hi`, `--u2-navy-lo`, `--u2-navy-line`.
 - **Metal:** `--u2-metal` (the hero title's brushed silver), `--u2-gold`, `--u2-silver`, `--u2-bronze`, and the ring

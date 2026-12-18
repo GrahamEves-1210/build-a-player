@@ -44,13 +44,14 @@ html.is-app .u2-sub:active { opacity: .7; }
 
 /* ═══ the stage: the figure on a lit floor, the chevrons, the edge tabs ═══ */
 html.is-app .u2-stage { position: relative; z-index: 2; flex: 1 1 auto; min-height: 0; touch-action: pan-y; }
+/* (the floor the figure stands on is the sport's stage: its colour) */
 html.is-app .u2-floor {
   position: absolute; left: 50%; bottom: 2%; width: 74%; height: 13%; transform: translateX(-50%); border-radius: 50%; display: block;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--u2-accent) 34%, transparent), transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--u2-sport) 34%, transparent), transparent);
 }
 html.is-app .u2-floor::after {   /* the ring the figure stands in */
   content: ''; position: absolute; left: 14%; right: 14%; top: 26%; bottom: 26%; border-radius: 50%;
-  border: 2px solid color-mix(in srgb, var(--u2-accent) 70%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--u2-accent) 40%, transparent);
+  border: 2px solid color-mix(in srgb, var(--u2-sport) 70%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--u2-sport) 40%, transparent);
 }
 html.is-app .u2-hero { position: absolute; left: 14%; right: 14%; top: 2%; bottom: 7%; pointer-events: none; }
 /* the build screen's figure, drawn on the stage (StageModel / StageGhost; the website's .ag-stage rules, here) */
@@ -108,7 +109,9 @@ html.is-app .u2-pg-dot {
 }
 html.is-app .u2-pg b { font-family: var(--u2-label); font-weight: 400; font-size: 15px; letter-spacing: .1em; line-height: 1; white-space: nowrap; }
 html.is-app .u2-pg.is-on { color: #fff; }
-html.is-app .u2-pg.is-on .u2-pg-dot { width: 18px; height: 18px; margin-top: -3px; background: #fff; box-shadow: inset 0 0 0 4px #04060c, 0 0 0 2px #fff, 0 0 10px var(--u2-glow); }
+html.is-app .u2-pg:not(.is-locked) .u2-pg-dot { background: var(--u2-sport); }   /* (each sport's dot in its own colour: jade, orange, purple; owner 12-18) */
+html.is-app .u2-pg.is-on .u2-pg-dot { width: 18px; height: 18px; margin-top: -3px; background: var(--u2-sport); box-shadow: inset 0 0 0 4px #04060c, 0 0 0 2px var(--u2-sport-ink); }
+html.is-app .u2-pg.is-on b { color: var(--u2-sport-ink); }
 html.is-app .u2-pg.is-on b { font-family: var(--u2-display); font-size: 16px; letter-spacing: .05em; transform: skewX(var(--u2-skew)); }
 html.is-app .u2-pg.is-locked { opacity: .55; }
 html.is-app .u2-pg.is-locked .u2-pg-dot { width: 16px; height: 16px; margin-top: -2px; background: rgba(200, 212, 240, .7); }
@@ -167,3 +170,5 @@ html.is-app .u2-card-art .u2-goat { position: absolute; right: 30px; bottom: -6p
   html.is-app .u2-mode { min-height: 52px; font-size: 26px; }
   html.is-app .u2-pager { padding-top: 8px; }
 }
+/* (soccer's cup-night purple is too deep for a dot on the night: its lighter step) */
+html.is-app .u2-pg.u2-sport--soccer:not(.is-locked) .u2-pg-dot { background: var(--u2-sport-hi); }

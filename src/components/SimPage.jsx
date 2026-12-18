@@ -514,10 +514,12 @@ function ScreenSeason({ result, onNext, kind, adsDisabled = false, build = null,
 // the season's stat block (the kit's StatSheet): the season line and per game, the headline stat in the team's
 // colour, the league rank as a tag when the season has a league to rank in
 const SHEET_LEAD = { qb: 'yds', rb: 'rushYds', wr: 'recYds', te: 'recYds', db: 'int', dl: 'sck', lb: 'tkl', ol: 'pnk', k: 'pts' }
+// the three numbers that lead the block (the rest go in the list under them)
+const SHEET_TOP = { qb: ['yds', 'td', 'rtg'], rb: ['rushYds', 'rushTD', 'ypc'], wr: ['recYds', 'recTD', 'rec'], te: ['recYds', 'recTD', 'rec'], db: ['int', 'pd', 'tkl'], dl: ['sck', 'tfl', 'tkl'], lb: ['tkl', 'sck', 'int'], ol: ['sck', 'pnk', 'pbwr'], k: ['fg', 'pct', 'pts'] }
 function NflSheet({ kind, r, build, userName, director = null, pool = null }) {
   const cols = statCols(kind, r)
   const board = useMemo(() => (director && pool ? leaderBoard({ sport: 'nfl', pos: kind, pool, seed: director.seed, you: { name: userName, team: r.team?.short, value: leaderValue(r, kind) }, league: r.team?.isAllTime ? LEAGUE[kind] : null, lines: nflAwardLeaderLines(seasonAward(r, kind)) }) : null), [r]) // eslint-disable-line react-hooks/exhaustive-deps
-  return <StatSheet name={userName} meta={`${r.team?.short ?? '—'}, ${statPos(kind, r, build)}`} cols={cols} rows={sheetRows(cols, r.games?.length ?? 0)} lead={SHEET_LEAD[kind]} tags={[rankTag(board)].filter(Boolean)} color={r.team?.color} />
+  return <StatSheet name={userName} meta={`${r.team?.short ?? '—'}, ${statPos(kind, r, build)}`} cols={cols} rows={sheetRows(cols, r.games?.length ?? 0)} lead={SHEET_LEAD[kind]} top={SHEET_TOP[kind]} tags={[rankTag(board)].filter(Boolean)} color={r.team?.color} />
 }
 // the league's leaders at his position, with his place (worked out once)
 function NflLeaders({ pos, pool, seed, name, team, value, award = null }) {
@@ -718,7 +720,7 @@ function ScreenGOAT({ kind, result, wonAward, onNext, userName = 'Guest', buildP
   const listRef = useRef(null)
 
   useEffect(() => {
-    const t = setTimeout(() => setPhase(qualified ? 'ticker' : 'miss'), 2000)
+    const t = setTimeout(() => setPhase(qualified ? 'ticker' : 'miss'), 1000)
     return () => clearTimeout(t)
   }, [qualified])
   // the countdown from #25 to the player's spot (it never shows who's at that spot)
@@ -813,26 +815,9 @@ function ScreenFinal({ result, startOvr, build, types, kind, onReset, onBack, mv
   const changed = startOvr != null && startOvr !== ovr
   return (
     <>
-    <SimGrid rail={<>
-      <section className="sk-sec">
-        <SectionHead small>GOAT status</SectionHead>
-        <div className="bap-list">
-          <div className={cx('bap-row bap-row--stripe sk-lead', goat ? 'is-gold' : '')}>
-            <span className="bap-row-rank">{goat ? `#${goat}` : '—'}</span>
-            <span className="bap-row-main"><span className="sk-lead-name">{goat ? `Top ${GOAT_N} ${GOAT_POS[kind] ?? ''} of all time` : 'Outside the all-time top 25'}</span><span className="bap-row-sub">All-time rank</span></span>
-            {goat === 1 ? <GoatBadge label="GOAT" title="GOAT: No. 1 all-time" /> : <span />}
-          </div>
-        </div>
-      </section>
-      {awards.length > 0 && <AwardRows title="Awards" rows={awards} />}
-      {build && types && (
-        <section className="sk-sec">
-          <SectionHead small>The build</SectionHead>
-          <OvrPlate size="md" ovr={ovr} pos={POS_LONG[kind]} title={arch} note={changed ? `Started the season at ${startOvr} OVR: the key moments made it ${ovr}.` : null} />
-          <BuildRows rows={kitRows(buildRows(build, types, META[kind], isSalaryMode && kind === 'qb'))} />
-        </section>
-      )}
-    </>} mainLabel="Result" tabs={IS_APP && [
+    {/* (the report's rail: the awards he won. The GOAT row and the build list came off: GOAT status and the build
+        screen just showed both, owner 12-18) */}
+    <SimGrid rail={awards.length > 0 ? <AwardRows title="Awards" rows={awards} /> : null} mainLabel="Result" tabs={IS_APP && [
       { key: 'stats', label: 'Stats', desk: 'main', node: <section className="sk-sec">
         <NflSheet kind={kind} r={result} build={build} userName={userName} />
         {champion && <div className="bap-panel"><span className="bap-eyebrow sk-sb-lbl">Super Bowl</span><StatStrip items={sbItems(kind, sbResult)} size={26} /><SbRush kind={kind} s={sbResult} /></div>}

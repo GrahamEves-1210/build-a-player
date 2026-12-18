@@ -338,7 +338,7 @@ export function Ticker({ items }) {
   const it = items[items.length - 1]
   if (!it) return null
   const text = typeof it === 'string' ? it : it.text
-  return <p className="sk-ticker" aria-live="polite"><span className="bap-chip bap-chip--accent">WIRE</span><span key={text} className="sk-ticker-txt">{text}</span></p>
+  return <p className="sk-ticker" aria-live="polite"><span className="bap-chip bap-chip--accent">NEWS</span><span key={text} className="sk-ticker-txt">{text}</span></p>
 }
 
 // A key moment: the season stops on it. The kicker, the situation, the options as rows; turning moments off is a
@@ -554,41 +554,60 @@ export function GameDetail({ status = 'Final', teams, name, stats = [], plays = 
   )
 }
 
-// The season's stat block, the way a broadcast or ESPN shows it: a team-colour rule, the player and his team, then a
-// tight table (caps headers over big tabular numbers, thin rules between the rows: the season line, then per game),
-// split into tables of `per` columns so it reads in the rail and on a phone without a sideways scroll; league ranks
-// as tags under it (the one he leads in gold).
-//   cols: [{ key, label }] · rows: [{ label, cells: { [key]: value } }] · lead: the headline column's key (team colour)
-//   tags: [{ text, top }] · color: the team's colour · ready: false shows dashes (the report's count-in)
-export function StatSheet({ title = 'Season stats', name, meta = null, cols, rows, lead = null, tags = [], color = null, per = 5 }) {
-  // (up to `per` + 2 columns stay one table; more are shared evenly between the rows, so eight stats are four over
-  // four, not five over three with two empty boxes: owner 12-16, "a little messy")
-  const chunks = []
-  if (cols.length <= per + 2) chunks.push([...cols])
-  else { const n = Math.ceil(cols.length / per), size = Math.ceil(cols.length / n); for (let i = 0; i < cols.length; i += size) chunks.push(cols.slice(i, i + size)) }
+// plain words for the short headers (a column's own `name` wins: "YDS" is pass yards for a QB, rushing for a back)
+const STAT_NAME = {
+  GP: 'Games', APPS: 'Apps', 'CMP%': 'Completion %', YDS: 'Yards', TD: 'Touchdowns', INT: 'Interceptions', RTG: 'Rating',
+  'RSH YDS': 'Rush yards', 'RSH TD': 'Rush TDs', RUSH: 'Rush yards', SCK: 'Sacks', CAR: 'Carries', AVG: 'Average', YPC: 'Yards per carry',
+  YPR: 'Yards per catch', 'REC YDS': 'Receiving yards', 'REC TD': 'Receiving TDs', REC: 'Catches', TGT: 'Targets', DRP: 'Drops',
+  FUM: 'Fumbles', LNG: 'Longest', TKL: 'Tackles', TFL: 'Tackles for loss', PD: 'Passes defended', FF: 'Forced fumbles',
+  FR: 'Fumble recoveries', 'QB HITS': 'QB hits', HURR: 'Hurries', PRS: 'Pressures allowed', PRESS: 'Pressures allowed',
+  HITS: 'QB hits allowed', PEN: 'Penalties', FLAGS: 'Penalties', PNK: 'Pancakes', PBWR: 'Pass block win %', RBWR: 'Run block win %',
+  GRADE: 'Grade', SACKS: 'Sacks allowed', FG: 'Field goals', 'FG%': 'Field goal %', XP: 'Extra points', PTS: 'Points', GW: 'Game-winners',
+  REB: 'Rebounds', AST: 'Assists', STL: 'Steals', BLK: 'Blocks', TOV: 'Turnovers', '3P%': '3-point %', 'FT%': 'Free throw %',
+  PER: 'Efficiency rating', HIGH: 'Season high', G: 'Goals', A: 'Assists', xG: 'Expected goals', SH: 'Shots',
+}
+const statName = c => c.name ?? STAT_NAME[c.label] ?? STAT_NAME[String(c.label).toUpperCase()] ?? c.label
+// The season's stat block, read like a broadcast graphic: the three numbers that matter big, in words, with per game
+// under them; the rest as a labelled list; games played up in the head (owner 12-18: "more human readable and
+// prioritized", after the even grid). cols: [{ key, label, name? }] · rows: [{ label, cells }] (a second row is per
+// game) · lead: the headline key (team colour) · top: the big three's keys (default: lead, then the next two)
+export function StatSheet({ title = 'Season stats', name, meta = null, cols, rows, lead = null, top = null, tags = [], color = null }) {
   const show = v => (v == null || v === '' || (typeof v === 'number' && Number.isNaN(v)) ? '–' : v)
-  // (every table the same number of columns, so the second row's line up under the first's: owner 12-01)
-  const widest = Math.max(...chunks.map(c => c.length))
-  for (const c of chunks) while (c.length < widest) c.push({ key: `__pad${c.length}`, label: '', pad: true })
+  const main = rows[0] ?? { cells: {} }, pg = rows[1] ?? null
+  const gpCol = cols.find(c => c.key === 'gp' || c.key === 'apps')
+  const gpVal = gpCol ? main.cells[gpCol.key] : null
+  const rest0 = cols.filter(c => c !== gpCol)
+  const topKeys = (top ?? [lead, ...rest0.map(c => c.key).filter(k => k !== lead)]).filter(Boolean).slice(0, 3)
+  const big = topKeys.map(k => rest0.find(c => c.key === k)).filter(Boolean)
+  const rest = rest0.filter(c => !big.includes(c))
+  // (one row that isn't the season's, basketball's per game: the head says so, once)
+  const unit = !pg && main.label && !/^season$/i.test(main.label) ? main.label.toLowerCase() : null
+  // (the head says only what the page doesn't: the games played; his name, team and position are already on the
+  // page: owner 12-18, "all that unnecessary info up there")
+  const head = [unit, gpVal != null && gpVal !== '' ? `${gpVal} ${gpCol.key === 'apps' ? 'apps' : 'games'}` : null].filter(Boolean).join(' · ') || null
   return (
     <section className="sk-ss" style={color ? { '--team': color } : undefined} aria-label={title}>
       <div className="sk-ss-head">
         <span className="sk-ss-title">{title}</span>
-        <span className="sk-ss-who"><b>{name}</b>{meta && <small>{meta}</small>}</span>
+        {head && <span className="sk-ss-who"><small>{head}</small></span>}
       </div>
-      {chunks.map((cc, ci) => (
-        <table key={ci} className={cx('sk-ss-table', cc.length >= 6 && 'is-wide')}>
-          <thead><tr>{rows.length > 1 && <th scope="col" className="sk-ss-rowlbl"><span className="sk-sr">Line</span></th>}{cc.map(c => <th key={c.key} scope="col" className={c.key === lead ? 'is-lead' : c.pad ? 'is-pad' : undefined}>{c.label}</th>)}</tr></thead>
-          <tbody>
-            {rows.map(r => (
-              <tr key={r.label}>
-                {rows.length > 1 && <th scope="row" className="sk-ss-rowlbl">{r.label}</th>}
-                {cc.map(c => <td key={c.key} className={c.key === lead ? 'is-lead' : c.pad ? 'is-pad' : undefined}>{c.pad ? '' : show(r.cells[c.key])}</td>)}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      ))}
+      <div className="sk-ss-big" style={{ '--n': big.length }}>
+        {big.map(c => {
+          const sub = pg && pg.cells[c.key] != null && pg.cells[c.key] !== '' ? `${pg.cells[c.key]} ${pg.label.toLowerCase()}` : null
+          return (
+            <div key={c.key} className={cx('sk-ss-bigc', c.key === lead && 'is-lead')}>
+              <b>{show(main.cells[c.key])}</b>
+              <span>{statName(c)}</span>
+              {sub && <small>{sub}</small>}
+            </div>
+          )
+        })}
+      </div>
+      {rest.length > 0 && (
+        <dl className="sk-ss-list">
+          {rest.map(c => <div key={c.key}><dt>{statName(c)}</dt><dd>{show(main.cells[c.key])}</dd></div>)}
+        </dl>
+      )}
       {tags.length > 0 && <div className="sk-ss-tags">{tags.map(t => <span key={t.text} className={cx('sk-ss-tag', t.top && 'is-top')}>{t.text}</span>)}</div>}
     </section>
   )
@@ -939,7 +958,7 @@ export function GoatHead({ title = 'GOAT status', list, eyebrow = null }) {
     </div>
   )
 }
-export function GoatChecking({ label, ms = 1900 }) {
+export function GoatChecking({ label, ms = 900 }) {
   return <div className="sk-goat-check"><Working label={label} ms={ms} /></div>
 }
 // the countdown: the place being read out, the face, the name, the team (a tap jumps to his place)
@@ -974,13 +993,14 @@ export function GoatBanner({ who, rank }) {
   )
 }
 
-// The season's story on the report: the moments as a timeline, the milestones, the wire's last lines
+// The season's story on the report: the moments as a timeline, the records, the wire's last lines (no milestones, owner
+// 12-18: neither their list nor their headlines)
 // (fate: { clinched, eliminated } from the standings, so a wire line the result contradicts is not repeated here)
 export function StoryList({ story, sport = 'nfl', fate = null }) {
   if (!story) return null
-  const { moments = [], milestones = [], records = [], headlines = [] } = story
-  const top = trueWire(headlines, fate).slice(-3)
-  if (!moments.length && !milestones.length && !records.length && !top.length) return null
+  const { moments = [], records = [], headlines = [] } = story
+  const top = trueWire(headlines.filter(h => !h.ms), fate).slice(-3)
+  if (!moments.length && !records.length && !top.length) return null
   // a football moment is a play in the game that came next (its card read WEEK 10, VS NEW YORK after nine games):
   // the week on its card is the week it is filed under, not the last one played
   const wkOf = m => /\bWEEK (\d+)\b/i.exec(m.moment?.kicker ?? '')?.[1] ?? m.stop.at
@@ -1004,17 +1024,12 @@ export function StoryList({ story, sport = 'nfl', fate = null }) {
         ))}
         {top.map((h, i) => (
           <div key={`h${i}`} className="bap-row sk-story-row">
-            <span className="sk-story-at">WIRE</span>
+            <span className="sk-story-at">NEWS</span>
             <span className="sk-story-txt">{h.text}</span>
             <span />
           </div>
         ))}
       </div>
-      {milestones.length > 0 && (
-        <ul className="sk-ms-list sk-ms-list--flat">
-          {milestones.map(m => <li key={m.id} className={cx(m.big && 'is-big')}><span className="sk-ms-mark" aria-hidden="true" />{m.label}</li>)}
-        </ul>
-      )}
     </section>
   )
 }

@@ -457,7 +457,7 @@ function ScreenSeason({ r, pool, info, onNext, onDone, userName, adsDisabled, se
   const rv = dr ? { n: dr.k, phase: dr.done ? 'done' : 'playing', done: dr.done } : sr
   useEffect(() => { if (rv.done) onDone?.() }, [rv.done]) // eslint-disable-line react-hooks/exhaustive-deps
   // the season awards, tallied: the Golden Boot, then the Player of the Season, then the button
-  const k = useStaged(rv.done, short ? [600] : [2700, 3050, 4100, 4700], seen)
+  const k = useStaged(rv.done, short ? [600] : [1300, 1650, 2700, 3300], seen)
   const shown = dr ? dr.games : games.slice(0, rv.n)
   const W = shown.filter(g => resultOf(g) === 'W').length, D = shown.filter(g => resultOf(g) === 'D').length, L = shown.length - W - D
   const wireOwn = useMemo(() => (dr ? [] : wireOf(games, rv.n, { userName, team: r.team, isWc, isUcl })), [games, rv.n, !!dr]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -494,7 +494,7 @@ function ScreenSeason({ r, pool, info, onNext, onDone, userName, adsDisabled, se
       !short && (gb || poty) && { key: 'awards', label: 'Awards', desk: 'main', node: (
         <section className="sk-sec">
           <SectionHead small>Season awards</SectionHead>
-          {k === 0 && <Working label="Tallying the votes" ms={2600} />}
+          {k === 0 && <Working label="Tallying the votes" ms={1200} />}
           {k >= 2 && gb && (
             <Award title={gb.name ?? 'Golden Boot'} won={gb.won} tag={gb.won ? (gb.shared ? 'Shared' : 'Winner') : `${ordinal(gb.rank)}, ${gb.goals} goals`}>
               <p className="so-award-note">{gb.won ? `${userName}, ${gb.goals} league goals.` : `Won by ${who(gb.winner, userName)}${gb.winner?.goals != null ? `, ${gb.winner.goals} goals` : ''}.`}</p>
@@ -539,7 +539,7 @@ function ScreenSeason({ r, pool, info, onNext, onDone, userName, adsDisabled, se
           {!short && (gb || poty) && (
             <section className="sk-sec">
               <SectionHead small>Season awards</SectionHead>
-              {k === 0 && <Working label="Tallying the votes" ms={2600} />}
+              {k === 0 && <Working label="Tallying the votes" ms={1200} />}
               {k >= 2 && gb && (
                 <Award title={gb.name ?? 'Golden Boot'} won={gb.won} tag={gb.won ? (gb.shared ? 'Shared' : 'Winner') : `${ordinal(gb.rank)}, ${gb.goals} goals`}>
                   <p className="so-award-note">{gb.won ? `${userName}, ${gb.goals} league goals.` : `Won by ${who(gb.winner, userName)}${gb.winner?.goals != null ? `, ${gb.winner.goals} goals` : ''}.`}</p>
@@ -562,8 +562,8 @@ function ScreenSeason({ r, pool, info, onNext, onDone, userName, adsDisabled, se
 function StrikerSheet({ s, title, name, meta = null, color = null }) {
   const apps = s.apps ?? 0
   const pm = v => (apps > 0 && v != null ? (v / apps).toFixed(2) : null)
-  const cols = [['apps', 'APPS'], ['g', 'G'], ['a', 'A'], ['xg', 'xG'], ['sh', 'SH'], ['rtg', 'RTG']].map(([key, label]) => ({ key, label }))
-  return <StatSheet title={title} name={name} meta={meta} cols={cols} per={6} lead="g" color={color} rows={[
+  const cols = [['apps', 'APPS'], ['g', 'G'], ['a', 'A'], ['xg', 'xG'], ['sh', 'SH'], ['rtg', 'RTG', 'Match rating']].map(([key, label, name]) => ({ key, label, name }))
+  return <StatSheet title={title} name={name} meta={meta} cols={cols} lead="g" top={['g', 'a', 'rtg']} color={color} rows={[
     { label: 'Season', cells: { apps, g: s.goals ?? 0, a: s.assists ?? 0, xg: one(s.xg), sh: s.shots ?? null, rtg: one(s.avgRating) } },
     { label: 'Per match', cells: { g: pm(s.goals ?? 0), a: pm(s.assists ?? 0), xg: pm(s.xg), sh: pm(s.shots) } },
   ]} />
@@ -926,7 +926,7 @@ function ScreenBallon({ r, onNext, userName, seen, onSeen }) {
   const inTop = rank <= Math.max(10, top.length)
   const [phase, setPhase] = useState(seen ? (inTop ? 'revealed' : 'miss') : 'checking')
   const [tk, setTk] = useState(seen ? rank : 11)
-  useEffect(() => { onSeen?.(); if (seen) return; const t = setTimeout(() => setPhase(inTop ? 'ticker' : 'miss'), 2200); return () => clearTimeout(t) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { onSeen?.(); if (seen) return; const t = setTimeout(() => setPhase(inTop ? 'ticker' : 'miss'), 1000); return () => clearTimeout(t) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (phase !== 'ticker') return
     if (tk <= rank) { const t = setTimeout(() => setPhase('revealed'), 1100); return () => clearTimeout(t) }
@@ -944,7 +944,7 @@ function ScreenBallon({ r, onNext, userName, seen, onSeen }) {
     <SimGrid>
       <GoatScreen>
         <GoatHead title="Ballon d'Or" list="The best player in the world" eyebrow={r.season} />
-        {phase === 'checking' && <GoatChecking label="Counting the votes" ms={2100} />}
+        {phase === 'checking' && <GoatChecking label="Counting the votes" ms={900} />}
         {phase === 'ticker' && (
           <GoatTicker rank={Math.min(10, tk)} onSkip={() => setPhase('revealed')} name={tickEntry ? tickEntry.name : '…'} sub={tickEntry ? (teamOf(tickEntry.team, 'current')?.name ?? tickEntry.team) : ''}
             avatar={tickEntry ? <Crest short={tickEntry.team} pool="current" size={110} className="so-tick-crest" /> : <span className="so-tick-crest so-tick-q">?</span>} />
@@ -974,12 +974,12 @@ function ScreenBallon({ r, onNext, userName, seen, onSeen }) {
 // A World Cup: the tournament's awards, counted one at a time
 function ScreenWcAwards({ r, onNext, userName, seen, onSeen }) {
   const gb = r.goldenBoot, ball = r.goldenBall, young = r.bestYoungPlayer
-  const k = useStaged(true, [2200, 2900, 3600, 4300, 4900], !!seen)
+  const k = useStaged(true, [1100, 1800, 2500, 3200, 3800], !!seen)
   useEffect(() => { onSeen?.() }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <SimGrid rail={k >= 5 ? <ActionBar><PrimaryButton onClick={onNext}>Final report</PrimaryButton></ActionBar> : null}>
       <SectionHead end={<span className="so-aside">{wcName(r.season, true)}</span>}>The awards</SectionHead>
-      {k === 0 && <Working label="Counting the votes" ms={2100} />}
+      {k === 0 && <Working label="Counting the votes" ms={1000} />}
       {k >= 1 && <StrikerLine r={r} title="The tournament" comps={false} />}
       {k >= 2 && gb && (
         <Award title="Golden Boot" won={gb.won} tag={gb.won ? 'Winner' : `${ordinal(gb.rank)}, ${gb.goals} ${gb.goals === 1 ? 'goal' : 'goals'}`}>
@@ -996,12 +996,12 @@ function ScreenWcAwards({ r, onNext, userName, seen, onSeen }) {
 // Player of the Season, the Team of the Season)
 function ScreenUclAwards({ r, onNext, userName, seen, onSeen }) {
   const gb = r.goldenBoot, poty = r.playerOfSeason, young = r.youngPlayer
-  const k = useStaged(true, [2000, 2700, 3400, 4100, 4700], !!seen)
+  const k = useStaged(true, [1000, 1700, 2400, 3100, 3700], !!seen)
   useEffect(() => { onSeen?.() }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <SimGrid rail={k >= 5 ? <ActionBar><PrimaryButton onClick={onNext}>Final report</PrimaryButton></ActionBar> : null}>
       <SectionHead end={<span className="so-aside">Champions League {r.season}</span>}>The awards</SectionHead>
-      {k === 0 && <Working label="Counting the votes" ms={1900} />}
+      {k === 0 && <Working label="Counting the votes" ms={900} />}
       {k >= 1 && <StrikerLine r={r} title="The campaign" comps={false} />}
       {k >= 2 && gb && (
         <Award title="Top scorer" won={gb.won} tag={gb.won ? (gb.shared ? 'Shared' : 'Winner') : `${ordinal(gb.rank)}, ${gb.goals} ${gb.goals === 1 ? 'goal' : 'goals'}`}>
@@ -1052,19 +1052,13 @@ function ScreenFinal({ r, pool, build, types, arch, onReset, onBack, userName, i
   const tone = r.champion ? 'champ' : r.madePlayoffs || isWc ? 'out' : 'miss'
   return (
     <>
-      <SimGrid rail={<>
-        {ribbons.length > 0 && (
+      {/* (the report's rail: the honours won. The build list came off: the build screen just showed it, owner 12-18) */}
+      <SimGrid rail={ribbons.length > 0 ? (
           <section className="sk-sec">
             <SectionHead small>Honours</SectionHead>
             <div className="bap-list">{ribbons.map(x => <div key={x} className="bap-row bap-row--stripe is-gold so-honour"><span className="so-honour-name">{x}</span><span className="bap-chip bap-chip--gold">Won</span></div>)}</div>
           </section>
-        )}
-        <section className="sk-sec">
-          <SectionHead small>The build</SectionHead>
-          <OvrPlate size="md" ovr={r.ovr} pos="Striker" title={arch} />
-          <BuildRows build={build} types={types} pool={pool} />
-        </section>
-      </>} mainLabel="Result" railTab={IS_APP ? 'Legacy' : null} tabs={IS_APP && [
+        ) : null} mainLabel="Result" railTab={IS_APP ? 'Legacy' : null} tabs={IS_APP && [
         { key: 'stats', label: 'Stats', desk: 'main', node: <section className="sk-sec"><StrikerSheet s={r} title={isWc ? 'The tournament' : 'Season stats'} name={userName} color={r.team?.color}
           meta={!isWc && !isUcl && r.allComps?.goals != null && r.allComps.goals !== r.goals ? `${r.allComps.goals} in all comps` : null} /></section> },
         best && { key: 'best', label: 'Best match', desk: 'main', node: (

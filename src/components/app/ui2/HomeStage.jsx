@@ -170,7 +170,7 @@ export default function HomeStage({ sport, sports, onSport, catalog, modeId, onC
         {sports.map(s => {
           const locked = s.soon && !s.open && s.id !== sport
           return (
-            <button type="button" key={s.id} className={`u2-pg${s.id === sport ? ' is-on' : ''}${locked ? ' is-locked' : ''} u2-press`} aria-current={s.id === sport ? 'true' : undefined}
+            <button type="button" key={s.id} className={`u2-pg u2-sport--${s.id}${s.id === sport ? ' is-on' : ''}${locked ? ' is-locked' : ''} u2-press`} aria-current={s.id === sport ? 'true' : undefined}
               aria-label={locked ? `${s.label}, coming soon` : s.label} aria-disabled={locked || undefined}
               onClick={() => { if (s.id === sport) return; if (locked) { sfx('deny'); haptic('light'); return } sfx('swap'); onSport(s.id) }}>
               <i className="u2-pg-dot" aria-hidden="true">{locked && <GlyphLock size={12} />}</i>

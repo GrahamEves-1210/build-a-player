@@ -109,7 +109,8 @@ const addMods = (a, b) => ({
 const NO_MODS = { attr: {}, team: { off: 0, def: 0 } }
 
 export const MOMENTS_OFF_KEY = 'bap_moments_off'
-export const momentsOff = () => { try { return localStorage.getItem(MOMENTS_OFF_KEY) === '1' } catch { return false } }
+// off unless he turned them on (owner 12-18: key moments default to off); '0' = on, set only by the switch
+export const momentsOff = () => { try { return localStorage.getItem(MOMENTS_OFF_KEY) !== '0' } catch { return true } }
 export const setMomentsOff = off => { try { localStorage.setItem(MOMENTS_OFF_KEY, off ? '1' : '0') } catch {} }
 // always: the moments can't be switched off (Career: they're the mode)
 // locked: no moments, and the season stays exactly the one simulated (Salary Cap: its score and
@@ -525,7 +526,7 @@ export function createDirector({ sport, pos, build, team, simFn, base, seed = Ma
       else if (BIG_GAME[pos]?.(judge ? judge(g) : g)) D.headlines.push({ at: k, text: sayIt(headlineFor({ type: 'big', name, team: teamNick, opp, label: GAME_LINE[pos]?.(g) ?? '', pos, gw: !!g.gw, soccer: isSoccer }, r)) })
       else if (!g.won && BUST_GAME[pos]?.(judge ? judge(g) : g)) D.headlines.push({ at: k, text: sayIt(headlineFor({ type: 'bust', name, team: teamNick, opp, pos, soccer: isSoccer }, r)) })
     }
-    for (const f of fresh) if (!f.quiet) D.headlines.push({ at: k, text: sayIt(headlineFor({ type: f.record ? 'record' : 'milestone', name, team: teamNick, opp, label: f.label, soccer: isSoccer }, r)) })
+    for (const f of fresh) if (!f.quiet) D.headlines.push({ at: k, ...(f.record ? {} : { ms: true }), text: sayIt(headlineFor({ type: f.record ? 'record' : 'milestone', name, team: teamNick, opp, label: f.label, soccer: isSoccer }, r)) })
     const need = X?.lines ? X.lines.clinch : isBucket ? 50 : 10, left = total - k
     if (isSoccer) return fresh   // (no playoff line to clinch: the table says it)
     if (!D.seen.has('clinch') && ctx.wins >= need) { D.seen.add('clinch'); D.headlines.push({ at: k, text: sayIt(headlineFor({ type: 'clinch', name, team: teamNick }, r)) }) }

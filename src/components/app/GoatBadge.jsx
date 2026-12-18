@@ -8,7 +8,7 @@ import './goat-badge.css'
 export default function GoatBadge({ label = null, title = 'GOAT', className = '' }) {
   return (
     <span className={`gt-badge${label ? ' has-label' : ''}${className ? ` ${className}` : ''}`} role="img" aria-label={title} title={title}>
-      <img src="/brand/goat/goat-trophy-64.webp" width="64" height="73" alt="" loading="lazy" decoding="async" draggable={false} />
+      <img src="/brand/goat/goat-trophy-64.webp" width="64" height="53" alt="" loading="lazy" decoding="async" draggable={false} />
       {label && <b aria-hidden="true">{label}</b>}
     </span>
   )

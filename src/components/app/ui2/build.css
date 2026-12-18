@@ -136,6 +136,8 @@ html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .reel-primary {
 html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .reel-secondary {
   font-family: var(--u2-body) !important; font-size: 13px !important; font-weight: 600 !important; line-height: 1.1 !important; letter-spacing: 0 !important;
 }
+/* (the place and first name under each reel's name in the app's cobalt ink, not the sport's green: owner 12-18) */
+html.is-app .game-layout.ag-drop .drop-sheet .reels-wrap:not(.rs-on) .reel-secondary { color: var(--u2-accent-ink) !important; }
 /* the spin is an event: while the drums turn, a band of light runs down each window and the line burns brighter */
 @keyframes u2b-reel-run { from { transform: translateY(-120%) skewY(-8deg); } to { transform: translateY(260%) skewY(-8deg); } }
 html.is-app .game-layout.ag-drop .drop-sheet .reels-wrap:not(.rs-on) .reel-window::after {

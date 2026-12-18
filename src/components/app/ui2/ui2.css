@@ -58,37 +58,41 @@ html.is-app {
   --u2-bronze: linear-gradient(176deg, #ffd9b8 4%, #e0965e 38%, #8a4a1c 56%, #c8783e 72%, #f1b987 96%);
   --u2-gold-ring: #e2b13c; --u2-silver-ring: #b9c4d0; --u2-bronze-ring: #c9763a;
 
-  /* ── the sport (football by default): the website's jade (bap-ui.css --fb-*, owner 12-18: same green as the site) ── */
-  --u2-accent: var(--fb-green, #00C28A);
-  --u2-accent-ink: var(--fb-green, #00C28A);      /* the accent as type or a line on the night */
-  --u2-btn-hi: var(--fb-btn-top, #33cea1);
-  --u2-btn-lo: var(--fb-btn-bot, #009f71);
-  --u2-on-accent: var(--fb-on, #06120d);
-  --u2-glow: rgba(0, 194, 138, .45);
-  --u2-warm: var(--fb-green, #00C28A);            /* the stage's lit side (the sport's own colour) */
+  /* ── the accent: the Build-A-Player cobalt (owner 12-18: "the primary color of buildaplayer is the cobalt blue we use,
+     the jade, orange and purple represent the sports"). Keys, picked chips and tabs, rings, rules: the website's blue
+     (bap-ui.css --bap-blue). ── */
+  --u2-accent: var(--bap-blue, #0057c4);
+  --u2-accent-ink: var(--bap-blue-ink, #3b8cf5);   /* the accent as type or a line on the night */
+  --u2-btn-hi: color-mix(in srgb, var(--bap-blue, #0057c4) 72%, #fff);
+  --u2-btn-lo: color-mix(in srgb, var(--bap-blue, #0057c4) 86%, #000);
+  --u2-on-accent: #ffffff;
+  --u2-glow: rgba(0, 87, 196, .5);
+  /* ── the sport (football by default): only where a thing stands for the sport (the sport picker, the sport's name,
+     the lit dock tab as on the website, the stage's light). Football the website's jade, basketball orange, soccer the
+     cup-night purple (app-brand.css, owner 12-16), baseball red ── */
+  --u2-sport: var(--fb-green, #00C28A);
+  --u2-sport-ink: var(--fb-green, #00C28A);
+  --u2-sport-hi: var(--fb-btn-top, #33cea1);
+  --u2-sport-lo: var(--fb-btn-bot, #009f71);
+  --u2-on-sport: var(--fb-on, #06120d);
+  --u2-warm: var(--fb-green, #00C28A);            /* the stage's lit side */
 
   /* ── motion ── */
   --u2-ease: cubic-bezier(.16, 1, .3, 1);
   --u2-press: .09s ease-out;
 }
 html.is-app.is-bucket, html.is-app .u2-sport--bucket {
-  --u2-accent: #fb8a2c; --u2-accent-ink: #fb923c;
-  --u2-btn-hi: #ffb062; --u2-btn-lo: #ea6a0c; --u2-on-accent: #1c0a02;
-  --u2-glow: rgba(249, 115, 22, .5); --u2-warm: #f97316;
+  --u2-sport: #fb8a2c; --u2-sport-ink: #fb923c; --u2-sport-hi: #ffb062; --u2-sport-lo: #ea6a0c; --u2-on-sport: #1c0a02; --u2-warm: #f97316;
 }
 html.is-app.is-soccer, html.is-app .u2-sport--soccer {
-  --u2-accent: #f2f2ee; --u2-accent-ink: #f2f2ee;
-  --u2-btn-hi: #ffffff; --u2-btn-lo: #c3c8d0; --u2-on-accent: #0b0c0e;
-  --u2-glow: rgba(242, 242, 238, .32); --u2-warm: #cfd6e2;
+  --u2-sport: #2A1496; --u2-sport-ink: #A08CFF; --u2-sport-hi: #5a44d6; --u2-sport-lo: #2A1496; --u2-on-sport: #ffffff; --u2-warm: #5b2fc4;
 }
 html.is-app.is-baseball, html.is-app .u2-sport--baseball {
-  --u2-accent: #ff4d63; --u2-accent-ink: #ff5a6e;
-  --u2-btn-hi: #ff7a8a; --u2-btn-lo: #c8102e; --u2-on-accent: #fff7f8;
-  --u2-glow: rgba(200, 16, 46, .5); --u2-warm: #c8102e;
+  --u2-sport: #ff4d63; --u2-sport-ink: #ff5a6e; --u2-sport-hi: #ff7a8a; --u2-sport-lo: #c8102e; --u2-on-sport: #fff7f8; --u2-warm: #c8102e;
 }
 html.is-app .u2-sport--nfl {
-  --u2-accent: var(--fb-green, #00C28A); --u2-accent-ink: var(--fb-green, #00C28A); --u2-btn-hi: var(--fb-btn-top, #33cea1); --u2-btn-lo: var(--fb-btn-bot, #009f71); --u2-on-accent: var(--fb-on, #06120d);
-  --u2-glow: rgba(0, 194, 138, .45); --u2-warm: var(--fb-green, #00C28A);
+  --u2-sport: var(--fb-green, #00C28A); --u2-sport-ink: var(--fb-green, #00C28A); --u2-sport-hi: var(--fb-btn-top, #33cea1); --u2-sport-lo: var(--fb-btn-bot, #009f71); --u2-on-sport: var(--fb-on, #06120d);
+  --u2-warm: var(--fb-green, #00C28A);
 }
 
 /* ═══ SLANT HELPERS ═══ */
@@ -275,7 +279,7 @@ html.is-app .u2-drawer-head h2 {
   margin: 0; font-family: var(--u2-display); font-weight: 400; font-size: 26px; letter-spacing: .02em; line-height: 1.1; text-transform: uppercase; color: #fff;
   display: inline-block; transform: skewX(var(--u2-skew)); text-shadow: 0 3px 0 rgba(0, 0, 0, .6);
 }
-html.is-app .u2-drawer-head h2 i { font-style: normal; color: var(--u2-accent-ink); }
+html.is-app .u2-drawer-head h2 i { font-style: normal; color: var(--u2-sport-ink); }   /* (the sport's name: its colour) */
 html.is-app .u2-drawer-head h2 .u2-drawer-sep { display: inline-block; width: 3px; height: .78em; margin: 0 .34em; vertical-align: -.04em; background: var(--u2-text-3); }
 html.is-app .u2-drawer-body {
   flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;

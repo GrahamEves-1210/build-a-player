@@ -4,6 +4,7 @@
 // only read (scripts/brand/designer.mjs); everything here is derived. Writes, at new names (no cache can serve an old copy):
 //   public/brand/wordmark/bap-line.svg        BUILD-A-PLAYER on one line, on the frame of the cut it replaces (1388x145)
 //   public/brand/wordmark/bap-line-726.webp   the same for the share cards' canvas (lib/wordmark.js WM_LINE_CANVAS)
+//   public/brand/wordmark/bap-line-484.webp, -1452.webp   with the 726, the line's srcSet for <img> (lib/wordmark.js WM_LINE)
 //   public/brand/wordmark/bap-stack.svg       BUILD A over PLAYER, his letters, on the two-line cut's frame (680x250)
 //   public/brand/wordmark/bap-tag.svg         his MAKE THE GOAT, for Home's lockup
 //   public/brand/wordmark/bap-play-black.svg  P L A Y in near-black for the silver PLAY key (as play-black*.webp was)
@@ -36,6 +37,10 @@ const kL = 1376 / 854.265, yL = 5 + (135 - CAP * kL) / 2
 const line = svg(1388, 145, `<g filter="url(#f)">${run(ALL, kL, 6, yL)}</g>`)
 fs.writeFileSync(OUT + 'bap-line.svg', line)
 await sharp(Buffer.from(line), { density: 72 * 726 / 1388 }).webp({ quality: 92, alphaQuality: 100, effort: 6 }).toFile(OUT + 'bap-line-726.webp')
+// the same at 484 and 1452 wide: with the 726 these are WM_LINE's srcSet. Safari (and the app's WKWebView) draws an
+// <img> SVG's filter at 1x and stretches it, so the lettering went soft on a phone (owner 12-18); a raster at the
+// screen's density is sharp in every browser
+for (const w of [484, 1452]) await sharp(Buffer.from(line), { density: 72 * w / 1388 }).webp({ quality: 92, alphaQuality: 100, effort: 6 }).toFile(OUT + `bap-line-${w}.webp`)
 // ── two lines, as the old stack set them: BUILD A (92px tall, centred on x 339) over PLAYER (131px tall from y 113) ──
 const k1 = 92 / CAP, gap = 31.6, aX = 295.132 + gap - 341.596   // (A moved in to a word space after BUILD)
 const w1 = (295.132 + gap + 66.176) * k1
@@ -50,4 +55,4 @@ fs.writeFileSync(OUT + 'bap-tag.svg', tag)
 // ── PLAY in near-black (#0B0D10, the key's lettering), on the old cut's 453x145 frame: P two px in, same letter height
 const playBlack = `<svg xmlns="http://www.w3.org/2000/svg" width="453" height="145" viewBox="0 0 453 145">${run(['P', 'L2', 'A2', 'Y'], kL, 2 - 454.94 * kL, yL, {}, '#0B0D10')}</svg>\n`
 fs.writeFileSync(OUT + 'bap-play-black.svg', playBlack)
-for (const f of ['bap-line.svg', 'bap-line-726.webp', 'bap-stack.svg', 'bap-tag.svg', 'bap-play-black.svg']) console.log(f, fs.statSync(OUT + f).size)
+for (const f of ['bap-line.svg', 'bap-line-726.webp', 'bap-line-484.webp', 'bap-line-1452.webp', 'bap-stack.svg', 'bap-tag.svg', 'bap-play-black.svg']) console.log(f, fs.statSync(OUT + f).size)

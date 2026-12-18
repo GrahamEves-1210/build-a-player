@@ -6,7 +6,7 @@ import { earnGoat } from '../../lib/progress'
 import { IconCaret } from './icons'
 import './goat-trophy.css'
 
-// The GOAT counter's trophy (owner 12-17): the brand goat cast in gold on a plinth (scripts/brand/goat-trophy.mjs).
+// The GOAT counter's trophy (owner 12-17): the brand goat's head cast in gold, no plinth (owner 12-18) (scripts/brand/goat-trophy.mjs).
 // One for every No. 1 all-time finish (lib/progress.js earnGoat). Not an achievement: a count, the head of the Profile
 // showcase, and the moment one is won (GoatMoment) in the season's GOAT status or the career.
 const SRC = { sm: '/brand/goat/goat-trophy-210.webp', md: '/brand/goat/goat-trophy-420.webp', lg: '/brand/goat/goat-trophy.webp' }

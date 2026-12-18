@@ -12,7 +12,7 @@ import StageBackdrop from './StageBackdrop'
 import { useSheetDrag, sheetMotion, overlayMotion } from './Sheet'
 import './xmas-bundle.css'
 
-// The Exclusive Christmas Bundle's pieces on the website (rules, dates and the purchase: lib/xmasBundle.js): the banner
+// The Christmas Bundle Exclusive's pieces on the website (rules, dates and the purchase: lib/xmasBundle.js): the banner
 // over Home's MORE WAYS TO PLAY, the Shop's featured card, the sheet both open (Christmas Night full width, what's in
 // it, BUY on the site's primary key), and the moment the two looks unlock after the checkout. Nothing shows in the app.
 
@@ -35,12 +35,12 @@ const ART = "url('/stages/xmas.webp')"
 function Banner({ onClick }) {
   return (
     <button type="button" className="xb-ban" onClick={onClick}
-      aria-label={`Exclusive Christmas Bundle, ${DATES}: the Holiday Goat avatar, the Christmas Night stage and ${COINS} coins, ${PRICE}`}>
+      aria-label={`Christmas Bundle Exclusive, ${DATES}: the Holiday Goat avatar, the Christmas Night stage and ${COINS} coins, ${PRICE}`}>
       <span className="xb-ban-art" aria-hidden="true" style={{ backgroundImage: ART }} />
       <span className="xb-ban-av" aria-hidden="true"><AvatarBadge cos={{ avatar: 'av-xmas-goat' }} name="G" size={84} /></span>
       <span className="xb-ban-txt">
         <small className="xb-ban-when">LIMITED TIME · {DATES}</small>
-        <b>EXCLUSIVE CHRISTMAS BUNDLE</b>
+        <b>CHRISTMAS BUNDLE EXCLUSIVE</b>
         <span className="xb-ban-in"><span className="xb-ban-long">HOLIDAY GOAT AVATAR · CHRISTMAS NIGHT STAGE · </span><span className="xb-ban-short">2 EXCLUSIVES + </span><i>{COINS} COINS</i></span>
       </span>
       <span className="xb-price">{PRICE}</span>
@@ -52,7 +52,7 @@ function Banner({ onClick }) {
 function ShopCard({ owned, onClick }) {
   return (
     <button type="button" className={`s2-feature xb-card${owned ? ' is-owned' : ''}`} onClick={onClick}
-      aria-label={`Exclusive Christmas Bundle: the Holiday Goat avatar, the Christmas Night stage and ${COINS} coins, ${owned ? 'owned' : PRICE}`}>
+      aria-label={`Christmas Bundle Exclusive: the Holiday Goat avatar, the Christmas Night stage and ${COINS} coins, ${owned ? 'owned' : PRICE}`}>
       <span className="xb-card-stage" aria-hidden="true" style={{ backgroundImage: ART }}>
         <span className="xb-card-av"><AvatarBadge cos={{ avatar: 'av-xmas-goat' }} name="G" size={76} /></span>
         <span className="xb-coins"><span className="coin-ico" />{COINS}</span>
@@ -60,7 +60,7 @@ function ShopCard({ owned, onClick }) {
       <span className="xb-card-info">
         <span className="xb-card-txt">
           <span className="s2-feature-rar">BUNDLE, ONE PER ACCOUNT</span>
-          <span className="s2-feature-name">Exclusive Christmas Bundle</span>
+          <span className="s2-feature-name">Christmas Bundle Exclusive</span>
           <span className="xb-card-in">Holiday Goat avatar · Christmas Night stage · {COINS} coins</span>
         </span>
         {owned ? <span className="s2-own is-on">OWNED</span> : <span className="xb-price">{PRICE}</span>}
@@ -97,7 +97,7 @@ export function XmasSheet({ open, onClose }) {
     <AnimatePresence>
       {open && (
         <motion.div key="xb" className="sh-sheet-overlay xb-overlay" {...overlayMotion} onClick={e => e.target === e.currentTarget && onClose()}>
-          <motion.div className="sh-sheet s2-sheet xb-sheet" role="dialog" aria-label="Exclusive Christmas Bundle" {...sheetMotion('bottom')} {...dragProps}>
+          <motion.div className="sh-sheet s2-sheet xb-sheet" role="dialog" aria-label="Christmas Bundle Exclusive" {...sheetMotion('bottom')} {...dragProps}>
             <div className="sh-grab" onClick={tap(onClose)} onPointerDown={startDrag} />
             <div className="xb-hero">
               <StageBackdrop id="stg-xmas" />
@@ -105,7 +105,7 @@ export function XmasSheet({ open, onClose }) {
               <span className="xb-coins xb-coins--hero"><span className="coin-ico" />{COINS} COINS</span>
             </div>
             <span className="sh-sheet-rar xb-when">LIMITED TIME · {DATES}</span>
-            <h2 className="sh-sheet-name xb-title">Exclusive Christmas Bundle</h2>
+            <h2 className="sh-sheet-name xb-title">Christmas Bundle Exclusive</h2>
             <ul className="xb-list" aria-label="In the bundle">
               <li><span className="xb-ico"><AvatarBadge cos={{ avatar: 'av-xmas-goat' }} name="G" size={42} /></span><b>HOLIDAY GOAT</b><small>AVATAR</small></li>
               <li><span className="xb-ico xb-ico--stage" aria-hidden="true" style={{ backgroundImage: ART }} /><b>CHRISTMAS NIGHT</b><small>BUILD STAGE</small></li>

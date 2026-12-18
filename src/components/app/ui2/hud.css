@@ -83,6 +83,7 @@ html.is-app.u2-hud-on .prf-page { padding-top: calc(var(--u2-hud-h) + 4px) !impo
 /* (the Shop's own coin pill: the HUD's is the one) */
 html.is-app.u2-hud-on .sh :is(.ag-screen-head, .s2-top) .coin-pill:not(.u2-coin) { display: none; }
 
+/* (the dock keeps the sport's colour, as the website's does: owner 12-18, the rest of the app is the cobalt) */
 /* ═══ THE DOCK: five tabs on a dark bar, a thin accent line over it; the lit tab a raised slanted block ═══ */
 html.is-app.ovh-shell.ovh-shell.ovh-shell.u2-dock-on { --ag-dock-h: 62px; }
 html.is-app .ovh-tabbar.u2-dock {
@@ -92,7 +93,7 @@ html.is-app .ovh-tabbar.u2-dock {
 }
 html.is-app .ovh-tabbar.u2-dock::before {   /* the accent line across the top, rising a touch to the right (the slant) */
   content: ''; position: absolute; left: 0; right: 0; top: -2px; height: 2px; z-index: 0; clip-path: none;
-  background: var(--u2-accent); transform: none; opacity: .9;
+  background: var(--u2-sport); transform: none; opacity: .9;
 }
 html.is-app .ovh-tabbar.u2-dock::after { display: none; }
 html.is-app .u2-tab {
@@ -111,11 +112,11 @@ html.is-app .u2-tab:focus-visible .u2-tab-ico { outline: 2px solid var(--u2-acce
 /* the lit tab: a block of the sport's colour standing up out of the bar, slanted, the icon and the word on it */
 html.is-app .u2-tab-lit {
   position: absolute; left: 3px; right: 3px; top: -14px; bottom: 4px; z-index: 0; transform: skewX(var(--u2-skew)); border-radius: 4px;
-  background: linear-gradient(180deg, var(--u2-btn-hi) 0%, var(--u2-btn-lo) 100%);
-  border: 1.5px solid color-mix(in srgb, var(--u2-btn-hi) 60%, #fff);
+  background: linear-gradient(180deg, var(--u2-sport-hi) 0%, var(--u2-sport-lo) 100%);
+  border: 1.5px solid color-mix(in srgb, var(--u2-sport-hi) 60%, #fff);
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -3px 0 rgba(0, 0, 0, .14), 0 6px 16px -4px rgba(0, 0, 0, .7);
 }
-html.is-app .u2-tab.is-on { color: var(--u2-on-accent); }
+html.is-app .u2-tab.is-on { color: var(--u2-on-sport); }
 html.is-app .u2-tab.is-on .u2-tab-ico, html.is-app .u2-tab.is-on .u2-tab-lbl { position: relative; z-index: 1; }
 html.is-app .u2-tab.is-on .u2-tab-ico { margin-top: -10px; }
 html.is-app .u2-tab.is-on .u2-tab-ico svg { width: 30px; height: 30px; }
@@ -126,8 +127,8 @@ html.is-app .u2-tab-badge {
   font: 800 12px/1 var(--u2-body); color: #fff; background: #ef4444; box-shadow: 0 0 0 2px #070b16;
 }
 html.is-app .u2-tab-badge.is-streak { color: var(--u2-on-accent); background: var(--u2-accent); }
-html.is-app .u2-tab.is-on .u2-tab-badge { box-shadow: 0 0 0 2px var(--u2-btn-lo); }
+html.is-app .u2-tab.is-on .u2-tab-badge { box-shadow: 0 0 0 2px var(--u2-sport-lo); }
 html.is-app.bap-reduce-motion .u2-tab-lit { transition: none; }
 /* (the filled icons' inner marks on the lit block: the block's light top, so they read on the dark icon) */
-html.is-app .u2-tab.is-on { --ag-ink: var(--u2-btn-hi); }
-html.is-app .u2-tab.is-on:first-child { --ag-ink: var(--u2-on-accent); }
+html.is-app .u2-tab.is-on { --ag-ink: var(--u2-sport-hi); }
+html.is-app .u2-tab.is-on:first-child { --ag-ink: var(--u2-on-sport); }

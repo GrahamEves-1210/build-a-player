@@ -64,11 +64,26 @@ span.sk-head-logo > img { width: 100%; height: 100%; object-fit: contain; }
 .sk-head-name.is-long { font-size: 26px; }
 @media (min-width: 1024px) { .sk-head-name.is-long { font-size: 36px; } }
 
-/* the season's stages as plain words: the one on in white, the rest dim */
+/* the season's stages: the one on in white, the rest dim */
 .sk-steps { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 2px 0 0; padding: 0; list-style: none; min-width: 0; }
 .sk-steps > li { min-width: 0; }
 .sk-step-lbl { font-family: var(--bap-label); font-size: 13px; letter-spacing: 1.3px; line-height: 1; color: var(--bap-text-3); text-transform: uppercase; white-space: nowrap; }
 .sk-steps > li.is-on .sk-step-lbl { color: var(--bap-text-1); }
+/* the website: the stages as a timeline, dots on a line filled up to where the season is (owner 12-18: the words read
+   as tabs that did nothing). The app keeps its own bar (ui2/sim.css) */
+html:not(.is-app) .sk-steps { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 0; margin-top: 10px; }
+html:not(.is-app) .sk-steps > li { position: relative; display: flex; justify-content: center; padding-top: 20px; text-align: center; }
+html:not(.is-app) .sk-steps > li::before { content: ''; position: absolute; top: 6px; left: 0; right: 0; height: 2px; background: var(--bap-rule, rgba(255,255,255,.14)); }
+html:not(.is-app) .sk-steps > li:first-child::before { left: 50%; }
+html:not(.is-app) .sk-steps > li:last-child::before { right: 50%; }
+html:not(.is-app) .sk-steps > li::after { content: ''; position: absolute; top: 1px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; box-sizing: border-box; background: var(--bap-s1, #0d121c); box-shadow: inset 0 0 0 2px var(--bap-text-3, #7a8494); }
+html:not(.is-app) .sk-steps > li.is-done::before { background: var(--bap-blue, #0057c4); }
+html:not(.is-app) .sk-steps > li.is-on::before { background: linear-gradient(90deg, var(--bap-blue, #0057c4) 50%, var(--bap-rule, rgba(255,255,255,.14)) 50%); }
+html:not(.is-app) .sk-steps > li.is-on:first-child::before { background: var(--bap-rule, rgba(255,255,255,.14)); }
+html:not(.is-app) .sk-steps > li.is-done::after { background: var(--bap-blue, #0057c4); box-shadow: none; }
+html:not(.is-app) .sk-steps > li.is-on::after { top: -1px; width: 16px; height: 16px; margin-left: -8px; background: var(--bap-blue, #0057c4); box-shadow: 0 0 0 3px var(--bap-s1, #0d121c), 0 0 0 4.5px var(--bap-blue, #0057c4); }
+html:not(.is-app) .sk-steps > li.is-done .sk-step-lbl { color: var(--bap-text-2); }
+html:not(.is-app) .sk-steps.is-dense .sk-step-lbl { font-size: 13px; letter-spacing: .6px; white-space: normal; }
 @media (min-width: 1024px) {
   .sk-head .bap-eyebrow { font-size: 15px; }
   .sk-step-lbl { font-size: 15px; letter-spacing: 1.8px; }
@@ -684,6 +699,27 @@ html.bap-reduce-motion :is(.sk-page *, .sk-cer, .sk-cer *, .sk-sheet, .sk-scrim)
 .sk-ss-tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px 12px; border-top: 1px solid var(--bap-rule); }
 .sk-ss-tag { padding: 5px 8px 4px; border-radius: var(--bap-r-chip); box-shadow: inset 0 0 0 1px var(--bap-rule); font-family: var(--bap-label); font-size: 13px; letter-spacing: 1.2px; line-height: 1; color: var(--bap-text-2); text-transform: uppercase; }
 .sk-ss-tag.is-top { background: var(--bap-tag-gold, var(--bap-gold)); box-shadow: none; color: var(--bap-on-gold, #1a1200); }
+/* the stat block as a graphic (owner 12-18): the big three in words, per game under them; the rest a labelled list */
+.sk-ss { container: sk-ss / inline-size; }
+.sk-ss-big { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); border-bottom: 1px solid var(--bap-rule); }
+.sk-ss-bigc { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0; padding: 14px 14px 13px; }
+.sk-ss-bigc + .sk-ss-bigc { border-left: 1px solid var(--bap-hair, rgba(255,255,255,.1)); }
+.sk-ss-bigc b { font-family: var(--bap-display); font-weight: 400; font-size: clamp(28px, 9cqi, 42px); line-height: .95; color: var(--bap-text-1); font-variant-numeric: tabular-nums; letter-spacing: -.01em; white-space: nowrap; }
+.sk-ss-bigc.is-lead b { color: var(--team-ink, var(--bap-text-1)); }
+.sk-ss-bigc.is-lead { box-shadow: inset 0 3px 0 var(--team, var(--bap-blue, #0057c4)); }
+.sk-ss-bigc span { font-family: var(--bap-body); font-size: 14px; font-weight: 700; line-height: 1.2; color: var(--bap-text-1); }
+.sk-ss-bigc small { font-family: var(--bap-body); font-size: 13px; line-height: 1.2; color: var(--bap-text-3); }
+.sk-ss-list { display: grid; grid-template-columns: 1fr 1fr; margin: 0; padding: 0; }
+/* (no empty box at the end: a last row that's short stretches its stats across it) */
+.sk-ss-list > div:last-child:nth-child(odd) { grid-column: 1 / -1; border-right: 0; }
+.sk-ss-list > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; padding: 9px 14px; border-bottom: 1px solid var(--bap-hair, rgba(255,255,255,.08)); }
+.sk-ss-list > div:nth-child(odd) { border-right: 1px solid var(--bap-hair, rgba(255,255,255,.08)); }
+.sk-ss-list > div:nth-last-child(-n+2):nth-child(odd), .sk-ss-list > div:last-child { border-bottom: 0; }
+.sk-ss-list dt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--bap-body); font-size: 14px; color: var(--bap-text-2); }
+.sk-ss-list dd { flex: none; margin: 0; font-family: var(--bap-display); font-size: 21px; line-height: 1; color: var(--bap-text-1); font-variant-numeric: tabular-nums; }
+@container sk-ss (max-width: 400px) { .sk-ss-list > div { padding: 9px 12px; gap: 8px; } .sk-ss-list dt { font-size: 13px; } .sk-ss-list dd { font-size: 19px; } .sk-ss-bigc { padding-left: 12px; padding-right: 10px; } }
+@container sk-ss (min-width: 640px) { .sk-ss-list { grid-template-columns: 1fr 1fr 1fr; } .sk-ss-list > div:nth-child(odd) { border-right: 0; } .sk-ss-list > div:not(:nth-child(3n)) { border-right: 1px solid var(--bap-hair, rgba(255,255,255,.08)); } .sk-ss-list > div:nth-last-child(-n+2):nth-child(odd) { border-bottom: 1px solid var(--bap-hair, rgba(255,255,255,.08)); } .sk-ss-list > div:nth-last-child(-n+3):nth-child(3n+1), .sk-ss-list > div:nth-last-child(-n+2):nth-child(3n+2), .sk-ss-list > div:last-child { border-bottom: 0; } }
+@container sk-ss (min-width: 640px) { .sk-ss-list > div:last-child:nth-child(odd) { grid-column: auto; } .sk-ss-list > div:last-child:nth-child(3n+1) { grid-column: 1 / -1; border-right: 0; } .sk-ss-list > div:nth-last-child(2):nth-child(3n+1) { grid-column: span 1; } .sk-ss-list > div:last-child:nth-child(3n+2) { grid-column: span 2; border-right: 0; } }
 .sk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 @media (max-width: 640px) {
   .sk-ss-table.is-wide tbody td { padding: 0 5px; font-size: 20px; }

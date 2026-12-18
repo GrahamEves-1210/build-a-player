@@ -33,7 +33,7 @@ export function statCols(kind, r) {
     // pass/run block win rates, in short headers like every other position's (spelled out they wrapped four lines)
     case 'ol': return [
       gp,
-      { key: 'sck',  label: 'SCK',  val: r.seasonSacksAllowed },
+      { key: 'sck',  label: 'SCK',  name: 'Sacks allowed', val: r.seasonSacksAllowed },
       { key: 'prs',  label: 'PRS',  val: r.seasonPressures },
       ...(r.seasonQBHits != null ? [{ key: 'qbh', label: 'HITS', val: r.seasonQBHits }] : []),
       { key: 'pen',  label: 'PEN',  val: r.seasonPenalties },
@@ -65,13 +65,13 @@ export function statCols(kind, r) {
     ]
     case 'k': return [
       gp,
-      { key: 'fg',   label: 'FG',   val: r.seasonFGA != null ? `${r.seasonFGM ?? 0}/${r.seasonFGA}` : null },
+      { key: 'fg',   label: 'FG',   name: 'Field goals', val: r.seasonFGA != null ? `${r.seasonFGM ?? 0}/${r.seasonFGA}` : null },
       { key: 'pct',  label: 'FG%',  val: r.seasonFGPct, fmt: n => `${n}%` },
-      { key: 'lng',  label: 'LNG',  val: r.seasonLong },
+      { key: 'lng',  label: 'LNG',  name: 'Longest FG', val: r.seasonLong },
       // (the ranges read short to long: 1-39, 40-49, then 50+)
-      { key: 'u40',  label: '1-39', val: r.seasonRanges ? `${r.seasonRanges.u30[0] + r.seasonRanges.r30[0]}/${r.seasonRanges.u30[1] + r.seasonRanges.r30[1]}` : null },
-      { key: 'r40',  label: '40-49', val: r.seasonRanges ? `${r.seasonRanges.r40[0]}/${r.seasonRanges.r40[1]}` : null },
-      { key: 'r50',  label: '50+',  val: r.seasonRanges ? `${r.seasonRanges.r50[0]}/${r.seasonRanges.r50[1]}` : null },
+      { key: 'u40',  label: '1-39', name: 'From 1-39', val: r.seasonRanges ? `${r.seasonRanges.u30[0] + r.seasonRanges.r30[0]}/${r.seasonRanges.u30[1] + r.seasonRanges.r30[1]}` : null },
+      { key: 'r40',  label: '40-49', name: 'From 40-49', val: r.seasonRanges ? `${r.seasonRanges.r40[0]}/${r.seasonRanges.r40[1]}` : null },
+      { key: 'r50',  label: '50+', name: 'From 50+',  val: r.seasonRanges ? `${r.seasonRanges.r50[0]}/${r.seasonRanges.r50[1]}` : null },
       { key: 'xp',   label: 'XP',   val: r.seasonXPA != null ? `${r.seasonXPM ?? 0}/${r.seasonXPA}` : null },
       { key: 'pts',  label: 'PTS',  val: r.seasonPoints },
       { key: 'gw',   label: 'GW',   val: r.seasonGW },
@@ -82,19 +82,19 @@ export function statCols(kind, r) {
       { key: 'tfl', label: 'TFL', val: r.seasonTFL },
       { key: 'pd',  label: 'PD',  val: r.seasonPBUs },
       { key: 'int', label: 'INT', val: r.seasonINTs },
-      { key: 'td',  label: 'TD',  val: r.seasonPickSixes },
+      { key: 'td',  label: 'TD',  name: 'Pick-sixes', val: r.seasonPickSixes },
       { key: 'ff',  label: 'FF',  val: r.seasonFF ?? 0 },
     ]
     case 'rb': return [
       gp,
       { key: 'car',     label: 'CAR',     val: r.seasonCarries },
-      { key: 'rushYds', label: 'YDS',     val: r.seasonRushYds, fmt: int0 },
-      { key: 'ypc',     label: 'AVG',     val: r.seasonYPC, fmt: dec1 },
-      { key: 'rushTD',  label: 'TD',      val: r.seasonRushTDs },
+      { key: 'rushYds', label: 'YDS',     name: 'Rushing yards', val: r.seasonRushYds, fmt: int0 },
+      { key: 'ypc',     label: 'AVG',     name: 'Yards per carry', val: r.seasonYPC, fmt: dec1 },
+      { key: 'rushTD',  label: 'TD',      name: 'Rushing TDs', val: r.seasonRushTDs },
       { key: 'recYds',  label: 'REC YDS', val: r.seasonRecYds, fmt: int0 },
       { key: 'recTD',   label: 'REC TD',  val: r.seasonRecTDs },
       { key: 'fum',     label: 'FUM',     val: r.seasonFumbles },
-      { key: 'lng',     label: 'LNG',     val: r.seasonLong },
+      { key: 'lng',     label: 'LNG',     name: 'Longest run', val: r.seasonLong },
     ]
     case 'wr':
     case 'te': return [
@@ -102,21 +102,21 @@ export function statCols(kind, r) {
       { key: 'tgt',    label: 'TGT', val: r.seasonTargets },
       { key: 'rec',    label: 'REC', val: r.seasonRecs },
       ...(r.seasonDrops != null ? [{ key: 'drp', label: 'DRP', val: r.seasonDrops }] : []),
-      { key: 'recYds', label: 'YDS', val: r.seasonRecYds, fmt: int0 },
-      { key: 'ypr',    label: 'AVG', val: r.seasonYPR, fmt: dec1 },
-      { key: 'recTD',  label: 'TD',  val: r.seasonRecTDs },
-      { key: 'lng',    label: 'LNG', val: r.seasonLong },
+      { key: 'recYds', label: 'YDS', name: 'Receiving yards', val: r.seasonRecYds, fmt: int0 },
+      { key: 'ypr',    label: 'AVG', name: 'Yards per catch', val: r.seasonYPR, fmt: dec1 },
+      { key: 'recTD',  label: 'TD',  name: 'Receiving TDs', val: r.seasonRecTDs },
+      { key: 'lng',    label: 'LNG', name: 'Longest catch', val: r.seasonLong },
     ]
     default: return [
       gp,
       { key: 'cmp',     label: 'CMP%',    val: r.seasonCompPct, fmt: n => `${n}%` },
-      { key: 'yds',     label: 'YDS',     val: r.seasonPassYds, fmt: int0 },
-      { key: 'td',      label: 'TD',      val: r.seasonTDs },
+      { key: 'yds',     label: 'YDS',     name: 'Passing yards', val: r.seasonPassYds, fmt: int0 },
+      { key: 'td',      label: 'TD',      name: 'Passing TDs', val: r.seasonTDs },
       { key: 'int',     label: 'INT',     val: r.seasonINTs },
-      { key: 'rtg',     label: 'RTG',     val: r.seasonRating },
+      { key: 'rtg',     label: 'RTG',     name: 'Passer rating', val: r.seasonRating },
       { key: 'rushYds', label: 'RSH YDS', val: r.seasonRushYds, fmt: int0 },
       { key: 'rushTD',  label: 'RSH TD',  val: r.seasonRushTDs },
-      { key: 'sck',     label: 'SCK',     val: r.seasonSacks },
+      { key: 'sck',     label: 'SCK',     name: 'Times sacked', val: r.seasonSacks },
     ]
   }
 }

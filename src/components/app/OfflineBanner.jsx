@@ -5,9 +5,9 @@ import { IS_APP } from '../../lib/platform'
 // for a moment when the connection returns. navigator.onLine + its events on
 // the website; @capacitor/network in the app (more reliable inside a WebView).
 export default function OfflineBanner() {
-  const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine !== false))
+  const [online, setOnline] = useState(true)
   const [back, setBack] = useState(false)
-  const wasOffline = useRef(!online)
+  const wasOffline = useRef(false)
   const timer = useRef(null)
 
   useEffect(() => {
@@ -18,10 +18,18 @@ export default function OfflineBanner() {
       if (!on) setBack(false)
       wasOffline.current = !on
     }
-    const onUp = () => apply(true)
-    const onDown = () => apply(false)
+    // (owner 12-18, "why does it keep saying offline": the browser fires offline on a Wi-Fi blip, and some report it
+    // falsely; the strip shows only when the connection is still down 4 s later and a real request can't get out)
+    let probe = null
+    const reallyDown = () => fetch(`/favicon.ico?ping=${Date.now()}`, { method: 'HEAD', cache: 'no-store' }).then(() => false, () => true)
+    const onUp = () => { clearTimeout(probe); if (wasOffline.current) apply(true) }
+    const onDown = () => {
+      clearTimeout(probe)
+      probe = setTimeout(async () => { if (navigator.onLine === false && await reallyDown()) apply(false) }, 4000)
+    }
     window.addEventListener('online', onUp)
     window.addEventListener('offline', onDown)
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) onDown()
     let handle = null, dead = false
     if (IS_APP) {
       import('@capacitor/network').then(async ({ Network }) => {
@@ -37,6 +45,7 @@ export default function OfflineBanner() {
       window.removeEventListener('offline', onDown)
       handle?.remove()
       clearTimeout(timer.current)
+      clearTimeout(probe)
     }
   }, [])
 

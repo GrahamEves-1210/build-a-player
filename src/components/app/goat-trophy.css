@@ -4,7 +4,8 @@
 .gt-art { position: relative; display: block; line-height: 0; }
 .gt-art > img { display: block; width: 100%; height: auto; filter: drop-shadow(0 14px 22px rgba(0,0,0,.55)); }
 /* none won: the statue dark, its shape only */
-.gt-art.is-dim > img { filter: grayscale(1) brightness(.32) contrast(1.1); opacity: .9; }
+/* (owner 12-18: the black plinth vanished into the page and the plate read as a smudge: dark silver, a thin light edge) */
+.gt-art.is-dim > img { filter: grayscale(1) brightness(.5) contrast(1.15) drop-shadow(0 0 1px rgba(255,255,255,.35)) drop-shadow(0 14px 22px rgba(0,0,0,.55)); opacity: 1; }
 /* the sweep: a band of light across the statue only (the picture is its mask), once */
 .gt-sweep {
   position: absolute; inset: 0; pointer-events: none;

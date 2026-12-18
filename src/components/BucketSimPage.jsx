@@ -867,8 +867,8 @@ function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime =
   // the awards land one after another once the season's in
   useEffect(() => {
     if (!allDone) return undefined
-    const base = 900
-    const ts = [1800, 2150, 2900, 3200, 3800].map((ms, i) => setTimeout(() => setAwardsPhase(i + 1), base + ms))
+    const base = 300
+    const ts = [1000, 1350, 2100, 2400, 3000].map((ms, i) => setTimeout(() => setAwardsPhase(i + 1), base + ms))
     return () => ts.forEach(clearTimeout)
   }, [allDone])
 
@@ -889,11 +889,11 @@ function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime =
       {awardsPhase >= 5 && <ActionBar><PrimaryButton onClick={onNext}>{rawSeed <= 6 ? 'Enter the playoffs' : rawSeed <= 10 ? 'Enter the play-in' : 'Season summary'}</PrimaryButton></ActionBar>}
       {plate && !allDone && <div className="bap-panel bap-panel--raised sk-desk">{plate}</div>}
       {!IS_APP && allDone && <StatCard r={result} name={userName} board={board} />}
-      {!IS_APP && allDone && awards && (awardsPhase === 0 ? <Working label="Tallying the votes" ms={2400} /> : <AwardRows title="Season awards" rows={awardRows} />)}
+      {!IS_APP && allDone && awards && (awardsPhase === 0 ? <Working label="Tallying the votes" ms={1100} /> : <AwardRows title="Season awards" rows={awardRows} />)}
       {!IS_APP && allDone && board && <LeadersList name={userName} board={board} />}
     </>} mainLabel="Season" tabs={IS_APP && [
       allDone && { key: 'stats', label: 'Stats', node: <StatCard r={result} name={userName} board={board} /> },
-      allDone && awards && { key: 'awards', label: 'Awards', node: awardsPhase === 0 ? <Working label="Tallying the votes" ms={2400} /> : <AwardRows title="Season awards" rows={awardRows} /> },
+      allDone && awards && { key: 'awards', label: 'Awards', node: awardsPhase === 0 ? <Working label="Tallying the votes" ms={1100} /> : <AwardRows title="Season awards" rows={awardRows} /> },
       allDone && board && { key: 'leaders', label: 'Leaders', node: <LeadersList name={userName} board={board} /> },
       allDone && { key: 'table', label: 'Table', desk: 'main', node: <ConferenceStandings standings={standings} myShort={team?.short} conf={conference} /> },
     ]}>
@@ -948,7 +948,7 @@ function ScreenGOAT({ result, awards, onNext, userName = 'Guest', iqPhoto = null
   const listRef = useRef(null)
 
   useEffect(() => {
-    const t = setTimeout(() => setPhase(qualified ? 'ticker' : 'miss'), 2200)
+    const t = setTimeout(() => setPhase(qualified ? 'ticker' : 'miss'), 1000)
     return () => clearTimeout(t)
   }, [qualified])
 
@@ -988,7 +988,7 @@ function ScreenGOAT({ result, awards, onNext, userName = 'Guest', iqPhoto = null
     <SimGrid>
       <GoatScreen>
         <GoatHead list="Top 75 Players" />
-        {phase === 'checking' && <GoatChecking label="Checking the credentials" ms={2100} />}
+        {phase === 'checking' && <GoatChecking label="Checking the credentials" ms={900} />}
         {phase === 'ticker' && (
           <GoatTicker rank={tickerRank} onSkip={() => setPhase('revealed')} name={tickerEntry?.name ?? '…'} sub={tickerEntry?.team ?? ''}
             avatar={<GoatAvatar entry={tickerEntry ?? {}} isPlayer={false} size={120} />} />
@@ -1941,30 +1941,9 @@ function ScreenFinal({ result, startOvr = null, awards, build, types, attrMap, o
   const changed = startOvr != null && startOvr !== ovr
   return (
     <>
-    <SimGrid rail={<>
-      <section className="sk-sec">
-        <SectionHead small>GOAT status</SectionHead>
-        <div className="bap-list">
-          <div className={`bap-row bap-row--stripe sk-lead${goatRank ? ' is-gold' : ''}`}>
-            <span className="bap-row-rank">{goatRank ? `#${goatRank}` : '—'}</span>
-            <span className="bap-row-main"><span className="sk-lead-name">{goatRank ? 'Top 75 players of all time' : 'Outside the all-time top 75'}</span><span className="bap-row-sub">All-time rank{goatRank ? `, ${goatRank <= 5 ? 'Legend' : goatRank <= 15 ? 'Elite' : goatRank <= 35 ? 'Great' : 'Qualified'}` : ''}</span></span>
-            {goatRank === 1 ? <GoatBadge label="GOAT" title="GOAT: No. 1 all-time" /> : <span />}
-          </div>
-        </div>
-      </section>
-      <AwardRows title="Season awards" rows={awardRows} />
-      {filled.length > 0 && (
-        <section className="sk-sec">
-          <SectionHead small>The build</SectionHead>
-          <OvrPlate size="md" ovr={ovr} pos={result.position === 'big' ? 'Big' : 'Guard'} title={arch} note={changed ? `Started the season at ${startOvr} OVR: the key moments made it ${ovr}.` : null} />
-          <BuildRows rows={filled.map(t => {
-            const meta = attrMap[t] ?? { label: t, hex: '#888' }
-            const data = build[t]
-            return { key: t, label: meta.label, name: data.qbFull, val: data.colVal ?? data.val, avatar: <QBAvatar who={data} photo={data.photo} team={data.team} color={data.teamColor} size={44} logoDir="/logos/nba/" faceCenter={data.faceCenter} /> }
-          })} />
-        </section>
-      )}
-    </>} mainLabel="Result" railTab={IS_APP ? 'Legacy' : null} tabs={IS_APP && [
+    {/* (the report's rail: the season's awards. The GOAT row and the build list came off: GOAT status and the build
+        screen just showed both, owner 12-18) */}
+    <SimGrid rail={<AwardRows title="Season awards" rows={awardRows} />} mainLabel="Result" railTab={IS_APP ? 'Legacy' : null} tabs={IS_APP && [
       { key: 'stats', label: 'Stats', desk: 'main', node: <StatCard r={result} name={userName} /> },
       (seriesRows.length > 0 || bestGame) && { key: 'games', label: 'Games', desk: 'main', node: <>
         {seriesRows.length > 0 && <GameList title="Playoff run" rows={seriesRows} />}

@@ -730,7 +730,7 @@ async function checkTourneyAvatar() {
     if (!r.error && r.data?.length && !S.owned[TOURNEY_ITEM]) { S.owned[TOURNEY_ITEM] = Date.now(); emit() }
   } catch {}
 }
-// The Exclusive Christmas Bundle's two looks (lib/xmasBundle.js): an account with the bundle's row in coin_purchases
+// The Christmas Bundle Exclusive's two looks (lib/xmasBundle.js): an account with the bundle's row in coin_purchases
 // (not refunded) owns them on every device, whichever one collected the coins
 let xmChecked = null
 const ownXmas = () => { let got = false; for (const id of XMAS_ITEMS) if (!S.owned[id]) { S.owned[id] = Date.now(); got = true } return got }
@@ -1322,7 +1322,7 @@ export function lockReason(id) {
   if (i.tourney) return 'Win the daily Trait Auction tournament'
   if (i.pass) return `Builder Pass ${seasonById(i.pass.season)?.name ?? 'Season'}, tier ${i.pass.tier}`
   if (i.pro && !isPro()) return 'BAP Pro members only'
-  if (i.bundle) return 'Exclusive Christmas Bundle'
+  if (i.bundle) return 'Christmas Bundle Exclusive'
   if (i.vault) return 'Not available right now'
   return null
 }
@@ -1391,7 +1391,7 @@ export async function claimCoinPurchases() {
       let invite = false, prize = false, btweek = false, xmas = false
       try {
         const r = await supabase.from('coin_purchases').select('source, pack').gte('claimed_at', new Date(Date.now() - 120000).toISOString()).limit(20)
-        // (the Exclusive Christmas Bundle: its two looks come with its coins, lib/xmasBundle.js)
+        // (the Christmas Bundle Exclusive: its two looks come with its coins, lib/xmasBundle.js)
         xmas = !r.error && !!r.data?.some(x => x.pack === XMAS_PACK)
         invite = !r.error && !!r.data?.length && r.data.every(x => x.source === 'referral')
         // (the daily tournament's prize comes this way too: live/src/tourney.js)
@@ -1401,7 +1401,7 @@ export async function claimCoinPurchases() {
       } catch {}
       if (prize && !S.owned[TOURNEY_ITEM]) S.owned[TOURNEY_ITEM] = Date.now()   // (the champion's name effect comes with the prize)
       if (xmas) { ownXmas(); window.dispatchEvent(new CustomEvent('bap:xmasbundle')) }
-      grantCoins(n, invite ? 'Invite reward' : prize ? 'Tournament champion, with the Crowned name effect' : btweek ? 'Top 3 in Blacktop this week' : xmas ? 'Exclusive Christmas Bundle: Holiday Goat and Christmas Night unlocked' : 'Coins purchased')
+      grantCoins(n, invite ? 'Invite reward' : prize ? 'Tournament champion, with the Crowned name effect' : btweek ? 'Top 3 in Blacktop this week' : xmas ? 'Christmas Bundle Exclusive: Holiday Goat and Christmas Night unlocked' : 'Coins purchased')
       if (!invite && !prize && !btweek) window.dispatchEvent(new CustomEvent('bap:coinpack', { detail: { n } }))
     }
     return n

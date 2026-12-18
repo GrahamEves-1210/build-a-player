@@ -338,6 +338,13 @@ html.is-app .sk-page .sk-ss-head { border-bottom-color: var(--u2-line); padding:
 html.is-app .sk-page .sk-ss-title { font-family: var(--u2-display); font-size: 18px; letter-spacing: .02em; transform: skewX(var(--u2-skew)); transform-origin: left bottom; }
 html.is-app .sk-page .sk-ss-who b { font: 700 15px/1.2 var(--u2-body); color: var(--u2-text-2); }
 html.is-app .sk-page .sk-ss-who small { font-family: var(--u2-label); font-size: 14px; letter-spacing: .08em; }
+html.is-app .sk-page .sk-ss-big { border-bottom-color: var(--u2-line); }
+html.is-app .sk-page .sk-ss-bigc b { font-family: var(--u2-display); color: #fff; }
+html.is-app .sk-page .sk-ss-bigc span { font: 700 14px/1.2 var(--u2-body); color: var(--u2-text-1, #fff); }
+html.is-app .sk-page .sk-ss-bigc small, html.is-app .sk-page .sk-ss-list dt { font-family: var(--u2-body); color: var(--u2-text-3); }
+html.is-app .sk-page .sk-ss-list dt { color: var(--u2-text-2); }
+html.is-app .sk-page .sk-ss-list dd { font-family: var(--u2-display); color: #fff; }
+html.is-app .sk-page :is(.sk-ss-bigc + .sk-ss-bigc, .sk-ss-list > div) { border-color: var(--u2-line); }
 html.is-app .sk-page .sk-ss-table thead th { font-family: var(--u2-label); font-size: 14px; letter-spacing: .08em; color: var(--u2-text-3); border-bottom-color: var(--u2-line) !important; }
 html.is-app .sk-page .sk-ss-table thead th.is-lead { color: var(--u2-accent-ink); }
 html.is-app .sk-page .sk-ss-table tbody td { font-family: var(--u2-display); color: #fff; }

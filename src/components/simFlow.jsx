@@ -240,7 +240,7 @@ export function MissCard({ eyebrow, title, sub, cta = 'See Summary', onNext }) {
 export function WireLine({ items }) {
   const it = items[items.length - 1]
   if (!it) return null
-  return <div className="sm-wire"><span className="sm-wire-tag">WIRE</span><span key={it} className="sm-wire-text">{it}</span></div>
+  return <div className="sm-wire"><span className="sm-wire-tag">NEWS</span><span key={it} className="sm-wire-text">{it}</span></div>
 }
 
 // The season pulse (basketball's): games over .500, the playoff line, the current point
@@ -290,7 +290,8 @@ export function Pulse({ games, total, playoffWins, step = null, need = null, all
 
 // The season's moments, on or off (the key lib/seasonDirector.js reads: momentsOff)
 const MOMENTS_OFF_KEY = 'bap_moments_off'
-export const momentsOn = () => { try { return localStorage.getItem(MOMENTS_OFF_KEY) !== '1' } catch { return true } }
+// off unless he turned them on (owner 12-18: key moments default to off)
+export const momentsOn = () => { try { return localStorage.getItem(MOMENTS_OFF_KEY) === '0' } catch { return false } }
 const momentsOff = () => !momentsOn()
 const setMomentsOff = off => { try { localStorage.setItem(MOMENTS_OFF_KEY, off ? '1' : '0') } catch {} }
 // Moments on / off (the sim page's team card). Off: the season plays straight

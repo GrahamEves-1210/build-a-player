@@ -105,7 +105,7 @@ export function Wire({ items }) {
   const it = items[Math.max(0, Math.min(i, items.length - 1))]
   return (
     <div className="sm-wire">
-      <span className="sm-wire-tag">WIRE</span>
+      <span className="sm-wire-tag">NEWS</span>
       <span key={it.text} className="sm-wire-text">{it.text}</span>
     </div>
   )
@@ -206,7 +206,7 @@ export function SeasonStory({ story, pos, sport, name }) {
         {moments.length === 0 && milestones.length === 0 && top.length === 0 && <div className="sm-story-moment"><span className="sm-story-at">—</span><span className="sm-story-txt">No key moments</span></div>}
       </div>
       {milestones.length > 0 && <div className="sm-ms">{milestones.map(m => <span key={m.id} className={`sm-ms-chip${m.big ? ' is-big' : ''}`}><IconStar size={11} /> {m.label}</span>)}</div>}
-      {top.length > 0 && <div className="sm-story-wire">{top.map((h, i) => <div key={i}><span className="sm-wire-tag">WIRE</span> {h.text}</div>)}</div>}
+      {top.length > 0 && <div className="sm-story-wire">{top.map((h, i) => <div key={i}><span className="sm-wire-tag">NEWS</span> {h.text}</div>)}</div>}
     </section>
   )
 }
