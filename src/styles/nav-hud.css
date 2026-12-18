@@ -8,6 +8,8 @@ html.app-look:not(.is-app) .navbar--hud > .logo {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: auto; margin: 0; z-index: 1;
 }
+/* (a tap on the logo goes Home at once: no wait for a double-tap zoom, no grey tap flash; owner 12-18) */
+html.app-look:not(.is-app) .navbar--hud > .logo { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 /* the player chip as Home draws it: no box, the avatar on its soft square, the name over the XP bar */
 .navbar--hud .nav-me { flex: 1 1 0; min-width: 0; display: flex; align-items: center; }
 .navbar--hud .nav-me .ag-player-chip {
@@ -25,8 +27,6 @@ html.app-look:not(.is-app) .navbar--hud > .logo {
 .navbar--hud .nav-right .nav-grades { margin-left: 0; }
 .navbar--hud .nav-coins { flex: 0 0 auto; height: 36px; font-size: 16px; padding: 0 10px 0 5px; margin-right: 2px; }
 .navbar--hud .nav-coins .coin-ico { width: 22px; height: 22px; font-size: 10.5px; }
-
-}
 
 /* ═══ Sound and settings as one key, wherever a menu's top shows the two side by side (owner 12-17: "make the joined
    buttons the same on menus where they are joined"): the build and sim bar, Home's top (football, basketball, soccer),
@@ -76,4 +76,28 @@ html.app-look .ag-home .ag-hud .ag-hud-sound + .ag-icon-btn svg { width: 21px; h
   html.app-look:not(.is-app) .navbar--hud .nav-right .nav-sound-btn.nav-sound-btn { display: grid; width: 38px; height: 38px; margin-right: 0; border-radius: 12px 0 0 12px; border-right-width: 0; }
   html.app-look:not(.is-app) .navbar--hud .nav-right .nav-sound-btn + .nav-more-btn.nav-more-btn { width: 38px; height: 38px; margin-left: -6px; border-radius: 0 12px 12px 0; }
   html.app-look:not(.is-app) .navbar--hud .nav-right .nav-grades.nav-grades { height: 38px; border-radius: 19px; margin-right: 2px; }
+}
+
+/* ═══ The build and sim bar's sound + settings key exactly as Home's (owner 12-18: "the spin/sim season top nav bar sound
+   and settings button doesn't match the home screen's"): Home's 40px halves, its navy fill and blue-grey hairline, the
+   same top light, icons and hover, at every width. (A stray "}" above once dropped the desktop join: both halves
+   stood apart there) ═══ */
+html.app-look:not(.is-app) .navbar--hud .nav-right :is(.nav-sound-btn, .nav-more-btn).ag-icon-btn.ag-icon-btn {
+  display: grid; width: 40px; height: 40px;
+  border: 1px solid rgb(180 198 240 / 0.13); background-color: #050811;
+  background-image: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0) 50%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2); color: #fff;
+}
+html.app-look:not(.is-app) .navbar--hud .nav-right .nav-sound-btn.ag-icon-btn.ag-icon-btn { margin-right: 0; border-radius: 12px 0 0 12px; border-right-width: 0; }
+html.app-look:not(.is-app) .navbar--hud .nav-right .nav-sound-btn + .nav-more-btn.ag-icon-btn.ag-icon-btn { margin-left: -6px; border-radius: 0 12px 12px 0; }   /* (the group's 6px gap closed) */
+html.app-look:not(.is-app) .navbar--hud .nav-right .nav-sound-btn svg { width: 20px; height: 20px; }
+html.app-look:not(.is-app) .navbar--hud .nav-right .nav-more-btn svg { width: 21px; height: 21px; }
+@media (max-width: 600px) {   /* (Home's phone key is 50px drawn at .8: 40px, 20px icons, a 1.2px line, 9.6px corners on screen) */
+  html.app-look:not(.is-app) .navbar--hud .nav-right :is(.nav-sound-btn, .nav-more-btn).ag-icon-btn.ag-icon-btn { border-width: 1.2px; }
+  html.app-look:not(.is-app) .navbar--hud .nav-right .nav-sound-btn.ag-icon-btn.ag-icon-btn { border-radius: 9.6px 0 0 9.6px; border-right-width: 0; }
+  html.app-look:not(.is-app) .navbar--hud .nav-right .nav-sound-btn + .nav-more-btn.ag-icon-btn.ag-icon-btn { border-radius: 0 9.6px 9.6px 0; }
+  html.app-look:not(.is-app) .navbar--hud .nav-right .nav-more-btn svg { width: 20px; height: 20px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  html.app-look:not(.is-app) .navbar--hud .nav-right :is(.nav-sound-btn, .nav-more-btn).ag-icon-btn.ag-icon-btn:hover { border-color: rgb(180 198 240 / 0.26); background-color: color-mix(in srgb, var(--ag-a1) 10%, #050811); }
 }

@@ -137,6 +137,21 @@ function useCompact() {
   }, [])
   return on
 }
+// The website's Home draws its top first (owner 12-18: "there's a delay when you click the Build-A-Player text logo to
+// go back to the menu"): the bar's logo, a mode's back key and the dock open Home in one go, and the long page under
+// the fold (the Builder Pass strip, Players of the Day, the site footer: most of the page's boxes) waited on the same
+// frame. They follow a frame later, out of sight; Home's scroll keeper puts the spot back as the page grows. The app
+// is unchanged
+function useBelowFold() {
+  const [on, setOn] = useState(IS_APP)
+  useEffect(() => {
+    if (on) return undefined
+    let t = 0
+    const f = requestAnimationFrame(() => { t = setTimeout(() => setOn(true), 0) })   // (after the first paint)
+    return () => { cancelAnimationFrame(f); clearTimeout(t) }
+  }, [on])
+  return on
+}
 
 export const HoopU = () => (
   <svg className="hoop-u-svg" viewBox="0 0 68 90" fill="none" aria-hidden="true">
@@ -748,6 +763,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   const howtoFlash = useHowtoFlash(user)   // HOW TO PLAY flashes once for a new, signed-out visitor
   const prog = useProgress()
   const compact = useCompact()
+  const belowFold = useBelowFold()
   const [sheet, setSheet] = useState(null)   // the phone hub's sheets: 'modes' | 'potd'
   // the app's Home (v2, owner 12-15): the mode PLAY starts, remembered a sport at a time, and its full-screen picker
   // (a sport switch from inside the picker opens the other sport's Home with the picker still up)
@@ -1474,21 +1490,21 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
           </div>
         )}
 
-        <PromosOnce />
+        {belowFold && <PromosOnce />}
 
-        <BoardOnce />
+        {belowFold && <BoardOnce />}
 
 
       </div>
       {/* website: get the app (the official badge; hidden until the App Store link is set) */}
-      {!IS_APP && APP_STORE_URL && (
+      {belowFold && !IS_APP && APP_STORE_URL && (
         <div className="ag-getapp">
           <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" aria-label="Download on the App Store">
             <img src="/badges/app-store.svg" alt="Download on the App Store" width="150" height="50" />
           </a>
         </div>
       )}
-      {footer && <div className="ag-home-site">{footer}</div>}
+      {belowFold && footer && <div className="ag-home-site">{footer}</div>}
       {/* the app has no site footer: the maker's logo and the fan-project line on their own */}
       {IS_APP && <a className="ag-home-maker-link" href="https://playmkr.net" target="_blank" rel="noopener noreferrer" aria-label="Playmkr, the studio behind Build-A-Player"><img className="ag-home-maker" src="/playmkr.png" alt="Playmkr" width="1272" height="283" loading="lazy" draggable={false} /></a>}
       {IS_APP && <Disclaimer sport={isBaseball ? 'baseball' : isSoccer ? 'soccer' : isBucket ? 'bucket' : 'nfl'} />}
