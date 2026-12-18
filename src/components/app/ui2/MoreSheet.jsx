@@ -9,15 +9,13 @@ import { isPro, useProgress } from '../../../lib/progress'
 import { WHATS_NEW } from '../../../lib/whatsNew'
 import { SIMPLE_JERSEYS_KEY } from '../../../lib/jerseyArt'
 import { CLASSIC_HOME_SWITCH, classicHome, setClassicHome } from '../../../lib/homeLook'
-import { getUsername } from '../../../lib/discord'
 import { guardLeave } from '../../../lib/liveLock'
 import { EASE_OUT } from '../../../lib/motion'
 import { Toggle, Line, ResetEmail, AlertsView, HelpView, notifsOn } from '../AppSettings'
 import { ProView } from '../AppMenu'
 import DeleteAccount from '../../DeleteAccount'
-import { AvatarBadge, NameTag } from '../NameTag'
-import { IconCrown, IconProfile } from '../icons'
-import { DrawerSheet, SkewButton, Chev } from './kit'
+import { IconCrown } from '../icons'
+import { DrawerSheet, Chev } from './kit'
 import '../menu-v2.css'
 import '../pass.css'
 import './more.css'
@@ -63,9 +61,7 @@ export default function MoreSheet({ sport, onClose, initialView = 'menu' }) {
   const [alertsOn, setAlertsOn] = useState(notifsOn)
   useEffect(() => { if (view === 'menu') setAlertsOn(notifsOn()) }, [view])
   const p = useProgress()
-  const { signedIn, user } = p
-  const name = signedIn ? getUsername(user) : null
-  const lvl = p.lvl?.level ?? 1
+  const { signedIn } = p
 
   const replay = () => { close(); setTimeout(() => window.dispatchEvent(new CustomEvent('bap:tutorial')), 250) }
   const openFeedback = async () => {
@@ -75,7 +71,6 @@ export default function MoreSheet({ sport, onClose, initialView = 'menu' }) {
   // leaving the page asks first in a live game; links that open a new tab don't leave
   const go = fn => () => { close(); guardLeave(fn) }
   const goOut = fn => () => { close(); fn() }
-  const signIn = () => { onClose(); window.dispatchEvent(new CustomEvent('bap:auth')) }
 
   if (feedbackUser !== null) {
     // closing it closes the whole sheet (only onClose: see AppMenu.jsx)
@@ -99,23 +94,8 @@ export default function MoreSheet({ sport, onClose, initialView = 'menu' }) {
             <ProView onVault={go(() => nav('shop:vault'))} />
           ) : (
             <>
-              {/* the player: the card row opens the profile; a Guest's signs in */}
-              {signedIn ? (
-                <button type="button" className="u2m-me u2-press" onPointerDown={() => haptic('light')} onClick={go(() => nav('profile'))} aria-label={`${name || 'Profile'}, level ${lvl}. Profile`}>
-                  <span className="u2m-ring"><AvatarBadge self name={name} size={50} /></span>
-                  <span className="u2m-who">
-                    <b className="u2m-name"><NameTag self name={name} plate={false} link={false} /></b>
-                    <span className="u2m-lvl">LV. {lvl}<em>{(p.lvl?.title || '').toUpperCase()}</em></span>
-                  </span>
-                  <span className="u2m-go">PROFILE <Chev dir="right" /></span>
-                </button>
-              ) : (
-                <div className="u2m-me is-guest">
-                  <span className="u2m-ring"><IconProfile size={28} /></span>
-                  <span className="u2m-who"><b className="u2m-name">Guest</b><span className="u2m-lvl">LV. {lvl}</span></span>
-                  <SkewButton variant="primary" size="sm" className="u2m-signin" onClick={signIn}>SIGN IN</SkewButton>
-                </div>
-              )}
+              {/* (owner 12-18, "still feels bloated": no player card here, the HUD above already has his name, level and
+                  SIGN IN; BAP Pro, Practice, Depth Chart and Patch notes in one panel; Discord and X with the quiet links) */}
               <div className="u2m-panel">
                 {(isPro() || sellsHere()) && (
                   <button type="button" className="bap-row mm-row u2m-pro" onClick={() => { sfx('tap'); setView('pro') }}>
@@ -123,7 +103,9 @@ export default function MoreSheet({ sport, onClose, initialView = 'menu' }) {
                     <span className="mm-end">{isPro() && <small className="is-accent">ACTIVE</small>}<Chev dir="right" className="mm-chev" /></span>
                   </button>
                 )}
-                {signedIn && <ResetEmail />}
+                <Line label="Practice" onClick={go(() => nav('mglab'))} />
+                {sport === 'nfl' && <Line label="Depth Chart" onClick={go(() => nav('depth-chart'))} />}
+                <Line label="Patch notes" value={WHATS_NEW.date} onClick={go(() => nav('whatsnew'))} />
               </div>
 
               <Head>Settings</Head>
@@ -136,27 +118,21 @@ export default function MoreSheet({ sport, onClose, initialView = 'menu' }) {
                 <Toggle label="Simple jerseys" on={simple} onFlip={flipSimple} />
                 {CLASSIC_HOME_SWITCH && <Toggle label="Classic Home" on={oldHome} onFlip={v => { setClassicHome(v); setOldHome(v) }} />}
                 <Line label="Notifications" value={`${alertsOn} ON`} onClick={() => setView('alerts')} />
-                <Line label="Replay the tutorial" onClick={replay} />
                 {/* testing tool: only in a local dev build, never for players */}
                 {import.meta.env.DEV && <Line label="Sound lab" onClick={go(() => nav('soundlab'))} />}
-              </div>
-
-              <Head>Game</Head>
-              <div className="u2m-panel">
-                <Line label="Practice" onClick={go(() => nav('mglab'))} />
-                {sport === 'nfl' && <Line label="Depth Chart" onClick={go(() => nav('depth-chart'))} />}
-                <Line label="Patch notes" value={WHATS_NEW.date} onClick={go(() => nav('whatsnew'))} />
               </div>
 
               <Head>Support</Head>
               <div className="u2m-panel">
                 <Line label="Help" onClick={() => setView('help')} />
                 <Line label="Contact us" onClick={openFeedback} />
-                <Line label="Discord" onClick={goOut(() => window.open('https://discord.gg/zdZBu2VjUD', '_blank'))} />
-                <Line label="Follow on X" onClick={goOut(() => window.open('https://x.com/Build_A_Player', '_blank'))} />
+                <Line label="Replay the tutorial" onClick={replay} />
+                {signedIn && <ResetEmail />}
               </div>
 
               <div className="mm-quiet u2m-quiet">
+                <button type="button" onClick={goOut(() => window.open('https://discord.gg/zdZBu2VjUD', '_blank'))}>Discord</button>
+                <button type="button" onClick={goOut(() => window.open('https://x.com/Build_A_Player', '_blank'))}>X</button>
                 <button type="button" onClick={go(() => { window.location.href = '/privacy' })}>Privacy</button>
                 <button type="button" onClick={go(() => { window.location.href = '/terms' })}>Terms</button>
                 <button type="button" onClick={go(() => nav('about'))}>About</button>
