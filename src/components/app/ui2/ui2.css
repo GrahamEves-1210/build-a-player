@@ -352,3 +352,8 @@ html.is-app .u2-pinned-txt span { font: 400 15px/1.3 var(--u2-body); color: var(
 /* reduce motion: presses become cuts too */
 html.is-app.bap-reduce-motion :is(.u2-btn, .u2-card, .u2-edge, .u2-chev, .u2-select) { transition: none; }
 html.is-app .u2-btn > .u2-tag { right: -6px; top: -12px; }
+
+/* Every profile picture a circle in the app (owner 12-17), as the HUD's and the podium's rings are: the avatar badge,
+   its ring and its art (the old 10px corner rule in app-game.css is !important, so this one is too) */
+html.is-app :is(.avb, .avb-ring, .avb-img, .ag-avatar) { border-radius: 50% !important; }
+html.is-app .avb { overflow: hidden; }
