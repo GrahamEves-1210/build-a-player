@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { AppMotion, EASE_OUT, useReducedMotionApp } from '../../../lib/motion'
-import { sfx, haptic } from '../../../lib/juice'
+import { haptic } from '../../../lib/juice'
 import { track } from '../../../lib/track'
 import { playerArt } from '../../../lib/appArt'
 import { currentSport } from '../../../lib/sportSwitch'
@@ -60,8 +60,9 @@ const SHOTS = [
   { id: 'win', words: [['WIN'], ['IT ALL.']] },
 ]
 // when each shot comes on (ms), the wipe, the hand-over to the goat
-const AT = { stars: 0, spin: 1150, build: 2550, win: 3900, wipe: 4950, goat: 5330 }
-const AT_CALM = { stars: 0, spin: 900, build: 1800, win: 2700, wipe: 3600, goat: 3600 }
+// (owner 12-18 on the TestFlight build: the 5.6 s reel was far too fast; about twice as long, every beat slowed with it)
+const AT = { stars: 0, spin: 2300, build: 4900, win: 7500, wipe: 9600, goat: 10000 }
+const AT_CALM = { stars: 0, spin: 1600, build: 3200, win: 4800, wipe: 6200, goat: 6200 }
 
 const art = key => { try { return playerArt(key, key.split('/')[0], 'bare') } catch { return '' } }
 
@@ -96,7 +97,7 @@ function Words({ lines, reduce }) {
             return (
               <span key={w} className="ob2-w">
                 <motion.span className="ob2-w-in" initial={reduce ? { opacity: 0 } : { y: '108%' }} animate={reduce ? { opacity: 1 } : { y: '0%' }}
-                  transition={{ duration: reduce ? 0.2 : 0.42, delay: reduce ? 0 : 0.04 + i * 0.07, ease: EASE_OUT }}>{w}</motion.span>
+                  transition={{ duration: reduce ? 0.2 : 0.55, delay: reduce ? 0 : 0.08 + i * 0.14, ease: EASE_OUT }}>{w}</motion.span>
               </span>
             )
           })}
@@ -112,7 +113,7 @@ function Stars({ stars, reduce }) {
     <div className="ob2-hand" aria-hidden="true">
       {stars.map((p, k) => {
         const mid = (stars.length - 1) / 2, off = k - mid, d = Math.round(Math.abs(off))
-        const at = 0.08 + (2 - d) * 0.07
+        const at = 0.15 + (2 - d) * 0.14
         return (
           <motion.span key={p.key} className={`ob2-card ob2-card--d${Math.min(2, d)}`} style={{ zIndex: 5 - d }}
             initial={reduce ? { opacity: 0 } : { opacity: 0, y: 180, x: -off * 30, rotate: 0 }}
@@ -136,8 +137,8 @@ function Spin({ reduce }) {
     <div className="ob2-spin">
       <div className={`ob2-reel${landed ? ' is-landed' : ''}`} style={{ height: win }}>
         <motion.div className="ob2-strip" initial={{ y: reduce ? end : off }} animate={{ y: reduce ? end : [off, end - 16, end] }}
-          transition={reduce ? { duration: 0 } : { duration: 0.95, times: [0, 0.86, 1], ease: [[0.3, 0.05, 0.25, 1], [0.4, 0, 0.6, 1]], delay: 0.05 }}
-          onAnimationComplete={() => { if (!reduce) { setLanded(true); sfx('lock'); haptic('heavy') } }}>
+          transition={reduce ? { duration: 0 } : { duration: 1.7, times: [0, 0.88, 1], ease: [[0.3, 0.05, 0.25, 1], [0.4, 0, 0.6, 1]], delay: 0.05 }}
+          onAnimationComplete={() => { if (!reduce) { setLanded(true); haptic('heavy') } }}>
           {REEL.map((k, i) => (
             <div key={i} className="ob2-stop" style={{ height: ITEM }}><img src={art(k)} alt="" draggable={false} /></div>
           ))}
@@ -149,9 +150,9 @@ function Spin({ reduce }) {
         {landed && (
           <>
             <motion.span className="ob2-third-name" initial={reduce ? { opacity: 0 } : { clipPath: 'inset(0 100% 0 0)' }} animate={reduce ? { opacity: 1 } : { clipPath: 'inset(0 0% 0 0)' }}
-              transition={{ duration: 0.3, ease: [0.65, 0, 0.35, 1] }}><b>PATRICK MAHOMES</b></motion.span>
+              transition={{ duration: 0.45, ease: [0.65, 0, 0.35, 1] }}><b>PATRICK MAHOMES</b></motion.span>
             <motion.span className="ob2-third-tag" initial={reduce ? { opacity: 0 } : { x: -18, opacity: 0 }} animate={{ x: 0, opacity: 1 }}
-              transition={{ duration: 0.26, delay: reduce ? 0 : 0.12, ease: EASE_OUT }}><b>KANSAS CITY · QB · #15</b></motion.span>
+              transition={{ duration: 0.4, delay: reduce ? 0 : 0.25, ease: EASE_OUT }}><b>KANSAS CITY · QB · #15</b></motion.span>
           </>
         )}
       </div>
@@ -164,12 +165,12 @@ function Build({ reduce, name }) {
   const [full, setFull] = useState(reduce)
   useEffect(() => {
     if (reduce) return
-    const ts = TRAITS.map((_, i) => setTimeout(() => { sfx('slot'); haptic('medium') }, 200 + i * 170))
-    ts.push(setTimeout(() => setFull(true), 640))
-    ts.push(setTimeout(() => { sfx('complete'); haptic('success') }, 1180))
+    const ts = TRAITS.map((_, i) => setTimeout(() => { haptic('medium') }, 300 + i * 320))
+    ts.push(setTimeout(() => setFull(true), 1250))
+    ts.push(setTimeout(() => { haptic('success') }, 2150))
     return () => ts.forEach(clearTimeout)
   }, [reduce])
-  const ovr = useCount(72, OVR, full, 560, reduce)
+  const ovr = useCount(72, OVR, full, 1000, reduce)
   return (
     <div className="ob2-build">
       <div className="ob2-traits">
@@ -179,7 +180,7 @@ function Build({ reduce, name }) {
             <motion.div key={t.slot} className="ob2-trait"
               initial={reduce ? { opacity: 0 } : { opacity: 0, x: 90, scale: 1.25 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
-              transition={reduce ? { duration: 0.2 } : { type: 'spring', stiffness: 520, damping: 26, mass: 0.7, delay: 0.06 + i * 0.17, opacity: { duration: 0.1, delay: 0.06 + i * 0.17 } }}>
+              transition={reduce ? { duration: 0.2 } : { type: 'spring', stiffness: 520, damping: 26, mass: 0.7, delay: 0.15 + i * 0.32, opacity: { duration: 0.15, delay: 0.15 + i * 0.32 } }}>
               <span className="ob2-hex"><img src={h.src} alt="" draggable={false} style={{ height: 70, width: Math.round(70 * h.w / h.h) }} /></span>
               <span className="ob2-trait-plate">
                 <span className="ob2-trait-slot">{t.slot}</span>
@@ -191,7 +192,7 @@ function Build({ reduce, name }) {
         })}
       </div>
       <motion.div className={`ob2-ovr${full ? ' is-full' : ''}`} initial={reduce ? { opacity: 0 } : { opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: reduce ? 0.2 : 0.3, delay: reduce ? 0 : 0.5, ease: EASE_OUT }}>
+        transition={{ duration: reduce ? 0.2 : 0.4, delay: reduce ? 0 : 1.0, ease: EASE_OUT }}>
         <span className="ob2-ovr-num"><b>{full ? ovr : '--'}</b><small>OVR</small></span>
         <span className="ob2-ovr-who">{name.toUpperCase()} · QB</span>
       </motion.div>
@@ -203,16 +204,16 @@ function Build({ reduce, name }) {
 function Win({ reduce }) {
   useEffect(() => {
     if (reduce) return
-    const t = setTimeout(() => { sfx('champion'); haptic('success') }, 330)
+    const t = setTimeout(() => { haptic('success') }, 450)
     return () => clearTimeout(t)
   }, [reduce])
   return (
     <div className="ob2-win">
       <motion.img src={TROPHY} alt="" draggable={false} className="ob2-trophy"
         initial={reduce ? { opacity: 0 } : { opacity: 0, y: -120, scale: 1.3, rotate: -8 }} animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
-        transition={reduce ? { duration: 0.2 } : { type: 'spring', stiffness: 340, damping: 17, mass: 0.9, delay: 0.1, opacity: { duration: 0.12, delay: 0.1 } }} />
+        transition={reduce ? { duration: 0.2 } : { type: 'spring', stiffness: 340, damping: 17, mass: 0.9, delay: 0.15, opacity: { duration: 0.2, delay: 0.15 } }} />
       <motion.div className="ob2-record" initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, delay: reduce ? 0 : 0.36, ease: EASE_OUT }}>
+        transition={{ duration: 0.45, delay: reduce ? 0 : 0.7, ease: EASE_OUT }}>
         <span className="ob2-record-wl"><b>14-3</b></span>
         <span className="ob2-champ"><b>CHAMPIONS</b></span>
       </motion.div>
@@ -263,10 +264,10 @@ function Onboarding({ onStart, onClose }) {
     if (!ready) return
     const at = reduce ? AT_CALM : AT
     const ts = [
-      setTimeout(() => { setShot(1); sfx('spin') }, at.spin),
+      setTimeout(() => setShot(1), at.spin),
       setTimeout(() => setShot(2), at.build),
       setTimeout(() => setShot(3), at.win),
-      setTimeout(() => { if (!reduce) { setWipe(true); sfx('swap') } }, at.wipe),
+      setTimeout(() => { if (!reduce) { setWipe(true) } }, at.wipe),
       setTimeout(() => toGoat(false), at.goat),
     ]
     return () => ts.forEach(clearTimeout)
@@ -320,7 +321,7 @@ function Onboarding({ onStart, onClose }) {
       )}
       {/* the hand-over: one cobalt slab across, on the slant */}
       {wipe && !reduce && (
-        <motion.i className="ob2-wipe" aria-hidden="true" initial={{ x: '-135%' }} animate={{ x: '0%' }} transition={{ duration: 0.34, ease: [0.7, 0, 0.25, 1] }} />
+        <motion.i className="ob2-wipe" aria-hidden="true" initial={{ x: '-135%' }} animate={{ x: '0%' }} transition={{ duration: 0.4, ease: [0.7, 0, 0.25, 1] }} />
       )}
     </motion.div>
   )
