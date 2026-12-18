@@ -654,6 +654,9 @@ export function createEngine({ setup, els, on, net = null }) {
       const st = mode === 'def' || mode === 'dboard'
       const bl = ONE && st ? 'STEAL' : ball ? (team ? 'PASS' : ONE ? '' : 'PASS') : mode === 'off' || mode === 'board' ? 'CALL\nFOR IT' : ONE ? '' : 'PASS'
       els.lab.b.textContent = bl
+      // (nothing on it: not drawn. A class, not :has(> span:empty) in the CSS: Safari never looked again when the label
+      // was written in, so on an iPhone STEAL and PASS stayed invisible from the tip till the key's next class change)
+      els.btn.b.classList.toggle('is-blank', !bl)
       els.btn.b.classList.toggle('is-off', !ONE && !team)
       els.btn.b.classList.toggle('is-dim', ONE ? !(st || (team && (ball || mode === 'off' || mode === 'board'))) || mode === 'dboard' : !(ball || mode === 'off' || mode === 'board'))
       els.btn.b.classList.toggle('is-two', bl.includes('\n'))

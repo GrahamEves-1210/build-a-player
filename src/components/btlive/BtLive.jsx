@@ -414,7 +414,7 @@ export function Game({ setup, name, onMenu, onRematch, link = null, again = null
             <i className="btlv-ds-knob" ref={set('dk')} />
           </div>
           <button className="btlv-btn btlv-btn-a" ref={set('a')}><b ref={set('la')} /><small ref={set('sa')} /></button>
-          <button className="btlv-btn btlv-btn-b" ref={set('b')}><span ref={set('lb')} /></button>
+          <button className="btlv-btn btlv-btn-b is-blank" ref={set('b')}><span ref={set('lb')} /></button>
         </div>
       </div>
       {boxOpen && (

@@ -216,7 +216,7 @@ html.btlv-playing .xm-snow, html.btlv-playing .xm-top { display: none; }
 .btlv.btlv-game[data-stick='one'] .btlv-btn-b.is-two { font-size: 16px; }
 .btlv.btlv-game[data-stick='one'] .btlv-btn-b.is-cd { opacity: .5; }
 /* (with the ball in a 1v1 the second key has nothing on it: it is not drawn, where it sat as a blank dim circle beside SHOOT, audit 12-15) */
-.btlv .btlv-btn-b:has(> span:empty) { visibility: hidden; }
+.btlv .btlv-btn-b.is-blank { visibility: hidden; }   /* (engine.js hud: Safari never re-checked a :has(> span:empty) here once the label was written) */
 .btlv.btlv-game[data-stick='one'] .btlv-btn.is-down { background: var(--text); color: var(--ink); }
 /* a very narrow phone: the pad and SHOOT a touch smaller */
 @media (max-width: 360px) { .btlv-ds { right: 98px; width: 128px; height: 128px; margin-top: -64px; } .btlv .btlv-btn-a { width: 80px; height: 80px; } .btlv-game:not(.is-team) .btlv-btn-a { margin-top: -40px; } }
