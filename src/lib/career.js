@@ -3596,7 +3596,12 @@ function buildBracket(c, f) {
   // over .500 about half a point of strength, around the league's middle)
   const str0 = strength(c.simTeam ?? mine), others = [...same, ...other]
   const mid = others.reduce((t, x) => t + strength(x), 0) / Math.max(1, others.length)
-  const myStr = !S.isBucket && !S.era && S.id === 'nfl' && f.wins != null ? 0.5 * str0 + 0.5 * (mid + ((f.wins ?? 8.5) - 8.5) * 0.45) : str0
+  // (basketball the same, 2026-12-18, a player: "above 68-14 for 12 seasons and won 1 chip": the roster alone sent 60-win
+  // teams in at about one title in six. A win over 41 about 0.15 of strength: 68-14 reads past the league's best roster)
+  const myStr = S.era || f.wins == null ? str0
+    : S.id === 'nfl' && !S.isBucket ? 0.5 * str0 + 0.5 * (mid + ((f.wins ?? 8.5) - 8.5) * 0.45)
+    : S.id === 'bucket' ? 0.5 * str0 + 0.5 * (mid + (f.wins - 41) * 0.15)
+    : str0
   const seed = f.seed ?? 4
   // (an era's season: his road by that year's format, lib/era.js eraPlayoffPlan: the rounds by their names then, the
   // clubs that finished ahead of and behind him, series as long as each round was)
