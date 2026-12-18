@@ -133,12 +133,11 @@ function Game() {
 // the boot guard in index.html: the app's code is running
 window.__bapStarted = true
 
-// The loading screen (index.html) fills with real progress: the code is running
-// now, then the fonts, the account (who's signed in, their coins, level and
-// seasons, so home doesn't open as a guest and then change), the first real
-// screen drawn and its pictures. A cold start holds it at least BOOT_MIN so the
-// animation gets to play; nothing it waits on can hold it past its cap.
-const BOOT_MIN = 1600
+// The app's launch screen (index.html, the stadium's lights coming on) stays until the app is ready: the code is
+// running now, then the fonts, the account (who's signed in, their coins, level and seasons, so home doesn't open as a
+// guest and then change), the first real screen drawn and its pictures. It plays its own second while this loads and
+// never holds the app past it (BOOT_MIN 0: the old logo animation held it 1.6 s); nothing it waits on can hold it past its cap.
+const BOOT_MIN = 0
 window.__bapLoad?.(0.6)
 try { document.fonts?.ready?.then(() => window.__bapLoad?.(0.7)) } catch {}
 function dropLoader() {
@@ -207,6 +206,7 @@ const start = () => createRoot(document.getElementById('root')).render(
 if (APP_ART) import('./lib/appArt').then(m => m.installAppArt()).then(() => import('./lib/appTerms')).then(m => m.installAppTerms()).catch(() => {}).finally(start)
 else start()
 // the native splash waits for the loading screen (capacitor.config.json); index.html
-// lets it go as soon as it paints, and this is the backup once the app's code runs
-if (IS_APP) import('@capacitor/splash-screen').then(m => m.SplashScreen.hide({ fadeOutDuration: 150 })).catch(() => {})
+// lets it go once its first frame (the same picture) is drawn, and this is the backup
+// once the app's code runs when there's no launch screen (a later page load)
+if (IS_APP && !document.getElementById('bap-loader')) import('@capacitor/splash-screen').then(m => m.SplashScreen.hide({ fadeOutDuration: 150 })).catch(() => {})
 dropLoader()

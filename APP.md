@@ -82,6 +82,9 @@ Then choose the TestFlight build and **Submit for Review**.
   and `versionName` in `android/app/build.gradle`.
 - **New icon or splash:** replace the files in `assets/` and commit them. Codemagic runs `npm run assets:app` on every
   build, so the iOS and Android icon and splash files are made there (no generated output to commit).
+  The splash (`splash.png`, `splash-dark.png`, 2732 square) is the dark first frame of the app's launch screen (the
+  night-game stadium, lights off): `node scripts/brand/splash.mjs [previewDir]` makes it with the launch screen's layers
+  in `public/launch/`, which index.html's `#bap-loader` plays (the lights come on) while the app loads.
   The icon: `icon-only.png` (1024, full-bleed, no transparency: iOS and the old Android icon), `icon-background.png`
   (Android's adaptive background: the shaded striped field alone), `icon-foreground.png` (Android's adaptive foreground,
   transparent: goat, hexagons, name and tagline scaled into the safe zone; @capacitor/assets insets both layers 16.7%,
