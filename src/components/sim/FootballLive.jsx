@@ -27,7 +27,7 @@ const playWord = e => (e.label === 'TD + 2PT' ? 'touchdown, two-point try good' 
 export default function FootballLive({ round, opponent, home, weather = null, mySc, oppSc, won, overtime, team, opp = null, isFinal, titleGame = null, onDone, speed = 1, paused = false, onSpeed, onPause, words = {}, neutral = null, playsInto = null, nextLabel = null, doneLabel = 'Continue', userName = null }) {
   const W = { final: 'Super Bowl', champ: 'Champions', win: 'Advancing', loss: 'Eliminated', ...words }
   const oppTeam = TEAM_BY_NAME[opponent]
-  const O = { name: opponent, short: opp?.short ?? oppTeam?.short ?? opponent.split(' ').slice(-1)[0].slice(0, 4).toUpperCase(), logo: opp?.logo ?? oppTeam?.logo ?? null, color: opp?.color ?? oppTeam?.color ?? '#888' }
+  const O = { name: opponent, short: opp?.short ?? oppTeam?.short ?? opponent.split(' ').slice(-1)[0].slice(0, 4).toUpperCase(), logo: opp?.logo ?? oppTeam?.logo ?? null, mark: opp?.mark ?? null, color: opp?.color ?? oppTeam?.color ?? '#888' }
   const events = useMemo(() => buildScoreTimeline(mySc, oppSc, overtime), []) // eslint-disable-line react-hooks/exhaustive-deps
   const total = overtime ? GAME_SECS + OT_EXTRA : GAME_SECS
   const [phase, setPhase] = useState('pre')
@@ -81,8 +81,8 @@ export default function FootballLive({ round, opponent, home, weather = null, my
     return () => clearInterval(S.iv)
   }, [phase, speed, paused])
 
-  const me = { short: team?.short ?? String(userName || 'Guest').toUpperCase(), logo: team?.logo, color: team?.color, score: score.my, me: true }
-  const them = { short: O.short, logo: O.logo, color: O.color, score: score.opp }
+  const me = { short: team?.short ?? String(userName || 'Guest').toUpperCase(), logo: team?.logo, mark: team?.mark ?? null, color: team?.color, score: score.my, me: true }
+  const them = { short: O.short, logo: O.logo, mark: O.mark, color: O.color, score: score.opp }
   const ck = clockOf(gs, overtime)
   const progress = overtime && gs >= GAME_SECS ? (gs - GAME_SECS) / (OT_EXTRA - 1) : gs / (GAME_SECS - 1)
   const last = shown[shown.length - 1]

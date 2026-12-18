@@ -350,7 +350,9 @@ export function useRun(games, live, from = null) {
 // Skip as football's. side: { short, logo, color, seed } · timeline: cbbTimeline(...)
 const LIVE_TICK = 40, LIVE_SECS = 5, LIVE_HALF = 16, LIVE_FT = 5
 export const HOOPS_SPEEDS = [[4, 'Slowest'], [2, 'Slow'], 'pause', [1, 'Fast']]
-export function HoopsLive({ g, tl, me, op, label, sub = null, info = null, title = false, speed = 1, paused = false, onSpeed, onPause, onDone, nextLabel = null }) {
+// (quarters: high school's game, four 8-minute quarters and 4-minute overtimes, its timeline cut to match)
+export function HoopsLive({ g, tl, me, op, label, sub = null, info = null, title = false, speed = 1, paused = false, onSpeed, onPause, onDone, nextLabel = null, quarters = false }) {
+  const PER = quarters ? 480 : 1200, NP = quarters ? 4 : 2, REG = PER * NP, OTL = quarters ? 240 : 300
   const [phase, setPhase] = useState('pre')
   const [sec, setSec] = useState(0)
   const [sc, setSc] = useState([0, 0])
@@ -358,7 +360,7 @@ export function HoopsLive({ g, tl, me, op, label, sub = null, info = null, title
   const [lastMake, setLastMake] = useState(null)
   const S = useRef({ s: 0, k: 0, my: 0, opp: 0, hold: 0, b: 0, iv: null, end: null, over: false })
   const doneRef = useRef(onDone); doneRef.current = onDone
-  const breaks = useRef([1200, ...Array.from({ length: g.ot ?? 0 }, (_, i) => 2400 + i * 300)]).current
+  const breaks = useRef([...Array.from({ length: NP - 1 }, (_, i) => PER * (i + 1)), ...Array.from({ length: g.ot ?? 0 }, (_, i) => REG + i * OTL)]).current
   const finish = () => {
     const L = S.current
     if (L.over) return
@@ -394,16 +396,17 @@ export function HoopsLive({ g, tl, me, op, label, sub = null, info = null, title
     return () => clearInterval(L.iv)
   }, [phase, speed, paused])
   const at = brk ? sec - 1 : sec
-  const otN = at >= 2400 ? Math.floor((at - 2400) / 300) + 1 : 0
-  const half = otN ? 2 : at < 1200 ? 0 : 1, left = brk ? 0 : otN ? 300 - ((sec - 2400) % 300) : 1200 - (sec % 1200)
-  const period = otN ? (otN > 1 ? `${otN}OT` : 'OT') : half ? '2nd half' : '1st half'
+  const otN = at >= REG ? Math.floor((at - REG) / OTL) + 1 : 0
+  const half = otN ? NP : Math.floor(at / PER), left = brk ? 0 : otN ? OTL - ((sec - REG) % OTL) : PER - (sec % PER)
+  const period = otN ? (otN > 1 ? `${otN}OT` : 'OT') : quarters ? `Q${half + 1}` : half ? '2nd half' : '1st half'
+  const brkWord = quarters ? (half === 1 ? 'Halftime' : half < NP - 1 ? `End of the ${['1st', '2nd', '3rd'][half]}` : 'End of regulation') : half === 0 ? 'Halftime' : 'End of regulation'
   const homeOpp = g.home && !g.neutral
   const mine = { ...me, score: sc[0], me: true }, theirs = { ...op, score: sc[1] }
   return (
     <>
       <ScoreBug label={label} sub={sub} info={info} title={title}
         away={homeOpp ? theirs : mine} home={homeOpp ? mine : theirs} sym={g.neutral ? 'vs' : '@'}
-        phase={phase} clock={phase === 'live' ? (brk ? (half === 0 ? 'Halftime' : 'End of regulation') : `${period} ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`) : phase === 'post' ? `Final${g.ot ? `/${g.ot > 1 ? `${g.ot}OT` : 'OT'}` : ''}` : null}
+        phase={phase} clock={phase === 'live' ? (brk ? brkWord : `${period} ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`) : phase === 'post' ? `Final${g.ot ? `/${g.ot > 1 ? `${g.ot}OT` : 'OT'}` : ''}` : null}
         progress={phase === 'post' ? 1 : sec / Math.max(1, tl.len - 1)}
         evt={phase === 'live' && lastMake ? `${lastMake.team === 'me' ? mine.short : theirs.short} ${lastMake.pts >= 3 ? '3PT' : lastMake.pts >= 2 ? '2PT' : 'FT'}` : null}
         result={`${g.won ? 'Won' : 'Lost'} ${g.mySc}–${g.oppSc}${g.ot ? ` ${g.ot > 1 ? `${g.ot}OT` : 'OT'}` : ''}`} win={!!g.won} />

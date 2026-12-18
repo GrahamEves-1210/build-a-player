@@ -9,7 +9,9 @@ import { footballDetail, hoopsQuarters } from '../../lib/gameDetail'
 import { OfferBoard as FBBoard, Stars } from '../cfb/CFBOffers'
 import { OfferBoard as BKBoard } from '../cbb/CBBOffers'
 import { cfbLogo, cfbLogoDark } from '../cfb/cfbShared'
-import { cbbLogo, cbbLogoDark, registerLogos } from '../cbb/cbbShared'
+import { cbbLogo, cbbLogoDark, registerLogos, cbbTimeline } from '../cbb/cbbShared'
+import FootballLive from '../sim/FootballLive'
+import { HoopsLive } from '../sim/College'
 import { sfx, haptic } from '../../lib/juice'
 import '../cfb/cfb.css'
 import '../sim/college.css'
@@ -212,6 +214,32 @@ const HS_TEAM = {
     { id: 'pts-750', label: '750 points', test: x => x.games.reduce((t, g) => t + (g.pts ?? 0), 0) >= 750, big: true },
   ],
 }
+// The state semifinal and final played live (owner 12-18: "like college does the big games"): football on its score
+// bug, basketball in four 8-minute quarters, the schools' own logos on the bug
+const BIG = /^State (Semifinal|Final)$/
+const lumOf = h => { const m = /^#?([0-9a-f]{6})$/i.exec(h ?? ''); if (!m) return 0.5; const x = parseInt(m[1], 16); return (0.2126 * (x >> 16) + 0.7152 * ((x >> 8) & 255) + 0.0722 * (x & 255)) / 255 }
+// (the bug's tile behind the logo: the school colour taken down to a dark shade, so a logo in that same colour shows)
+const bugColor = sc => {
+  const [a, b] = sc?.colors ?? ['#4f8fe8', '#ffffff']
+  const c = lumOf(a) < 0.22 ? (b && lumOf(b) < 0.95 ? b : '#4f8fe8') : a
+  const x = parseInt(c.replace('#', ''), 16) || 0
+  return '#' + [x >> 16, (x >> 8) & 255, x & 255].map(v => Math.round(v * 0.38 + 8).toString(16).padStart(2, '0')).join('')
+}
+function HSLive({ g, school, sport, seed, next, onDone, speed, paused, onSpeed, onPause }) {
+  const opp = g.opp ?? {}
+  const me = { short: school.abbr, mark: <HSLogo school={school} size={34} />, color: bugColor(school) }
+  const op = { name: opp.name ?? '', short: opp.abbr ?? '', mark: <HSLogo school={opp} size={34} />, color: bugColor(opp) }
+  const neutral = g.site === 'neutral'
+  const fin = g.round === 'State Final'
+  const [tl] = useState(() => (sport === 'bucket' ? cbbTimeline(g.us, g.them, g.ot ?? 0, `${seed}|${g.round}`, { reg: 1920, otl: 240 }) : null))
+  if (sport === 'bucket') {
+    return <HoopsLive g={{ ...g, mySc: g.us, oppSc: g.them, neutral, home: !!g.home }} tl={tl} quarters label={g.round} info={neutral ? 'Neutral site' : g.home ? 'Home' : 'Away'}
+      me={me} op={op} title={fin} onDone={onDone} nextLabel={next?.round ?? null} speed={speed} paused={paused} onSpeed={onSpeed} onPause={onPause} />
+  }
+  return <FootballLive round={g.round} opponent={op.name} home={!!g.home && !neutral} neutral={neutral} weather={null} mySc={g.us} oppSc={g.them} won={!!g.won} overtime={!!g.ot}
+    team={me} opp={op} isFinal={fin} onDone={onDone} nextLabel={next?.round ?? null} speed={speed} paused={paused} onSpeed={onSpeed} onPause={onPause}
+    words={{ champ: 'State champions', win: 'Advancing', loss: 'Eliminated' }} />
+}
 function hsMilestones(sport, pos, games, n) {
   const defs = [...HS_TEAM[sport], ...(sport === 'nfl' ? MILESTONES.nfl[pos] ?? [] : [])]
   const out = [], hit = new Set()
@@ -231,9 +259,15 @@ function SeasonView(P) {
   const s = useMemo(() => A.playSeason(c, k), [c.seed, school?.name, k]) // eslint-disable-line react-hooks/exhaustive-deps
   const seen = !!hs.seen?.[k]
   const pace = sport === 'bucket' ? 140 : 380
-  const R = useSeasonReveal(s.games.length, { pace: reducedMotion() ? 1 : pace, instant: seen })
+  // (the state semifinal on: played live, a game at a time, the reveal stopping in front of them)
+  const big = s.games.findIndex(g => BIG.test(g.round ?? ''))
+  const liveOn = !seen && big >= 0 && !reducedMotion()
+  const R = useSeasonReveal(liveOn ? big : s.games.length, { pace: reducedMotion() ? 1 : pace, instant: seen })
   const [skip, setSkip] = useState(false)
-  const n = skip || seen ? s.games.length : R.n
+  const [played, setPlayed] = useState(0)
+  const [speed, setSpeed] = useState(1), [paused, setPaused] = useState(false)
+  const n = skip || seen ? s.games.length : liveOn ? (R.n < big ? R.n : Math.min(s.games.length, big + played)) : R.n
+  const liveG = liveOn && !skip && R.n >= big && big + played < s.games.length ? s.games[big + played] : null
   const over = n >= s.games.length
   useEffect(() => { if (over && !seen) put({ seen: { ...(hs.seen ?? {}), [k]: true } }) }, [over]) // eslint-disable-line react-hooks/exhaustive-deps
   const [cer, setCer] = useState(false)
@@ -276,6 +310,8 @@ function SeasonView(P) {
           </EndCard>
         )}
         {over && cols?.length > 0 && <StatSheet name={name} cols={cols} rows={A.statRow ? [{ ...sheetRows(cols, s.games.length)[0], label: A.statRow }] : sheetRows(cols, s.games.length)} top={topOf(A, c, s)} lead={topOf(A, c, s)?.[0] ?? null} color={school.colors?.[0]} />}
+        {liveG && <HSLive key={big + played} g={liveG} school={school} sport={sport} seed={`${c.seed}-hs-${k}`} next={s.games[big + played + 1] ?? null}
+          onDone={() => setPlayed(p => p + 1)} speed={speed} paused={paused} onSpeed={x => { setSpeed(x); setPaused(false) }} onPause={() => setPaused(p => !p)} />}
         <MilestoneList items={miles} />
         <SeasonLog rows={rows} title={over ? 'The season' : 'Schedule'} count={`${w}-${l}`} />
       </SimGrid>

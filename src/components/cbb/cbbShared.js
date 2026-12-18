@@ -220,9 +220,9 @@ export function seasonData(data, season) {
 // (about 68 each in 40 minutes, as the college game's pace runs) and a trip is a possession that scored, so a run is
 // the other side's empty trips, not a team scoring twice on one. With overtime, regulation ends level, and so does
 // every overtime before the last. The sums are the final, exactly.
-export function cbbTimeline(my, opp, ot = 0, key = '') {
+export function cbbTimeline(my, opp, ot = 0, key = '', { reg = 2400, otl = 300 } = {}) {   // (reg, otl: high school's 32 minutes and 4-minute overtimes)
   const r = seeded(`cbb-live|${key}|${my}|${opp}|${ot}`)
-  const REG = 2400, OTL = 300
+  const REG = reg, OTL = otl
   const meHi = my >= opp, hi = Math.max(my, opp), lo = Math.min(my, opp)
   const otLo = Array.from({ length: ot }, () => 4 + Math.floor(r() * 7))   // the loser's points in each overtime (4-10)
   while (otLo.length && lo - otLo.reduce((s, x) => s + x, 0) < 30) { const k = otLo.indexOf(Math.max(...otLo)); if (otLo[k] === 0) break; otLo[k]-- }

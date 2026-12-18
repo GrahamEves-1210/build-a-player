@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { useProgress } from '../../lib/progress'
+import { useProgress, progressUser } from '../../lib/progress'
 import { itemById } from '../../lib/cosmetics'
 import { useCosOf } from '../../lib/peopleCos'
+import { getUsername } from '../../lib/discord'
 import {
   IconFootball, IconBasketball, IconCrown, IconFlame, IconBolt, IconStar, IconTrophy, IconMedal, IconRing,
   IconTarget, IconShield, IconCoin, IconPodium, IconClipboard, IconVersus, IconWhistle, IconHelmet, IconHoop, IconSoccer, IconBaseball,
@@ -85,9 +86,13 @@ export function NameTag({ streak = 0, ...props }) {
   if (!(Number.isInteger(streak) && streak >= STREAK_MIN)) return <NameTagBare {...props} />
   return <span className="ntag-st"><NameTagBare {...props} /><StreakFlame n={streak} /></span>
 }
-function NameTagBare({ name, cos, uid = null, self = false, plate = true, className = '', link = true }) {
-  const c = useCosFor({ self, cos, uid })
-  const me = useProgress().user?.id
+function NameTagBare({ name, cos, uid = null, self: self0 = false, plate = true, className = '', link = true }) {
+  const P = useProgress(), me = progressUser()?.id ?? P.user?.id
+  // (owner 12-18: a Career player's own name, "Rome Coleman", never wears the account's look: `self` draws it only on
+  // the account's own label, his username or Guest)
+  const own = getUsername(progressUser()) || 'Guest'
+  const self = self0 && (name == null || String(name).trim().toLowerCase() === own.toLowerCase())
+  const c = useCosFor({ self, cos: self0 && !self ? {} : cos, uid })
   const pl = plate ? known(c.plate, 'plate') : null
   const inner = <NameText name={name} color={c.nameColor} fx={c.nameFx} />
   const tag = !pl

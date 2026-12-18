@@ -278,6 +278,8 @@ function retireItems(st) {
 
 let uid = null
 let user = null
+// the signed-in account (null for a guest): NameTag reads its username to know the account's own label
+export const progressUser = () => user
 let S = retireItems(load(null))
 let snap = null
 let lastSeason = null
