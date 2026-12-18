@@ -107,6 +107,27 @@ const NFL_AWARD = { qb: calcMVPResult, rb: calcOPOYResult, wr: calcWROPOYResult,
 // No dice: every number here comes from a hash of the game and the build (`unit`), so the
 // sim's own draws, and every seeded run, are exactly what they were.
 export const DB_PICK_KEEP = 0.8
+// A career quarterback's floor (player report 12-18: "I randomly just start throwing for only 100 yards"). The sim
+// draws a game's passing yards on their own, apart from his touchdowns and the score, on a wide spread: about one
+// starter's full game in 40 went under 130 (90-110 in a win with a touchdown pass), and about one in ten inside a
+// COLD STRETCH, where the director keeps the worse of its draws. A starter who plays the whole game rarely finishes
+// under 130: the yards under a floor count at QB_FLOOR_KEEP, and the floor rises with his touchdown passes (a two-TD
+// day isn't 110 yards). A bad day still reads bad (110-140, a rare one under 100); a season's yards move by a few.
+// Career only, no dice: every other number in the run is what the sim drew (scripts/moments/qb-line-check.mjs).
+const QB_FLOOR = 145, QB_FLOOR_TD = 10, QB_FLOOR_KEEP = 0.55
+const qbFloorYds = (yds, tds = 0) => { const f = QB_FLOOR + QB_FLOOR_TD * clamp(tds ?? 0, 0, 3); return yds >= f ? yds : Math.round(f - (f - yds) * QB_FLOOR_KEEP) }
+function careerQB(r) {
+  let more = 0
+  const games = (r.games ?? []).map(g => {
+    if (typeof g.passYds !== 'number') return g
+    const y = qbFloorYds(g.passYds, g.tds), d = y - g.passYds
+    if (!d) return g
+    more += d
+    // (the passer rating's yards term, at a starter's 32 throws)
+    return { ...g, passYds: y, ...(typeof g.rating === 'number' ? { rating: Math.round(clamp(g.rating + d * 0.13, 0, 158.3)) } : {}) }
+  })
+  return { ...r, games, ...(typeof r.seasonPassYds === 'number' ? { seasonPassYds: r.seasonPassYds + more } : {}) }
+}
 const covGrade = b => { const v = t => b?.[t]?.val ?? 5; return clamp((v('manCoverage') * 0.3 + v('zoneIQ') * 0.2 + v('fluidity') * 0.2 + v('speed') * 0.15 + v('press') * 0.15 - 4) / 7, 0, 1) }
 function careerPicks(r, b) {
   const q = covGrade(b), safety = b?.size?.subpos === 's'
@@ -268,7 +289,7 @@ export const SPORT = {
     ovr: (pos, b) => NFL_OVR[pos]?.(b) ?? 0,
     realOvr: (pos, p) => Math.round(pos === 'ol' ? (olOVR(p.attrs) ?? 72) : (p.ovr ?? NFL_OVR[pos](buildOf(NFL_POS_TYPES[pos], p)))),
     photo: name => (HEADSHOTS[name] ? nflHeadshot(HEADSHOTS[name]) : null),
-    sim: pos => ({ qb: (b, t) => runSimulation(b, TYPES, t, false), rb: (b, t) => runRBSimulation(b, RB_TYPES, t, false), wr: (b, t) => runWRSimulation(b, WR_TYPES, t, false), te: (b, t) => runTESimulation(b, TE_TYPES, t, false), db: (b, t) => careerPicks(runDBSimulation(b, t, false), b), dl: (b, t) => runDLSimulation(b, t, false), lb: (b, t) => runLBSimulation(b, t, false), ol: (b, t) => careerLine(runOLSimulation(b, t, false), b, t), k: (b, t) => runKSimulation(b, t, false) })[pos],
+    sim: pos => ({ qb: (b, t) => careerQB(runSimulation(b, TYPES, t, false)), rb: (b, t) => runRBSimulation(b, RB_TYPES, t, false), wr: (b, t) => runWRSimulation(b, WR_TYPES, t, false), te: (b, t) => runTESimulation(b, TE_TYPES, t, false), db: (b, t) => careerPicks(runDBSimulation(b, t, false), b), dl: (b, t) => runDLSimulation(b, t, false), lb: (b, t) => runLBSimulation(b, t, false), ol: (b, t) => careerLine(runOLSimulation(b, t, false), b, t), k: (b, t) => runKSimulation(b, t, false) })[pos],
     // what the sim plays against: the team, its offense moved by the fit and the year's events
     // the pieces around you move your side of the ball: the offense for a skill player, the defense for a DB
     // a true star (93+) lifts his side of the ball too: the sims barely let a DB or a receiver
