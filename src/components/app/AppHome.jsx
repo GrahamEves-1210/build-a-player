@@ -812,8 +812,9 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   useEffect(() => { figureShown = true }, [])
   // the website: an in-page ad under the lists (never in the app, never ad-free)
   useEffect(() => {
-    if (IS_APP || document.documentElement.classList.contains('ads-hidden')) return
-    // desktop: two boxes side by side (one 300x250 left the wide row mostly empty); phones: one
+    // (computers only: the phone's square came off, owner 12-18; it was seen about 15% of the time)
+    if (IS_APP || !HOME_AD_PAIR || document.documentElement.classList.contains('ads-hidden')) return
+    // desktop: two boxes side by side (one 300x250 left the wide row mostly empty)
     rampAdd([{ type: 'standard_iab_cntr1', selectorId: 'ramp-cntr1-home' }, ...(HOME_AD_PAIR ? [{ type: 'standard_iab_cntr1', selectorId: 'ramp-cntr1-home-2' }] : [])])
   }, [sport])
 
@@ -1376,7 +1377,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
         {!IS_APP && (
           <div className="ovh-hub-more">
             <div key={`home-ad-${sport}`} className="ag-home-ad ag-home-ad--pair">
-              <div id="ramp-cntr1-home" className="ag-home-ad-slot" />
+              {HOME_AD_PAIR && <div id="ramp-cntr1-home" className="ag-home-ad-slot" />}
             </div>
             <PromosOnce />
             <BoardOnce />
@@ -1468,7 +1469,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
         {/* website: an ad under the mode cards, above the Builder Pass: the full width, no margins of its own (collapses when there's none) */}
         {!IS_APP && (
           <div key={`home-ad-${sport}`} className="ag-home-ad ag-home-ad--pair">
-            <div id="ramp-cntr1-home" className="ag-home-ad-slot" />
+            {HOME_AD_PAIR && <div id="ramp-cntr1-home" className="ag-home-ad-slot" />}
             {HOME_AD_PAIR && <div id="ramp-cntr1-home-2" className="ag-home-ad-slot" />}
           </div>
         )}

@@ -2789,6 +2789,25 @@ html.has-rail:not(.is-app) .gd-final .fk-actbar.gd-go { bottom: 8px; }
       (html.has-rail, set by lib/railWatch.js) */
 html.has-rail:not(.is-app) :is(.auth-overlay, .tpm-overlay, .mvp-overlay, .modal-overlay, .htp-overlay, .share-overlay) { overflow-y: auto; align-items: flex-start; }
 html.has-rail:not(.is-app) :is(.auth-overlay, .tpm-overlay, .mvp-overlay, .modal-overlay, .htp-overlay, .share-overlay) > * { margin-top: auto; margin-bottom: auto; }
+/*    Simulate Season's team spin on a website phone (owner 12-18: "gets pushed up by the bottom rail and you have to
+      scroll down on it"): its overlay kept the dock's allowance (--app-bottom, which counts the rail again) on top of
+      the rail's own border, though there is no dock under it. The card is held to the room above the rail and laid
+      out tighter (a three-row wheel, as the build's drop-down wheel; a smaller result) so SPIN and the team it lands
+      on are both in view without scrolling. Only the team spin's card: the build screen's spin is not touched */
+@media (max-width: 768px) {
+  html.has-rail:not(.is-app) .tpm-overlay { padding-bottom: 8px !important; }
+  html.has-rail:not(.is-app) .tpm-card { max-height: calc(100% - 16px); }
+  html.has-rail:not(.is-app) .tpm-card { padding: 16px 16px 14px; gap: 10px; }
+  html.has-rail:not(.is-app) .tpm-card .tpm-heading { font-size: 24px !important; margin-top: -4px; }
+  html.has-rail:not(.is-app) .tpm-card .tpm-tab { min-height: 44px; padding: 0 7px; }
+  html.has-rail:not(.is-app) .tpm-card .reel-label { margin-top: 4px !important; margin-bottom: 2px !important; }
+  html.has-rail:not(.is-app) .tpm-card .reel-window { height: 132px !important; }
+  html.has-rail:not(.is-app) .tpm-card .reel-track { margin-top: -44px; }
+  html.has-rail:not(.is-app) .tpm-card .reel-selector { top: 44px !important; }
+  html.has-rail:not(.is-app) .tpm-card .spin-btn { height: 52px !important; min-height: 52px !important; }
+  html.has-rail:not(.is-app) .tpm-card .tpm-result { padding: 10px 12px; gap: 4px; }
+  html.has-rail:not(.is-app) .tpm-card .tpm-result-logo { width: 52px; height: 52px; }
+}
 /*    Sign in and Feedback with no rail as well: an iPad on its side is 768 x 535 or so (the page is laid out 768 wide),
       and Feedback centred there had its close key above the top of the screen, out of reach (feedback 12-09: "Idk how
       to get rid of this screen") */
@@ -9687,3 +9706,5 @@ html.app-look:not(.is-app) .navbar .logo-text.logo-text--small, html.app-look:no
 html:not(.is-app) .ag-slot:not(.is-filled) { background: rgba(255,255,255,.07); }
 /* (and the attribute chips you pick a trait from, a shade lighter, owner 12-18) */
 html.app-look:not(.is-app) .attr-chip.attr-chip, html.app-look:not(.is-app) .game-layout.ag-drop .attr-chip.attr-chip { background: #1b2433 !important; }
+/* (Home's square is computers only now, owner 12-18: its box goes too on a phone) */
+.ag-home-ad:not(:has(.ag-home-ad-slot)) { display: none !important; }
