@@ -2804,6 +2804,7 @@ html.has-rail:not(.is-app) :is(.auth-overlay, .tpm-overlay, .mvp-overlay, .modal
   html.has-rail:not(.is-app) .tpm-card .reel-window { height: 132px !important; }
   html.has-rail:not(.is-app) .tpm-card .reel-track { margin-top: -44px; }
   html.has-rail:not(.is-app) .tpm-card .reel-selector { top: 44px !important; }
+  html.has-rail:not(.is-app) .tpm-card .reel-tri { top: 94px !important; }
   html.has-rail:not(.is-app) .tpm-card .spin-btn { height: 52px !important; min-height: 52px !important; }
   html.has-rail:not(.is-app) .tpm-card .tpm-result { padding: 10px 12px; gap: 4px; }
   html.has-rail:not(.is-app) .tpm-card .tpm-result-logo { width: 52px; height: 52px; }
@@ -8935,7 +8936,7 @@ html:is(.is-app, .app-look) .spin-respin-split--one .spin-respin-half { border-r
    found by measuring Daily, Ranks and Profile, owner 11-30) */
 html:root { --bap-r-1: 10px; --bap-r-btn: 10px; }
 :is(.ag-round-btn, .ag-card, .ag-milestone, .ag-freeze-buy, .ag-btn, .lbd-me, .lbd-list, .coin-pill, .pf2-lvl, .pf2-key, .ag-cards-tile, .tc, .tc-cab, .ag-seg, .bap-btn) { border-radius: 10px !important; }
-:is(.avb, .avb-ring, .avb-img) { border-radius: 50% !important; }   /* (every profile picture a circle, website and app, owner 12-18) */
+:is(.avb, .avb-ring, .avb-img, .ag-avatar) { border-radius: 50% !important; }   /* (every profile picture a circle, website and app, owner 12-18) */
 .avb { overflow: hidden; }
 .ag-streak-track .ag-milestone, .ag-streak-track .ag-milestone.is-reached { border-radius: 10px !important; }
 
