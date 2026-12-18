@@ -14,7 +14,9 @@ import './stage-blueprint.css'
 const sub = fn => { window.addEventListener('bap:progress', fn); return () => window.removeEventListener('bap:progress', fn) }
 const worn = () => {
   const id = getProgress().equip?.stage
-  return id && itemById(id)?.slot === 'stage' && owns(id) ? id : DEV_STAGE
+  const own = id && itemById(id)?.slot === 'stage' && owns(id) ? id : null
+  // (dev: the saved default counts as none worn, so Christmas Night shows)
+  return own && !(import.meta.env.DEV && own === DEFAULTS.stage) ? own : DEV_STAGE
 }
 // (the dev server only: Christmas Night is the build screen's backdrop when none is worn, for the owner to test it,
 // owner 12-18. Production keeps DEFAULTS.stage)

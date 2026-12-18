@@ -9709,3 +9709,17 @@ html:not(.is-app) .ag-slot:not(.is-filled) { background: rgba(255,255,255,.07); 
 html.app-look:not(.is-app) .attr-chip.attr-chip, html.app-look:not(.is-app) .game-layout.ag-drop .attr-chip.attr-chip { background: #1b2433 !important; }
 /* (Home's square is computers only now, owner 12-18: its box goes too on a phone) */
 .ag-home-ad:not(:has(.ag-home-ad-slot)) { display: none !important; }
+
+/* Buy keys like PLAY (owner 12-18: "make buy buttons like the play button"): the website's silver key, #f3f3f3 to
+   #cacaca with a hairline of light along the top and a dark foot, black letters. The Shop's deal and coin-pack prices,
+   buying a look for coins, the Builder Pass's unlock and the Christmas bundle's BUY. The app keeps its own */
+html:not(.is-app) :is(.xb-buy, .xb-card .xb-price, .s2-feature-buy, .s2-pack-price, .sh-buy:not(:disabled), .bp-buy-btn.ag-pro-cta) {
+  background: linear-gradient(180deg, #f3f3f3 0%, #cacaca 100%) !important;
+  color: #0b0d10 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -3px 0 rgba(0, 0, 0, .18) !important;
+  border-color: transparent !important; text-shadow: none !important;
+}
+html:not(.is-app) :is(.xb-buy, .xb-card .xb-price, .s2-feature-buy, .s2-pack-price, .sh-buy:not(:disabled), .bp-buy-btn.ag-pro-cta) * { color: inherit; }
+@media (hover: hover) and (pointer: fine) {
+  html:not(.is-app) :is(.xb-buy, .xb-card .xb-price, .s2-feature-buy, .s2-pack-price, .sh-buy:not(:disabled), .bp-buy-btn.ag-pro-cta):hover { background: linear-gradient(180deg, #fff 0%, #d6d6d6 100%) !important; }
+}
