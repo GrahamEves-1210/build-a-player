@@ -14,8 +14,11 @@ import './stage-blueprint.css'
 const sub = fn => { window.addEventListener('bap:progress', fn); return () => window.removeEventListener('bap:progress', fn) }
 const worn = () => {
   const id = getProgress().equip?.stage
-  return id && itemById(id)?.slot === 'stage' && owns(id) ? id : DEFAULTS.stage
+  return id && itemById(id)?.slot === 'stage' && owns(id) ? id : DEV_STAGE
 }
+// (the dev server only: Christmas Night is the build screen's backdrop when none is worn, for the owner to test it,
+// owner 12-18. Production keeps DEFAULTS.stage)
+const DEV_STAGE = import.meta.env.DEV ? 'stg-xmas' : DEFAULTS.stage
 // the stage being worn (re-renders only when it changes)
 export const useStage = () => useSyncExternalStore(sub, worn)
 

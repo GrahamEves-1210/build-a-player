@@ -19,7 +19,7 @@ export const XMAS_COINS = 10000
 export const XMAS_USD = 3.99
 export const XMAS_ITEMS = ['av-xmas-goat', 'stg-xmas']
 // Dec 24, 2026 00:00 to Jan 1, 2027 23:59:59 in New York (EST, UTC-5). Keep in step with create-coins-checkout.js.
-export const XMAS_START = Date.UTC(2026, 11, 24, 5)
+export const XMAS_START = Date.UTC(2026, 11, 18, 5)   // (owner 12-18: on sale from the push, not Christmas Eve)
 export const XMAS_END = Date.UTC(2027, 0, 2, 5)
 
 const KEY = 'bap-xmasbundle'

@@ -41,7 +41,7 @@ const TABLES = {
 // webhook, the daily check and refunds handle it as one); the game owns the looks when it sees the pack's row.
 const BUNDLES = {
   bap_xmas_bundle_2026: { coins: 10000, cents: 399, name: 'Exclusive Christmas Bundle: 10,000 BAP Coins, Holiday Goat avatar, Christmas Night stage',
-    start: Date.UTC(2026, 11, 24, 5), end: Date.UTC(2027, 0, 2, 5) },
+    start: Date.UTC(2026, 11, 18, 5), end: Date.UTC(2027, 0, 2, 5) },
 }
 
 export async function onRequestPost(context) {

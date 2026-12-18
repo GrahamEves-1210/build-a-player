@@ -27,7 +27,7 @@ function useBundle() {
   return { on: !IS_APP && xmasBundleOn(), owned: ownsXmasBundle() }
 }
 
-const DATES = 'DEC 24 – JAN 1'
+const DATES = 'THROUGH JAN 1'   // (on sale from the push, owner 12-18)
 const ART = "url('/stages/xmas.webp')"
 
 // Home's banner: Christmas Night itself behind it (the tree and the lit decks on the right), the Holiday Goat, the
