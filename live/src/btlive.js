@@ -94,7 +94,8 @@ export class BtLiveRoom {
     // Nor does one woken long after it was made, whatever became of its game)
     state?.blockConcurrencyWhile(async () => {
       const m = await state.storage.get('made'); if (!m) return
-      if (await state.storage.get('done') || Date.now() - (m.at ?? Date.now()) > STALE_MS) { this.closed = true; return }
+      const done = await state.storage.get('done')
+      if (done || Date.now() - (m.at ?? Date.now()) > STALE_MS) { this.closed = true; this.nostart = done === 'nostart'; return }
       this.setUp(m)
     })
     this.mode = null              // '1v1' | '2v2' | 'koth' (the first hello sets it)
@@ -120,7 +121,10 @@ export class BtLiveRoom {
       if (p.build) {
         const pos = p.pos === 'big' ? 'big' : 'guard', team = M.teams === 2 ? (p.team === 1 ? 1 : 0) : i % M.teams
         const slot = this.seats.filter(x => x.team === team).length
-        this.seats.push({ vid: str(p.vid, 64), uid: p.uid ?? null, name: str(p.name, 24) || 'Guest', streak: cleanStreak(p.streak), pos, team, slot, build: cleanBuild(p.build, pos), look: p.look ?? null, cpu: null, seat: seatNew(), ws: null, awayT: 0, out: !!p.out })
+        // (from the build room, index.js goLive: seen false, his device never reached the build (the match never got to
+        // him); quit, he left the build himself; out, the build clock ran out on him)
+        this.seats.push({ vid: str(p.vid, 64), uid: p.uid ?? null, name: str(p.name, 24) || 'Guest', streak: cleanStreak(p.streak), pos, team, slot, build: cleanBuild(p.build, pos), look: p.look ?? null, cpu: null, seat: seatNew(), ws: null, awayT: 0, out: !!p.out,
+          afkB: !!p.out, noRoom: p.seen === false, quitB: !!p.quit })
         return
       }
       const r = realBuild(p.pick) ?? realBuild({ name: 'Stephen Curry', pos: 'guard' })
@@ -129,12 +133,14 @@ export class BtLiveRoom {
     // (a seat that's out from the start, a 1v1 / 2v2 build never finished, is the CPU's: nobody waits on it)
     this.need = this.seats.filter(x => !x.out).length || 1
     // nobody's device shows in time: the game goes on without him
-    // (one man alone is no game: he goes back to the queue, and nothing is booked)
+    // (one man alone is no game: he goes back to the queue, and nothing is booked. The match never started: a device
+    // that dials in after this is told so (nostart), never left waiting on TIPPING OFF for a game that won't come)
     this.showTimer = setTimeout(() => {
       if (this.g) return
       const here = this.seats.filter(x => x.ws)
       if (here.length >= Math.min(2, this.need)) return this.begin()
-      for (const x of here) send(x.ws, { t: 'requeue' })
+      this.nostart = true; this.closed = true; this.keep('done', 'nostart')
+      for (const x of here) send(x.ws, { t: 'requeue', why: 'nostart' })
     }, Math.max(1000, (b.at ?? Date.now()) + SHOW_MS - Date.now()))
   }
   async fetch(req) {
@@ -145,7 +151,7 @@ export class BtLiveRoom {
       const made = { code: str(b.code, 8), mode: b.mode, players: b.players, keys: b.keys || {}, at: Date.now() }
       await this.state.storage.put('made', made)
       // (a room that was over, handed out again: a new game from nothing)
-      if (this.closed) { this.closed = false; this.made = null; this.g = null; this.booked = null; this.votes.clear(); try { await this.state.storage.delete('done') } catch {} }
+      if (this.closed) { this.closed = false; this.nostart = false; this.made = null; this.g = null; this.booked = null; this.votes.clear(); try { await this.state.storage.delete('done') } catch {} }
       this.setUp(made)
       return new Response('ok')
     }
@@ -221,11 +227,13 @@ export class BtLiveRoom {
     // the answer to the room's own probe (sp, below): the round trip as the room times it, what the rewind goes by.
     // An older app answers neither (no r, no spr): no rewind, the game as it was
     if (m.t === 'spr' && st && Number.isFinite(m.c) && m.c > 0 && m.c <= now) { st.rttOwn = true; this.rtt(st, Math.max(1, now - m.c)); return }
-    if (m.t === 'in' && st) { if (seatMsg(st.seat, m, now)) this.relay(ws, st, m, now); return }
+    // (came: his device is playing this game, his first input in it: from here on, going is leaving it)
+    if (m.t === 'in' && st) { if (seatMsg(st.seat, m, now)) { st.came = true; this.relay(ws, st, m, now) } return }
     if (m.t === 'start' && !this.made && !this.g && this.seats.some(x => x.vid)) return this.begin()
     // a queue's game: he quit (QUIT on his device): out of it at once, the others play on (1v1 / 2v2: the CPU takes his
     // man; a side with nobody left on it has lost)
     if (m.t === 'quit' && st && this.made && this.g && this.g.phase !== 'over') {
+      st.quit = true
       this.leave(this.seats.indexOf(st))
       if (this.g.phase === 'over') { this.broadcast(); this.stop(); this.later(this.book()) } else this.broadcast()
       return
@@ -250,7 +258,8 @@ export class BtLiveRoom {
     const vid = str(m.vid, 64); if (!vid) return
     ws.wire = m.v === WIRE3 ? WIRE3 : m.v === WIRE ? WIRE : 1   // (wire 2: a snapshot every tick, each his own: broadcast; 3: and relay)
     // its game is booked and done with: nothing here to come back to (his device shows it's over and stops dialing)
-    if (this.closed) { send(ws, { t: 'gone', why: 'over' }); try { ws.close(1000, 'over') } catch {} return }
+    // (nostart: the game never tipped off, nobody's booked anything)
+    if (this.closed) { send(ws, { t: 'gone', why: this.nostart ? 'nostart' : 'over' }); try { ws.close(1000, 'over') } catch {} return }
     if (this.made) {
       // a queue's room: only its three, each with the key he queued with; his build, name and look are already here
       const st = this.seats.find(x => x.vid === vid)
@@ -322,9 +331,11 @@ export class BtLiveRoom {
     this.seats.forEach((x, i) => { if (x.rtt) this.lag.rtt[i] = x.rtt })
     setLag(this.g, this.lag)
     this.log = []; this.evq = 0; this.votes.clear()
-    for (const x of this.seats) { x.seat = { ...seatNew(), heard: x.seat.heard }; x.awayT = 0 }
-    // a queue's game that starts a man short (his device never came): he's out of it from the tip (sim.js kothLeave)
-    if (this.made) this.seats.forEach((x, i) => { if (!x.ws) this.leave(i) })
+    for (const x of this.seats) { x.seat = { ...seatNew(), heard: x.seat.heard }; x.awayT = 0; x.came = false; x.quit = false }
+    // a queue's game that starts a man short (his device never came to the tip): never placed in it, so never booked
+    // as leaving it (book). King of the Hill: out of it from the tip (sim.js kothLeave). 1v1 / 2v2: the CPU has his man
+    // while he's away, as for a line that drops; in time, he takes him over, else he's out at AWAY_FORFEIT_TICKS
+    if (this.made && this.mode === 'koth') this.seats.forEach((x, i) => { if (!x.ws) this.leave(i) })
     clearTimeout(this.showTimer)
     this.seats.forEach((x, i) => x.ws && send(x.ws, this.setupFor(i)))
     this.run()
@@ -406,7 +417,13 @@ export class BtLiveRoom {
     // isn't picked up by a man who comes back after it's been called)
     this.keep('done', this.seed)
     if (walked) this.closed = true
-    const people = this.seats.map((x, i) => ({ x, i })).filter(({ x }) => x.uid)
+    // Never placed in it, through no doing of his own (owner 12-18: "it doesn't put me in the game, now I have to wait 30
+    // minutes"): his device never reached the build (the match never got to him), or he built it and his device never
+    // played a moment of the game (never dialled in before he was called out, or never sent a thing). No result, no
+    // rating, no streak, and never booked as leaving: for him the match didn't start. The build clock running out on him
+    // (afkB) is still his forfeit; a QUIT (in the game or the build) is still leaving
+    const nofault = ({ x }) => !!x.vid && !x.cpu && !x.came && !x.quit && !x.quitB && (x.noRoom || !x.afkB)
+    const people = this.seats.map((x, i) => ({ x, i })).filter(p => p.x.uid && !nofault(p))
     // (out: he left it, sim.js s.gone, so he could never win it; or his line was gone at the end for the whole
     // reconnect window. A line only stalled at the final, still inside its window, is no leaver: AWAY_FORFEIT_TICKS)
     const teams = g.mode !== 'koth'
@@ -417,15 +434,17 @@ export class BtLiveRoom {
     const cut = p => teams && !walked && !out(p) && !won(p) && this.seats.some((o, j) => o !== p.x && o.team === p.x.team && o.vid && left({ x: o, i: j }))
     const ratings = await bookRatings(this.env, people.map(p => ({ vid: p.x.vid, uid: p.x.uid, delta: cut(p) ? 0 : blacktopDelta({ won: won(p), forfeit: out(p) }) })), 'blacktop')
     // the leavers, for the lobby's cooldown (games.js: a few early exits in a day, a short wait before the next seat).
-    // Not a walkout of everyone at once (the room's line or the server's), never a stall inside the window
+    // Not a walkout of everyone at once (the room's line or the server's), never a stall inside the window. Only a man
+    // who really left: he quit (here or in the build), or he was playing it (came) and his line was gone for the whole
+    // window. Never one who wasn't placed in it: the build clock ran out on him, or his device never got into the game
     if (!walked && this.env?.GAMES) {
-      const keys = this.seats.map((x, i) => ({ x, i })).filter(p => p.x.vid && !p.x.cpu && left(p)).flatMap(({ x }) => [x.uid && `u:${x.uid}`, `v:${x.vid}`].filter(Boolean))
+      const keys = this.seats.map((x, i) => ({ x, i })).filter(p => p.x.vid && !p.x.cpu && left(p) && (p.x.quit || p.x.quitB || p.x.came)).flatMap(({ x }) => [x.uid && `u:${x.uid}`, `v:${x.vid}`].filter(Boolean))
       if (keys.length) { try { const ns = this.env.GAMES; await ns.get(ns.idFromName('blacktop')).fetch('https://games/leave', { method: 'POST', body: JSON.stringify({ keys }) }) } catch {} }
     }
     await bookVs(this.env, people.map(p => ({ uid: p.x.uid, result: out(p) ? 'forfeit' : won(p) ? 'win' : 'loss', position: p.x.pos, match_type: this.mode })))
     if (Object.keys(ratings).length) for (const [w] of this.conns) send(w, { t: 'rated', ratings })
     // the win streaks (streak.js), guests' too (worked out, never saved): King of the Hill's sides are the men
-    const seated = this.seats.map((x, i) => ({ x, i })).filter(({ x }) => x.vid)
+    const seated = this.seats.map((x, i) => ({ x, i })).filter(p => p.x.vid && !nofault(p))
     const winner = walked || g.phase !== 'over' ? -1 : g.winner
     const streaks = await bookStreaks(this.env, 'blacktop', blacktopResults(seated.map(p => ({ vid: p.x.vid, uid: p.x.uid, had: p.x.streak || 0, team: teams ? p.x.team : p.i, out: out(p) })), winner))
     for (const x of this.seats) if (streaks[x.vid] != null) x.streak = streaks[x.vid]

@@ -708,6 +708,8 @@ head('King of the Hill online: the room (QUIT, gone too long, a man who never ca
     const ws = [0, 1, 2].map(() => fakeWs())
     for (let i = 0; i < n; i++) r.onMessage(ws[i], JSON.stringify({ t: 'hello', vid: `v${i}`, key: `k${i}` }))
     r.stop()
+    // (each screen up and playing: its first input. A man whose screen never played a moment isn't booked: btlive.js)
+    if (r.g) for (let i = 0; i < n; i++) r.onMessage(ws[i], JSON.stringify({ t: 'in', k: 1 }))
     return { r, ws }
   }
   {

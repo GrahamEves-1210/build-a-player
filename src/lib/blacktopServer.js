@@ -153,10 +153,14 @@ export function useBlacktopServer({ enabled, user, position, pools, types, build
       if (m.t === 'votes') return setVotes(new Set(m.votes ?? []))
       if (m.t === 'gone') { leave(); onExit?.() }
       // my squad ran it back: back to the lobby, where our spots are held (practice: a new one)
+      // (no held and no practice, from the build: the match didn't start, King of the Hill a man short; nothing booked)
       if (m.t === 'requeue') {
         roomRef.current?.close(); roomRef.current = null
         setFinal(null); setLocks({}); setMyCalls({}); setVotes(new Set()); arrived.current = new Set()
+        const nostart = !m.practice && m.held == null
+        if (nostart) clearEntered(code)
         joinRef.current?.(!!m.practice, sizeRef.current)
+        if (nostart) noStart()
       }
     }, setLink)
   }, [leave, onExit])
@@ -263,6 +267,18 @@ export function useBlacktopServer({ enabled, user, position, pools, types, build
     roomRef.current?.send({ t: 'rematch' })
   }, [final, match])
   const exit = useCallback(() => { leave(); onExit?.() }, [leave, onExit])
+  // LEAVE on the build's lock sheet: the room is told he left it himself (the one way out of a run that's booked as
+  // leaving, live/src/btlive.js book), then he's out
+  const quitRun = useCallback(() => { roomRef.current?.send({ t: 'quit' }); leave() }, [leave])
+  // the match didn't start (the live room never tipped off: live/src/btlive.js nostart): nothing's booked, so no
+  // forfeit here either; back to the same lobby, with a line that says so
+  const noStartRef = useRef(null)
+  const noStart = () => { setBumped('nostart'); clearTimeout(noStartRef.current); noStartRef.current = setTimeout(() => setBumped(false), 6000) }
+  const backToLobby = useCallback(() => {
+    clearEntered(match?.code)
+    const sz = sizeRef.current
+    leave(); join(false, sz); noStart()
+  }, [leave, join, match?.code])
 
   // didn't finish in time: a CPU has the spot, and I'm out (it counts as leaving the game)
   useEffect(() => {
@@ -312,7 +328,7 @@ export function useBlacktopServer({ enabled, user, position, pools, types, build
     size, slots: slotsFor(size), roomSize: size === 'koth' ? 3 : size * 2,
     retry: () => { closeAll(); join(false, sizeRef.current) }, canFill: false, join, practice: (sz = 3) => join(true, sz), testFill: (sz, mimic) => { lobbyRef.current?.send({ t: 'practice', pos: meRef.current.pos, mimic }) }, leave: exit, leaveLobby: leave,
     match, present, builds, clock, role, setRole, chat: visibleChat, sendChat, typing, typers, myTeam, leader: null, isLeader: false,
-    final, game, changed, finish, rematchVotes: votes, voteRematch, exit,
+    final, game, changed, finish, rematchVotes: votes, voteRematch, exit, quitRun, backToLobby,
     // (a game played live books its streaks in its own room, components/btlive/LobbyLive.jsx: they come in here)
     streaks, noteStreaks: x => { if (x && typeof x === 'object') { setStreaks(x); takeStreaks('blacktop', x, meRef.current.vid, meRef.current.uid) } },
     locks, myCalls, call, arrive, lockCalls: () => {}, emotes, emote, kicked, clearKicked: () => setKicked(false),

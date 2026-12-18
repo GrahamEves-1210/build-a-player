@@ -530,7 +530,8 @@ export class Room {
     const url = new URL(req.url)
     if (url.pathname === '/init' && req.method === 'POST') {
       const b = await req.json()
-      this.m = { code: b.code, players: b.players, practice: !!b.practice, size: sizeOf(b.size), seed: b.code, round: 0, table: Number.isInteger(b.table) ? b.table : 1 }
+      // (seen: whose device has said hello here, so the match reached him; quit: who left the build himself)
+      this.m = { code: b.code, players: b.players, practice: !!b.practice, size: sizeOf(b.size), seed: b.code, round: 0, table: Number.isInteger(b.table) ? b.table : 1, seen: [], quit: [] }
       this.keys = b.keys || {}
       this.startBuild()
       return new Response('ok')
@@ -575,6 +576,7 @@ export class Room {
     m.at = {}                  // pn → { team, vids: Set, first, timer }
     m.votes = new Set()
     m.goneAt = {}
+    m.quit = []
     m.startTimer = this.later(() => this.start(), m.ends - Date.now())
   }
   // the game starts: anyone who didn't finish is out and a CPU takes the spot
@@ -629,7 +631,10 @@ export class Room {
       const b = out ? null : final.builds[p.vid]
       // (King of the Hill: a guest is Guest 1, 2 or 3 by his spot, as the queue named them)
       const name = koth && !p.uid ? `Guest ${i + 1}` : p.name
-      return { vid: p.vid, uid: p.uid ?? null, name, streak: p.bot ? 0 : p.streak ?? 0, team: p.team, pos: p.pos, out, build: liveGrades(b, p.pos, `${m.code}-${p.vid}`), look: liveLook(b, p.pos) }
+      // (seen, quit: for the live room's booking, btlive.js book: a man the match never reached is never booked as
+      // leaving it, nor is one the build clock ran out on; one who left the build himself is)
+      return { vid: p.vid, uid: p.uid ?? null, name, streak: p.bot ? 0 : p.streak ?? 0, team: p.team, pos: p.pos, out, build: liveGrades(b, p.pos, `${m.code}-${p.vid}`), look: liveLook(b, p.pos),
+        ...(p.bot ? {} : { seen: !!m.seen?.includes(p.vid), quit: !!m.quit?.includes(p.vid) }) }
     })
     const ns = this.env.BTLIVE_ROOM
     const r = await ns.get(ns.idFromName(m.code), hint ? { locationHint: hint } : undefined).fetch('https://btlive/init', { method: 'POST', body: JSON.stringify({ code: m.code, mode: koth ? 'koth' : m.size === 1 ? '1v1' : '2v2', players, keys: this.keys, hint }) })
@@ -640,8 +645,9 @@ export class Room {
     if (m.phase !== 'build') return
     const here = new Set(this.here())
     const now = Date.now()
-    // everyone here is done, and anyone not here has been gone 20s (they're not coming back)
-    const ready = this.humans().every(p => (here.has(p.vid) ? m.builds[p.vid]?.done : now - (m.goneAt[p.vid] ?? now) > 20000))
+    // everyone here is done, and anyone not here has been gone 20s (they're not coming back; one never here at all,
+    // the match never reached him: 20s from the start of the build)
+    const ready = this.humans().every(p => (here.has(p.vid) ? m.builds[p.vid]?.done : now - (m.goneAt[p.vid] ?? (m.seen?.includes(p.vid) ? now : m.created)) > 20000))
     if (here.size && ready) this.start()
   }
   // a check-up: the window opens when every player still here has reached it (or after a few seconds)
@@ -723,6 +729,8 @@ export class Room {
       for (const [w, v] of this.conns) if (v === vid && w !== ws) { this.conns.delete(w); try { w.close(1000, 'replaced') } catch {} }
       this.conns.set(ws, vid)
       delete m.goneAt?.[vid]
+      if (m.seen && !m.seen.includes(vid)) m.seen.push(vid)
+      if (m.quit?.includes(vid)) m.quit = m.quit.filter(v => v !== vid)   // (back in the build: he didn't leave it)
       // (a phone that can play the game live: Blacktop Live)
       if (msg.bl === 1) (this.bl ??= new Set()).add(vid)
       // back after everyone had left (the clocks were stopped): the build clock runs again
@@ -768,6 +776,8 @@ export class Room {
         return
       }
       case 'typing': { for (const [w, v] of this.conns) { const p = m.players.find(x => x.vid === v); if (p?.team === me.team && v !== vid) send(w, { t: 'typing', from: vid, name: me.name }) } return }
+      // he left the build himself (LEAVE on the build's lock sheet): leaving, for the live room's cooldown
+      case 'quit': { if (m.phase === 'build' && m.quit && !m.quit.includes(vid)) m.quit.push(vid); return }
       case 'done': { if (m.phase === 'game') { m.phase = 'result'; this.post(true) } this.settle(); return }
       case 'rematch': {
         // running it back is a squad thing: when everyone on my team who's still

@@ -1525,7 +1525,7 @@ export default function BucketApp() {
       setLiveLock({
         title: btGameLive ? 'Leave the game?' : 'Leave the run?',
         body: 'Your squad plays the game a player short. It counts as a loss on your Blacktop record and your online rating.',
-        forfeit: () => { window.dispatchEvent(new CustomEvent('bap:blacktop', { detail: { won: false, mvp: false, line: null, bots: !!bt.match?.bots, forfeit: true, size: bt.size ?? 3 } })); bt.leave() },
+        forfeit: () => { window.dispatchEvent(new CustomEvent('bap:blacktop', { detail: { won: false, mvp: false, line: null, bots: !!bt.match?.bots, forfeit: true, size: bt.size ?? 3 } })); (bt.quitRun ?? bt.leave)() },
       })
     } else if ((liveBuild || btGameLive) && bt.match) {
       // practice against CPUs asks too (like every online game), but nothing is on the line
@@ -2275,7 +2275,7 @@ export default function BucketApp() {
         onJoin2v2={bt.server ? () => { bt.clearKicked(); bt.join(false, 2) } : null}
         onJoin1v1={bt.server ? () => { bt.clearKicked(); bt.join(false, 1) } : null}
         onJoinKoth={bt.server ? () => { bt.clearKicked(); bt.join(false, 'koth') } : null}
-        notice={bt.kicked ? 'The build clock ran out. A CPU player took the spot, and it counts as leaving the game.' : null} onNotice={bt.clearKicked}
+        notice={bt.kicked ? 'The build clock ran out. A CPU player took the spot, and it counts as a loss.' : null} onNotice={bt.clearKicked}
         onPractice={() => { window.location.href = '/bucket?btlive=1' }}
         onPickup={() => startVersus(position, { kind: 'pickup' })} onFriend={() => startVersus(position, { kind: 'friend' })}
         onJoinCode={code => startVersus(position, { kind: 'join', code })} />

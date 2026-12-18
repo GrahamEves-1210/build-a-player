@@ -15,6 +15,8 @@ import { openNet } from './net'
 import { RatingChangeAfter } from '../app/RatingChange'
 import './btlive.css'
 
+const NOSTART_MS = 35000
+
 export default function LobbyLive({ bt, photoOf, onMenu }) {
   const code = bt.final.live
   // (King of the Hill: three men, every man for himself; its own final, its own record, btk)
@@ -42,7 +44,8 @@ export default function LobbyLive({ bt, photoOf, onMenu }) {
         // (before the tip only: in the game the court's corner has his own)
         if (m.t === 'wait' || m.t === 'nq') { if (m.q && !seatRef.current) setNq({ q: m.q, names: m.names, i: m.i }); return }
         if (m.t === 'again' || m.t === 'rated') return
-        if (m.t === 'requeue' || m.t === 'gone' || m.t === 'taken') { L.net.close(); setLine('gone'); return }
+        // (before the tip, any of these: the match didn't start for him, nothing booked: live/src/btlive.js nostart)
+        if (m.t === 'requeue' || m.t === 'gone' || m.t === 'taken') { L.net.close(); setLine(seatRef.current ? 'gone' : 'nostart'); return }
         if (L.eng) L.eng.onNet(m); else { L.queue.push(m); if (L.queue.length > 30) L.queue.shift() }
       },
     })
@@ -61,6 +64,21 @@ export default function LobbyLive({ bt, photoOf, onMenu }) {
     setStreak('blacktop', bt.me?.uid ?? null, 0)
     window.dispatchEvent(new CustomEvent('bap:blacktop', { detail: { won: false, mvp: false, line: null, bots: false, score: null, team: team(), forfeit: true, size } }))
   }
+  // no tip-off in time (the room never answered: its line, the server): the match didn't start either. The room waits
+  // 20 s for every device (btlive.js SHOW_MS), so this is well past it
+  useEffect(() => {
+    if (seat) return
+    const id = setTimeout(() => { if (!seatRef.current) { link.current?.net.close(); setLine('nostart') } }, NOSTART_MS)
+    return () => clearTimeout(id)
+  }, [seat])
+  // the match didn't start: nothing on his record, back to the same lobby on its own (or at once, with the button)
+  const nostart = line === 'nostart' && !seat
+  useEffect(() => {
+    if (!nostart) return
+    clearEntered(bt.match?.code)
+    const id = setTimeout(() => bt.backToLobby?.(), 3500)
+    return () => clearTimeout(id)
+  }, [nostart]) // eslint-disable-line react-hooks/exhaustive-deps
   // the room called it while his line was down (nobody's was left in it: a walkout, a forfeit each): over here too
   const called = line === 'gone' && !!seat && !over
   useEffect(() => { if (called) forfeit() }, [called]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -107,6 +125,18 @@ export default function LobbyLive({ bt, photoOf, onMenu }) {
     }
   }, [seat, photoOf, size])
 
+  if (nostart) {
+    return (
+      <div className="btlv btlv-menu btlv-wait">
+        <header className="btlv-menu-head"><span /><h1>{title}</h1><span className="btlv-tag">{code}</span></header>
+        <div className="btlv-wait-body" role="status">
+          <p className="btlv-wait-big">MATCH DIDN'T START</p>
+          <p className="btlv-wait-n">No penalty. Back to the lobby.</p>
+          <button className="btlv-ghost" onClick={() => (bt.backToLobby ? bt.backToLobby() : onMenu())}>BACK TO LOBBY</button>
+        </div>
+      </div>
+    )
+  }
   if (!setup || called) {
     return (
       <div className="btlv btlv-menu btlv-wait">

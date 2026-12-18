@@ -494,7 +494,7 @@ export function BlacktopQueue({ bt, user, onBack }) {
             ))}
             {!koth && <span className="btl-vs" aria-hidden="true">VS</span>}
           </div>
-          {first && bt.bumped && <div className="btl-bumped">{bt.bumped === 'account' ? `${bt.me.name} already has a spot in this lobby ` : bt.bumped === 'device' ? 'A spot in this lobby is already taken from here.' : bt.bumped === 'update' ? 'King of the Hill needs the latest app. Update it, then come back.' : String(bt.bumped).startsWith('cooldown:') ? `${bt.me?.name || 'Guest'} left too many games early today. Seats open again in ${String(bt.bumped).slice(9)} min.` : 'Someone grabbed that spot first. Pick another.'}</div>}
+          {first && bt.bumped && <div className="btl-bumped">{bt.bumped === 'account' ? `${bt.me.name} already has a spot in this lobby ` : bt.bumped === 'device' ? 'A spot in this lobby is already taken from here.' : bt.bumped === 'update' ? 'King of the Hill needs the latest app. Update it, then come back.' : bt.bumped === 'nostart' ? 'Match didn\'t start, no penalty. Take a spot to play again.' : String(bt.bumped).startsWith('cooldown:') ? `${bt.me?.name || 'Guest'} left too many games early today. Seats open again in ${String(bt.bumped).slice(9)} min.` : 'Someone grabbed that spot first. Pick another.'}</div>}
           {first && tester && !koth && <button className="ag-btn btl-btn btl-test" onClick={testFill} disabled={filling.current}>TEST · FILL WITH PLAYERS</button>}
           <div className="btl-board-foot" role="status">
             {!mySlot

@@ -184,6 +184,7 @@ try {
     const ws = phone(), wb = phone()
     R.seats[0].ws = ws; R.seats[1].ws = wb; R.conns.set(ws, 'va'); R.conns.set(wb, 'vb')
     R.g = { phase: 'over', mode: '1v1', winner: 0, gone: [] }; R.seed = 's1'
+    R.seats.forEach(x => { x.came = true })   // (both played it: btlive.js books nothing for a man never placed in it)
     await R.book()
     assert.equal(TABLE['uid-hot:blacktop'], 3)
     assert.equal(TABLE['uid-cold:blacktop'], 0)
@@ -201,6 +202,7 @@ try {
     clearTimeout(R.showTimer)
     R.seats[0].ws = phone(); R.conns.set(R.seats[0].ws, 'va')
     R.g = { phase: 'over', mode: '1v1', winner: 0, gone: [false, true] }; R.seed = 's2'
+    R.seats.forEach(x => { x.came = true })
     await R.book()
     assert.equal(TABLE['uid-hot:blacktop'], 4)
     assert.equal(TABLE['uid-cold:blacktop'], 0)

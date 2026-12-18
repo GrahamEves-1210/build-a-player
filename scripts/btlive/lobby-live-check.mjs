@@ -51,6 +51,10 @@ try {
     return { inits, SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_ROLE_KEY: 'svc', BTLIVE_ROOM: { idFromName: n => n, get: (id, o) => ({ fetch: async (u, init) => { inits.push({ id, hint: o?.locationHint ?? null, body: JSON.parse(init.body) }); return new Response('ok') } }) } }
   }
   const stopRoom = room => { for (const id of room.timers) clearTimeout(id); room.timers.clear() }
+  // a device's input, as its game screen sends it (a man whose screen never played a moment of it was never placed in
+  // it: btlive.js book books nothing for him)
+  let inK = 0
+  const inp = (r, ...ws) => { for (const w of ws) r.onMessage(w, JSON.stringify({ t: 'in', k: ++inK })) }
 
   // ── a 1v1 lobby room: both phones live; one sends a pick he was never dealt ──
   {
@@ -80,6 +84,31 @@ try {
     booked.length = 0
     room.m.phase = 'result'; await room.settle()
     ok(booked.length === 0, 'the lobby room books nothing for a live game (the live room does)')
+    stopRoom(room)
+  }
+
+  // ── 12-18: the match never reached one of them (his device never in the build); another LEAVEs the build ──
+  {
+    const E = env(), code = 'LIVE08'
+    const room = new Room({}, E)
+    const players = [{ vid: 'a', name: 'A', uid: 'ua', pos: 'guard', team: 0, slot: '0g0', bot: false }, { vid: 'b', name: 'B', uid: 'ub', pos: 'big', team: 0, slot: '0b', bot: false },
+      { vid: 'c', name: 'C', uid: 'uc', pos: 'guard', team: 1, slot: '1g0', bot: false }, { vid: 'd', name: 'D', uid: 'ud', pos: 'big', team: 1, slot: '1b', bot: false }]
+    await room.fetch(new Request('https://room/init', { method: 'POST', body: JSON.stringify({ code, players, practice: false, size: 2, keys: {} }) }))
+    const w = { a: fakeWs(), b: fakeWs(), c: fakeWs() }
+    for (const v of 'abc') await room.onMessage(w[v], JSON.stringify({ t: 'hello', vid: v, bl: 1 }))
+    // b leaves the build himself (LEAVE on the lock sheet): the room is told, then his line goes
+    await room.onMessage(w.b, JSON.stringify({ t: 'quit' })); room.onClose(w.b)
+    await room.onMessage(w.a, JSON.stringify({ t: 'build', build: buildSeat(code, 'a', 'guard'), filled: 8, done: true }))
+    await room.onMessage(w.c, JSON.stringify({ t: 'build', build: buildSeat(code, 'c', 'guard'), filled: 8, done: true }))
+    ok(room.m.phase === 'build', 'the two still in are done; b left a moment ago and d was never here: it waits a little')
+    room.m.created -= 21000; room.m.goneAt.b -= 21000
+    await room.onMessage(w.a, JSON.stringify({ t: 'build', build: buildSeat(code, 'a', 'guard'), filled: 8, done: true }))
+    await new Promise(r => setTimeout(r, 20))
+    const init = E.inits[0]?.body, of = v => init?.players.find(p => p.vid === v)
+    ok(!!init && room.m.final?.live === code, 'a man the match never reached holds nobody up past 20 s: it tips off')
+    ok(of('d')?.out && of('d').seen === false && !of('d').quit, 'd, never in the build: out, seen false (never booked as leaving)')
+    ok(of('b')?.out && of('b').seen === true && of('b').quit === true, 'b, LEAVE in the build: out, quit (booked as leaving)')
+    ok(!of('a')?.out && of('a').seen && !of('a').quit, 'a, in it and done: plays')
     stopRoom(room)
   }
 
@@ -122,6 +151,7 @@ try {
     const seat = ws.a.got.find(m => m.t === 'seat')
     ok(seat?.seats.map(x => x.team).join('') === '0011' && seat.seats[3].cpu, 'teams as the lobby made them; the seat that\'s out is the CPU\'s')
     r.stop()
+    inp(r, ws.a, ws.b, ws.c)
     booked.length = 0
     r.onMessage(ws.a, JSON.stringify({ t: 'quit' }))
     ok(r.g.phase !== 'over' && r.seats.find(x => x.vid === 'a').out, '2v2: one man quits, the CPU takes his man and it goes on')
@@ -142,6 +172,7 @@ try {
     const wa = fakeWs(), wb = fakeWs()
     r.onMessage(wa, JSON.stringify({ t: 'hello', vid: 'a' })); r.onMessage(wb, JSON.stringify({ t: 'hello', vid: 'b' }))
     r.stop()
+    inp(r, wa, wb)
     booked.length = 0
     r.onMessage(wb, JSON.stringify({ t: 'quit' }))
     ok(r.g.phase === 'over' && r.g.winner === 0, '1v1: a quit ends it, the other man wins')
@@ -168,6 +199,7 @@ try {
     await r.fetch(new Request('https://btlive/init', { method: 'POST', body: JSON.stringify({ code: 'LIVE05', mode: '1v1', players, keys: { a: 'ka' } }) }))
     let w = fakeWs()
     r.onMessage(w, JSON.stringify({ t: 'hello', vid: 'a', key: 'ka' }))
+    inp(r, w)
     ok(!!r.g && r.need === 1, 'the other man never built: he plays the CPU, on his own')
     booked.length = 0
     away(r)
@@ -199,6 +231,7 @@ try {
     await r.fetch(new Request('https://btlive/init', { method: 'POST', body: JSON.stringify({ code: 'LIVE06', mode: '1v1', players, keys: {} }) }))
     let wa = fakeWs(), wb = fakeWs()
     r.onMessage(wa, JSON.stringify({ t: 'hello', vid: 'a' })); r.onMessage(wb, JSON.stringify({ t: 'hello', vid: 'b' }))
+    inp(r, wa, wb)
     const seed = r.seed
     booked.length = 0
     r.onClose(wa); r.onClose(wb)
@@ -304,6 +337,7 @@ try {
     await r.fetch(new Request('https://btlive/init', { method: 'POST', body: JSON.stringify({ code: 'KOTH03', mode: 'koth', players, keys: {} }) }))
     const w = players.map(() => fakeWs())
     players.forEach((p, i) => r.onMessage(w[i], JSON.stringify({ t: 'hello', vid: p.vid })))
+    inp(r, ...w)
     ok(r.g?.mode === 'koth' && r.seats.map(x => x.team).join('') === '012', 'tip-off: King of the Hill, three seats, every man for himself')
     r.stop()
     booked.length = 0
