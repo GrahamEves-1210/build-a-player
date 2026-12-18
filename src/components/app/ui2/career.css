@@ -303,7 +303,17 @@ html.is-app .ag-screen.cr .cr-pos.cr-games button small {
   display: block; font: 500 13px/1.15 var(--u2-body); letter-spacing: 0; white-space: normal; text-wrap: balance; color: var(--u2-text-3);
 }
 html.is-app .ag-screen.cr .cr-pos.cr-games button:is(.is-on, [aria-checked="true"]) small { color: var(--u2-text-2); }
-html.is-app .ag-screen.cr .cr-pos.cr-games button.cr-start { font-size: 17px; letter-spacing: .03em; }
+/* START (owner 12-18: HIGH SCHOOL, COLLEGE, ENTER THE DRAFT; app-game.css .cr-start-set): the website's one set, leaning
+   with the app (the whole set slanted, the words stood upright in it), the picked key the cobalt plate lit along its top */
+html.is-app .ag-screen.cr .cr-start-set { margin: 0 6px; border-radius: var(--u2-r); transform: skewX(var(--u2-skew)); background: var(--u2-bg-2); box-shadow: inset 0 1px 2px rgb(0 0 0 / .7), inset 0 0 0 1.5px var(--u2-line), 0 1px 0 rgb(255 255 255 / .05); }
+html.is-app .ag-screen.cr .cr-start-key { min-height: 50px; padding: 0 10px; border-radius: 3px; color: var(--u2-text-2); font-family: var(--u2-display); font-size: 16px; letter-spacing: .04em; }
+html.is-app .ag-screen.cr .cr-start-key > span { display: inline-block; top: 0; transform: skewX(var(--u2-unskew)); }
+html.is-app .ag-screen.cr .cr-start-key.is-on { color: #fff; }
+html.is-app .ag-screen.cr .cr-start-key + .cr-start-key::after { background: var(--u2-line); }
+html.is-app .ag-screen.cr .cr-start-key::before { background-color: var(--u2-accent); }
+/* his high school's row: the name field and the dice are the name row's (above); the team in the display face */
+html.is-app .ag-screen.cr .cr-hs-team { font-family: var(--u2-display); font-size: 17px; letter-spacing: .04em; color: #fff; }
+html.is-app .ag-screen.cr .cr-hs-team.is-off { color: var(--u2-text-3); }
 /* his name: the night's input, the accent on focus (not the website's gold) */
 html.is-app .cr .cr-name-in {
   border: 1.5px solid var(--u2-line-hi); border-radius: 4px; background: var(--u2-panel); color: #fff; font-family: var(--u2-body); font-weight: 600;

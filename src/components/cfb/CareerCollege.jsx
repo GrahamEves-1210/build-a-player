@@ -209,8 +209,10 @@ function CareerCollegeIn({ c, setCareer, onExit }) {
 
   const cb = useMemo(() => collegeBuild(c.build, P.types), [c.build, P.types])
   const cOvr = P.ovr(cb, P.types)
-  const stars = starsFor(cOvr)
-  const rank = useMemo(() => rankFor(cOvr, c.pos, c.seed, c.ovr), [cOvr, c.pos, c.seed, c.ovr])
+  // (out of high school, lib/hs/recruit.js: the stars and the ranking his two seasons there earned him)
+  const stars = col.fromHS && col.stars ? col.stars : starsFor(cOvr)
+  const rank0 = useMemo(() => rankFor(cOvr, c.pos, c.seed, c.ovr), [cOvr, c.pos, c.seed, c.ovr])
+  const rank = col.fromHS && col.rank ? col.rank : rank0
   // the offers, made once and kept on the save
   useEffect(() => {
     if (!data || col.offers) return
@@ -265,7 +267,10 @@ function CareerCollegeIn({ c, setCareer, onExit }) {
   // his NFL build with his college development on it (each step a grade, counted on the trait like Career's own upgrades)
   const trained = dev => Object.fromEntries(P.types.map(t => { const ch = c.build[t], n = dev?.[t] ?? 0; return [t, ch && n ? { ...ch, val: Math.min(11, (ch.val ?? 0) + n), upgraded: (ch.upgraded ?? 0) + n } : ch] }))
 
-  if (!data) return <div className="ag-screen cfb-screen"><p className="cfb-wait">Loading College Football…</p></div>
+  // (signed out of high school: his freshman season at the school he signed with starts at once, no recruiting board)
+  const signed = !!(data && col.fromHS && col.committed && teamsBy[col.committed] && col.stage === 'recruit' && !col.seasons.length)
+  useEffect(() => { if (signed) begin(col.committed) }, [signed]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (!data || signed) return <div className="ag-screen cfb-screen"><p className="cfb-wait">Loading College Football…</p></div>
 
   // ── the offseason: this season's upgrade points, spent on his traits (the one-off mode's screen) ──
   if (col.stage === 'season' && cur && result && offOpen && col.off) {

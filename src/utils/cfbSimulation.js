@@ -2420,3 +2420,7 @@ export function finalizeCFBSeason(result, games = result?.games, build = null, t
 
 // (the scoring, for scripts/moments/cfb-score-check.mjs)
 export const __scoreTest = { playGame, splitPoints }
+
+// (the game layer on its own, for Career's high school seasons, lib/hs/football.js: a score from two sides' strengths in
+// points, a team's box score built from that score, a defense's from the offense it faced, and the players' rates)
+export const HS_GAME = { playGame, teamBox, defBox, roleOf, defPress, RATES, nfrom, gauss, binom, poisson, decorate, lineFor, toBuild, OVR_FN, CFB_TYPES_BY_POS, BASE_PPG, PTS_PER_Z, DEF_TEAM, lineText }

@@ -52,6 +52,10 @@ import { CAREER_HUB_V2, MAP_ON } from '../../lib/careerPathLive'   // (Career's 
 import { PathSeason, PathRoad, PathLead, WrapIf } from './CareerPath'
 import { CFB_LIVE } from '../../lib/cfbLive'
 import { CBB_LIVE } from '../../lib/cbbLive'
+import { HS_LIVE } from '../../lib/hsLive'   // (HIGH SCHOOL, the third start: his school named on the new-career form)
+import { newSchool, cleanSchoolName, schoolName, schoolTitle, typeSchoolName } from '../../lib/hsSchool'
+import HSLogo from '../hs/HSLogo'
+import { hsLine } from '../../lib/hs/recruit'
 import { hasEras, isCustomEra, eraMeta } from '../../lib/eraMeta'
 import EraPick, { PoolSheet, poolChoices, RosterMenu } from './EraPick'   // (a new career's era, its roster files, and the build's pool)
 import { careerEraReady, ensureCareerEra, eraMissing, eraLabel, eraSeasonOver, seriesLen, twoWide, oldEraSeason, hofLine, dealTotalText } from '../../lib/career'
@@ -123,6 +127,8 @@ const AllStarResult = lazy(() => import('./CareerAllStar').then(m => ({ default:
 // START IN COLLEGE: the college phase and College Football's data load only for a career that's in it
 const CareerCollege = lazy(() => import('../cfb/CareerCollege'))
 const CareerCollegeHoops = lazy(() => import('../cbb/CareerCollegeHoops'))   // (basketball's: College Basketball's data, guard and big)
+// HIGH SCHOOL (owner 12-18): his two seasons, the offers and Signing Day, both sports on one screen, loaded only for a career in it
+const CareerHighSchool = lazy(() => import('../hs/CareerHighSchool'))
 const COLLEGE_POS = ['qb', 'wr', 'rb', 'te', 'dl', 'lb', 'db']   // the positions College Football has rosters for
 const CLASS_WORD = { FR: 'Freshman', SO: 'Sophomore' }
 import { seasonAnalytics, careerBests, TIER_WORD } from '../../lib/careerStats'
@@ -355,6 +361,18 @@ function NewSlot({ S, onStart, onCancel }) {
   const [era, setEra] = useState('now')
   // (college is today's only: no START IN COLLEGE in an old era or on a custom roster)
   const college = ((CFB_LIVE && S.id === 'nfl' && (COLLEGE_POS.includes(pos) || pos === 'wrdb')) || (CBB_LIVE && S.id === 'bucket')) && (!eras || era === 'now')
+  // HIGH SCHOOL (owner 12-18): the start before college, wherever college is one. His school: a name he types, or a
+  // random one off the dice like his own name; its mascot, logo and colours come with the dice (lib/hsSchool.js)
+  const hsOn = HS_LIVE && college
+  const starts = [...(hsOn ? [['hs', 'HIGH SCHOOL']] : []), ['college', 'COLLEGE'], ['draft', 'ENTER THE DRAFT']]
+  const [hsSeed, setHsSeed] = useState(() => Math.random().toString(36).slice(2, 10))
+  const [hsRaw, setHsRaw] = useState(() => schoolName(hsSeed))
+  const hsName = cleanSchoolName(hsRaw)
+  const hsLast = useRef(hsName)   // (a name that won't do, half typed or refused: the logo keeps the last good one's letters)
+  if (hsName) hsLast.current = hsName
+  const school = newSchool(hsSeed, hsLast.current)
+  const hsPick = hsOn && start === 'hs'
+  const reSchool = () => { const k = Math.random().toString(36).slice(2, 10); setHsSeed(k); setHsRaw(schoolName(k, hsName)); sfx('tap') }
   const [nation, setNation] = useState(() => (S.isSoccer ? lastNation() ?? 'ENG' : null))
   const [nationOpen, setNationOpen] = useState(false)
   // his face: a coherent random man to start, keyed by this name step (lib/careerFace.js)
@@ -369,13 +387,13 @@ function NewSlot({ S, onStart, onCancel }) {
   const pickNation = n => { if (S.isSoccer && n !== nation && !made) setFace(newCareerFace(keyOf(n), { ...fc, nation: n })); setNation(n) }
   const nat = S.isSoccer ? sx().nationColors?.(nation) : null
   const shirt = nat ? soccerShirt(`nat-${nation}`, nat[0], nat[1]) : '#3a4048'
-  const ok = first.trim().length >= 2 && last.trim().length >= 2
+  const ok = first.trim().length >= 2 && last.trim().length >= 2 && (!hsPick || !!hsName)
   // (owner 12-02: the jersey number picked as he's made, not only once he's signed; null = the usual one for his spot)
   const [number, setNum] = useState(null)
   const [numOpen, setNumOpen] = useState(false)
   const numC = { sport: S.id, pos: S.isBucket ? hoopGroupOf(spot) : pos === 'wrdb' ? 'wr' : pos, build: {}, name: `${first} ${last}`.trim() || 'Guest', number }
   return (
-    <form id="cr-new-form" className="cr-slot cr-slot--new" onSubmit={e => { e.preventDefault(); if (!ok) return; if (S.isSoccer) rememberNation(nation); if (S.isBucket) { try { localStorage.setItem('bucketCareerSpot', spot) } catch {} } onStart(`${first.trim()} ${last.trim()}`, S.isBucket ? hoopGroupOf(spot) : pos, games, nation, college ? start : 'draft', S.isBucket ? spot : null, face, number, eras ? era : 'now') }}>
+    <form id="cr-new-form" className="cr-slot cr-slot--new" onSubmit={e => { e.preventDefault(); if (!ok) return; if (S.isSoccer) rememberNation(nation); if (S.isBucket) { try { localStorage.setItem('bucketCareerSpot', spot) } catch {} } onStart(`${first.trim()} ${last.trim()}`, S.isBucket ? hoopGroupOf(spot) : pos, games, nation, college ? start : 'draft', S.isBucket ? spot : null, face, number, eras ? era : 'now', hsPick ? school : null) }}>
       <span className="ag-eyebrow">POSITION</span>
       {S.isBucket ? <>
         <div className="cr-pos" role="radiogroup" aria-label="Position" style={{ '--n': HOOP_SPOTS.length }}>
@@ -431,11 +449,22 @@ function NewSlot({ S, onStart, onCancel }) {
       {college && (
         <>
           <span className="ag-eyebrow cr-games-label">START</span>
-          <div className="cr-pos cr-games" role="radiogroup" aria-label="Start" style={{ '--n': 2 }}>
-            {[['draft', 'ENTER THE DRAFT'], ['college', 'START IN COLLEGE']].map(([m, label]) => (
-              <button key={m} type="button" role="radio" aria-checked={start === m} className={`cr-start cr-start--${m}${start === m ? ' is-on' : ''}`} onClick={() => { setStart(m); sfx('tap') }}>{label}</button>
+          {/* (owner 12-18: the three starts in the order of his life, HIGH SCHOOL, COLLEGE, ENTER THE DRAFT; one set of
+              keys, the lit one raised with the light on its top edge: app-game.css .cr-start-set) */}
+          <div className={`cr-start-set${starts.length === 3 ? ' is-3' : ''}`} role="radiogroup" aria-label="Start">
+            {starts.map(([m, label]) => (
+              <button key={m} type="button" role="radio" aria-checked={start === m} className={`cr-start-key cr-start-key--${m}${start === m ? ' is-on' : ''}`} onClick={() => { if (start !== m) { setStart(m); sfx('tap') } }}><span>{label}</span></button>
             ))}
           </div>
+          {/* his high school: the logo, the name (typed, or off the dice) and the team it makes, "Cedar Ridge Manatees" */}
+          {hsPick && (
+            <div className="cr-hs">
+              <HSLogo school={school} size={52} className="cr-hs-logo" />
+              <input className="cr-name-in cr-hs-in" value={hsRaw} onChange={e => setHsRaw(typeSchoolName(e.target.value))} placeholder="High school" autoComplete="off" autoCapitalize="words" spellCheck={false} maxLength={24} aria-label="High school name" />
+              <button type="button" className="cr-name-rand cr-hs-rand" onClick={reSchool} aria-label="Random high school" title="Random high school"><IconSpin size={18} /></button>
+              <b className={`cr-hs-team${hsName ? '' : ' is-off'}`} aria-live="polite">{hsName ? schoolTitle({ ...school, name: hsName }) : school.mascot}</b>
+            </div>
+          )}
         </>
       )}
       <span className="ag-eyebrow cr-games-label">MINI GAMES</span>
@@ -465,7 +494,7 @@ function SlotCard({ i, c, S, onOpen, onNew, onDelete }) {
     </div>
   )
   const L = legacyOf(c)
-  const where = c.phase === 'college' ? `In college: ${c.college?.seasons?.length ? `${c.college.seasons[c.college.seasons.length - 1].schoolName ?? c.college.seasons[c.college.seasons.length - 1].school}, ${CLASS_WORD[c.college.seasons[c.college.seasons.length - 1].cls] ?? ''}` : 'Recruiting'}` : c.phase === 'draft' ? (c.sport === 'soccer' ? 'Academy prospect' : 'Draft prospect') : c.phase === 'retired' ? `Retired, ${L.tier}` : `Year ${c.year + 1}, ${seasonText(c, c.season)}`
+  const where = c.phase === 'hs' ? `In high school: ${schoolTitle(c.hs?.school) || 'his school'}, ${c.hs?.stage && c.hs.stage !== 'jr' ? 'senior' : 'junior'}` : c.phase === 'college' ? `In college: ${c.college?.seasons?.length ? `${c.college.seasons[c.college.seasons.length - 1].schoolName ?? c.college.seasons[c.college.seasons.length - 1].school}, ${CLASS_WORD[c.college.seasons[c.college.seasons.length - 1].cls] ?? ''}` : 'Recruiting'}` : c.phase === 'draft' ? (c.sport === 'soccer' ? 'Academy prospect' : 'Draft prospect') : c.phase === 'retired' ? `Retired, ${L.tier}` : `Year ${c.year + 1}, ${seasonText(c, c.season)}`
   const club = c.fit ? (c.sport === 'soccer' || (c.era && globalThis.__appSafe) ? c.fit.name : nick(c.fit.name)) : null
   // (his team's colour, the type in whichever of white or near-black reads on it; no team yet: the plain slab)
   const tv = c.team && c.fit ? teamVars(c.fit) : null
@@ -526,10 +555,11 @@ export function CareerIntro({ sport = 'nfl', uid = null, onOpen, onNew, onClose 
           {/* the five slots listed out, Franchise's way: each save, or an empty slot to start one in */}
           {!fit && naming == null && <div className="ag-card-head"><span className="ag-eyebrow">SAVES{slots ? `, ${slots.filter(Boolean).length} OF ${slots.length}` : ''}</span>{runs.length > 0 && <button type="button" className="cr-past-link" onClick={() => { document.querySelector('.cr-past-list')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); sfx('tap') }}>PAST CAREERS, {runs.length}</button>}</div>}
           {!slots ? <SkCards n={3} label="Loading your saves" />
-            : naming != null ? <NewSlot key={`n${naming}`} S={S} onStart={(name, pos, games, nation, start, spot, face, number, era = 'now') => {
+            : naming != null ? <NewSlot key={`n${naming}`} S={S} onStart={(name, pos, games, nation, start, spot, face, number, era = 'now', hs = null) => {
                 // (football and basketball: the build's pool is asked first, where the position has an all-time pool to offer)
+                // (hs: his high school, { name, mascot, logo, colors, abbr }, when he starts there: lib/hsSchool.js)
                 const args = [naming, name, pos, games, S.isSoccer ? nation : start, spot, face, number], choices = hasEras(S.id) ? poolChoices(S, pos) : null
-                if (choices) setPoolAsk({ args, era, name, choices }); else if (hasEras(S.id)) onNew(...args, era, 'current'); else onNew(...args)
+                if (choices) setPoolAsk({ args, era, name, choices, hs }); else if (hasEras(S.id)) onNew(...args, era, 'current', hs); else onNew(...args)
               }} onCancel={() => setNaming(null)} />
             : <>
               {slots.map((c, i) => <SlotCard key={`s${i}${c ? 'c' : 'e'}`} i={i} c={c} S={S} onOpen={() => onOpen(c)} onNew={() => { setNaming(i); haptic('light') }} onDelete={() => { clearCareer(sport, uid, i); setSlots(l => l.map((x, k) => (k === i ? null : x))) }} />)}
@@ -565,7 +595,7 @@ export function CareerIntro({ sport = 'nfl', uid = null, onOpen, onNew, onClose 
           </section>
         )}
         {past && <PastCareer r={past} S={S} onClose={() => setPast(null)} />}
-        {poolAsk && <PoolSheet name={poolAsk.name} choices={poolAsk.choices} onPick={pool => { const a = poolAsk; setPoolAsk(null); onNew(...a.args, a.era, pool) }} onClose={() => setPoolAsk(null)} />}
+        {poolAsk && <PoolSheet name={poolAsk.name} choices={poolAsk.choices} onPick={pool => { const a = poolAsk; setPoolAsk(null); onNew(...a.args, a.era, pool, a.hs ?? null) }} onClose={() => setPoolAsk(null)} />}
       </div>
       {F.slot}
     </div>
@@ -872,6 +902,7 @@ function Draft({ c, setCareer }) {
         {head(`${S.ui?.combine ?? (soccer ? 'ACADEMY TRIALS' : eraWords(c, 'THE COMBINE'))}, ${posTag(c)}`, allDone ? (soccer ? `${nick(c.name)}'s trials` : `${nick(c.name)}'s numbers`) : next.label)}
         <div className="ag-screen-body">
           {c.college && <p className="cr-note cr-college">Out of {c.sport === 'bucket' ? 'College Basketball' : 'College Football'}: {c.college.seasons?.length ? c.college.line : <>{c.college.schoolName ?? c.college.school}{c.college.line ? `, ${c.college.line}` : ''}</>}</p>}
+          {c.hs?.done && <p className="cr-note cr-college">High school: {hsLine(c.hs, schoolTitle)}</p>}
           {!allDone && <CareerGame c={c} setCareer={setCareer} skipAll={false} retry redo key={next.id} game={next.id} build={c.build} pos={combinePos(c)} seed={`${c.seed}-cb-${next.id}`} lock={`${c.seed}-cb-${next.id}`} onDone={res => setCareer(recordCombine(c, next.id, res.score, res.raw))} />}
           <div className="cr-drills ag-pop">
             {c.draft.combine.map((d, i) => (
@@ -1305,7 +1336,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
   // (lib/progress.js earnGoat, keyed by the career: once a career, however long he stays there). A Sandbox career
   // doesn't count, as it earns no coins. Its moment waits for the season's own (a record, an award) to close.
   const goatTop = useMemo(() => {
-    if (!c || !ready || c.sandbox || c.phase === 'college' || c.phase === 'draft') return null
+    if (!c || !ready || c.sandbox || c.phase === 'hs' || c.phase === 'college' || c.phase === 'draft') return null
     try { const L = legacyOf(c); return L.ranked && L.rank === 1 ? L : null } catch { return null }
   }, [c, ready])
   const goatLine = goatTop ? (goatTop.below ? `Passes ${goatTop.below.name} for No. 1 on the all-time board` : 'No. 1 on the all-time board') : null
@@ -1324,6 +1355,7 @@ export default function AppCareer({ career: c, setCareer, user, onNewBuild, onEx
   if (!c || !ready) return null
   const S = sportOf(c), logoFor = S.logo
   const bad = <>{saveBad && <SaveBad signedIn={!!c.uid} onRetry={retrySave} />}{goatEl}</>
+  if (c.phase === 'hs') return <>{bad}<Suspense fallback={<div className="ag-screen ag-screen--wait" />}><CareerHighSchool c={c} setCareer={setCareer} onExit={onExit} /></Suspense></>
   if (c.phase === 'college') return <>{bad}<Suspense fallback={<div className="ag-screen ag-screen--wait" />}>{c.sport === 'bucket' ? <CareerCollegeHoops c={c} setCareer={setCareer} onExit={onExit} /> : <CareerCollege c={c} setCareer={setCareer} onExit={onExit} />}</Suspense></>
   if (c.phase === 'draft') return <>{bad}<Draft c={c} setCareer={setCareer} /></>
   // the comeback (BAP Pro): back into the offseason he retired in, on the season tab

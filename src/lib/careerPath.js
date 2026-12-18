@@ -186,7 +186,7 @@ export function seasonPath(c, booked = null) {
 
 // ── The career ──────────────────────────────────────────────────────────────────────────────────────────────────────
 // the chapters of a career, by his age and his years in the league
-export const CHAPTERS = { college: 'COLLEGE', rookie: 'ROOKIE YEARS', prime: 'PRIME', veteran: 'VETERAN', last: 'THE LAST RIDE' }
+export const CHAPTERS = { hs: 'HIGH SCHOOL', college: 'COLLEGE', rookie: 'ROOKIE YEARS', prime: 'PRIME', veteran: 'VETERAN', last: 'THE LAST RIDE' }
 const chapterOf = (S, c, idx, age, horizon) => (age >= horizon - 1 && age >= S.declineAt(c.pos) ? 'last' : idx < 3 && age < S.declineAt(c.pos) ? 'rookie' : age < S.declineAt(c.pos) ? 'prime' : 'veteran')
 // the counting number a career is measured by at his position, and the round numbers along the way
 const MILE_KEY = { qb: 'passYds', rb: 'rushYds', wr: 'recYds', te: 'recYds', db: 'ints', dl: 'sacks', lb: 'tackles', k: 'points', guard: 'pts', big: 'pts', st: 'goals' }
@@ -221,6 +221,13 @@ export function careerRoad(c) {
   const L = legacyOf(c)
   const horizon = retireAge(c)
   const stops = []
+  // high school (owner 12-18, lib/hs/recruit.js): a stop a season there, before college. Its honors are the state's and
+  // the country's high school ones; none of it counts toward his legacy or his totals
+  const hsMark = h => (h === 'State Player of the Year' ? ['award', h] : h === 'All-American' ? ['first', h] : ['honor', h])
+  for (const [i, x] of (c.hs?.done ? c.hs.seasons ?? [] : []).entries()) {
+    const honors = [...(x.honors ?? []), ...(x.k === 1 && (c.hs.honors ?? []).includes('National all-star game') ? ['National all-star game'] : [])]
+    stops.push({ kind: 'college', id: `h${i}`, label: x.cls ?? (i ? 'SR' : 'JR'), school: c.hs.school ? `${c.hs.school.name} ${c.hs.school.mascot}` : 'High school', record: x.w != null ? `${x.w}–${x.l}` : null, line: [x.finish, x.line].filter(Boolean).join('. ') || null, chapter: 'hs', state: 'done', stars: null, marks: [x.champion && ['ring', 'State champions'], ...honors.map(hsMark)].filter(Boolean) })
+  }
   // college (START IN COLLEGE): a stop a season there
   for (const [i, x] of (c.college?.done ? c.college.seasons ?? [] : []).entries()) {
     stops.push({ kind: 'college', id: `c${i}`, label: x.cls ?? `Y${i + 1}`, school: x.schoolName ?? x.school, record: x.record ?? null, chapter: 'college', state: 'done', stars: null, marks: [x.champion && ['ring', 'National champions'], x.heisman && ['award', S.isBucket ? 'Wooden Award' : 'Heisman Trophy'], x.allAmerica && ['first', `${x.allAmerica === 'first' ? 'First' : x.allAmerica === 'second' ? 'Second' : 'Third'}-team All-American`]].filter(Boolean) })

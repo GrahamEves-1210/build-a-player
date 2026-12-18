@@ -2754,11 +2754,14 @@ export function frameOf(c) {
 // picks, which stockOf starts from }), when he entered the draft from there
 // start 'college' (football QB, WR, RB): the career opens in college (phase 'college', components/cfb/CareerCollege.jsx),
 // a year younger, and goes to the combine from there
-export function newCareer({ sport = 'nfl', uid = null, pos, build, name = 'Guest', slot = 0, owner = null, games = 'advanced', nation = null, college = null, start = 'draft', spot = null, twoWay = false, era = null }) {
+export function newCareer({ sport = 'nfl', uid = null, pos, build, name = 'Guest', slot = 0, owner = null, games = 'advanced', nation = null, college = null, start = 'draft', spot = null, twoWay = false, era = null, hs = null }) {
   // WHEN it starts (lib/eraMeta.js): '60s' or '90s' (the real league of the day, lib/era.js: its file loaded first,
   // ensureEra), 'custom:<id>' (an imported roster), or today. Only football and basketball; no college before the pros.
   const eraId = (sport === 'nfl' || sport === 'bucket') && (era === '60s' || era === '90s' || (typeof era === 'string' && era.startsWith('custom:'))) ? era : null
   if (eraId) { start = 'draft'; college = null }
+  // (HIGH SCHOOL, owner 12-18: football and basketball only, two seasons at 16 and 17 before college, lib/hs/recruit.js;
+  // `hs` his school from the new-career form, lib/hsSchool.js, or none and the screen makes one from the seed)
+  if (start === 'hs' && !(sport === 'nfl' || sport === 'bucket')) start = 'college'
   const season0 = eraId && !eraId.startsWith('custom:') ? eraFirstSeason(sport, eraId) ?? ERA_META[sport]?.[eraId]?.year ?? FIRST_SEASON : FIRST_SEASON
   const S = (eraId ? eraTableFor({ sport, era: eraId, season: season0 }) : null) ?? SPORT[sport] ?? SPORT.nfl
   if (sport !== 'baseball' && build && typeof build === 'object') build = fillBlanks(build)   // (never a blank rating: healBlanks)
@@ -2792,7 +2795,7 @@ export function newCareer({ sport = 'nfl', uid = null, pos, build, name = 'Guest
     // (basketball before the hardship rule of 1971: a man came out after four years of college, at 21 or 22, never 19)
     age: (S.isSoccer ? 17 : S.isBucket ? (eraId && !eraId.startsWith('custom:') && season0 < 1971 ? 21 : 19) : 21) + Math.floor(r() * 2), year: 0, season: season0, ...(eraId ? { era: eraId } : {}),
     ...(S.x?.newCareer?.(nation) ?? {}),
-    phase: start === 'college' ? 'college' : 'draft', step: 'combine',
+    phase: start === 'hs' ? 'hs' : start === 'college' ? 'college' : 'draft', step: 'combine',
     draft: { combine: drills, interviews: [], picks: null, pick: null, persona: null },
     team: null, fit: null, contract: null, role: 'Starter', lastRole: null, roster: null, league: null, off: null,
     dev: { points: 0, spent: 0 }, durability: r10(clamp(dur, 1, 10)), durBase: r10(clamp(dur, 1, 10)), rep: 5,
@@ -2802,6 +2805,7 @@ export function newCareer({ sport = 'nfl', uid = null, pos, build, name = 'Guest
     games: ['simple', 'advanced', 'off'].includes(games) ? games : 'advanced', simGames: games === 'off',
     ...(college ? { college } : start === 'college' ? { college: { stage: 'recruit', seasons: [] } } : {}),
     ...(start === 'college' ? { age: (S.isSoccer ? 17 : S.isBucket ? 19 : 21) + Math.floor(r() * 2) - 1 } : {}),
+    ...(start === 'hs' ? { age: 16, hs: { school: hs && typeof hs === 'object' ? hs : null, stage: 'jr', seasons: [] } } : {}),
   }
 }
 export function answerInterview(c, i, choice) {

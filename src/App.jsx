@@ -52,6 +52,7 @@ import { KS, K_TYPES, K_LITE_TYPES, K_CATEGORIES, K_ATTR } from './data/ks'
 import { K_LEGENDS } from './data/k-legends'
 import { K_LIVE } from './lib/kLive'
 import { CFB_LIVE } from './lib/cfbLive'
+import { HS_LIVE } from './lib/hsLive'
 import { FRANCHISE_LIVE } from './lib/franchiseLive'
 import { FranchiseWait } from './components/franchise2/FranchiseCard'   // (the skeleton while the mode's file loads: FranchiseCard is on Home already)
 import { ALLTIME_RATINGS, NFL_TEAMS, TEAMS } from './data/nfl-teams'
@@ -71,6 +72,8 @@ const CAREER_POS = ['qb', 'rb', 'wr', 'te', 'db', 'dl', ...(LB_LIVE ? ['lb'] : [
 // a new Career's build spins today's players or the all-time ones (the pick is made as the career is: components/app/EraPick.jsx)
 const careerPoolMode = cn => (cn?.pool === 'all-time' ? 'all-time' : 'classic')
 const collegeStartFor = (cn, pos) => CFB_LIVE && cn.start === 'college' && ['qb', 'wr', 'rb', 'te', 'dl', 'lb', 'db'].includes(pos)
+// HIGH SCHOOL (owner 12-18), the start before college: the same positions, and his school named on the form (cn.hs)
+const hsStartFor = (cn, pos) => HS_LIVE && CFB_LIVE && cn.start === 'hs' && !!cn.hs && ['qb', 'wr', 'rb', 'te', 'dl', 'lb', 'db'].includes(pos)
 import { blockReason, buildSig, markPlayed } from './lib/saveGuard'
 import { readLive, startLive, bookLive, clearLive } from './lib/seasonLive'
 import { buildPageAtLoad, markBuildPage } from './lib/buildSave'
@@ -838,7 +841,7 @@ export default function App() {
       }
     }
     const owner = getUsername(user) || 'Guest'
-    const c = { ...newCareer({ sport: 'nfl', uid: careerUid, pos, build: b, name: careerNew.current.name || owner, slot: careerNew.current.slot, owner, games: careerNew.current.games, start: collegeStartFor(careerNew.current, pos) ? 'college' : 'draft', twoWay: two, era: careerNew.current.era ?? 'now' }), sandbox: !!isCustomMode, ...(careerNew.current.face ? { face: careerNew.current.face } : null), ...(careerNew.current.number != null ? { number: careerNew.current.number } : null) }
+    const c = { ...newCareer({ sport: 'nfl', uid: careerUid, pos, build: b, name: careerNew.current.name || owner, slot: careerNew.current.slot, owner, games: careerNew.current.games, start: hsStartFor(careerNew.current, pos) ? 'hs' : collegeStartFor(careerNew.current, pos) ? 'college' : 'draft', ...(hsStartFor(careerNew.current, pos) ? { hs: careerNew.current.hs } : null), twoWay: two, era: careerNew.current.era ?? 'now' }), sandbox: !!isCustomMode, ...(careerNew.current.face ? { face: careerNew.current.face } : null), ...(careerNew.current.number != null ? { number: careerNew.current.number } : null) }
     saveCareer(c); setCareer(c); setGameMode(null); setBuild({}); setPage('career')
     try { localStorage.removeItem('bap_progress') } catch {}   // the build is the career's now: a reload lands on Home, not the build page
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -1689,7 +1692,7 @@ export default function App() {
           <ReportCard
             build={build}
             onSimulate={page === 'versus-game' ? handleFaceoff : page === 'squad-build' ? squadNext : page === 'franchise-build' ? franchiseBuilt : page === 'drive-build' ? driveBuilt : page === 'career-build' ? enterDraft : challengeOn && page === 'game' ? submitChallengeBuild : handleSimulate}
-            simLabel={challengeOn && page === 'game' ? 'SUBMIT BUILD' : page === 'drive-build' ? 'RUN THE DRIVE' : page === 'squad-build' ? (squadLeft > 1 ? 'NEXT PLAYER' : squad?.team ? 'BACK TO THE SQUAD' : 'PICK A TEAM') : page === 'franchise-build' ? (frJob.current?.id === 'prospect' ? 'ADD TO THE DRAFT CLASS' : 'ADD TO THE ROSTER') : page === 'career-build' ? (careerNew.current.twoWay && position === 'wr' ? 'NEXT: BUILD THE CORNER' : collegeStartFor(careerNew.current, careerNew.current.twoWay ? 'wr' : position) ? 'GO TO COLLEGE' : 'ENTER THE DRAFT') : undefined}
+            simLabel={challengeOn && page === 'game' ? 'SUBMIT BUILD' : page === 'drive-build' ? 'RUN THE DRIVE' : page === 'squad-build' ? (squadLeft > 1 ? 'NEXT PLAYER' : squad?.team ? 'BACK TO THE SQUAD' : 'PICK A TEAM') : page === 'franchise-build' ? (frJob.current?.id === 'prospect' ? 'ADD TO THE DRAFT CLASS' : 'ADD TO THE ROSTER') : page === 'career-build' ? (careerNew.current.twoWay && position === 'wr' ? 'NEXT: BUILD THE CORNER' : hsStartFor(careerNew.current, careerNew.current.twoWay ? 'wr' : position) ? 'START HIGH SCHOOL' : collegeStartFor(careerNew.current, careerNew.current.twoWay ? 'wr' : position) ? 'GO TO COLLEGE' : 'ENTER THE DRAFT') : undefined}
             onReset={dailyLocked || page === 'versus-game' ? undefined : handleReset}
             types={activeTypes}
             hasResult={page === 'versus-game' ? false : !!simResult}
@@ -1940,7 +1943,7 @@ export default function App() {
   if (page === 'career-intro') {
     return (
       <Suspense fallback={null}>
-        <CareerIntro uid={careerUid} onOpen={c => { setCareer(c); setPage('career'); window.scrollTo({ top: 0, behavior: 'instant' }) }} onNew={(slot, name, pos, games, start, _spot, face, number, era = 'now', pool = 'current') => { careerNew.current = { slot, name, games, start, face, number, era, pool, ...(pos === 'wrdb' ? { twoWay: true } : null) }; startCareerBuild(pos === 'wrdb' ? 'wr' : pos) }} onClose={() => setPage('splash')} />
+        <CareerIntro uid={careerUid} onOpen={c => { setCareer(c); setPage('career'); window.scrollTo({ top: 0, behavior: 'instant' }) }} onNew={(slot, name, pos, games, start, _spot, face, number, era = 'now', pool = 'current', hs = null) => { careerNew.current = { slot, name, games, start, face, number, era, pool, ...(start === 'hs' && hs ? { hs } : null), ...(pos === 'wrdb' ? { twoWay: true } : null) }; startCareerBuild(pos === 'wrdb' ? 'wr' : pos) }} onClose={() => setPage('splash')} />
       </Suspense>
     )
   }

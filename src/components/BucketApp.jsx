@@ -62,6 +62,7 @@ const CBBMode = lazy(() => import('./cbb/CBBMode'))   // College Basketball (a b
 const NbaFranchise = lazy(() => import('./franchise2/nba/NbaFranchise'))   // basketball Franchise (NBA_FRANCHISE_LIVE): the mode and its engine load with it
 import { NBA_FRANCHISE_LIVE } from '../lib/franchiseLive'
 import { CBB_LIVE } from '../lib/cbbLive'
+import { HS_LIVE } from '../lib/hsLive'   // (HIGH SCHOOL, owner 12-18: the start before college, his school named on the form)
 const AppTraitAuction = lazy(() => import('./app/AppTraitAuction'))
 // DEV only: Blacktop's game screens on a made-up game (?btlook=live|final|watch|hud: app/BlacktopLook.jsx)
 const BT_LOOK = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('btlook') : null
@@ -1087,7 +1088,7 @@ export default function BucketApp() {
       }
     }
     const owner = getUsername(user) || 'Guest'
-    const c = { ...newCareer({ sport: 'bucket', uid: careerUid, pos: position, build, name: careerNew.current.name || owner, slot: careerNew.current.slot, owner, games: careerNew.current.games, start: CBB_LIVE && careerNew.current.start === 'college' ? 'college' : 'draft', spot: careerNew.current.spot ?? null, era: careerNew.current.era ?? 'now' }), sandbox: !!isBucketCustomMode, ...(careerNew.current.face ? { face: careerNew.current.face } : null), ...(careerNew.current.number != null ? { number: careerNew.current.number } : null) }
+    const c = { ...newCareer({ sport: 'bucket', uid: careerUid, pos: position, build, name: careerNew.current.name || owner, slot: careerNew.current.slot, owner, games: careerNew.current.games, start: HS_LIVE && CBB_LIVE && careerNew.current.start === 'hs' && careerNew.current.hs ? 'hs' : CBB_LIVE && careerNew.current.start === 'college' ? 'college' : 'draft', ...(HS_LIVE && CBB_LIVE && careerNew.current.start === 'hs' && careerNew.current.hs ? { hs: careerNew.current.hs } : null), spot: careerNew.current.spot ?? null, era: careerNew.current.era ?? 'now' }), sandbox: !!isBucketCustomMode, ...(careerNew.current.face ? { face: careerNew.current.face } : null), ...(careerNew.current.number != null ? { number: careerNew.current.number } : null) }
     saveCareer(c); setCareer(c); setGameMode(null); setBuild({}); setPage('career')
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [user, careerUid, position, build, isBucketCustomMode])
@@ -1981,7 +1982,7 @@ export default function BucketApp() {
           <ReportCard
             build={build}
             onSimulate={page === 'squad-build' ? squadNext : page === 'nbafranchise-build' ? nbaFranchiseBuilt : page === 'career-build' ? enterDraft : replayOrSpin}
-            simLabel={page === 'squad-build' ? (squadLeft > 1 ? 'NEXT PLAYER' : squad?.team ? 'BACK TO THE SQUAD' : 'PICK A TEAM') : page === 'nbafranchise-build' ? 'ADD TO THE ROSTER' : page === 'career-build' ? (CBB_LIVE && careerNew.current.start === 'college' ? 'GO TO COLLEGE' : 'ENTER THE DRAFT') : undefined}
+            simLabel={page === 'squad-build' ? (squadLeft > 1 ? 'NEXT PLAYER' : squad?.team ? 'BACK TO THE SQUAD' : 'PICK A TEAM') : page === 'nbafranchise-build' ? 'ADD TO THE ROSTER' : page === 'career-build' ? (HS_LIVE && CBB_LIVE && careerNew.current.start === 'hs' && careerNew.current.hs ? 'START HIGH SCHOOL' : CBB_LIVE && careerNew.current.start === 'college' ? 'GO TO COLLEGE' : 'ENTER THE DRAFT') : undefined}
             onReset={liveBuild || dailyLocked || page === 'versus-game' ? undefined : handleReset}
             types={activeTypes}
             hasResult={false}
@@ -2304,7 +2305,7 @@ export default function BucketApp() {
   if (page === 'career-intro') {
     return (
       <Suspense fallback={null}>
-        <CareerIntro sport="bucket" uid={careerUid} onOpen={c => { setCareer(c); setPage('career'); window.scrollTo({ top: 0, behavior: 'instant' }) }} onNew={(slot, name, pos, games, start, spot, face, number, era = 'now', pool = 'current') => { careerNew.current = { slot, name, games, start, spot, face, number, era, pool }; startCareerBuild(pos) }} onClose={() => setPage('splash')} />
+        <CareerIntro sport="bucket" uid={careerUid} onOpen={c => { setCareer(c); setPage('career'); window.scrollTo({ top: 0, behavior: 'instant' }) }} onNew={(slot, name, pos, games, start, spot, face, number, era = 'now', pool = 'current', hs = null) => { careerNew.current = { slot, name, games, start, spot, face, number, era, pool, ...(start === 'hs' && hs ? { hs } : null) }; startCareerBuild(pos) }} onClose={() => setPage('splash')} />
       </Suspense>
     )
   }

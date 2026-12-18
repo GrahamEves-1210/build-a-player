@@ -346,6 +346,7 @@ function SeasonSheet({ c, x, onClose }) {
     <ModeSheet title={`${String(x.school ?? '').toUpperCase()}, ${x.label}`} onClose={onClose} className="cp-sheet">
       <div className="cp-detail">
         {x.record && <p className="cp-detail-head"><b>{x.record}</b></p>}
+        {x.line && <p className="cp-detail-note cp-detail-line">{x.line}</p>}
         {x.marks.length > 0 && <div className="cr-badges">{x.marks.map(([k, t], i) => <span key={i} className={`cr-badge${k === 'ring' || k === 'award' ? ' is-gold' : ''}`}>{String(t).toUpperCase()}</span>)}</div>}
       </div>
     </ModeSheet>

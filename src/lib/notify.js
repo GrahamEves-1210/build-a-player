@@ -103,6 +103,7 @@ function careerCopy(c) {
   if (c.phase === 'season') return 'The next game on the schedule is up.'
   if (c.phase === 'offseason') return 'The offseason is over. The new season is ready.'
   if (c.phase === 'draft') return 'Draft day is on the clock.'
+  if (c.phase === 'hs') return 'The high school season is ready.'
   return 'The next season is ready.'
 }
 

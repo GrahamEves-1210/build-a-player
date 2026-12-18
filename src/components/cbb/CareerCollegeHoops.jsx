@@ -177,9 +177,9 @@ export default function CareerCollegeHoops({ c, setCareer, onExit }) {
   const cOvr = P.ovr(cb, P.types)
   const stars = starsFor(cOvr)
   const rank = useMemo(() => rankFor(cOvr, c.pos, c.seed, c.ovr), [cOvr, c.pos, c.seed, c.ovr])
-  // the offers, made once and kept on the save
+  // the offers, made once and kept on the save (a career from high school brought its own, and its commitment)
   useEffect(() => {
-    if (!data || col.offers) return
+    if (!data || col.offers || col.fromHS) return
     setCareer({ ...c, college: { ...col, stars, rank, offers: offersFor(data, { stars, ovr: cOvr, pos: c.pos, seed: c.seed, spot }) } })
   }, [data]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -210,6 +210,14 @@ export default function CareerCollegeHoops({ c, setCareer, onExit }) {
     sfx('whistle'); window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
+  // FROM HIGH SCHOOL (lib/hs): he signed on signing day, so his freshman season at that school starts as the data
+  // arrives: no recruiting screen, no class switch (a freshman), his high school stars and ranking kept, the upgrade
+  // points he banked in high school in col.bank
+  const fromHS = !!col.fromHS && col.stage === 'recruit' && !col.seasons.length
+  useEffect(() => {
+    if (data && fromHS && teamsBy[col.committed]) begin(col.committed)
+  }, [data, fromHS]) // eslint-disable-line react-hooks/exhaustive-deps
+
   // ENTER THE NBA DRAFT: the boost comes off, the résumé goes on, the combine is next
   const finish = () => {
     // every season played again from its seed (the engine is deterministic), so the résumé is what was played
@@ -222,7 +230,7 @@ export default function CareerCollegeHoops({ c, setCareer, onExit }) {
     setCareer({
       ...c, build, ovr: SPORT.bucket.ovr(c.pos, build), dev: { ...c.dev, points: (c.dev?.points ?? 0) + (col.bank ?? 0) },
       phase: 'draft', step: 'combine', age: legacy || !cur ? (c.age ?? 19) + sums.length : draftAge(cur.cls),
-      college: { done: true, school: last?.school, schoolName: last?.schoolName, line, seasons: sums, stock: stockNudge(sums), stars, rank },
+      college: { done: true, school: last?.school, schoolName: last?.schoolName, line, seasons: sums, stock: stockNudge(sums), stars: col.fromHS ? col.stars ?? stars : stars, rank: col.fromHS ? col.rank ?? rank : rank, ...(col.fromHS ? { fromHS: true } : {}) },
     })
     sfx('purchase')
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -231,7 +239,7 @@ export default function CareerCollegeHoops({ c, setCareer, onExit }) {
   // his NBA build with his college development on it (each step a grade, counted on the trait like Career's own upgrades)
   const trained = dev => Object.fromEntries(P.types.map(t => { const ch = c.build[t], n = dev?.[t] ?? 0; return [t, ch && n ? { ...ch, val: Math.min(11, (ch.val ?? 0) + n), upgraded: (ch.upgraded ?? 0) + n } : ch] }))
 
-  if (!data) return <div className="ag-screen cfb-screen"><p className="cfb-wait">Loading College Basketball…</p></div>
+  if (!data || (fromHS && teamsBy[col.committed])) return <div className="ag-screen cfb-screen"><p className="cfb-wait">Loading College Basketball…</p></div>
 
   // ── the offseason: this season's upgrade points, spent on his traits (the one-off mode's screen) ──
   if (col.stage === 'season' && cur && result && offOpen && col.off) {

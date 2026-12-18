@@ -469,7 +469,8 @@ export function SeasonLog({ rows = null, groups = null, title = 'Schedule', coun
           <span className="sk-game-when">{r.when}</span>
           <span className="sk-game-mid">
             <span className="sk-game-opp">
-              {r.logo ? <img src={r.logo} alt={isCode(r.opp) ? r.opp : ''} loading="lazy" onError={e => { e.currentTarget.style.visibility = 'hidden' }} /> : <i className="sk-game-nologo" />}
+              {/* (mark: a drawn badge in place of a logo file, a Career high school's: components/hs/HSLogo.jsx) */}
+              {r.mark ?? (r.logo ? <img src={r.logo} alt={isCode(r.opp) ? r.opp : ''} loading="lazy" onError={e => { e.currentTarget.style.visibility = 'hidden' }} /> : <i className="sk-game-nologo" />)}
               <span className="sk-game-vs">{r.vs}</span>{!(r.logo && isCode(r.opp)) && <span className="sk-game-name">{r.opp}</span>}
               {r.tag && <span className="bap-chip sk-game-tag">{r.tag}</span>}
             </span>
@@ -521,7 +522,7 @@ export function GameDetail({ status = '', teams, name, stats = [], plays = null,
         <div className="sk-gx-ls-row is-head" role="row"><span>{status}</span>{Array.from({ length: nq }, (_, i) => <span key={i}>{i < 4 ? i + 1 : 'OT'}</span>)}<span>T</span></div>
         {teams.map(t => (
           <div key={t.key} className={cx('sk-gx-ls-row', t.win === true && 'is-win', t.win === false && 'is-lose')} role="row">
-            <span className="sk-gx-team">{t.logo ? <img src={t.logo} alt={t.short} onError={e => { e.currentTarget.style.visibility = 'hidden' }} /> : <b>{t.short}</b>}{t.name && <span className="sk-gx-name">{t.name}</span>}</span>
+            <span className="sk-gx-team">{t.mark ?? (t.logo ? <img src={t.logo} alt={t.short} onError={e => { e.currentTarget.style.visibility = 'hidden' }} /> : <b>{t.short}</b>)}{t.name && <span className="sk-gx-name">{t.name}</span>}</span>
             {Array.from({ length: nq }, (_, i) => <span key={i}>{t.q?.[i] ?? 0}</span>)}
             <span className="sk-gx-t">{t.t}</span>
           </div>
@@ -540,7 +541,7 @@ export function GameDetail({ status = '', teams, name, stats = [], plays = null,
             {plays.map((p, i) => (
               <li key={i} className={cx(p.mine && 'is-me', p.his && 'is-his')}>
                 <span className="sk-gx-at">{p.when}</span>
-                <span className="sk-gx-logo">{(p.mine ? myLogo : opLogo) ? <img src={p.mine ? myLogo : opLogo} alt="" onError={e => { e.currentTarget.style.visibility = 'hidden' }} /> : null}</span>
+                <span className="sk-gx-logo">{(p.mine ? myLogo : opLogo) ? (typeof (p.mine ? myLogo : opLogo) === 'string' ? <img src={p.mine ? myLogo : opLogo} alt="" onError={e => { e.currentTarget.style.visibility = 'hidden' }} /> : (p.mine ? myLogo : opLogo)) : null}</span>
                 <span className="sk-gx-what">{p.text}</span>
                 <span className="sk-gx-score">{p.my}–{p.op}</span>
               </li>
