@@ -225,14 +225,11 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}" 
   ${ear}
   <g transform="matrix(-1 0 0 1 48 0)">${ear}</g>
 
-  <!-- the head: three fur tones, texture, hairs, shadow under the brim and along the jaw -->
+  <!-- the head: three fur tones and the shadow under the brim and along the jaw (no fur texture or hairs, owner 12-18) -->
   <path fill="url(#headG)" d="${HEAD}"/>
   <g clip-path="url(#headClip)">
-    <rect x="14" y="13" width="20" height="26" filter="url(#furTex)" opacity=".55"/>
     <path fill="#c88a56" opacity=".55" filter="url(#b09)" d="M24 18c-2.2 0-3.2 2.6-2.8 6 .3 2.6 1.2 4 2.8 4s2.5-1.4 2.8-4c.4-3.4-.6-6-2.8-6z"/>
     <path fill="#c88a56" opacity=".4" filter="url(#b09)" d="M17.6 20.6c1.2-.8 2.6-.6 3.4.2-1 .8-2.4.8-3.4-.2zM30.4 20.6c-1.2-.8-2.6-.6-3.4.2 1 .8 2.4.8 3.4-.2z"/>
-    <path fill="none" stroke="#d29a68" stroke-width=".32" opacity=".55" d="${FUR.lite}"/>
-    <path fill="none" stroke="#4a2814" stroke-width=".32" opacity=".5" d="${FUR.dark}"/>
     <path fill="#2a140a" opacity=".65" filter="url(#b09)" d="M14 14h20v5.2c-3-1.4-6.4-1.6-10-1.6s-7 .2-10 1.6z"/>
     <path fill="#2a140a" opacity=".55" filter="url(#b09)" d="M14.6 22c.4 3.6 2 6.6 3.8 9.4l1.4 5.4-3 .4-3.4-9zM33.4 22c-.4 3.6-2 6.6-3.8 9.4l-1.4 5.4 3 .4 3.4-9z"/>
     <path fill="#2a140a" opacity=".5" filter="url(#b05)" d="M19.4 33.6c1 2.6 2.6 3.6 4.6 3.6s3.6-1 4.6-3.6l.4 4.6h-10z"/>
