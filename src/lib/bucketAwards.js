@@ -45,7 +45,9 @@ const LINES_NOW = {
   'Amen Thompson':           ['A. Thompson', 'HOU', { ppg: [17, 19],     rpg: [7.5, 8.5],   apg: [3.5, 4.5],   spg: [1.4, 1.8], bpg: [1.2, 1.5], wins: [50, 56] }],
   'Bam Adebayo':             ['Adebayo',     'MIA', { ppg: [17.5, 19.5], rpg: [9.5, 10.5],  apg: [4, 4.5],     spg: [1.1, 1.3], bpg: [0.8, 1.0], wins: [45, 53] }],
 }
-// legends in the seasons they won it (or should have). (Steals and blocks before 1973-74 weren't kept: Wilt's, Oscar's
+// legends in the seasons they won it (or should have). The All-Time league is every franchise at its peak, so its race
+// has sixteen: the six later MVPs (Durant, Kobe, Duncan, Giannis, Jokic, Harden) joined the first ten (owner 12-18,
+// "too easy to get MVP" on All-Time). (Steals and blocks before 1973-74 weren't kept: Wilt's, Oscar's
 // and Russell's are the best estimates, and only Russell's ever show, in a DPOY row)
 const LINES_ALL = {
   'Michael Jordan':      ['Jordan',   'CHI', { ppg: [30, 35],   rpg: [5.5, 7],     apg: [5.5, 8],   spg: [2.3, 3.2], bpg: [0.8, 1.6], wins: [55, 72] }],
@@ -58,6 +60,12 @@ const LINES_ALL = {
   "Shaquille O'Neal":    ['Shaq',     'LAL', { ppg: [28, 30],   rpg: [13, 14],     apg: [3.5, 4],   spg: [0.5, 0.7], bpg: [2.8, 3.0], wins: [62, 67] }],
   'Hakeem Olajuwon':     ['Hakeem',   'HOU', { ppg: [26, 28],   rpg: [11.5, 12.5], apg: [3, 4],     spg: [1.6, 2.0], bpg: [3.7, 4.2], wins: [56, 59] }],
   'Stephen Curry':       ['Curry',    'GSW', { ppg: [28, 30.5], rpg: [5, 5.5],     apg: [6.5, 7],   spg: [1.7, 2.1], bpg: [0.2, 0.4], wins: [65, 73] }],
+  'Kevin Durant':        ['Durant',   'OKC', { ppg: [28, 32],   rpg: [7.4, 8],     apg: [3.5, 5.5], spg: [1.3, 1.4], bpg: [0.7, 1.2], wins: [55, 60] }],
+  'Kobe Bryant':         ['Kobe',     'LAL', { ppg: [28.3, 35.4], rpg: [5.3, 6.3], apg: [4.5, 5.4], spg: [1.4, 1.8], bpg: [0.4, 0.5], wins: [45, 57] }],
+  'Tim Duncan':          ['Duncan',   'SAS', { ppg: [23.3, 25.5], rpg: [12.7, 12.9], apg: [3.7, 3.9], spg: [0.7, 0.8], bpg: [2.5, 2.9], wins: [58, 60] }],
+  'Giannis Antetokounmpo': ['Giannis', 'MIL', { ppg: [27.7, 29.5], rpg: [12.5, 13.6], apg: [5.6, 5.9], spg: [1.0, 1.3], bpg: [1.0, 1.5], wins: [58, 63] }],
+  'Nikola Jokic':        ['Jokic',    'DEN', { ppg: [26.4, 29.6], rpg: [10.8, 13.8], apg: [7.9, 10.2], spg: [1.3, 1.8], bpg: [0.7, 0.9], wins: [47, 57] }],
+  'James Harden':        ['Harden',   'HOU', { ppg: [30.4, 36.1], rpg: [5.4, 6.6], apg: [7.5, 8.8], spg: [1.8, 2.0], bpg: [0.7, 0.7], wins: [53, 65] }],
   'Bill Russell':        ['Russell',  'BOS', { ppg: [14, 18],   rpg: [22, 24],     apg: [4, 5],     spg: [1.6, 2.0], bpg: [3.4, 4.3], wins: [55, 62] }],
   'David Robinson':      ['Robinson', 'SAS', { ppg: [23, 29],   rpg: [10.5, 12],   apg: [2.5, 3.5], spg: [1.7, 1.9], bpg: [3.8, 4.5], wins: [55, 62] }],
   'Dikembe Mutombo':     ['Mutombo',  'DEN', { ppg: [11, 14],   rpg: [12, 14],     apg: [1, 1.5],   spg: [0.5, 0.7], bpg: [3.0, 3.9], wins: [44, 56] }],
@@ -66,10 +74,11 @@ const LINES_ALL = {
 }
 // who's in each race
 const MVP_NOW = ['Shai Gilgeous-Alexander', 'Nikola Jokic', 'Luka Doncic', 'Giannis Antetokounmpo', 'Victor Wembanyama', 'Cade Cunningham', 'Donovan Mitchell', 'Jalen Brunson', 'Anthony Edwards', 'Tyrese Maxey']
-const MVP_ALL = ['Michael Jordan', 'LeBron James', 'Wilt Chamberlain', 'Kareem Abdul-Jabbar', 'Magic Johnson', 'Larry Bird', 'Oscar Robertson', "Shaquille O'Neal", 'Hakeem Olajuwon', 'Stephen Curry']
+const MVP_ALL = ['Michael Jordan', 'LeBron James', 'Wilt Chamberlain', 'Kareem Abdul-Jabbar', 'Magic Johnson', 'Larry Bird', 'Oscar Robertson', "Shaquille O'Neal", 'Hakeem Olajuwon', 'Stephen Curry', 'Kevin Durant', 'Kobe Bryant', 'Tim Duncan', 'Giannis Antetokounmpo', 'Nikola Jokic', 'James Harden']
 const DPOY_NOW = ['Victor Wembanyama', 'Chet Holmgren', 'Evan Mobley', 'Jaren Jackson Jr.', 'Rudy Gobert', 'Dyson Daniels', 'Amen Thompson', 'Bam Adebayo']
 const DPOY_ALL = ['Hakeem Olajuwon', 'Bill Russell', 'David Robinson', 'Dikembe Mutombo', 'Gary Payton', 'Ben Wallace']
 
+const AT_STORY = 0.5
 const winTerm = w => 0.3 * (Math.min(w, 66) - 41)
 // (boards count to 14 a night: past that, the 1960s centres' 24 a game ran away with every race)
 export const mvpCase  = s => s.ppg + 0.5 * Math.min(s.rpg, 14) + 0.7 * s.apg + winTerm(s.wins) - (s.out ? 4 : 0)
@@ -100,10 +109,11 @@ export function bucketSeasonAwards(result, { allTime = false, name = 'Guest' } =
   const me = { name, short: name, team: team?.short, ppg, rpg, apg, spg, bpg, wins, out: !result?.madePlayoffs, isPlayer: true }
 
   // (a contender's case also carries what the line doesn't: the story of his season, the voters' fatigue, his games
-  // missed: up to 2 either way. The build is judged on his line and his record alone)
+  // missed: up to 2 either way. The build is judged on his line and his record alone. All-Time: each legend's line is a
+  // season that won the vote, so his story leans his way, AT_STORY more: 2.5 for him, 1.5 against)
   const story = c => (c.isPlayer ? 0 : (rand() - 0.5) * 4)
   const mvpRace = [...(allTime ? MVP_ALL : MVP_NOW).map(n => ({ ...lines[n] })), me]
-    .map(c => ({ ...c, score: mvpCase(c) + story(c) })).sort((a, b) => b.score - a.score || (a.isPlayer ? -1 : 1))
+    .map(c => ({ ...c, score: mvpCase(c) + story(c) + (allTime && !c.isPlayer ? AT_STORY : 0) })).sort((a, b) => b.score - a.score || (a.isPlayer ? -1 : 1))
   const dpoyRace = [...(allTime ? DPOY_ALL : DPOY_NOW).map(n => ({ ...lines[n] })), me]
     .map(c => ({ ...c, score: dpoyCase(c) + story(c) * 0.6 })).sort((a, b) => b.score - a.score || (a.isPlayer ? -1 : 1))
 

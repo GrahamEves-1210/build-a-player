@@ -907,8 +907,8 @@ function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime =
 
 // ─── Screen 4: GOAT Status ────────────────────────────────────────────────────
 // the season's place: lib/goatRank.js (the build and the season as one score; nothing under 98 OVR is No. 1, a Sandbox
-// build is never ranked)
-const computeGoatRank = (result, awards, build, sandbox = false) => nbaGoatRank(result, awards, build, sandbox)
+// build is never ranked; an All-Time season reads its ring and its OVR against the legends)
+const computeGoatRank = (result, awards, build, sandbox = false, allTime = false) => nbaGoatRank(result, awards, build, sandbox, allTime)
 
 // When player inserts at playerRank, everyone at playerRank+ shifts down one
 function getEffectiveEntry(displayRank, playerRank) {
@@ -926,10 +926,10 @@ function GoatAvatar({ entry, isPlayer, playerTeam, playerTeamColor, size = 56, p
   return <QBAvatar photo={photo} team={teamShort} color={color} size={size} logoDir="/logos/nba/" who={isPlayer ? null : entry} />
 }
 
-function ScreenGOAT({ result, awards, onNext, userName = 'Guest', iqPhoto = null, build = null, sandboxed = false }) {
+function ScreenGOAT({ result, awards, onNext, userName = 'Guest', iqPhoto = null, build = null, sandboxed = false, isAllTime = false }) {
   const { ovr, team } = result
   const sandbox      = sandboxed || isSandboxBuild(build)
-  const playerRank   = computeGoatRank(result, awards, build, sandbox)
+  const playerRank   = computeGoatRank(result, awards, build, sandbox, isAllTime)
   const qualified    = playerRank !== null
   const [phase,       setPhase]      = useState('checking')
   // No. 1 on the list: a GOAT (lib/progress.js earnGoat; a Sandbox build's seasons don't count, as for coins)
@@ -1910,7 +1910,7 @@ function ScreenFinal({ result, startOvr = null, awards, build, types, attrMap, o
     ovr, wins, losses, champion, madePlayoffs, playoffRounds = [],
     ppg, rpg, apg, spg, bpg, tov, fgPct, threePct, ftPct, per, bestGame, team,
   } = result
-  const goatRank = computeGoatRank(result, awards, build, sandboxed)
+  const goatRank = computeGoatRank(result, awards, build, sandboxed, isAllTime)
   const [sharing, setSharing] = useState(false)
 
   // the season as a share card (Share Season); the awards as this report shows them. The report's nameplate and the
@@ -2191,7 +2191,7 @@ export default function BucketSimPage({ result: baseResult, build, types, positi
     <ScreenSeason   key="season"   result={result} awards={awards} onNext={advancePage} adsDisabled={adsDisabled} isAllTime={isAllTime} director={director} onFinal={handleFinal} pool={pool} userName={userName} live={kept} momentsPill={momentsPillFor(1)}
       plate={baseResult?.team ? <OvrPlate ovr={baseResult.ovr} pos={baseResult.position === 'big' ? 'Big' : 'Guard'} title={(() => { try { return baseResult.position === 'big' ? getBucketBigArchetype(baseResult.ovr, build, simTypes) : getBucketGuardArchetype(baseResult.ovr, build, simTypes) } catch { return null } })()} /> : null} />,
     <ScreenPlayoffs key="playoffs" result={result} onNext={advancePage} isAllTime={isAllTime} adsDisabled={adsDisabled} />,
-    <ScreenGOAT     key="goat"     result={result} awards={awards} onNext={advancePage} userName={userName} iqPhoto={build?.basketballIQ?.photo ?? null} build={build} sandboxed={sandbox} />,
+    <ScreenGOAT     key="goat"     result={result} awards={awards} onNext={advancePage} userName={userName} iqPhoto={build?.basketballIQ?.photo ?? null} build={build} sandboxed={sandbox} isAllTime={isAllTime} />,
     <ScreenFinal    key="final"    result={result} startOvr={baseResult?.ovr ?? null} awards={awards} build={build} types={simTypes} attrMap={simAttrMap} onReset={handleReset} onBack={handleBack} isSalaryMode={isSalaryMode} isAllTime={isAllTime} userName={userName} sandboxed={sandbox} />,
   ]
 

@@ -63,9 +63,14 @@ export function nbaStatShare(r) {
   const s = Math.max(0, ppg - 24) * 0.5 + Math.max(0, rpg - 9) * 0.4 + Math.max(0, apg - 7) * 0.4 + Math.max(0, spg - 1.8) * 0.8 + Math.max(0, bpg - 1.8) * 0.8
   return Math.min(1, (s * 1.2) / 8)
 }
-export function nbaGoatRank(result, awards, build = null, sandbox = false) {
+// All-Time (owner 12-18: "too easy to get … high all time ranking"): the season is played on a franchise at its peak,
+// the legends beside him, so the title is more theirs (a ring worth AT_RING, not the full W.ring); and the build is spun
+// from the legends' own grades, so the same OVR stands out less: a plain 99 sits AT99_ALLTIME. No. 1 is still 105.
+export const AT_RING = 2, AT99_ALLTIME = 13
+export function nbaGoatRank(result, awards, build = null, sandbox = false, allTime = false) {
   const { ovr = 0, champion = false } = result
   if (ovr < 92 || sandbox || isSandboxBuild(build)) return null
   const score = goatScore({ ovr, build, ring: !!champion, award: !!awards?.mvp?.isPlayer, award2: !!awards?.dpoy?.isPlayer, stats: nbaStatShare(result) })
-  return goatPlace(score, ovr, { n: NBA_GOAT_N, entry: 92, at99: 12 })
+    - (allTime && champion ? W.ring - AT_RING : 0)
+  return goatPlace(score, ovr, { n: NBA_GOAT_N, entry: 92, at99: allTime ? AT99_ALLTIME : 12 })
 }
