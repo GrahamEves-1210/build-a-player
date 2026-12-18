@@ -9685,3 +9685,5 @@ html.app-look:not(.is-app) .navbar .logo-text.logo-text--small, html.app-look:no
 
 /* the build screen's empty attribute chips a shade lighter on the website (owner 12-18); filled ones keep their grade colour */
 html:not(.is-app) .ag-slot:not(.is-filled) { background: rgba(255,255,255,.07); }
+/* (and the attribute chips you pick a trait from, a shade lighter, owner 12-18) */
+html.app-look:not(.is-app) .attr-chip.attr-chip, html.app-look:not(.is-app) .game-layout.ag-drop .attr-chip.attr-chip { background: #1b2433 !important; }
