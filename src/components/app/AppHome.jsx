@@ -18,7 +18,6 @@ import Disclaimer from '../Disclaimer'
 import { rampAdd } from '../../lib/ads'
 import { NameTag, AvatarBadge } from './NameTag'
 import { ProCard } from './Promos'
-import PassStrip from './PassStrip'
 import { usePresence, fmtCount, crowd, presenceFast } from '../../lib/presence'
 import { CoinPill } from './AppShop'
 import { tierFor } from '../../lib/progress'
@@ -746,7 +745,7 @@ const BoardOnce = memo(PlayersOfDay)
 const PromosOnce = memo(function Promos() {
   return (
     <div className="ag-promos">
-      <PassStrip />
+      {/* (owner 12-18: the Builder Pass strip comes off Home; the pass is on Profile) */}
       <ProCard home />
     </div>
   )

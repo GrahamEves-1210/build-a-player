@@ -1040,7 +1040,7 @@ export default function SoccerApp() {
             soon={{ career: !SOCCER_MODES.career, salary: !SOCCER_MODES.salary, squad: !SOCCER_MODES.squad }}
             faces={HOME_FACES}
             resume={(gameMode && gameMode !== 'salarycap' && (simResult || Object.values(build).some(Boolean))) ? { label: `ST, ${SOCCER_POOL[pool].label}`, sub: simResult ? 'SEASON' : 'BUILD', onClick: () => window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'play' })) } : null}
-            footer={IS_APP ? null : <><SiteFeatures sport="soccer" /><SiteFooter sport="soccer" home /></>}
+            footer={IS_APP ? null : <><SiteFooter sport="soccer" home /></>}
             renderBucketFigure={renderSoccerFigure}
           />
         ) : (

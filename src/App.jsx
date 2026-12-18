@@ -1918,7 +1918,7 @@ export default function App() {
         <AppHome sport="nfl" user={user} onStart={handleStart} onDepthChart={() => setPage('depth-chart')} onFinalDrive={openFinalDrive}
           onSquad={openSquad} squad={squad} onCareer={openCareer} career={career} onCFB={CFB_LIVE ? openCFB : undefined} onFranchise={FRANCHISE_LIVE ? openFranchise : undefined}
           onAuction={() => setPage('auction')} resume={(gameMode && gameMode !== 'salarycap' && (simResult || Object.values(build).some(Boolean) || savedSpinResult?.selectedQB)) ? { label: `${position.toUpperCase()}, ${resumeKind}`, sub: simResult ? 'SEASON' : 'BUILD', onClick: () => window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'play' })) } : null}
-          footer={IS_APP ? null : <><SiteFeatures sport="nfl" /><SiteFooter sport="nfl" home onWiki={openWiki} /></>} />
+          footer={IS_APP ? null : <><SiteFooter sport="nfl" home onWiki={openWiki} /></>} />
       ) : (
       <SplashScreen
         onStart={handleStart}

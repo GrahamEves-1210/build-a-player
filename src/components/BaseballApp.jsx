@@ -1097,7 +1097,7 @@ export default function BaseballApp() {
             soon={{ career: !BASEBALL_MODES.career, salary: !BASEBALL_MODES.salary, squad: !BASEBALL_MODES.squad }}
             faces={HOME_FACES}
             resume={(gameMode && gameMode !== 'salarycap' && (simResult || Object.values(build).some(Boolean))) ? { label: `${posMeta.label}, ${BASEBALL_POOL[pool].label}`, sub: simResult ? 'SEASON' : 'BUILD', onClick: () => window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'play' })) } : null}
-            footer={IS_APP ? null : <><SiteFeatures sport="baseball" /><SiteFooter sport="baseball" home /></>}
+            footer={IS_APP ? null : <><SiteFooter sport="baseball" home /></>}
             renderBucketFigure={renderBaseballFigure}
           />
         ) : (
