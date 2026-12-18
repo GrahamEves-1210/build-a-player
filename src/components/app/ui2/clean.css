@@ -1,0 +1,205 @@
+/* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+   THE APP'S CLEAN LOOK (owner 12-18: "crowded, no emphasis, color is bad, bottom nav is bad", "font weight is too high
+   across app"). Phone app only: every rule is under html.u3, which main.jsx sets in the app when lib/appClean.js
+   APP_CLEAN is on, and main.jsx loads this file only then. Loaded last, so it sits over the UI2 files.
+
+   The idea, in short:
+   - One neutral night (near-black, a touch of blue), panels a step lighter, hairlines in white at low alpha.
+   - The cobalt is the one accent: PLAY, the picked tab or chip, links. Gold is for coins only. The sport's colour marks
+     only the sport (its tab on Home, the floor under the figure).
+   - Lighter type: the heavy Anton gives way to Bebas for titles, keys and numbers; sentences in Outfit at 400–600.
+   - Fewer boxes: no bevels, inner lights, glows or gradients on keys and panels; depth comes from the stage.
+   - A flat dock: five tabs, the lit one white with a short cobalt bar over it.
+   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+
+html.u3.is-app {
+  /* ── type: lighter. Anton was everywhere (titles, keys, numbers); Bebas carries them now ── */
+  --u3-title: 'BAP Bebas', 'Bebas Neue', Impact, sans-serif;
+  --u2-display: var(--u3-title);
+  --ag-display: var(--u3-title);
+  --bap-display: var(--u3-title);
+
+  /* ── the night ── */
+  --u2-bg: #07090e;
+  --u2-bg-2: #0b0e14;
+  --u2-panel: #10141c;
+  --u2-panel-2: #161b25;
+  --u2-panel-3: #1d2330;
+  --u2-line: rgba(255, 255, 255, .08);
+  --u2-line-hi: rgba(255, 255, 255, .16);
+  --u2-text: #ffffff;
+  --u2-text-2: rgba(255, 255, 255, .72);
+  --u2-text-3: rgba(255, 255, 255, .5);
+
+  /* ── the secondary key: a plain panel, not navy steel ── */
+  --u2-navy-hi: #1d2330;
+  --u2-navy-lo: #1d2330;
+  --u2-navy-line: rgba(255, 255, 255, .14);
+  --u2-cool: #2f6fe0;
+
+  /* ── the accent: cobalt, flat ── */
+  --u2-accent-ink: #5b9dff;
+  --u2-btn-hi: #0a63d6;
+  --u2-btn-lo: #0057c4;
+  --u2-glow: transparent;
+  --u2-metal: none;
+}
+
+/* ═══ KEYS: flat fills, no bevel, no glow ═══ */
+html.u3.is-app .u2-btn { font-family: var(--u3-title); letter-spacing: .06em; }
+html.u3.is-app .u2-btn--primary .u2-btn-face { background: var(--u2-accent); border: 0; box-shadow: 0 8px 20px -8px rgba(0, 87, 196, .7); }
+html.u3.is-app .u2-btn--primary .u2-btn-label { text-shadow: none; }
+html.u3.is-app:not(.bap-reduce-motion) .u2-btn--primary.u2-fx .u2-btn-face { animation: none; }
+html.u3.is-app .u2-btn--secondary .u2-btn-face { background: var(--u2-panel-3); border: 1px solid var(--u2-line-hi); box-shadow: none; }
+html.u3.is-app .u2-btn--secondary .u2-btn-label { text-shadow: none; }
+html.u3.is-app .u2-btn--ghost .u2-btn-face { border-width: 1px; background: transparent; }
+html.u3.is-app .u2-tag { background: var(--u2-accent); box-shadow: none; border-radius: 4px; }
+html.u3.is-app .u2-metal { background: none; color: #fff; -webkit-background-clip: border-box; background-clip: border-box; filter: none; text-shadow: 0 2px 12px rgba(0, 0, 0, .5); }
+
+/* ═══ THE HUD: one quiet row. The avatar plain, the name in Outfit, the level as text with a hairline bar; the coins a
+   flat pill; the gear an icon with no box ═══ */
+html.u3.is-app { --u2-hud-h: 58px; }
+html.u3.is-app .u2-hud { padding: var(--safe-top, 0px) 10px 0 16px; gap: 6px; }
+html.u3.is-app.u2-hud-solid .u2-hud { background: var(--u2-bg); box-shadow: 0 1px 0 var(--u2-line); }
+html.u3.is-app .u2-hud-ring { width: 40px; height: 40px; background: var(--u2-panel-2); color: var(--u2-text-2); box-shadow: none; }
+html.u3.is-app .u2-hud-ring .avb { --avs: 40px; width: 40px !important; height: 40px !important; }
+html.u3.is-app .u2-hud-who { gap: 3px; }
+html.u3.is-app .u2-hud-name, html.u3.is-app .u2-hud-name .ntag { font: 600 15px/1.15 var(--u2-body); text-shadow: none; }
+html.u3.is-app .u2-hud-lvl { gap: 8px; }
+html.u3.is-app .u2-hud-lvl i { font: 500 13px/1 var(--u2-body); letter-spacing: 0; color: var(--u2-text-3); text-shadow: none; }
+html.u3.is-app .u2-hud-xp { width: 56px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .12); box-shadow: none; }
+html.u3.is-app .u2-hud-xp > span { background: var(--u2-accent-ink); box-shadow: none; border-radius: 2px; }
+
+html.u3.is-app .u2-hud-coins { margin-left: 0; }
+html.u3.is-app .coin-pill.u2-coin {
+  height: 36px; min-width: 0; padding: 0 14px 0 8px; gap: 7px; border-radius: 999px;
+  font: 600 15px/1 var(--u2-body); letter-spacing: 0; color: #fff; background: var(--u2-panel-2); box-shadow: inset 0 0 0 1px var(--u2-line);
+}
+html.u3.is-app .coin-pill.u2-coin::before { display: none; }
+html.u3.is-app .coin-pill.u2-coin::after { display: none; }
+html.u3.is-app .coin-pill.u2-coin .coin-ico { position: static; width: 22px; height: 22px; margin: 0; font-size: 8px; box-shadow: none; }
+html.u3.is-app .coin-pill.u2-coin.coin-pill--signin { font: 600 14px/1 var(--u2-body); padding: 0 14px; color: #fff; background: var(--u2-accent); box-shadow: none; }
+html.u3.is-app .coin-pill.u2-coin.coin-pill--signin .coin-ico { display: none; }
+html.u3.is-app .u2-hud-menu { width: 40px; height: 40px; border: 0; background: none; box-shadow: none; color: var(--u2-text-2); }
+html.u3.is-app .u2-hud-menu svg { width: 22px; height: 22px; }
+
+/* ═══ THE DOCK: flat. A solid bar with a hairline on top; the tabs' icons and words in grey; the lit tab white with a
+   short cobalt bar over its icon. No raised plate, no sport-coloured rule ═══ */
+html.u3.is-app.ovh-shell.ovh-shell.ovh-shell.u2-dock-on { --ag-dock-h: 56px; --app-bottom: calc(var(--ag-dock-h) + var(--ag-dock-gap) + 8px); }
+html.u3.is-app .ovh-tabbar.u2-dock { background: #0b0e14; box-shadow: 0 -1px 0 var(--u2-line); padding: 0 6px var(--ovh-pad); }
+html.u3.is-app .ovh-tabbar.u2-dock::before { display: none; }
+html.u3.is-app .u2-tab, html.u3.is-app .u2-tab.is-on { gap: 4px; padding: 9px 0 0; color: rgba(255, 255, 255, .46); }
+html.u3.is-app .u2-tab.is-on { color: #fff; }
+html.u3.is-app .u2-tab-lit { display: none; }
+html.u3.is-app .u2-tab.is-on::after {
+  content: ''; position: absolute; top: 0; left: 50%; width: 28px; height: 3px; margin-left: -14px; border-radius: 0 0 3px 3px;
+  background: var(--u2-accent-ink);
+}
+html.u3.is-app .u2-tab-ico, html.u3.is-app .u2-tab.is-on .u2-tab-ico { width: 26px; height: 24px; }
+html.u3.is-app .u2-tab-ico svg, html.u3.is-app .u2-tab.is-on .u2-tab-ico svg { width: 23px; height: 23px; }
+html.u3.is-app .u2-tab-lbl, html.u3.is-app .u2-tab.is-on .u2-tab-lbl { font: 500 13px/1 var(--u2-body); letter-spacing: .01em; padding: 0; text-transform: none; }
+html.u3.is-app .u2-tab.is-on .u2-tab-lbl { font-weight: 600; }
+html.u3.is-app .u2-tab-badge { box-shadow: 0 0 0 2px #0b0e14; }
+html.u3.is-app .u2-tab.is-on .u2-tab-badge { box-shadow: 0 0 0 2px #0b0e14; }
+html.u3.is-app.dock-away .ovh-tabbar.u2-dock { translate: 0 calc(100% + 8px); }
+
+/* ═══ HOME: the sports along the top, the figure, then the mode, the position and PLAY at the thumb ═══ */
+html.u3.is-app .u3-home { bottom: calc(var(--ag-dock-h, 56px) + var(--ovh-pad, 0px)); padding-bottom: 14px; }
+/* the arena: the photo dimmed and greyed, falling to night at the top and bottom; no coloured lamps */
+html.u3.is-app .u3-home .u2-bg-photo { filter: saturate(.55) brightness(.42) blur(2px); }
+html.u3.is-app .u3-home .u2-bg-fade { background: linear-gradient(180deg, #07090e 0%, rgba(7, 9, 14, .55) 16%, rgba(7, 9, 14, 0) 34%, rgba(7, 9, 14, 0) 54%, rgba(7, 9, 14, .88) 74%, #07090e 90%); }
+
+/* the sports: words on the night, the one that's on in white with a bar of its own colour under it */
+html.u3.is-app .u3-sports { position: relative; z-index: 3; flex: none; display: flex; justify-content: center; gap: 6px; padding: 2px 16px 0; }
+html.u3.is-app .u3-sp {
+  position: relative; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 12px; border: 0; background: none; cursor: pointer;
+  color: rgba(255, 255, 255, .48); -webkit-tap-highlight-color: transparent; transition: color .15s ease;
+}
+html.u3.is-app .u3-sp svg { width: 16px; height: 16px; opacity: .8; }
+html.u3.is-app .u3-sp b { font-family: var(--u3-title); font-weight: 400; font-size: 19px; letter-spacing: .07em; line-height: 1; }
+html.u3.is-app .u3-sp.is-on { color: #fff; }
+html.u3.is-app .u3-sp.is-on svg { color: var(--u2-sport-ink); opacity: 1; }
+html.u3.is-app .u3-sp.is-on::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 3px; height: 3px; border-radius: 2px; background: var(--u2-sport-ink); }
+html.u3.is-app .u3-sp:active { opacity: .7; }
+
+/* the figure: a soft floor of the sport's colour, no ring */
+html.u3.is-app .u3-home .u2-floor { bottom: 3%; width: 70%; height: 10%; background: radial-gradient(closest-side, color-mix(in srgb, var(--u2-sport) 26%, transparent), transparent); }
+html.u3.is-app .u3-home .u2-floor::after { display: none; }
+html.u3.is-app .u3-home .u2-hero { left: 10%; right: 10%; top: 1%; bottom: 4%; }
+
+/* CONTINUE: a slim row over the stack */
+html.u3.is-app .u3-resume {
+  position: relative; z-index: 3; flex: none; display: flex; align-items: center; gap: 10px; margin: 0 16px 10px; min-height: 48px; padding: 0 14px;
+  border: 1px solid var(--u2-line-hi); border-radius: 12px; background: rgba(16, 20, 28, .92); color: #fff; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+html.u3.is-app .u3-resume small { font: 600 13px/1 var(--u2-body); color: var(--u2-accent-ink); }
+html.u3.is-app .u3-resume b { flex: 1 1 auto; min-width: 0; font: 400 19px/1 var(--u3-title); letter-spacing: .05em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.u3.is-app .u3-resume span { font: 500 13px/1 var(--u2-body); color: var(--u2-text-3); white-space: nowrap; }
+html.u3.is-app .u3-resume svg { flex: none; color: var(--u2-text-3); }
+
+/* the stack: one panel with the mode over the position, PLAY under it */
+html.u3.is-app .u3-go { position: relative; z-index: 3; flex: none; display: grid; gap: 10px; padding: 0 16px; }
+html.u3.is-app .u3-pick { display: grid; border-radius: 14px; background: rgba(16, 20, 28, .94); box-shadow: inset 0 0 0 1px var(--u2-line); overflow: hidden; }
+html.u3.is-app .u3-mode, html.u3.is-app .u3-pos {
+  display: flex; align-items: center; gap: 10px; width: 100%; margin: 0; border: 0; background: none; color: #fff; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+html.u3.is-app .u3-mode { min-height: 60px; padding: 4px 14px 2px 18px; overflow: hidden; }
+html.u3.is-app .u3-mode b { flex: 1 1 auto; min-width: 0; font-family: var(--u3-title); font-weight: 400; font-size: 34px; line-height: 1; letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-top: 3px; }
+html.u3.is-app .u3-mode-k, html.u3.is-app .u3-pos-k {
+  flex: none; display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 12px; border-radius: 999px;
+  font: 600 13px/1 var(--u2-body); letter-spacing: .02em; color: #fff; background: var(--u2-panel-3);
+}
+html.u3.is-app .u3-mode-k svg { opacity: .7; }
+html.u3.is-app .u3-pos { min-height: 50px; padding: 0 14px 0 18px; border-top: 1px solid var(--u2-line); }
+html.u3.is-app .u3-pos > span:first-child { flex: 1 1 auto; min-width: 0; font: 500 15px/1.2 var(--u2-body); color: var(--u2-text-2); text-transform: capitalize; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.u3.is-app .u3-pos.is-still { cursor: default; }
+html.u3.is-app .u3-pos-k { background: none; color: var(--u2-accent-ink); padding-right: 0; }
+html.u3.is-app .u3-mode:active, html.u3.is-app .u3-pos:not(.is-still):active { background: rgba(255, 255, 255, .04); }
+html.u3.is-app .u3-play { width: 100%; min-height: 62px; font-size: 34px; letter-spacing: .12em; }
+html.u3.is-app .u3-play .u2-btn-face { border-radius: 14px; }
+
+@media (max-height: 760px) {
+  html.u3.is-app .u3-mode { min-height: 52px; }
+  html.u3.is-app .u3-mode b { font-size: 30px; }
+  html.u3.is-app .u3-pos { min-height: 44px; }
+  html.u3.is-app .u3-play { min-height: 56px; font-size: 30px; }
+}
+
+/* ═══ THE DRAWERS (the modes, the position): a plain sheet, a hairline rim, no notch light ═══ */
+html.u3.is-app .u2-drawer::before { background: var(--u2-line-hi); }
+html.u3.is-app .u2-drawer::after { background: var(--u2-bg-2); }
+html.u3.is-app .u2-drawer-grab svg { filter: none; }
+html.u3.is-app .u2-qchip::before { background: var(--u2-panel-2); border: 1px solid var(--u2-line-hi); border-radius: 10px; }
+html.u3.is-app .u2-qchip b { font-family: var(--u3-title); }
+html.u3.is-app .u2-qchip.is-on::before { background: var(--u2-accent); border-color: transparent; box-shadow: none; }
+html.u3.is-app .u2-qchip.is-gold.is-on::before { background: #e5b53a; border-color: transparent; }
+html.u3.is-app .u2-tab.is-on, html.u3.is-app.is-soccer .u2-tab.is-on { color: #fff; }
+
+/* the sheet: a plain rounded top, a small grey handle, the title in white (the sport's name in its colour stays) */
+html.u3.is-app .u2-drawer { padding-top: 22px; filter: drop-shadow(0 -8px 24px rgba(0, 0, 0, .6)); }
+html.u3.is-app .u2-drawer::before { clip-path: inset(0 round 20px 20px 0 0); background: var(--u2-line-hi); }
+html.u3.is-app .u2-drawer::after { clip-path: inset(0 round 20px 20px 0 0); top: 1px; background: var(--u2-bg-2); }
+html.u3.is-app .u2-drawer-grab { width: 120px; height: 28px; padding-top: 8px; color: transparent; }
+html.u3.is-app .u2-drawer-grab svg { display: none; }
+html.u3.is-app .u2-drawer-grab::before { content: ''; display: block; width: 40px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .22); }
+html.u3.is-app .u2-drawer-head { padding: 4px var(--u2-gut) 14px; }
+html.u3.is-app .u2-drawer-head h2 { font-size: 26px; letter-spacing: .05em; text-shadow: none; }
+html.u3.is-app .u2-drawer-veil { background: rgba(0, 0, 0, .6); }
+html.u3.is-app .u2-drawer-body { gap: 10px; }
+
+/* the mode cards: a flat panel, the name and its state on the left, the art on the right; picked = a cobalt rim */
+html.u3.is-app .u2-card { height: 92px; --cc-line: var(--u2-line); --cc-shape: inset(0 round 14px); }
+html.u3.is-app .u2-card-body { inset: 1px; background: var(--u2-panel); }
+html.u3.is-app .u2-card-art { width: 56%; clip-path: none; }
+html.u3.is-app .u2-card-art::after { background: linear-gradient(90deg, var(--u2-panel) 0%, rgba(16, 20, 28, .4) 34%, rgba(16, 20, 28, 0) 58%); }
+html.u3.is-app .u2-card-name { left: 20px; top: 50%; transform: translateY(-50%); gap: 6px; }
+html.u3.is-app .u2-card-name b { font-size: 27px; letter-spacing: .04em; text-shadow: none; }
+html.u3.is-app .u2-card-name b.is-long { font-size: 24px; }
+html.u3.is-app .u2-card-rule { display: none; }
+html.u3.is-app .u2-card-name small { font: 500 13px/1 var(--u2-body); letter-spacing: 0; text-transform: none; color: var(--u2-text-3); }
+html.u3.is-app .u2-card-go { width: 14px; color: var(--u2-text-3); filter: none; right: 12px; }
+html.u3.is-app .u2-card.is-on { --cc-line: var(--u2-accent-ink); }
+html.u3.is-app .u2-card.is-on .u2-card-body { inset: 2px; background: color-mix(in srgb, var(--u2-accent) 14%, var(--u2-panel)); }
+html.u3.is-app .u2-card.is-on .u2-card-art::after { background: linear-gradient(90deg, color-mix(in srgb, var(--u2-accent) 14%, var(--u2-panel)) 0%, transparent 50%); }

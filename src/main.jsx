@@ -51,6 +51,7 @@ import SportWipe from './components/app/SportWipe'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { healAndReload } from './lib/chunkHeal'
 import { initAppInfra, AppInfra } from './lib/appInfra'; initAppInfra()   // error log, deep links, notifications, rating, version (lib/appInfra.js)
+import { APP_CLEAN } from './lib/appClean'
 import { IS_APP, APP_LOOK, APP_PLATFORM, APP_ART } from './lib/platform'
 // App shell (dock, Daily, Cards, shop, toasts). The website loads it too for
 // the app-look home and profile screens (APP_LOOK in lib/platform.js).
@@ -60,6 +61,8 @@ const TourneyHost = (IS_APP || APP_LOOK) ? lazy(() => import('./components/app/T
 
 if (IS_APP) {
   document.documentElement.classList.add('is-app')
+  // the clean look (lib/appClean.js): html.u3, components/app/ui2/clean.css
+  if (APP_CLEAN) { document.documentElement.classList.add('u3'); import('./components/app/ui2/clean.css').catch(() => {}) }
   // no sticky hover after a tap, the scrollbar only while scrolling (lib/nativeApp.js)
   import('./lib/nativeApp').then(m => m.initNativeApp()).catch(() => {})
   // UI2's look for the season sim, Career and College (screens shared with the website): the app only loads it

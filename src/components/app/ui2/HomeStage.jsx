@@ -9,6 +9,7 @@ import { IconGift, IconCaret } from '../icons'
 import { SkewButton, MetalTitle, EdgeBadge, ChamferCard, DrawerSheet, GlyphLock } from './kit'
 import './home-stage.css'
 import './formation.css'
+import { APP_CLEAN } from '../../../lib/appClean'
 
 // The app's Home (UI2, owner 12-17; one way to do each thing, owner 12-18): a stage, not a page. The sport's arena
 // behind, lit warm on one side and cool on the other; the mode's name as the hero title in metal; under it, for the
@@ -124,6 +125,8 @@ function Setup({ setup, era = true }) {
 }
 
 // the modes built at a position: the key under the title shows for these (Quick Build with its players too)
+// 'QUARTERBACK · CURRENT' -> 'Quarterback · Current' (the clean Home's position line)
+const tcase = t => String(t ?? '').toLowerCase().replace(/(^|[\s·(/-])([a-z])/g, (m, a, b) => a + b.toUpperCase())
 const AT_POSITION = { quick: true, salary: false }
 
 export default function HomeStage({ sport, sports, onSport, catalog: modes, modeId, onChoose, figure, setup, resume = null, onTourney, legal = null, sportName, rootRef = null }) {
@@ -143,6 +146,75 @@ export default function HomeStage({ sport, sports, onSport, catalog: modes, mode
   const len = Math.max(8, String(mode.title).length)
   const titleSize = `min(var(--u2-t-hero), ${(620 / len / 3.9).toFixed(2)}vw)`
   const drawerBody = useRef(null)
+
+  const drawers = (
+    <>
+      <DrawerSheet open={drawer} onClose={close} title="GAME MODES" accent={sportName} className={`u2-modes u2-sport--${sport}`} bodyRef={drawerBody}>
+        {catalog.map(m => (
+          <div key={m.id} className="u2-mode-slot">
+            <ChamferCard title={m.title} line={m.line} art={m.art} tag={m.tag} on={m.id === mode.id}
+              onClick={() => { sfx('tap'); onChoose(m.id); close() }} />
+          </div>
+        ))}
+        {legal && <div className="u2-legal">{legal}</div>}
+      </DrawerSheet>
+      {atPos && (
+        <DrawerSheet open={picker} onClose={() => setPicker(false)} title={AT_POSITION[mode.id] ? 'POSITION & PLAYERS' : 'POSITION'} className={`u2-modes u2-pick u2-sport--${sport}`}>
+          <Setup setup={{ ...setup, onPick: p => { setup.onPick(p); if (!AT_POSITION[mode.id]) setPicker(false) }, onPool: id => { setup.onPool(id); setPicker(false) } }} era={AT_POSITION[mode.id]} />
+        </DrawerSheet>
+      )}
+    </>
+  )
+
+  // ── the clean Home (lib/appClean.js, owner 12-18: "crowded, no emphasis"): the sports as tabs along the top, the
+  // figure, then one stack at the thumb: the mode (a tap opens every mode), the position and players (a tap opens their
+  // picker), PLAY. The Builder Pass and the daily drop are off the stage (the SHOP tab carries their badge)
+  if (APP_CLEAN) {
+    const open3 = sports.filter(s => !(s.soon && !s.open) || s.id === sport)
+    return (
+      <div className={`u2-home u3-home u2-home--${sport} ag-home ag-home--${sport}${resume ? ' has-resume' : ''}`} ref={rootRef}>
+        <div className="u2-bg" aria-hidden="true" style={{ '--bg': `url('${BACKDROP[sport] ?? BACKDROP.nfl}')` }}>
+          <i className="u2-bg-photo" /><i className="u2-bg-fade" />
+        </div>
+        <nav className="u3-sports" aria-label="Sport">
+          {open3.map(s => (
+            <button type="button" key={s.id} className={`u3-sp u2-sport--${s.id}${s.id === sport ? ' is-on' : ''}`} aria-current={s.id === sport ? 'true' : undefined}
+              onClick={() => { if (s.id === sport) return; sfx('swap'); haptic('light'); onSport(s.id) }}>
+              {s.Icon ? <s.Icon size={16} /> : null}<b>{s.label}</b>
+            </button>
+          ))}
+        </nav>
+        <div className="u2-stage">
+          <i className="u2-floor" aria-hidden="true" />
+          <div className="u2-hero">{figure}</div>
+        </div>
+        {resume && (
+          <button type="button" className="u3-resume u2-press" onClick={resume.onClick}>
+            <small>CONTINUE</small><b>{resume.label}</b>{resume.sub && <span>{resume.sub}</span>}
+            <IconCaret dir="right" size={14} />
+          </button>
+        )}
+        <div className="u3-go">
+          <div className="u3-pick">
+            <button type="button" className="u3-mode u2-press" onClick={open} aria-label={`${mode.title}. Change the mode`}>
+              <AnimatePresence initial={false} mode="popLayout">
+                <motion.b key={mode.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.2, ease: EASE_OUT } }}
+                  exit={{ opacity: 0, transition: { duration: 0.1 } }}>{mode.title}</motion.b>
+              </AnimatePresence>
+              <span className="u3-mode-k">Modes<IconCaret dir="down" size={11} /></span>
+            </button>
+            {atPos ? (
+              <button type="button" className="u3-pos u2-press" onClick={openPicker} aria-label={`${mode.sub}. Change the position${AT_POSITION[mode.id] ? ' and players' : ''}`}>
+                <span>{tcase(mode.sub)}</span><span className="u3-pos-k">Change</span>
+              </button>
+            ) : <span className="u3-pos is-still"><span>{mode.line || mode.sub}</span></span>}
+          </div>
+          <SkewButton variant="primary" className="u3-play" onClick={() => { sfx('tap'); mode.run?.() }} aria-label={`Play ${mode.title}`}>PLAY</SkewButton>
+        </div>
+        {drawers}
+      </div>
+    )
+  }
 
   return (
     <div className={`u2-home u2-home--${sport} ag-home ag-home--${sport}${resume ? ' has-resume' : ''}`} ref={rootRef}>
