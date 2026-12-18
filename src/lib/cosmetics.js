@@ -119,7 +119,7 @@ const AV = [
   it('avatar', 'av-robo',      'Arm Cannon', 1, 1600, { art: 'robo', pal: 'onyx', vault: true }),
   it('avatar', 'av-bobble',    'Bobblehead', 1, 1600, { art: 'bobble', pal: 'sunset', vault: true }),
   // The Exclusive Christmas Bundle's avatar (lib/xmasBundle.js): never sold alone, shown only once owned
-  it('avatar', 'av-xmas-goat', 'Holiday Goat', 3, 0, { art: 'xmasgoat', pal: 'xmas', vault: true, bundle: 'xmas26' }),
+  it('avatar', 'av-xmas-goat', 'Holiday Goat', 3, 0, { art: 'xmasgoat', img: '/avatars/xmas-goat.webp', pal: 'xmas', vault: true, bundle: 'xmas26' }),
 ]
 
 // ── Name colors ──────────────────────────────────────────────────────────────
