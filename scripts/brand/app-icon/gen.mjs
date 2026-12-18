@@ -30,11 +30,14 @@ const STRIPES = `<rect width="${S}" height="${S}" fill="${D}"/>${[0, 2, 4].map(i
 // (owner 12-17, "change to yard lines blue": the sheet's YARD LINES field under the blue hexagons) the turf in bands,
 // the yard lines across and two columns of hash marks, exactly as on the test sheet
 const YARD = `<rect width="${S}" height="${S}" fill="#149a3c"/>${[0, 2, 4, 6].map(i => `<rect y="${i * S / 7}" width="${S}" height="${S / 7}" fill="#1cb048"/>`).join('')}${[1, 2, 3, 4, 5, 6].map(i => `<rect y="${i * S / 7 - 4}" width="${S}" height="8" fill="#fff" fill-opacity=".85"/>`).join('')}${Array.from({ length: 28 }, (_, k) => [0.36, 0.64].map(f => `<rect x="${S * f - 16}" y="${(k + 0.5) * S / 28 - 3}" width="32" height="6" fill="#fff" fill-opacity=".8"/>`).join('')).join('')}`
-const FIELD = 'yard'   // 'stripes' | 'yard'
-const BG = FIELD === 'yard' ? YARD : STRIPES
+// (owner 12-18, "lets try the night game one": the sheet's NIGHT GAME field, navy with two banks of lights coming
+// down from the corners and the turf along the foot, scripts/brand/icon-green-brown.mjs BGS.lights)
+const LIGHTS = `<defs><linearGradient id="nv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a4fb5"/><stop offset=".72" stop-color="#16307a"/></linearGradient></defs><rect width="${S}" height="${S}" fill="url(#nv)"/><path d="M${S * 0.02} 0L${S * 0.3} 0L${S * 0.95} ${S}L${S * 0.35} ${S}Z" fill="#fff" fill-opacity=".13"/><path d="M${S * 0.98} 0L${S * 0.7} 0L${S * 0.05} ${S}L${S * 0.65} ${S}Z" fill="#fff" fill-opacity=".13"/><rect y="${S * 0.72}" width="${S}" height="${S * 0.28}" fill="#159a42"/><rect y="${S * 0.72 - 4}" width="${S}" height="8" fill="#fff" fill-opacity=".75"/>`   // (brighter, owner 12-18: the sheet's blue, not near-black)
+const FIELD = 'lights'   // 'stripes' | 'yard' | 'lights'
+const BG = FIELD === 'lights' ? LIGHTS : FIELD === 'yard' ? YARD : STRIPES
 const FLAT = `<rect width="${S}" height="${S}" fill="${D}"/>`
 // the flat copy the shading layer closes toward: the stripes' dark stripe, or the turf smoothed (as on the sheet)
-const flatRaw = () => (FIELD === 'yard' ? svgRaw(YARD, 36) : svgRaw(FLAT))
+const flatRaw = () => (FIELD === 'lights' ? svgRaw(LIGHTS, 36) : FIELD === 'yard' ? svgRaw(YARD, 36) : svgRaw(FLAT))
 const svgRaw = async (inner, blur) => { let s = sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}">${inner}</svg>`)).removeAlpha(); if (blur) s = s.blur(blur); return Float32Array.from(await s.raw().toBuffer()) }
 const raw = async (input, w, h) => { let s = sharp(input).ensureAlpha(); if (w) s = h ? s.resize(Math.round(w), Math.round(h), { kernel: 'lanczos3', fit: 'fill' }) : s.resize(Math.round(w), null, { kernel: 'lanczos3' }); return s.raw().toBuffer({ resolveWithObject: true }) }
 // ---- the designer's layers, each rasterised at its icon.json place on the 1024 canvas
