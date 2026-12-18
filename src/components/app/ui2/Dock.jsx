@@ -16,24 +16,9 @@ const GlyphHomeLine = ({ size = 24 }) => (
 // into the bar's top edge, and its body running on to the bottom of the screen, the icon (filled) and the word on it;
 // it glides to the tab tapped (motion layoutId). The others: the outline icon and a small caps word.
 // Same props as AppTabBar's other tabs (badge: a red count; tag: the streak's day when nothing waits).
-// (the plate's top: drawn 100 wide, stretched to the plate; the shoulders' curves are 10 units, about 10px, each side)
-const CAP = 'M0 24C6 24 8.6 22.4 9.6 17.6L12.2 5.6C12.9 2.2 14.6 0 18.4 0H81.6C85.4 0 87.1 2.2 87.8 5.6L90.4 17.6C91.4 22.4 94 24 100 24'
-const LitPlate = () => (
-  <>
-    <svg className="u2-lit-cap" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="u2-lit-g" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" style={{ stopColor: 'var(--u2-lit-top)' }} />
-          <stop offset="1" style={{ stopColor: 'var(--u2-lit-mid)' }} />
-        </linearGradient>
-      </defs>
-      <path d={`${CAP}H90.4V34H9.6V24Z`} fill="url(#u2-lit-g)" />
-      <path d={CAP} fill="none" className="u2-lit-edge" vectorEffect="non-scaling-stroke" />
-      <path d={CAP} fill="none" className="u2-lit-rim" vectorEffect="non-scaling-stroke" />
-    </svg>
-    <span className="u2-lit-body" />
-  </>
-)
+// (owner 12-18, 'looks nothing like the reference': the lit tab is now the reference's slanted plate, a leaning block
+// of the sport's colour standing a little proud of the bar, not a cap on curved shoulders; all of it in hud.css)
+const LitPlate = () => <span className="u2-lit-plate" />
 
 export default function DockTab({ label, Icon, Line, active, onClick, badge, tag = null, tagKind = '', home = false }) {
   const Glyph = active ? (home ? IconHome : Icon) : (home ? GlyphHomeLine : Line)

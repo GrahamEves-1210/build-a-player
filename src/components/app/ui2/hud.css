@@ -147,3 +147,36 @@ html.is-app.is-soccer .ovh-tabbar.u2-dock { --u2-lit-top: #6a52e6; --u2-lit-mid:
 /* (the filled icons' inner marks on the lit plate: the plate's light top, so they read on the dark icon) */
 html.is-app .u2-tab.is-on { --ag-ink: var(--u2-sport-hi); }
 html.is-app .u2-tab.is-on:first-child { --ag-ink: var(--u2-on-sport); }
+
+/* ═══ THE DOCK, AS THE REFERENCE (owner 12-18: "your bottom nav looks nothing like the reference i sent you"): the bar's
+   top edge a thin rule of the sport's colour running up a little from left to right, the bar dark navy under it; the
+   tabs split by slanted seams; the lit tab a LEANING PLATE of the sport's colour, lit along its top, a soft glow of
+   its colour round it, standing a few px proud of the rule; the icon in outline and the word in white on it ═══ */
+html.is-app.ovh-shell.ovh-shell.ovh-shell.u2-dock-on { --app-bottom: calc(var(--ag-dock-h) + var(--ag-dock-gap) + 14px); }
+html.is-app .ovh-tabbar.u2-dock { background: none; box-shadow: none; padding-top: 6px; }
+html.is-app .ovh-tabbar.u2-dock::before {   /* the bar: navy, its top on the slant */
+  top: 0; bottom: 0; height: auto; z-index: -2;
+  clip-path: polygon(0 9px, 100% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, #131b31 0%, #0b1122 40%, #060a15 100%);
+}
+html.is-app .ovh-tabbar.u2-dock::after {   /* the rule along that top: the sport's colour, a hairline of light over it */
+  display: block; content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 12px; z-index: -1; pointer-events: none;
+  clip-path: polygon(0 9px, 100% 0, 100% 2.5px, 0 11.5px);
+  background: var(--u2-sport-hi); transform: none; opacity: 1;
+}
+html.is-app .u2-tab + .u2-tab::before { top: 18px; bottom: 6px; width: 1.5px; transform: skewX(-10deg); background: rgba(150, 175, 235, .24); opacity: 1; }
+html.is-app .u2-tab-lit { left: 3%; right: 3%; top: -12px; bottom: 4px; filter: none; }
+html.is-app .u2-lit-plate {
+  position: absolute; inset: 0; display: block; border-radius: 3px; transform: skewX(-9deg);
+  background: linear-gradient(180deg, var(--u2-lit-top) 0%, var(--u2-lit-mid) 42%, var(--u2-sport-lo) 100%);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .5), inset 0 0 0 1px color-mix(in srgb, var(--u2-lit-rim) 70%, transparent),
+    0 0 16px color-mix(in srgb, var(--u2-sport) 45%, transparent), 0 8px 14px rgba(0, 0, 0, .5);
+}
+html.is-app .u2-tab.is-on { color: #fff; }
+html.is-app .u2-tab.is-on .u2-tab-ico { margin-top: -6px; }
+html.is-app .u2-tab.is-on .u2-tab-ico svg { width: 28px; height: 28px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35)); }
+html.is-app .u2-tab.is-on .u2-tab-lbl { font-family: var(--u2-label); font-size: 14px; letter-spacing: .1em; transform: none; text-shadow: 0 1px 1px rgba(0, 0, 0, .35); }
+html.is-app.dock-away .ovh-tabbar.u2-dock { translate: 0 calc(100% + 24px); }
+/* (the seam on the left of the tab before the lit one stays: only the two seams touching the plate go) */
+html.is-app .u2-tab:not(.is-on):has(+ .u2-tab.is-on)::before { opacity: 1; }
+html.is-app .u2-tab.is-on::before, html.is-app .u2-tab.is-on + .u2-tab::before { opacity: 0; }
