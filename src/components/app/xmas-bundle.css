@@ -120,3 +120,25 @@
 }
 .xb-ban .xb-price::after { content: ''; width: 8px; height: 8px; margin-left: 2px; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: rotate(-45deg); opacity: .85; }
 @media (max-width: 768px) { .xb-ban .xb-price { height: 38px; font-size: 21px; background: transparent; box-shadow: none; padding-right: 2px; } }
+
+/* (owner 12-18: the Home banner too large) a slim strip: one row on every screen, the art on the right third */
+.xb-ban { height: 78px; gap: 14px; padding-left: 14px; }
+.xb-ban-av .avb { width: 54px !important; height: 54px !important; --avs: 54px !important; }
+.xb-ban-txt { gap: 4px; }
+.xb-ban-when { font-size: 13px; }
+.xb-ban-txt b { font-size: 24px; }
+.xb-ban-in { font-size: 14px; }
+.xb-ban .xb-price { height: 34px; font-size: 19px; }
+@media (max-width: 768px) {
+  .xb-home { margin: 10px 0 2px; }
+  .xb-ban { height: 72px; display: flex; padding: 0 10px 0 10px; gap: 10px; }
+  .xb-ban-art { position: absolute; left: auto; right: 0; top: 0; bottom: 0; height: auto; width: 42%; min-width: 0; margin: 0;
+    clip-path: polygon(34px 0, 100% 0, 100% 100%, 0 100%); background-position: center 38%; opacity: .55; }
+  .xb-ban-av { position: static; }
+  .xb-ban-av .avb { width: 48px !important; height: 48px !important; --avs: 48px !important; }
+  .xb-ban-when { position: static; padding: 0; border-radius: 0; background: none; font-size: 13px; }
+  .xb-ban-txt { flex: 1; padding-top: 0; gap: 3px; }
+  .xb-ban-txt b { font-size: 18px; white-space: nowrap; }
+  .xb-ban-in { font-size: 13px; }
+  .xb-ban .xb-price { position: static; align-self: center; height: 32px; font-size: 18px; min-width: 0; }
+}
