@@ -4158,7 +4158,9 @@ export function bookSeason(c) {
   // All-Pro / All-NBA. Basketball: the fifteen-man vote (lib/careerAwards.js hoopVotes, 65 games), and the MVP always on
   // its First Team. Football: the season's bar at his spot, and an award winner close to it
   // (an old era, football: past a great career's count of All-Pro teams and Pro Bowls, each harder to keep: eraKeeps)
-  const allPro = hoops ? !!(can('first') && (award || hoops.allNba.tier > 0)) : !!((can('first') && S.allPro[c.pos](jS, jc)) || (award && S.allProNear[c.pos](jS, jc))) && (!M || eraKeeps(c, 'allPro', ERA_FIRSTS[c.pos] ?? 6))
+  // (football: the year's award winner at his spot, the MVP or the Player of the Year, is a First-Team All-Pro, an old
+  // era's count or not. 2026-12-18, a player: "how does one win DPOY but not All-Pro")
+  const allPro = hoops ? !!(can('first') && (award || hoops.allNba.tier > 0)) : !!(can('first') && award) || (!!(can('first') && S.allPro[c.pos](jS, jc)) && (!M || eraKeeps(c, 'allPro', ERA_FIRSTS[c.pos] ?? 6)))
   const missed = (f.story?.sat ?? 0)
   const rounds = (po?.line ?? []).map(x => ({ round: x.name, opponent: x.oppName, won: x.won, mySc: x.mySc, oppSc: x.oppSc, series: !!x.series }))
   const fin = rounds.find(x => x.round === S.final)

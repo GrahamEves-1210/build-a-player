@@ -159,6 +159,7 @@ const case17 = (g, t, k, w, ovr) => { const p = proj(t, k); return { c: caseOf(g
 // best of the men who didn't win it. He is still beaten by a season past his on the numbers, the player's above all;
 // nobody is handed an award the voters didn't give, and a today's career has no x.real (nothing here changes for it).
 export const REAL_EDGE = 0.07
+export const DOCK_DROP = 2
 function realEdge(list, A, edge = REAL_EDGE, real = x => x.real?.[A]) {
   const won = list.filter(x => !x.me && real(x))
   if (!won.length) return list
@@ -191,6 +192,13 @@ export function racesAt(seasons, me, k, opts = {}) {
     // (an old era: his case read lower once he has a shelf of this award, me.dock: lib/career.js eraTire)
     const list = realEdge([...rows, ...(meRow ? [meRow] : [])].map(x => ({ ...x, v: x.me && me?.dock?.[A] && awardValue[A](x) != null ? awardValue[A](x) - me.dock[A] : awardValue[A](x) })).filter(x => x.v != null), A)
     list.sort((a, b) => b.v - a.v)
+    // (the voters' fatigue, me.dock, costs him first place, not his standing: a man with a shelf of them and a great year
+    // still finishes near the top, never more than DOCK_DROP places below where the year itself puts him. 2026-12-18, a
+    // player: 17 sacks, 23 TFL and 8 forced fumbles was 20th in the DPOY race after his earlier wins)
+    if (mine && me?.dock?.[A]) {
+      const i1 = list.findIndex(x => x.me), raw = awardValue[A](meRow), i0 = list.filter(x => !x.me && x.v > raw).length
+      if (i1 > i0 + DOCK_DROP) { const m = list.splice(i1, 1)[0], at = i0 + DOCK_DROP; list.splice(at, 0, { ...m, v: (list[at - 1]?.v ?? m.v) - 0.001 }) }
+    }
     // (the owner's rules on top: a season short of the bar can't be first, the best rival's case is ahead of his
     // (gate[A] false: a quarterback's MVP bar, lib/career.js); one that clears a lock can't be out-voted)
     if (mine && me.gate?.[A] === false && list[0]?.me && list.length > 1) { const m = list.shift(); list.splice(1, 0, { ...m, v: list[0].v - 0.001 }) }
