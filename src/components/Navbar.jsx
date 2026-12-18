@@ -268,8 +268,15 @@ export default function Navbar({ onReset, onAbout, onHome, onSignIn, onProfile, 
   const handleProfile     = () => { onProfile?.();     setOpen(false) }
   const handleLeaderboard = () => { onLeaderboard?.(); setOpen(false) }
 
+  // the app's build screen (UI2 phase 3A): the bar in the HUD's language, back key, the position and its players as the
+  // title, the grades switch (ui2/build.css .u2b-bar). Only on the build pages (gradesToggle), never on the website
+  const u2b = IS_APP && gradesToggle && !versusState
+  const u2bPos = !u2b ? null : isBaseball ? (BASEBALL_POS_NAV[baseballPosition]?.name ?? 'Batter') : isSoccer ? (soccerSpot?.name ?? 'Striker')
+    : isBucket ? (bucketPosition === 'big' ? 'Big' : 'Guard') : POS_NAMES[isK ? 'k' : isOL ? 'ol' : isWR ? 'wr' : isRB ? 'rb' : isTE ? 'te' : isDL ? 'dl' : isLB ? 'lb' : isDB ? 'db' : 'qb']
+  const u2bMode = !u2b || isSoccer ? null : gameMode === 'all-time' ? 'All-Time' : gameMode === 'classic' ? 'Current' : gameMode === 'lite' ? 'Lite' : null
+
   return (
-    <header className={`navbar${gameMode === 'all-time' ? ' alltime-mode' : ''}${hud ? ' navbar--hud' : ''}`}>
+    <header className={`navbar${gameMode === 'all-time' ? ' alltime-mode' : ''}${hud ? ' navbar--hud' : ''}${u2b ? ' u2b-bar' : ''}`}>
       {hud && <NavMe user={user} />}
       {/* the app on a phone: a back key to Home on the pushed game screens (the HOME tab does the same; polish 12-02) */}
       {IS_APP && !versusState && (
@@ -278,6 +285,7 @@ export default function Navbar({ onReset, onAbout, onHome, onSignIn, onProfile, 
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="15 5 8 12 15 19" /></svg>
         </button>
       )}
+      {u2b && <div className={`u2b-title${String(u2bPos).length > 12 ? ' is-long' : ''}`}><b>{u2bPos}</b>{u2bMode && <small>{u2bMode}</small>}</div>}
       {versusState ? (
         <div className="logo nav-h2h-logo" onClick={onHome} style={onHome ? { cursor: 'pointer' } : undefined}>
           {(IS_APP || APP_LOOK) ? 'BLACKTOP 1V1' : <>HEAD<span className="h2h-to bvr-h2h-to">-TO-</span>HEAD</>}

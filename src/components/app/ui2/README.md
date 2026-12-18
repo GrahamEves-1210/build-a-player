@@ -16,6 +16,7 @@ Check it with before/after website screenshots at 390x844 and 1280x800 and a pix
 | `HudBar.jsx`, `hud.css` | The top HUD (rendered once by `AppTabBar`, on the five tabs) and the dock's styles |
 | `Dock.jsx` | The dock's tab (`AppTabBar` uses it in the app) |
 | `HomeStage.jsx`, `home-stage.css` | Home: the stage, PLAY / MODE, the sports, the mode drawer |
+| `BuildU2.jsx`, `build.css` | The build screen (phase 3A): `SpinKey` (SPIN under the nameplate), `BuildCompleteU2` (the build-complete moment), and the look of the bar, the slot rail, the spin sheet, the stage and the nameplate |
 | `KitSheet.jsx` | A page with every piece on it, for screenshots. Nothing imports it |
 
 ## Tokens (`ui2.css`)
@@ -123,3 +124,21 @@ console are expected, because the native plugins aren't there. Test at 390x844 a
 
 The kit page: in that tab, run `import('/src/components/app/ui2/KitSheet.jsx').then(m => m.mount())`.
 `mount('bucket')` or `mount('soccer')` shows the other colours.
+
+## The build screen (phase 3A)
+
+Every sport's spin and build page in the app (`.game-layout.ag-drop`). The pieces are the shared ones (Navbar, DropBar,
+DropSheet, SpinScreen, Silhouette, BuildFooter); `build.css` restyles them under `html.is-app`, and the JSX additions are
+behind `IS_APP`, so the website's build screen is untouched.
+
+- **The bar** (`.u2b-bar` on Navbar, CFBNav and CBBNav, on the build pages only): the back key, the position and its
+  players as the title, the grades switch.
+- **The slot rail** (DropBar): a slanted plate a slot; a grade lands on it in its colour. Tap or pull it to drop the reels.
+- **SPIN** (`SpinKey`, in BuildFooter's actions while the build is open): the screen's one primary key. It opens the sheet
+  and presses the spin panel's own SPIN (hidden in the app), so the panel keeps every mode's rules. While a drafted player
+  waits it reads PICK A TRAIT (or RESPIN), on the navy key. Once the build is complete, SIMULATE is the primary key.
+- **The sheet**: the reels in slanted frames with the line lit in the accent, a band of light running while they turn, a
+  flash as each lands; the drafted player on a plate in his team's colour; the traits as slanted plates. Reel skins from
+  the shop keep their own look.
+- **Build complete** (`BuildCompleteU2`): the OVR slams down on a chamfered plate rimmed in the tier's colour and counts
+  up, the grades land one by one, then the tier stamps on with the heavy haptic (paper for Elite and Legendary).

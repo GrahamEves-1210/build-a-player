@@ -4,11 +4,13 @@
 // uses it: the sport's colours come through --btn-start / --btn-end / --btn-txt / --accent.
 import './buildFooter.css'
 import './app/ovh-build.css'
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, lazy, Suspense } from 'react'
 import { easeOut } from '../lib/useCountUp'
 import OvhSheet from './app/ovh/Sheet'
 import { IconSliders } from './app/icons'
 import { IS_APP } from '../lib/platform'
+// the app: SPIN under the nameplate, the build screen's one primary key in the thumb zone (UI2 phase 3A, ui2/BuildU2.jsx)
+const SpinKey = IS_APP ? lazy(() => import('./app/ui2/BuildU2').then(m => ({ default: m.SpinKey }))) : null
 
 // the app on a phone: the sandbox card and the fan line go in the OPTIONS sheet (app overhaul, owner 12-02)
 const PHONE_Q = '(max-width: 768px)'
@@ -131,9 +133,12 @@ export default function BuildFooter({ ovr, filled, total, arch, heightStr, weigh
       </div>
       {!solo && (
         <div className="rcf-actions">
-          <button type="button" className={`rcf-cta${complete ? '' : ' is-locked'}`} onClick={complete ? onSimulate : undefined} disabled={!complete}>
-            {complete ? ctaLabel : <>{left} {left === 1 ? 'slot' : 'slots'} remaining</>}
-          </button>
+          {(cta => (SpinKey && !complete ? <Suspense fallback={cta}><SpinKey fallback={cta} /></Suspense> : cta))(
+            <button type="button" className={`rcf-cta${complete ? '' : ' is-locked'}${IS_APP && complete ? ' u2-btn u2-btn--primary u2-fx' : ''}`} onClick={complete ? onSimulate : undefined} disabled={!complete}>
+              {IS_APP && complete && <span className="u2-btn-face" aria-hidden="true" />}
+              {IS_APP && complete ? <span className="u2-btn-label">{ctaLabel}</span> : complete ? ctaLabel : <>{left} {left === 1 ? 'slot' : 'slots'} remaining</>}
+            </button>
+          )}
           {complete && (
             <button type="button" className="rcf-share" onClick={onShare} aria-label="Share Build"><ShareIcon /><span>Share</span></button>
           )}

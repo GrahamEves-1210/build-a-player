@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, lazy, Suspense } from 'react'
 import { useProgress } from '../../lib/progress'
 import { getUsername } from '../../lib/discord'
 // the player is their username (Guest when signed out), never "you"
@@ -10,6 +10,11 @@ import { IS_APP } from '../../lib/platform'
 import { useCountUp as countUp } from '../../lib/useCountUp'
 import { Scramble } from './MotionText'
 import { spectrumColor } from '../../lib/gradeColors'
+// the app's build screen (UI2 phase 3A, ui2/BuildU2.jsx + build.css): its own chunk, fetched as soon as this loads so it
+// is there by the time a build opens. The website never loads it
+const loadU2 = () => import('./ui2/BuildU2')
+if (IS_APP) loadU2().catch(() => {})
+const BuildCompleteU2 = IS_APP ? lazy(() => loadU2().then(m => ({ default: m.BuildCompleteU2 }))) : null
 
 // App: Spin and Build are one continuous field. The spin wheel sits on top and
 // your player stands right below it (the head peeks up under the SPIN button);
@@ -399,7 +404,8 @@ export function DropSheet({ open, setOpen, children }) {
     // (the tutorial's tips sit over the sheet: tapping them isn't tapping away)
     // (a tap, not a scroll: the owner, 11-13: scrolling the page outside it closed it. The finger has to come up where it
     // went down, near enough; a scroll ends in pointercancel or a long way from where it started)
-    const inside = t => !!t?.closest?.('.drop-sheet, .drop-bar, .grade-toggle-btn, .nav-grades, .tut-coach')
+    // (the app's SPIN key under the nameplate drives the sheet: pressing it is never a tap away)
+    const inside = t => !!t?.closest?.('.drop-sheet, .drop-bar, .grade-toggle-btn, .nav-grades, .tut-coach, .u2b-act')
     let down = null
     const onDown = e => { down = inside(e.target) ? null : { id: e.pointerId, x: e.clientX, y: e.clientY } }
     const onUp = e => { const d = down; down = null; if (d && d.id === e.pointerId && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 10 && !inside(e.target)) setOpen(false) }
@@ -452,7 +458,12 @@ export const tierFor = ovr => TIERS.find(t => ovr >= t.min)
 // quick (the website, owner 12-16: "the overall animation that's in the app when you complete a build, in a simple
 // quick animation"): the ring fills as the overall counts up and the build's name stamps down, over the screen for
 // under two seconds, nothing to tap and nothing blocked under it. The app keeps the full card with its grades.
-export function BuildComplete({ complete, ovr, name = null, label = 'OVR', build = null, types = [], attrMap = null, quick = !IS_APP }) {
+// The app's is UI2's (ui2/BuildU2.jsx BuildCompleteU2: the OVR slammed down on a plate, the grades, the tier stamped on)
+export function BuildComplete(props) {
+  if (BuildCompleteU2) return <Suspense fallback={null}><BuildCompleteU2 {...props} /></Suspense>
+  return <BuildCompleteCard {...props} />
+}
+function BuildCompleteCard({ complete, ovr, name = null, label = 'OVR', build = null, types = [], attrMap = null, quick = !IS_APP }) {
   const was = useRef(complete)
   const [show, setShow] = useState(false)
   const [stage, setStage] = useState(0)          // 0 in → 1 landed

@@ -112,7 +112,7 @@ function CFBNav({ pos, onHome, grades, era = 'current', onSwitch = null, user = 
     <span className="nav-pos-name">{era === 'alltime' ? 'All-Time' : 'College'} {CFB_POS[pos].name}</span>
   </>
   return (
-    <header className={`navbar cfb-nav${IS_APP ? '' : ' navbar--hud'}`}>
+    <header className={`navbar cfb-nav${IS_APP ? '' : ' navbar--hud'}${IS_APP && grades ? ' u2b-bar' : ''}`}>
       {/* the app on a phone: the same back key the pro build's bar has (Navbar.jsx), out of the build the way the
           logo goes. This bar had none, and the only way off the build was the tab bar (audit 12-15) */}
       {IS_APP && (
@@ -120,6 +120,8 @@ function CFBNav({ pos, onHome, grades, era = 'current', onSwitch = null, user = 
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="15 5 8 12 15 19" /></svg>
         </button>
       )}
+      {/* the app's build screen (UI2 phase 3A, ui2/build.css): the position and its players as the bar's title */}
+      {IS_APP && grades && <div className={`u2b-title${CFB_POS[pos].name.length > 12 ? ' is-long' : ''}`}><b>{CFB_POS[pos].name}</b><small>{era === 'alltime' ? 'All-Time' : 'College'}</small></div>}
       {/* the website: Home's top with the wordmark in the middle, no position menu (owner 12-17, as Navbar.jsx) */}
       {!IS_APP && <NavMe user={user} />}
       <div className="logo" onClick={onHome} style={{ cursor: 'pointer' }}>

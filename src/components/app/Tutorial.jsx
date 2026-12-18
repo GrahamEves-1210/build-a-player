@@ -460,7 +460,7 @@ export function SpinHint({ empty = true }) {
   }, [empty])
   useEffect(() => {
     if (!on) return
-    const target = () => (window.matchMedia('(max-width: 767px)').matches ? document.querySelector('.drop-bar-spin') : null) || document.querySelector('.spin-btn') || document.querySelector('.drop-bar-spin')
+    const target = () => document.querySelector('.u2b-spin') || (window.matchMedia('(max-width: 767px)').matches ? document.querySelector('.drop-bar-spin') : null) || document.querySelector('.spin-btn') || document.querySelector('.drop-bar-spin')
     let raf = 0
     const place = () => { raf = 0; const el = target(); const b = el?.getBoundingClientRect(); setR(b && b.width ? { left: b.left, top: b.top, width: b.width, height: b.height } : null) }
     const soon = () => { if (!raf) raf = requestAnimationFrame(place) }
@@ -497,7 +497,7 @@ const COPY = sport => {
 
 function readStep(m) {
   // the app's BUILD COMPLETE splash and the award reveal play out untouched
-  if (firstShown('.ag-bc, .mvp-overlay')) return { step: 'quiet' }
+  if (firstShown('.ag-bc, .u2b-bc, .mvp-overlay')) return { step: 'quiet' }
   if (document.querySelector('.simp-page')) { m.seen = true; return { step: 'season', a: firstShown('.simp-page .simp-cta, .simp-page .bap-btn--primary') } }
   const tpm = firstShown('.tpm-card')
   if (tpm) { m.seen = true; return { step: 'team', a: firstShown('.tpm-mode-tabs') ?? tpm } }
@@ -512,17 +512,19 @@ function readStep(m) {
   // the app's spin lives in a sheet: while it's closed, the bar's SPIN / PICK button is the one to tap
   const sheet = document.querySelector('.drop-sheet')
   const closed = !!sheet && !sheet.classList.contains('is-open')
-  const bar = closed ? firstShown('.drop-bar-spin') : null
+  // (the app's build screen: the key under the nameplate is SPIN, and PICK A TRAIT opens the sheet: ui2/BuildU2.jsx)
+  const key = firstShown('.u2b-spin')
+  const bar = closed ? (key ?? firstShown('.drop-bar-spin')) : null
   const chip = firstShown('.attr-chip')
   if (chip) {
     m.chips = true
     // all the chips as one target, so the tip sits beside them rather than on them
     return { step: m.picks === 0 ? 'pick' : 'quiet', a: bar ?? unionVisible('.attr-chip') ?? chip }
   }
-  const spin = firstShown('.spin-btn')
+  const spin = (key?.el.classList.contains('u2-btn--primary') ? key : null) ?? firstShown('.spin-btn')
   if (spin && !spin.el.disabled) {
     if (m.chips) { m.picks++; m.chips = false }   // the chips went away and SPIN is back: a slot was filled
-    return { step: m.picks === 0 ? 'spin' : m.picks === 1 ? 'more' : 'quiet', a: bar ?? spin }
+    return { step: m.picks === 0 ? 'spin' : m.picks === 1 ? 'more' : 'quiet', a: key ? spin : bar ?? spin }
   }
   return { step: 'quiet' }   // spinning
 }
@@ -660,6 +662,13 @@ function goatTour(sport, name) {
     { id: 'welcome', sel: [], text: `${name ? `${name}. ` : ''}Welcome to Build-A-Player. I'm the GOAT. I'll show you around Home, then walk you through your first build.` },
     { id: 'goal', sel: [], text: "Every player in here is real, from this season's rosters to the all-time greats. Each spin lands one of them and you take one of his traits. Fill every slot, then play a season to see how good the build is." },
     { id: 'sport', sel: ['.sp-nav', '.ag-sport'], text: `Pick a sport up top. Each one has its own rosters and its own leaderboards.` },
+    // the app's Home (UI2, ui2/HomeStage.jsx): the sports under PLAY, the mode as the title, MODE's drawer, the edge tabs
+    { id: 'sport2', sel: ['.u2-pager'], text: `Pick a sport down here. Each one has its own rosters and its own leaderboards.` },
+    { id: 'stage', sel: ['.u2-title'], text: 'This is the mode PLAY starts. The arrows at the sides, or a swipe across the player, go through the others.' },
+    { id: 'drawer', sel: ['.u2-mode'], text: fc ? "MODE opens every way to play: Career, Squad Builder, Salary Cap and the rest. It's also where Quick Build's pool is set."
+      : "MODE opens every way to play: Career, Trait Auction, Salary Cap and the rest. It's also where Quick Build's position and players are set." },
+    { id: 'pass', sel: ['.u2-edges--left'], text: 'The Builder Pass is on the left. Every game moves it up a tier, and each tier pays out.' },
+    { id: 'drop', sel: ['.u2-edges--right'], text: 'The daily drop is on the right: free coins once a day.' },
     { id: 'main', parts: [
       { sel: '.ag-positions', say: fc ? 'Every build here is a striker.' : nba ? 'Choose Guard or Big.' : 'Choose a position.' },
       { sel: '.ag-modes', say: fc ? "One pool is this season's clubs. The other is national teams from every era, so the ceiling is higher."
@@ -677,8 +686,8 @@ function goatTour(sport, name) {
       { sel: '.ag-way--squad', say: `Squad Builder puts a few builds on one real ${team} for a season.` },
       { sel: '.ag-mc--fr, .ag-squad--fr', one: true, say: 'In Franchise you run a real team.' },
     ] },
-    { id: 'coins', sel: ['.ovh-tabbar', '.ag-dock', '.ag-hud-coins'], text: "Every game pays coins. You can spend them in the Shop on name colors and avatars. They're cosmetic and don't change your builds." },
-    { id: 'go', sel: ['.ag-start'], last: true, text: `Your first build is a ${fc ? 'striker' : nba ? 'guard' : 'quarterback'}. Hit PLAY when you're ready.` },
+    { id: 'coins', sel: ['.u2-hud-coins', '.ovh-tabbar', '.ag-dock', '.ag-hud-coins'], text: "Every game pays coins. You can spend them in the Shop on name colors and avatars. They're cosmetic and don't change your builds." },
+    { id: 'go', sel: ['.ag-start', '.u2-play'], last: true, text: `Your first build is a ${fc ? 'striker' : nba ? 'guard' : 'quarterback'}. Hit PLAY when you're ready.` },
   ]
 }
 // a beat's parts that are on the page, as one rectangle (and the first of them, to scroll by)
@@ -823,7 +832,8 @@ function GoatCoach({ sport }) {
   const floor = view.floor ?? window.innerHeight
   // the app's spin lives in a sheet: while it's closed the bar's own button is the one to tap
   const viaBar = !!view.hit?.el?.classList?.contains('drop-bar-spin')
-  const hint = !c ? null : viaBar ? (step === 'pick' ? 'TAP PICK' : 'TAP SPIN') : c.hint
+  const viaKey = step === 'pick' && !!view.hit?.el?.classList?.contains('u2b-spin')
+  const hint = !c ? null : viaBar ? (step === 'pick' ? 'TAP PICK' : 'TAP SPIN') : viaKey ? 'TAP PICK A TRAIT' : c.hint
   // where the hand points (app only): as before
   const hit = step === 'pick' ? (document.querySelector('.drop-sheet:not(.is-open)') ? view.hit : firstShown('.attr-chip'))
     : step === 'team' ? (firstShown('.tpm-card .spin-btn:not([disabled])') ?? firstShown('.tpm-team-btn'))
