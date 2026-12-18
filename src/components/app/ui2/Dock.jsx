@@ -1,0 +1,29 @@
+import { motion } from 'motion/react'
+import { SPRING_LAYOUT } from '../../../lib/motion'
+import { haptic } from '../../../lib/juice'
+import { IconHome } from '../icons'
+import './hud.css'
+
+// (the house in outline, for HOME when it isn't lit: the app's icon set has only the filled one)
+const GlyphHomeLine = ({ size = 24 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" d="M3.5 11.2 12 3.8l8.5 7.4M5.8 9.4V20h4.4v-5.6h3.6V20h4.4V9.4" /></svg>
+)
+
+// The app's dock tab (UI2, owner 12-17). Five on a dark bar with a thin line of the sport's colour across its top. The
+// lit tab is a block of that colour standing up out of the bar on the slant, its icon (filled) and word on it; it
+// glides to the tab tapped (motion layoutId). The others: the outline icon and a small caps word.
+// Same props as AppTabBar's other tabs (badge: a red count; tag: the streak's day when nothing waits).
+export default function DockTab({ label, Icon, Line, active, onClick, badge, tag = null, tagKind = '', home = false }) {
+  const Glyph = active ? (home ? IconHome : Icon) : (home ? GlyphHomeLine : Line)
+  return (
+    <button type="button" className={`u2-tab${active ? ' is-on' : ''}${home ? ' u2-tab--home' : ''}`} aria-current={active ? 'page' : undefined} aria-label={label}
+      onPointerDown={() => haptic('light')} onClick={onClick}>
+      {active && <motion.span layoutId="u2-tab-lit" className="u2-tab-lit" transition={SPRING_LAYOUT} aria-hidden="true" />}
+      <span className="u2-tab-ico">
+        <Glyph size={27} />
+        {badge ? <i className="u2-tab-badge">{badge > 9 ? '9+' : badge}</i> : tag != null ? <i className={`u2-tab-badge${tagKind ? ` is-${tagKind}` : ''}`}>{tag}</i> : null}
+      </span>
+      <span className="u2-tab-lbl">{label}</span>
+    </button>
+  )
+}

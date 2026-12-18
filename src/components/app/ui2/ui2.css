@@ -1,0 +1,353 @@
+/* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+   UI2: THE APP'S DESIGN SYSTEM (owner 12-17: "a complete redo of the app UI from bottom up"). Phone app only.
+   Every rule is under html.is-app (main.jsx sets it from IS_APP), and the u2-* classes are only rendered by
+   components that IS_APP gates, so the website never sees any of it. README.md in this folder is the guide.
+
+   The language, in one line: one forward slant across the whole UI, heavy Anton leaning with it, a deep navy-black
+   stage lit warm on one side and cool on the other, metal on the hero title, light on the one primary key only.
+   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+
+html.is-app {
+  /* ── the slant: every title, key, pill, tab and bar leans by this one angle ── */
+  --u2-skew: -11deg;
+  --u2-unskew: 11deg;          /* (the counter-angle, for icons standing upright inside a slanted block) */
+
+  /* ── type ── */
+  --u2-display: 'BAP Anton', 'Anton', Impact, 'Arial Narrow Bold', sans-serif;   /* titles, numbers, keys */
+  --u2-label: 'BAP Bebas', 'Bebas Neue', 'BAP Anton', Impact, sans-serif;        /* caps labels, tabs */
+  --u2-body: 'Outfit', system-ui, -apple-system, sans-serif;                      /* names, sentences */
+  --u2-t-hero: 50px;   /* the mode title on Home */
+  --u2-t-1: 38px;      /* PLAY */
+  --u2-t-2: 28px;      /* a card's name, a screen title */
+  --u2-t-3: 22px;      /* MODE, a row's points */
+  --u2-t-4: 18px;      /* a value under a small label */
+  --u2-t-5: 15px;      /* labels, tabs */
+  --u2-t-6: 13px;      /* the floor: nothing smaller, ever */
+
+  /* ── space ── */
+  --u2-s1: 4px; --u2-s2: 8px; --u2-s3: 12px; --u2-s4: 16px; --u2-s5: 20px; --u2-s6: 24px; --u2-s7: 32px;
+  --u2-gut: 16px;
+
+  /* ── shape ── */
+  --u2-cut: 14px;      /* a chamfered card's cut corner */
+  --u2-cut-s: 8px;     /* a small plate's */
+  --u2-r: 4px;         /* the little rounding a slanted key keeps */
+
+  /* ── the night: base, panels, lines ── */
+  --u2-bg: #04060c;
+  --u2-bg-2: #070b16;
+  --u2-panel: #0a1020;
+  --u2-panel-2: #0f172b;
+  --u2-panel-3: #16203a;
+  --u2-line: rgba(160, 185, 255, .14);
+  --u2-line-hi: rgba(190, 210, 255, .30);
+  --u2-text: #ffffff;
+  --u2-text-2: rgba(226, 234, 255, .78);
+  --u2-text-3: rgba(200, 212, 240, .58);
+
+  /* ── the secondary key: navy steel ── */
+  --u2-navy-hi: #2c4c9c;
+  --u2-navy-lo: #13285e;
+  --u2-navy-line: rgba(150, 180, 255, .40);
+  --u2-cool: #3d6bff;            /* the cool side of the stage light */
+
+  /* ── metal (hero titles, the podium) ── */
+  --u2-metal: linear-gradient(176deg, #ffffff 8%, #f1f3f6 40%, #a9b1bd 52%, #e9edf2 64%, #ffffff 92%);
+  --u2-gold: linear-gradient(176deg, #fff3c4 4%, #f7cf55 38%, #b8820c 56%, #f2c94c 72%, #fbe28c 96%);
+  --u2-silver: linear-gradient(176deg, #ffffff 4%, #dfe6ee 38%, #8e9aa8 56%, #cfd8e2 72%, #f4f7fa 96%);
+  --u2-bronze: linear-gradient(176deg, #ffd9b8 4%, #e0965e 38%, #8a4a1c 56%, #c8783e 72%, #f1b987 96%);
+  --u2-gold-ring: #e2b13c; --u2-silver-ring: #b9c4d0; --u2-bronze-ring: #c9763a;
+
+  /* ── the sport (football by default; owner 11-25: accent #62E29F, keys #86ECBA to #2FCB7E) ── */
+  --u2-accent: #62E29F;
+  --u2-accent-ink: #62E29F;      /* the accent as type or a line on the night */
+  --u2-btn-hi: #86ECBA;
+  --u2-btn-lo: #2FCB7E;
+  --u2-on-accent: #04140b;
+  --u2-glow: rgba(98, 226, 159, .45);
+  --u2-warm: #62E29F;            /* the stage's lit side (the sport's own colour) */
+
+  /* ── motion ── */
+  --u2-ease: cubic-bezier(.16, 1, .3, 1);
+  --u2-press: .09s ease-out;
+}
+html.is-app.is-bucket, html.is-app .u2-sport--bucket {
+  --u2-accent: #fb8a2c; --u2-accent-ink: #fb923c;
+  --u2-btn-hi: #ffb062; --u2-btn-lo: #ea6a0c; --u2-on-accent: #1c0a02;
+  --u2-glow: rgba(249, 115, 22, .5); --u2-warm: #f97316;
+}
+html.is-app.is-soccer, html.is-app .u2-sport--soccer {
+  --u2-accent: #f2f2ee; --u2-accent-ink: #f2f2ee;
+  --u2-btn-hi: #ffffff; --u2-btn-lo: #c3c8d0; --u2-on-accent: #0b0c0e;
+  --u2-glow: rgba(242, 242, 238, .32); --u2-warm: #cfd6e2;
+}
+html.is-app.is-baseball, html.is-app .u2-sport--baseball {
+  --u2-accent: #ff4d63; --u2-accent-ink: #ff5a6e;
+  --u2-btn-hi: #ff7a8a; --u2-btn-lo: #c8102e; --u2-on-accent: #fff7f8;
+  --u2-glow: rgba(200, 16, 46, .5); --u2-warm: #c8102e;
+}
+html.is-app .u2-sport--nfl {
+  --u2-accent: #62E29F; --u2-accent-ink: #62E29F; --u2-btn-hi: #86ECBA; --u2-btn-lo: #2FCB7E; --u2-on-accent: #04140b;
+  --u2-glow: rgba(98, 226, 159, .45); --u2-warm: #62E29F;
+}
+
+/* ═══ SLANT HELPERS ═══ */
+html.is-app .u2-lean { display: inline-block; transform: skewX(var(--u2-skew)); }
+html.is-app .u2-upright { display: inline-block; transform: skewX(var(--u2-unskew)); }
+
+/* ═══ METAL TITLE: big Anton leaning forward, a brushed silver face, a hard shadow under it ═══ */
+html.is-app .u2-metal {
+  font-family: var(--u2-display); font-weight: 400; text-transform: uppercase; letter-spacing: .01em; line-height: 1.04;
+  display: inline-block; transform: skewX(var(--u2-skew)); padding: 0 .08em .04em;
+  background: var(--u2-metal); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .7)) drop-shadow(0 8px 14px rgba(0, 0, 0, .45));
+}
+
+/* ═══ SKEW BUTTON ═══ the primary key (the sport's colour, the only glow on a screen) and the secondary (navy) */
+html.is-app .u2-btn {
+  position: relative; display: inline-grid; place-items: center; min-height: 52px; padding: 0 22px; margin: 0;
+  border: 0; background: none; color: var(--u2-text); cursor: pointer; isolation: isolate;
+  font-family: var(--u2-display); font-weight: 400; text-transform: uppercase; letter-spacing: .02em; line-height: 1;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: transform var(--u2-press), filter var(--u2-press);
+}
+html.is-app .u2-btn-face {   /* the slanted plate */
+  position: absolute; inset: 0; z-index: -1; transform: skewX(var(--u2-skew)); border-radius: var(--u2-r);
+}
+html.is-app .u2-btn-label { display: inline-block; transform: skewX(var(--u2-skew)); white-space: nowrap; }
+html.is-app .u2-btn:active { transform: translateY(2px) scale(.975); filter: brightness(.94); }
+html.is-app .u2-btn:focus-visible { outline: none; }
+html.is-app .u2-btn:focus-visible .u2-btn-face { outline: 2px solid #fff; outline-offset: 3px; }
+html.is-app .u2-btn[disabled] { opacity: .45; pointer-events: none; }
+
+html.is-app .u2-btn--primary { color: var(--u2-on-accent); font-size: var(--u2-t-1); }
+html.is-app .u2-btn--primary .u2-btn-face {
+  background: linear-gradient(180deg, var(--u2-btn-hi) 0%, var(--u2-btn-lo) 100%);
+  border: 1.5px solid color-mix(in srgb, var(--u2-btn-hi) 70%, #fff);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .5), inset 0 -4px 0 rgba(0, 0, 0, .16), 0 0 26px var(--u2-glow), 0 12px 22px -6px rgba(0, 0, 0, .7);
+}
+html.is-app .u2-btn--primary .u2-btn-label { text-shadow: 0 1px 0 rgba(255, 255, 255, .35); }
+/* the glow breathes while the key first shows, then rests (lib/fxPause.js: .u2-fx plays 5 s on screen) */
+@keyframes u2-breathe { 50% { box-shadow: inset 0 2px 0 rgba(255, 255, 255, .5), inset 0 -4px 0 rgba(0, 0, 0, .16), 0 0 40px var(--u2-glow), 0 12px 22px -6px rgba(0, 0, 0, .7); } }
+html.is-app:not(.bap-reduce-motion) .u2-btn--primary.u2-fx .u2-btn-face { animation: u2-breathe 2.4s ease-in-out infinite; }
+
+html.is-app .u2-btn--secondary { color: #fff; font-size: var(--u2-t-3); }
+html.is-app .u2-btn--secondary .u2-btn-face {
+  background: linear-gradient(180deg, var(--u2-navy-hi) 0%, var(--u2-navy-lo) 100%);
+  border: 1.5px solid var(--u2-navy-line);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .22), inset 0 -3px 0 rgba(0, 0, 0, .25), 0 10px 20px -8px rgba(0, 0, 0, .8);
+}
+html.is-app .u2-btn--secondary .u2-btn-label { text-shadow: 0 2px 0 rgba(0, 0, 0, .45); }
+html.is-app .u2-btn--ghost { color: var(--u2-accent-ink); font-size: var(--u2-t-4); min-height: 40px; padding: 0 16px; }
+html.is-app .u2-btn--ghost .u2-btn-face { border: 1.5px solid currentColor; background: rgba(0, 0, 0, .25); }
+html.is-app .u2-btn--sm { min-height: 40px; font-size: var(--u2-t-4); padding: 0 16px; }
+
+/* ═══ TAG: NEW / UPDATED, a small slanted plate in the accent, pinned to a corner ═══ */
+html.is-app .u2-tag {
+  position: absolute; z-index: 2; display: inline-block; padding: 3px 9px 2px; font-style: normal;
+  font-family: var(--u2-display); font-size: var(--u2-t-6); letter-spacing: .04em; line-height: 1.1; text-transform: uppercase;
+  color: var(--u2-on-accent); background: linear-gradient(180deg, var(--u2-btn-hi), var(--u2-btn-lo));
+  transform: skewX(var(--u2-skew)); border-radius: 2px; box-shadow: 0 3px 8px rgba(0, 0, 0, .5);
+}
+html.is-app .u2-tag--gold { color: #1d1503; background: linear-gradient(180deg, #fbe28c, #e0a91c); }
+
+/* ═══ CHEVRON KEY: the big arrows that page the stage ═══ */
+html.is-app .u2-chev {
+  display: grid; place-items: center; width: 48px; height: 72px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer;
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .55)) drop-shadow(0 0 10px rgba(0, 0, 0, .5));
+  -webkit-tap-highlight-color: transparent; transition: transform var(--u2-press), opacity .2s ease;
+}
+html.is-app .u2-chev:active { transform: scale(.86); }
+html.is-app .u2-chev svg { width: 30px; height: 46px; }
+
+/* ═══ EDGE BADGE: an angled tab docked to the screen's edge (an event, a pass level, an offer) ═══ */
+html.is-app .u2-edge {
+  position: relative; display: grid; grid-template-columns: auto; justify-items: center; gap: 0; min-width: 76px; padding: 5px 14px 5px;
+  border: 0; background: none; color: #fff; cursor: pointer; isolation: isolate; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--u2-press);
+}
+html.is-app .u2-edge::before {   /* the plate: navy steel, a bright rim, cut on the slant at its free end */
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, rgba(36, 60, 128, .94), rgba(13, 25, 62, .96));
+  border: 1.5px solid rgba(140, 175, 255, .55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 8px 18px -6px rgba(0, 0, 0, .8);
+}
+html.is-app .u2-edge--left { margin-left: -2px; }
+html.is-app .u2-edge--left::before { border-left: 0; clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); border-radius: 0 3px 3px 0; }
+html.is-app .u2-edge--right { margin-right: -2px; }
+html.is-app .u2-edge--right::before { border-right: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 12px 100%); border-radius: 3px 0 0 3px; }
+html.is-app .u2-edge:active { transform: translateY(1px) scale(.97); }
+html.is-app .u2-edge.is-hot::before { border-color: var(--u2-accent); background: linear-gradient(180deg, color-mix(in srgb, var(--u2-accent) 30%, #10204a), #0d193e); }
+html.is-app .u2-edge-ico { display: grid; place-items: center; height: 22px; color: #fff; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .5)); }
+html.is-app .u2-edge-ico :is(svg, img) { width: 21px; height: 21px; }
+html.is-app .u2-edge b { font-family: var(--u2-display); font-weight: 400; font-size: 13.5px; line-height: 1.1; letter-spacing: .03em; transform: skewX(var(--u2-skew)); white-space: nowrap; }
+html.is-app .u2-edge small {   /* the second line: the level, the clock */
+  display: inline-block; margin-top: 3px; padding: 0 7px; font-family: var(--u2-display); font-size: 13px; line-height: 1.15; letter-spacing: .04em;
+  color: var(--u2-accent-ink); background: rgba(0, 0, 0, .45); border: 1px solid rgba(140, 175, 255, .35); transform: skewX(var(--u2-skew)); white-space: nowrap;
+}
+html.is-app .u2-edge-pip {
+  position: absolute; top: -6px; right: 6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; display: grid; place-items: center;
+  font: 800 12px/1 var(--u2-body); font-style: normal; color: #fff; background: #ef4444; box-shadow: 0 0 0 2px #0b1430;
+}
+html.is-app .u2-edge--left .u2-edge-pip { right: 10px; }
+
+/* ═══ CHAMFER CARD: a full-width mode card, corners cut, art on the right, the name leaning with a short rule ═══ */
+html.is-app .u2-card {
+  --cc-line: var(--u2-line-hi);
+  position: relative; display: block; width: 100%; height: 104px; padding: 0; margin: 0; border: 0; background: none; color: #fff; text-align: left;
+  cursor: pointer; isolation: isolate; -webkit-tap-highlight-color: transparent; transition: transform var(--u2-press);
+  --cc-shape: polygon(var(--u2-cut) 0, calc(100% - var(--u2-cut)) 0, 100% var(--u2-cut), 100% calc(100% - var(--u2-cut)), calc(100% - var(--u2-cut)) 100%, var(--u2-cut) 100%, 0 calc(100% - var(--u2-cut)), 0 var(--u2-cut));
+}
+html.is-app .u2-card:active { transform: scale(.985); }
+html.is-app .u2-card-rim, html.is-app .u2-card-body { position: absolute; clip-path: var(--cc-shape); }
+html.is-app .u2-card-rim { inset: 0; z-index: -2; background: var(--cc-line); }
+html.is-app .u2-card-body {
+  inset: 1.5px; z-index: -1; overflow: hidden;
+  background: linear-gradient(90deg, #070b16 0%, #0a1224 55%, #0e1830 100%);
+}
+html.is-app .u2-card-art {   /* the art's window: the right part, cut by a slanted edge */
+  position: absolute; top: 0; bottom: 0; right: 0; width: 60%; overflow: hidden;
+  clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%);
+}
+html.is-app .u2-card-art::after {   /* the art fades into the card's dark toward the name */
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, #0a1224 0%, rgba(10, 18, 36, .35) 38%, rgba(10, 18, 36, 0) 60%);
+}
+html.is-app .u2-card-art > img { position: absolute; right: 0; bottom: 0; height: 100%; width: auto; max-width: none; object-fit: cover; }
+html.is-app .u2-card-streaks {   /* two thin slanted lines at the art's edge (the reference's speed strokes) */
+  position: absolute; top: 0; bottom: 0; right: 52px; width: 64px; pointer-events: none; z-index: 1;
+  background: linear-gradient(115deg, transparent 44%, rgba(255, 255, 255, .16) 44% 46%, transparent 46% 56%, color-mix(in srgb, var(--u2-accent) 45%, transparent) 56% 57.5%, transparent 57.5%);
+}
+html.is-app .u2-card-name {
+  position: absolute; left: 24px; top: 22px; right: 46%; z-index: 2;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 9px;
+}
+html.is-app .u2-card-name b {
+  font-family: var(--u2-display); font-weight: 400; font-size: var(--u2-t-2); line-height: 1.02; letter-spacing: .01em; text-transform: uppercase;
+  transform: skewX(var(--u2-skew)); transform-origin: left bottom; white-space: nowrap; text-shadow: 0 3px 0 rgba(0, 0, 0, .55);
+}
+html.is-app .u2-card-name b.is-long { font-size: 23px; }
+html.is-app .u2-card-rule { display: block; width: 58px; height: 5px; background: var(--u2-accent); transform: skewX(var(--u2-skew)); }
+html.is-app .u2-card-name small {   /* one short state line, only when there is one (In the lobby 2/4, Week 4) */
+  font-family: var(--u2-label); font-size: 15px; letter-spacing: .08em; line-height: 1; color: var(--u2-text-2); white-space: nowrap;
+}
+html.is-app .u2-card-go { position: absolute; right: 14px; top: 50%; z-index: 2; width: 20px; height: 30px; margin-top: -15px; color: #fff; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .6)); }
+html.is-app .u2-card > .u2-tag { left: -2px; top: -8px; }
+/* picked: the sport's colour on the rim and a warm wash from the right */
+html.is-app .u2-card.is-on { --cc-line: var(--u2-accent); }
+html.is-app .u2-card.is-on .u2-card-body { background: linear-gradient(90deg, #070b16 0%, #0a1224 45%, color-mix(in srgb, var(--u2-accent) 32%, #0a1224) 100%); }
+html.is-app .u2-card.is-on::after {   /* the inner rim: a second line a few px in, like a plate set in a frame */
+  content: ''; position: absolute; inset: 6px; z-index: 1; pointer-events: none; clip-path: var(--cc-shape);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--u2-accent) 55%, transparent);
+}
+html.is-app .u2-card.is-locked { cursor: default; }
+html.is-app .u2-card.is-locked .u2-card-name b { color: var(--u2-text-3); }
+
+/* ═══ DRAWER SHEET: slides up over the stage; its top edge notched, the handle's chevron in the notch ═══ */
+html.is-app .u2-drawer-veil { position: fixed; inset: 0; z-index: 1060; background: rgba(2, 4, 10, .55); }
+html.is-app .u2-drawer {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 1061; display: flex; flex-direction: column;
+  height: calc(100% - var(--safe-top, 0px) - var(--u2-hud-h, 64px) - 150px); min-height: 60%; padding-top: 30px;
+  --notch-w: 38%; --notch-h: 26px;
+  filter: drop-shadow(0 -10px 24px rgba(0, 0, 0, .55));
+}
+html.is-app .u2-drawer::before, html.is-app .u2-drawer::after {   /* rim, then face: the same notched outline twice */
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  clip-path: polygon(0 calc(var(--notch-h) + 18px), 18px var(--notch-h), calc(50% - var(--notch-w) / 2) var(--notch-h), calc(50% - var(--notch-w) / 2 + 26px) 0, calc(50% + var(--notch-w) / 2 - 26px) 0, calc(50% + var(--notch-w) / 2) var(--notch-h), calc(100% - 18px) var(--notch-h), 100% calc(var(--notch-h) + 18px), 100% 100%, 0 100%);
+}
+html.is-app .u2-drawer::before { z-index: 0; background: var(--u2-accent); }
+html.is-app .u2-drawer::after { z-index: 0; top: 2px; background: linear-gradient(180deg, #0b1122 0%, var(--u2-bg) 160px); }
+html.is-app .u2-drawer > * { position: relative; z-index: 1; }
+html.is-app .u2-drawer-grab {
+  position: absolute; top: 0; left: 50%; z-index: 2; width: var(--notch-w); height: 44px; transform: translateX(-50%);
+  display: grid; place-items: start center; padding-top: 4px; border: 0; background: none; color: var(--u2-accent); cursor: grab; touch-action: none;
+}
+html.is-app .u2-drawer-grab svg { width: 30px; height: 18px; filter: drop-shadow(0 0 6px var(--u2-glow)); }
+html.is-app .u2-drawer-head { padding: 10px var(--u2-gut) 12px; text-align: center; touch-action: none; }
+html.is-app .u2-drawer-head h2 {
+  margin: 0; font-family: var(--u2-display); font-weight: 400; font-size: 26px; letter-spacing: .02em; line-height: 1.1; text-transform: uppercase; color: #fff;
+  display: inline-block; transform: skewX(var(--u2-skew)); text-shadow: 0 3px 0 rgba(0, 0, 0, .6);
+}
+html.is-app .u2-drawer-head h2 i { font-style: normal; color: var(--u2-accent-ink); }
+html.is-app .u2-drawer-head h2 .u2-drawer-sep { display: inline-block; width: 3px; height: .78em; margin: 0 .34em; vertical-align: -.04em; background: var(--u2-text-3); }
+html.is-app .u2-drawer-body {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding: 6px var(--u2-gut) calc(var(--safe-bottom, 0px) + 24px); display: grid; gap: 12px; align-content: start;
+}
+
+/* ═══ LABELED SELECT: a tiny label over a big value, a caret; the active one outlined in the accent ═══ */
+html.is-app .u2-select {
+  position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 64px; padding: 9px 16px 9px 18px; margin: 0;
+  border: 1.5px solid var(--u2-line-hi); border-radius: 12px; background: var(--u2-panel-2); color: #fff; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: transform var(--u2-press), border-color .15s ease;
+}
+html.is-app .u2-select:active { transform: scale(.985); }
+html.is-app .u2-select.is-on { border-color: var(--u2-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--u2-accent) 18%, transparent); }
+html.is-app .u2-select-txt { flex: 1 1 auto; min-width: 0; display: grid; gap: 3px; }
+html.is-app .u2-select-txt small { font-family: var(--u2-label); font-size: 14px; letter-spacing: .16em; line-height: 1; color: var(--u2-text-3); }
+html.is-app .u2-select-txt b {
+  font-family: var(--u2-display); font-weight: 400; font-size: 24px; line-height: 1.08; letter-spacing: .01em; text-transform: uppercase;
+  display: inline-block; transform: skewX(var(--u2-skew)); transform-origin: left bottom; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html.is-app .u2-select > svg { flex: none; width: 18px; height: 18px; color: #fff; }
+
+/* ═══ RINGED AVATAR: initials (or the player's avatar) inside a thick ring ═══ */
+html.is-app .u2-ring {
+  --rs: 46px; --rw: 4px; --rc: var(--u2-accent);
+  position: relative; flex: none; display: grid; place-items: center; width: var(--rs); height: var(--rs); border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #1b2440, #0b1020 70%);
+  box-shadow: inset 0 0 0 var(--rw) var(--rc), inset 0 0 0 calc(var(--rw) + 2px) rgba(0, 0, 0, .55), 0 4px 10px rgba(0, 0, 0, .5);
+  font-family: var(--u2-display); font-size: calc(var(--rs) * .38); letter-spacing: .02em; line-height: 1; color: #fff;
+}
+html.is-app .u2-ring--gold { --rc: var(--u2-gold-ring); }
+html.is-app .u2-ring--silver { --rc: var(--u2-silver-ring); }
+html.is-app .u2-ring--bronze { --rc: var(--u2-bronze-ring); }
+html.is-app .u2-ring > .avb { width: calc(var(--rs) - var(--rw) * 2 - 4px) !important; height: calc(var(--rs) - var(--rw) * 2 - 4px) !important; }
+
+/* ═══ PODIUM: 2 - 1 - 3, ringed avatars over metal blocks with big numerals ═══ */
+html.is-app .u2-podium { display: grid; grid-template-columns: 1fr 1.12fr 1fr; align-items: end; gap: 10px; padding: 0 var(--u2-gut); }
+html.is-app .u2-pod { display: grid; justify-items: center; gap: 4px; min-width: 0; border: 0; background: none; color: #fff; padding: 0; cursor: pointer; }
+html.is-app .u2-pod-name { max-width: 100%; font: 700 16px/1.15 var(--u2-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.is-app .u2-pod-pts { font-family: var(--u2-display); font-size: 16px; line-height: 1.1; color: var(--u2-accent-ink); display: inline-block; transform: skewX(var(--u2-skew)); }
+html.is-app .u2-pod-block {
+  position: relative; width: 100%; margin-top: 6px; display: grid; place-items: center; border-radius: 3px 3px 0 0;
+  font-family: var(--u2-display); line-height: 1; color: transparent; isolation: isolate;
+}
+html.is-app .u2-pod-block::before {   /* the metal block, its lit top lip */
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 3px 3px 0 0;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .55), inset 0 -10px 18px rgba(0, 0, 0, .3);
+}
+html.is-app .u2-pod-block span {
+  font-size: 54px; display: inline-block; transform: skewX(var(--u2-skew));
+  -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .45));
+}
+html.is-app .u2-pod--1 .u2-pod-block { height: 116px; } html.is-app .u2-pod--1 .u2-pod-block::before { background: var(--u2-gold); }
+html.is-app .u2-pod--2 .u2-pod-block { height: 90px; } html.is-app .u2-pod--2 .u2-pod-block::before { background: linear-gradient(176deg, #b8dcff 4%, #6ea6e8 40%, #2f5fa8 62%, #5b8fd6 100%); }
+html.is-app .u2-pod--3 .u2-pod-block { height: 72px; } html.is-app .u2-pod--3 .u2-pod-block::before { background: linear-gradient(176deg, #ffc7a0 4%, #e07a3c 40%, #9a3f14 62%, #cf6a2c 100%); }
+html.is-app .u2-pod--1 .u2-pod-block span { background-image: linear-gradient(180deg, #fff8d8, #e4a81f); font-size: 66px; }
+html.is-app .u2-pod--2 .u2-pod-block span { background-image: linear-gradient(180deg, #ffffff, #9cc7f5); }
+html.is-app .u2-pod--3 .u2-pod-block span { background-image: linear-gradient(180deg, #ffe7d3, #f08a46); }
+
+/* ═══ RANK ROW: rank, ringed initials, name, points leaning ═══ */
+html.is-app .u2-row {
+  display: grid; grid-template-columns: 34px auto minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 64px;
+  padding: 8px var(--u2-gut); margin: 0; border: 0; border-bottom: 1px solid var(--u2-line); background: none; color: #fff; text-align: left; cursor: pointer;
+}
+html.is-app .u2-row:active { background: rgba(255, 255, 255, .04); }
+html.is-app .u2-row.is-me { background: color-mix(in srgb, var(--u2-accent) 10%, transparent); }
+html.is-app .u2-row-rank { font-family: var(--u2-display); font-size: 18px; color: var(--u2-text-3); text-align: center; }
+html.is-app .u2-row-name { font: 700 17px/1.2 var(--u2-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.is-app .u2-row-pts { font-family: var(--u2-display); font-size: 19px; color: var(--u2-accent-ink); display: inline-block; transform: skewX(var(--u2-skew)); white-space: nowrap; }
+
+/* ═══ PINNED CARD: held at the bottom of a list, over it (SIGN IN, the player's own rank) ═══ */
+html.is-app .u2-pinned {
+  position: sticky; bottom: 10px; z-index: 5; display: flex; align-items: center; gap: 14px; margin: 0 var(--u2-gut); padding: 14px 16px 14px 20px;
+  border: 1.5px solid var(--u2-line-hi); border-radius: 14px; background: rgba(12, 18, 36, .96); box-shadow: 0 -8px 24px rgba(0, 0, 0, .55);
+}
+html.is-app .u2-pinned-txt { flex: 1 1 auto; min-width: 0; display: grid; gap: 4px; }
+html.is-app .u2-pinned-txt b { font-family: var(--u2-display); font-weight: 400; font-size: 22px; line-height: 1.05; text-transform: uppercase; display: inline-block; transform: skewX(var(--u2-skew)); transform-origin: left bottom; }
+html.is-app .u2-pinned-txt span { font: 400 15px/1.3 var(--u2-body); color: var(--u2-text-2); }
+
+/* reduce motion: presses become cuts too */
+html.is-app.bap-reduce-motion :is(.u2-btn, .u2-card, .u2-edge, .u2-chev, .u2-select) { transition: none; }
+html.is-app .u2-btn > .u2-tag { right: -6px; top: -12px; }

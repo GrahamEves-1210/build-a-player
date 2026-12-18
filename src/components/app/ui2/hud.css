@@ -1,0 +1,132 @@
+/* UI2: the top HUD and the dock (HudBar.jsx, Dock.jsx). App only (html.is-app). README.md has the rules. */
+
+/* ═══ THE HUD: fixed to the top of the five tabs, the safe area above it ═══ */
+html.is-app { --u2-hud-h: 64px; }
+html.is-app .u2-hud {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1045;
+  display: flex; align-items: center; gap: 10px;
+  height: calc(var(--safe-top, 0px) + var(--u2-hud-h)); padding: var(--safe-top, 0px) 14px 0 12px;
+  pointer-events: none;
+}
+html.is-app .u2-hud > * { pointer-events: auto; }
+/* on the screens that scroll under it, a night band behind it (Home has its own stage behind) */
+html.is-app.u2-hud-solid .u2-hud { background: linear-gradient(180deg, var(--u2-bg) 0%, var(--u2-bg) 78%, rgba(4, 6, 12, 0) 100%); }
+
+html.is-app .u2-hud-me {
+  flex: 0 1 auto; display: flex; align-items: center; gap: 9px; min-width: 0; padding: 0; margin: 0 auto 0 0;
+  border: 0; background: none; color: #fff; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--u2-press);
+}
+html.is-app .u2-hud-me:active { transform: scale(.96); }
+html.is-app .u2-hud-ring {   /* the avatar in a thick ring of the sport's colour */
+  flex: none; position: relative; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #1a2340, #090e1c 72%); color: rgba(226, 234, 255, .82);
+  box-shadow: inset 0 0 0 3.5px var(--u2-accent), inset 0 0 0 5.5px rgba(0, 0, 0, .6), 0 0 0 1px rgba(0, 0, 0, .5), 0 4px 12px rgba(0, 0, 0, .55);
+}
+html.is-app .u2-hud-ring .avb { --avs: 42px; width: 42px !important; height: 42px !important; }
+html.is-app .u2-hud-who { min-width: 0; display: grid; gap: 4px; }
+html.is-app .u2-hud-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 14px/1.15 var(--u2-body); color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .7); }
+html.is-app .u2-hud-name .ntag { font-size: 14px; }
+html.is-app .u2-hud-lvl { display: flex; align-items: center; gap: 7px; }
+html.is-app .u2-hud-lvl i {
+  font-style: normal; font-family: var(--u2-display); font-size: 15px; line-height: 1; letter-spacing: .03em; color: #fff;
+  display: inline-block; transform: skewX(var(--u2-skew)); text-shadow: 0 2px 0 rgba(0, 0, 0, .6); white-space: nowrap;
+}
+html.is-app .u2-hud-xp {   /* the slanted level bar */
+  position: relative; display: block; width: 62px; height: 9px; transform: skewX(var(--u2-skew)); overflow: hidden;
+  background: rgba(0, 0, 0, .55); box-shadow: inset 0 0 0 1px rgba(190, 210, 255, .28);
+}
+html.is-app .u2-hud-xp > span {
+  position: absolute; left: 0; top: 0; bottom: 0; display: block;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--u2-accent) 70%, #000) 0%, var(--u2-accent) 60%, color-mix(in srgb, var(--u2-accent) 55%, #fff) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45);
+  transition: width .6s var(--u2-ease);
+}
+
+/* the coins: the big coin overlapping a slanted pill, a + on the coin to buy more */
+html.is-app .u2-hud-coins { flex: none; position: relative; margin-left: 22px; }
+html.is-app .coin-pill.u2-coin {
+  position: relative; height: 34px; min-width: 92px; padding: 0 14px 0 32px; margin-left: 0; gap: 0; justify-content: center;
+  border-radius: 0; background: none; box-shadow: none; isolation: isolate;
+  font-family: var(--u2-display); font-size: 19px; letter-spacing: .02em; color: #fff; -webkit-tap-highlight-color: transparent;
+}
+html.is-app .coin-pill.u2-coin::before {   /* the slanted pill */
+  content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--u2-skew)); border-radius: 3px;
+  background: linear-gradient(180deg, #121a30, #070b16); border: 1.5px solid rgba(190, 210, 255, .28);
+}
+html.is-app .coin-pill.u2-coin .coin-ico {   /* the coin, big, half over the pill's left end */
+  position: absolute; left: -18px; top: 50%; width: 42px; height: 42px; margin-top: -21px; font-size: 14px;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .25), inset 0 0 0 2px rgba(255, 236, 170, .55), 0 3px 8px rgba(0, 0, 0, .6);
+}
+html.is-app .coin-pill.u2-coin::after {   /* the + to buy */
+  content: '+'; position: absolute; left: 10px; bottom: -6px; z-index: 2; width: 18px; height: 18px; display: grid; place-items: center;
+  font: 900 17px/1 var(--u2-body); color: #04140b; background: linear-gradient(180deg, #86ECBA, #2FCB7E); border-radius: 4px;
+  box-shadow: 0 0 0 2px #04060c;
+}
+html.is-app .coin-pill.u2-coin.coin-pill--signin { font-size: 16px; letter-spacing: .06em; padding-right: 14px; }
+html.is-app .coin-pill.u2-coin.coin-pill--signin::after { display: none; }
+html.is-app .coin-pill.u2-coin:active { transform: scale(.96); }
+
+/* the menu key: a square with a thin rim */
+html.is-app .u2-hud-menu {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; margin: 0;
+  border: 1.5px solid rgba(190, 210, 255, .32); border-radius: 7px; background: rgba(6, 10, 20, .72); color: #fff; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: transform var(--u2-press);
+}
+html.is-app .u2-hud-menu:active { transform: scale(.92); }
+html.is-app.is-android .u2-hud-menu { background: rgb(6, 10, 20); }
+
+/* the tab screens clear the HUD (Shop, Daily, Ranks, Profile: their own titles start under it) */
+html.is-app.u2-hud-on .ag-screen:is(.sh, .dv2, .lbd-screen) { padding-top: calc(var(--safe-top, 0px) + var(--u2-hud-h) + 4px); }
+html.is-app.u2-hud-on .prf-page { padding-top: calc(var(--u2-hud-h) + 4px) !important; }
+/* (the Shop's own coin pill: the HUD's is the one) */
+html.is-app.u2-hud-on .sh :is(.ag-screen-head, .s2-top) .coin-pill:not(.u2-coin) { display: none; }
+
+/* ═══ THE DOCK: five tabs on a dark bar, a thin accent line over it; the lit tab a raised slanted block ═══ */
+html.is-app.ovh-shell.ovh-shell.ovh-shell.u2-dock-on { --ag-dock-h: 62px; }
+html.is-app .ovh-tabbar.u2-dock {
+  grid-template-columns: repeat(5, 1fr); column-gap: 0; padding: 0 4px var(--ovh-pad); overflow: visible; isolation: isolate;
+  background: linear-gradient(180deg, #0c1222 0%, #060912 100%); border-top: 0; box-shadow: 0 -10px 24px rgba(0, 0, 0, .5);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html.is-app .ovh-tabbar.u2-dock::before {   /* the accent line across the top, rising a touch to the right (the slant) */
+  content: ''; position: absolute; left: 0; right: 0; top: -2px; height: 2px; z-index: 0; clip-path: none;
+  background: var(--u2-accent); transform: none; opacity: .9;
+}
+html.is-app .ovh-tabbar.u2-dock::after { display: none; }
+html.is-app .u2-tab {
+  position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  padding: 4px 0 2px; margin: 0; border: 0; background: none; color: rgba(214, 226, 255, .74); cursor: pointer; outline: none;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+html.is-app .u2-tab + .u2-tab::before {   /* thin slanted seams between tabs */
+  content: ''; position: absolute; left: 0; top: 12px; bottom: 10px; width: 1px; background: rgba(160, 185, 255, .12); transform: skewX(var(--u2-skew));
+}
+html.is-app .u2-tab-ico { position: relative; display: grid; place-items: center; width: 30px; height: 28px; }
+html.is-app .u2-tab-ico svg { width: 27px; height: 27px; }
+html.is-app .u2-tab-lbl { font-family: var(--u2-label); font-size: 14px; line-height: 1; letter-spacing: .12em; white-space: nowrap; }
+html.is-app .u2-tab:active .u2-tab-ico { transform: scale(.88); }
+html.is-app .u2-tab:focus-visible .u2-tab-ico { outline: 2px solid var(--u2-accent); outline-offset: 3px; border-radius: 6px; }
+/* the lit tab: a block of the sport's colour standing up out of the bar, slanted, the icon and the word on it */
+html.is-app .u2-tab-lit {
+  position: absolute; left: 3px; right: 3px; top: -14px; bottom: 4px; z-index: 0; transform: skewX(var(--u2-skew)); border-radius: 4px;
+  background: linear-gradient(180deg, var(--u2-btn-hi) 0%, var(--u2-btn-lo) 100%);
+  border: 1.5px solid color-mix(in srgb, var(--u2-btn-hi) 60%, #fff);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -3px 0 rgba(0, 0, 0, .14), 0 6px 16px -4px rgba(0, 0, 0, .7);
+}
+html.is-app .u2-tab.is-on { color: var(--u2-on-accent); }
+html.is-app .u2-tab.is-on .u2-tab-ico, html.is-app .u2-tab.is-on .u2-tab-lbl { position: relative; z-index: 1; }
+html.is-app .u2-tab.is-on .u2-tab-ico { margin-top: -10px; }
+html.is-app .u2-tab.is-on .u2-tab-ico svg { width: 30px; height: 30px; }
+html.is-app .u2-tab.is-on .u2-tab-lbl { font-family: var(--u2-display); font-size: 14px; letter-spacing: .05em; transform: skewX(var(--u2-skew)); }
+html.is-app .u2-tab.is-on + .u2-tab::before, html.is-app .u2-tab:has(+ .u2-tab.is-on)::before { opacity: 0; }
+html.is-app .u2-tab-badge {
+  position: absolute; top: -6px; right: -10px; z-index: 2; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; display: grid; place-items: center;
+  font: 800 12px/1 var(--u2-body); color: #fff; background: #ef4444; box-shadow: 0 0 0 2px #070b16;
+}
+html.is-app .u2-tab-badge.is-streak { color: var(--u2-on-accent); background: var(--u2-accent); }
+html.is-app .u2-tab.is-on .u2-tab-badge { box-shadow: 0 0 0 2px var(--u2-btn-lo); }
+html.is-app.bap-reduce-motion .u2-tab-lit { transition: none; }
+/* (the filled icons' inner marks on the lit block: the block's light top, so they read on the dark icon) */
+html.is-app .u2-tab.is-on { --ag-ink: var(--u2-btn-hi); }
+html.is-app .u2-tab.is-on:first-child { --ag-ink: var(--u2-on-accent); }

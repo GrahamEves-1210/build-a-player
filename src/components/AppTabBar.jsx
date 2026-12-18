@@ -17,6 +17,9 @@ import { SPRING_LAYOUT } from '../lib/motion'
 import { routeScreen, screenAtLoad, parsePath } from '../lib/routes'
 import './app/ovh-shell.css'
 import XmasLayer from './app/XmasLayer'
+// the app's UI2 (owner 12-17): its dock tab and the top HUD on the five tabs (components/app/ui2, README.md)
+import DockTab from './app/ui2/Dock'
+const HudBar = IS_APP ? lazy(() => import('./app/ui2/HudBar')) : null
 
 const AppDaily = lazy(() => import('./app/AppDaily'))
 const AppCards = lazy(() => import('./app/AppCards'))
@@ -79,37 +82,8 @@ function WebTab({ label, Icon, Line, active, onClick, badge, tag = null, tagKind
   )
 }
 
-// The native tab bar (app overhaul, owner 12-02; styles: app/ovh-shell.css). Flush to the bottom edge with the home
-// indicator's safe area under it, five even tabs, HOME raised in the middle. Outline icon when it's not lit, filled
-// and green when it is, with a short bar sliding over to the lit tab. art: something in the icon's place.
-// badge: what's waiting there (red count); tag: what the tab knows when nothing is waiting (the streak's day)
-function AppTab({ label, Icon, Line, active, onClick, badge, tag = null, tagKind = '', art = null, home = false }) {
-  const Glyph = active ? Icon : Line
-  return (
-    <button type="button" className={`ovh-tab${active ? ' is-on' : ''}${home ? ' ovh-tab--home' : ''}`} aria-current={active ? 'page' : undefined} aria-label={label} onPointerDown={() => haptic('light')} onClick={onClick}>
-      {active && !home && <motion.span layoutId="ovh-tab-lit" className="ovh-tab-lit" transition={SPRING_LAYOUT} />}
-      {/* HOME: a raised plate with cut top corners, the icon and the word on it; the side tabs are icons (owner 12-15) */}
-      {home ? (
-        <span className="ovh-home-plate">
-          <span className="ovh-home-face">
-            <span className="ovh-tab-icon"><Icon size={34} />{badge ? <span className="ovh-tab-badge">{badge > 9 ? '9+' : badge}</span> : null}</span>
-            <span className="ovh-tab-label">{label}</span>
-          </span>
-        </span>
-      ) : (
-        <span className="ovh-tab-body">
-          <span className={`ovh-tab-icon${art ? ' has-art' : ''}`}>
-            {art ?? <Icon size={34} />}
-            {badge ? <span className="ovh-tab-badge">{badge > 9 ? '9+' : badge}</span> : tag != null ? <span className={`ovh-tab-tag${tagKind ? ` is-${tagKind}` : ''}`}>{tag}</span> : null}
-          </span>
-          <span className="ovh-tab-label">{label}</span>
-        </span>
-      )}
-    </button>
-  )
-}
-// the app gets the native bar; the website keeps its dock (the overhaul is the app's only)
-const Tab = IS_APP ? AppTab : WebTab
+// the app gets its own bar (UI2's DockTab, owner 12-17; the 12-02 native bar before it); the website keeps its dock
+const Tab = IS_APP ? DockTab : WebTab
 
 // The dock steps out of the way while a phone scrolls down a page and comes back on the first scroll up, at the top and
 // at the very end of the page (owner 12-16, the way the big apps do it). Phones only. One passive listener for every
@@ -154,6 +128,16 @@ function useShopBadge() {
 }
 
 startPresence()   // players online (lib/presence.js): once, for the app and the new website
+
+// the HUD's classes on <html> (the app: the tab screens clear it, hud.css)
+function HudClass({ on, solid }) {
+  useEffect(() => {
+    const r = document.documentElement
+    r.classList.toggle('u2-hud-on', on); r.classList.toggle('u2-hud-solid', solid)
+    return () => { r.classList.remove('u2-hud-on'); r.classList.remove('u2-hud-solid') }
+  }, [on, solid])
+  return null
+}
 
 export default function AppTabBar() {
   const [state, setState]       = useState(() => window.__bapPage ?? { page: 'splash', sport: 'nfl' })
@@ -263,6 +247,7 @@ export default function AppTabBar() {
   // (the app only: the website keeps its own dock and page clearances)
   useEffect(() => { if (!IS_APP) return; document.documentElement.classList.add('ovh-shell'); return () => document.documentElement.classList.remove('ovh-shell') }, [])
   useEffect(() => { if (IS_APP) document.documentElement.classList.toggle('ovh-dock-on', !dockAway) }, [dockAway])
+  useEffect(() => { if (!IS_APP) return; document.documentElement.classList.add('u2-dock-on'); return () => document.documentElement.classList.remove('u2-dock-on') }, [])
 
   // (a screen opened over another screen, not over a page)
   const lastScreen = useRef(null), swapRef = useRef(false)
@@ -296,10 +281,16 @@ export default function AppTabBar() {
 
   // the menu pages (Home, Shop, Daily, Ranks, Profile): the seasonal skin shows there only (lib/xmas.js)
   const menuPage = !hidden && (screen ? screen === 'shop' || screen === 'daily' : ['splash', 'profile', 'leaderboard'].includes(state.page))
+  // the app's top HUD (UI2): on the five tabs, with nothing over them (html.u2-hud-on: their screens start under it;
+  // u2-hud-solid: a night band behind it where the page scrolls under, everywhere but Home's stage)
+  const hudOn = IS_APP && menuPage && !authOpen && !player
+  const hudSolid = hudOn && !!(screen || state.page !== 'splash')
 
   return (
     <>
       <XmasLayer on={menuPage} replay={`${state.sport}-${screen ?? state.page}`} />
+      {hudOn && <Suspense fallback={null}><HudBar /></Suspense>}
+      <HudClass on={hudOn} solid={hudSolid} />
       {/* one screen swapped for another (Daily ↔ Shop): a solid floor under the incoming one while it slides in, so the
           page underneath never shows through its fade (owner 12-01: it flashed another screen) */}
       {screen && swapped && <div className="ag-screen-floor" aria-hidden="true" />}
@@ -323,7 +314,7 @@ export default function AppTabBar() {
           scrolls behind it (the College Football card's blue showed there, and iPhone's Safari tints its bar from it) */}
       {!hidden && !IS_APP && <div className="ag-dock-floor" aria-hidden="true" />}
       {!hidden && (
-        <nav className={IS_APP ? `ovh-tabbar ovh-tabbar--${state.sport}` : `ag-dock ag-dock--${state.sport}`} aria-label="Main">
+        <nav className={IS_APP ? `ovh-tabbar u2-dock ovh-tabbar--${state.sport}` : `ag-dock ag-dock--${state.sport}`} aria-label="Main">
           {/* the login streak's day on Daily (a reward to claim outranks it) */}
           <Tab label="SHOP" Icon={IconBag} Line={IconBagLine} active={active === 'shop'} onClick={open('shop')} badge={shopBadge} />
           <Tab label="DAILY" Icon={IconCalendar} Line={IconCalendarLine} active={active === 'daily'} onClick={open('daily')} badge={badge} tag={progress.streak?.count > 1 ? progress.streak.count : null} tagKind="streak" />
