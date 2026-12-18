@@ -196,3 +196,13 @@ html.is-app .prf-head .prf-settings-btn { margin-left: auto; margin-right: 10px;
   html.ag-page:not(.is-app) .prf-sw button { border-left-color: transparent; }
   html.ag-page:not(.is-app) .prf-sw-pill { inset: 4px auto 4px 4px; width: calc((100% - 8px) / var(--n, 3)); }
 }
+
+/* (owner 12-18: on a phone the section tabs were hard to even find, under the tall card and half behind the dock)
+   website phones: the tabs come straight under the title, the card under them, and the tabs stick on scroll */
+@media (max-width: 768px) {
+  html.app-look:not(.is-app) .prf-col { display: flex; flex-direction: column; }
+  html.app-look:not(.is-app) .prf-col > * { order: 3; }
+  html.app-look:not(.is-app) .prf-col > header { order: 0; }
+  html.app-look:not(.is-app) .prf-col > .pf2-tabs { order: 1; margin: 0 0 12px; }
+  html.app-look:not(.is-app) .prf-col > .pf2-side { order: 2; }
+}
