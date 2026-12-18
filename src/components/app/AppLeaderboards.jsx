@@ -4,7 +4,6 @@ import { useProgress, tierFor, nextTier, dayKey, dayIndex, weekEnds } from '../.
 import { onlineBoards, todayBoards, recordBoards, blacktopModes, sixtyModes, positionsFor, positionLabel, boardSports, hasGrid, loadBoard, peekBoard, peekStale, prefetchBoards, lastWeekChampion } from '../../lib/boards'
 import { loadFriends, useFriendsOnly } from '../../lib/friends'
 import { getUsername } from '../../lib/discord'
-import { rampAdd } from '../../lib/ads'
 import { sfx } from '../../lib/juice'
 import './ovh-hub.css'
 import './ovh-ranks.css'
@@ -34,7 +33,6 @@ const GRID_SPORTS = SPORTS.filter(s => hasGrid(s.id))
 // (a small gap keeps its decimals: an ERA or an OPS apart by .02; a board where low is best, ERA, counts it the other way)
 export const gapText = x => { const a = Math.abs(x); return a.toLocaleString(undefined, { maximumFractionDigits: a > 0 && a < 0.1 ? 3 : a > 0 && a < 1 ? 2 : 1 }) }
 const AD_AFTER = 10
-const AD_ID = 'ramp-cntr1-lbd-mob-1'
 
 // kept for the visit, so going back to a tab picks up where it was
 let friendIdsOf = { uid: null, ids: null }
@@ -320,11 +318,7 @@ function AppLeaderboardsWeb({ sport, adsDisabled = false }) {
   const [champ, setChamp] = useState(undefined)
   useEffect(() => { if (tab === 'today' && current?.id === 'cup') lastWeekChampion().then(setChamp, () => setChamp(null)) }, [tab, current?.id])
 
-  // the mobile in-feed ad: one slot, asked for once
-  useEffect(() => {
-    if (adsDisabled || window.innerWidth > 768) return
-    rampAdd([{ type: 'standard_iab_cntr1', selectorId: AD_ID }])
-  }, [adsDisabled])
+  // (the mobile in-feed ad after row 10 is gone, owner 12-18: hardly anyone scrolled to it)
 
   const overview = tab === 'records' && !open
   const pickTab = id => { setTab(id); setOpen(null); sfx('tap'); document.querySelector('.lbd-screen')?.scrollTo({ top: 0 }) }
@@ -385,7 +379,6 @@ function AppLeaderboardsWeb({ sport, adsDisabled = false }) {
                 ...records.filter(r => r.group === g).map((r, i) => <RecordRow key={`${r.id}${position}`} b={r} opts={opts} wait={waitFriends} onOpen={setOpen} style={{ order: gi * 40 + i + 1 }} />),
               ])
             : <BoardList boardId={current.id} board={board} busy={busy} failed={failed} retry={retry} unit={current.unit} me={uid} friends={friendsOn} onEveryone={() => setFriendsPick(false)} />}
-          {!adsDisabled && <div id={AD_ID} className="ad-cntr1-mobile lb-list-ad" style={{ order: overview ? 1000 : AD_AFTER }} />}
         </div>
         </div>
       </div>

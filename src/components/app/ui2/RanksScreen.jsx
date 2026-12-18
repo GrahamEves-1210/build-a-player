@@ -3,7 +3,6 @@ import { useProgress, tierFor, nextTier } from '../../../lib/progress'
 import { onlineBoards, todayBoards, recordBoards, blacktopModes, sixtyModes, positionsFor, positionLabel, boardSports, hasGrid, prefetchBoards, lastWeekChampion } from '../../../lib/boards'
 import { loadFriends, useFriendsOnly } from '../../../lib/friends'
 import { getUsername } from '../../../lib/discord'
-import { rampAdd } from '../../../lib/ads'
 import { sfx, haptic } from '../../../lib/juice'
 import { NameTag, AvatarBadge } from '../NameTag'
 import { IconCheck, IconProfile } from '../icons'
@@ -22,8 +21,6 @@ const nav = to => window.dispatchEvent(new CustomEvent('bap:nav', { detail: to }
 const signIn = () => window.dispatchEvent(new CustomEvent('bap:auth'))
 const SPORTS = boardSports()
 const GRID_SPORTS = SPORTS.filter(s => hasGrid(s.id))
-const AD_AFTER = 10
-const AD_ID = 'ramp-cntr1-lbd-mob-1'
 const PRIZES = new Set(['potd', 'cup', 'btw'])
 const TIER_SUB = new Set(['rating', 'played'])
 let friendIdsOf = { uid: null, ids: null }   // kept for the visit
@@ -263,10 +260,6 @@ export default function RanksScreen({ sport, adsDisabled = false }) {
   const [champ, setChamp] = useState(undefined)
   useEffect(() => { if (tab === 'today' && current?.id === 'cup') lastWeekChampion().then(setChamp, () => setChamp(null)) }, [tab, current?.id])
 
-  useEffect(() => {
-    if (adsDisabled || window.innerWidth > 768) return
-    rampAdd([{ type: 'standard_iab_cntr1', selectorId: AD_ID }])
-  }, [adsDisabled])
 
   const scrollRef = useRef(null)
   const top = () => scrollRef.current?.scrollTo({ top: 0 })
@@ -327,8 +320,6 @@ export default function RanksScreen({ sport, adsDisabled = false }) {
     </div>,
   )
   else board.rows.forEach((r, i) => { if (!podium || i >= 3) items.push(<Row key={r.uid ?? `${r.name}-${i}`} r={r} i={i} me={uid} tierSub={tierSub} prizes={prizes} line={line} />) })
-  const adAt = overview ? items.length : Math.min(items.length, podium ? AD_AFTER - 3 : AD_AFTER)
-  if (!adsDisabled) items.splice(adAt, 0, <div key="ad" id={AD_ID} className="ad-cntr1-mobile lb-list-ad" />)
 
   return (
     <div className="ag-screen hub-fit u2r">
