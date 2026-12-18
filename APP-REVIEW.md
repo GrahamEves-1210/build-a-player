@@ -2,11 +2,11 @@
 
 Apple's message (Oct 31, 2026, on build 1.0 (133)): **Guideline 2.1, Information Needed.** It isn't a rejection for something
 broken. Apple wants a screen recording plus five written answers before reviewing. Build 133 shows "Removed", so the
-answer goes in with a **new build** from `app-clean`.
+answer goes in with a **new build** from `app`.
 
 ## Your steps, in order
 
-1. **New build.** Codemagic → start a build on `app-clean`. Wait for it to show in App Store Connect → TestFlight.
+1. **New build.** Codemagic → start a build on `app`. Wait for it to show in App Store Connect → TestFlight.
 2. **Record the video** on your iPhone from the TestFlight build (shot list below). Control Center → Screen Recording.
    About 3–4 minutes. AirDrop it to the Mac.
 3. **Fix two fields** on the 1.0 version page:

@@ -19,7 +19,7 @@ code wrapped in Capacitor 8 and built on Codemagic (`APP.md`). Launch steps are 
 
 ## Branches and pushing
 - `main` is production: pushing it deploys build-a-player.com and Railway.
-- `app` / `app-clean` are the phone app (TestFlight builds `app-clean`). Keep them on the same commit as `main`.
+- `app` is the phone app (TestFlight builds it; `app-clean` was deleted 12-18, the clean switch is on for every build). Keep it on the same commit as `main`.
 - **Finished work always goes to `main` (owner, 2026-11-23).** Merge the latest `origin/main` in first, run
   `npm run build`, push `main` and `app` together, then delete any side branch the work was on. Never leave
   finished work sitting on a side branch.
