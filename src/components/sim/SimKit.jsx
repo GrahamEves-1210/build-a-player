@@ -22,7 +22,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import { createPortal } from 'react-dom'
 import './simKit.css'
 import '../app/ovh-sim.css'
-import Segmented from '../app/ovh/Segmented'
+import { SlantTabs } from '../app/ui2/SlantTabs'
 import { IS_APP } from '../../lib/platform'
 import { TierRing, SectionHead, Stat, StatStrip } from '../ui/Bap'
 import { NameTag } from '../app/NameTag'
@@ -136,8 +136,9 @@ export function SimGrid({ rail = null, children, className = '', tabs = null, ma
     const railShown = railTab ? on === 'rail' : on === 'main'
     return (
       <div className={cx('sk-grid sk-grid--tabs', className)}>
-        <Segmented id="sk-tabs" variant="line" size="sm" className="sk-tabs" value={on} onChange={setTab}
-          options={[{ key: 'main', label: mainLabel }, ...live.map(t => ({ key: t.key, label: t.label, badge: t.badge })), ...(railTab && rail ? [{ key: 'rail', label: railTab }] : [])]} />
+        {/* (the app's tabs: UI2's leaning words on a navy plate, ui2/SlantTabs.jsx; this branch runs in the app only) */}
+        <SlantTabs layout="sktabs" className="sk-tabs" label="Season pages" value={on} onChange={setTab}
+          tabs={[{ id: 'main', label: mainLabel }, ...live.map(t => ({ id: t.key, label: t.label, pip: t.badge })), ...(railTab && rail ? [{ id: 'rail', label: railTab }] : [])]} />
         {/* (the first tab stays mounted while another is open: it holds the live game, which played again from the
             kickoff, to a different score at the same clock, each time its tab was left and come back to, even after
             FINAL; the Scoring tab beside it is fed by that game as it runs) */}

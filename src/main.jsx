@@ -62,6 +62,8 @@ if (IS_APP) {
   document.documentElement.classList.add('is-app')
   // no sticky hover after a tap, the scrollbar only while scrolling (lib/nativeApp.js)
   import('./lib/nativeApp').then(m => m.initNativeApp()).catch(() => {})
+  // UI2's look for the season sim, Career and College (screens shared with the website): the app only loads it
+  import('./components/app/ui2/modes.js').catch(() => {})
   // Android's WebView is far slower at live blur and big animated layers than iOS (app-game.css)
   if (APP_PLATFORM === 'android') document.documentElement.classList.add('is-android')
   // No pinch/auto zoom in the app: iOS zooms into any focused field under 16px

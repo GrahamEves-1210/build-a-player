@@ -18,6 +18,7 @@ Check it with before/after website screenshots at 390x844 and 1280x800 and a pix
 | `HomeStage.jsx`, `home-stage.css` | Home: the stage, PLAY / MODE, the sports, the mode drawer |
 | `BuildU2.jsx`, `build.css` | The build screen (phase 3A): `SpinKey` (SPIN under the nameplate), `BuildCompleteU2` (the build-complete moment), and the look of the bar, the slot rail, the spin sheet, the stage and the nameplate |
 | `KitSheet.jsx` | A page with every piece on it, for screenshots. Nothing imports it |
+| `modes.js`, `sim.css`, `career.css` | Phase 3B: the season sim (the sim kit's `sk-*` pieces: football, basketball, soccer, the college seasons), Career (`.cr`) and College (`.cfb-screen`, `.cfbr`) restyled in the kit. These screens are shared with the website, so the look is CSS only, under `html.is-app`; `main.jsx` loads `modes.js` behind `IS_APP`. The one JSX change: SimKit's `SimGrid` uses `SlantTabs` in its app-only tab branch |
 
 ## Tokens (`ui2.css`)
 
