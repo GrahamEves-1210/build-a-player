@@ -164,3 +164,10 @@ html.is-app.is-soccer .tut-ring, html.is-soccer .tut-tour--goat .tut-ring { bord
 html.bap-reduce-motion .tut-ring { animation: none; }
 /* the first build's hint (Tutorial.jsx SpinHint): over the top bar's SPIN on a phone, so above the bar */
 .tut-hand.tut-hand--hint { z-index: 1200; }
+
+/* the app's goat tour (after the intro reel, owner 12-18): the spotlight's rim in the app's cobalt, its corners the
+   kit's small rounding */
+html.is-app .tut-tour--goat .tut-hole, html.is-app.is-soccer .tut-tour--goat .tut-hole {
+  border-radius: 6px; box-shadow: 0 0 0 2px var(--u2-accent-ink, #3b8cf5), 0 0 0 200vmax rgba(3, 5, 10, .74);
+}
+html.is-app .tut-tour--goat .tut-ring, html.is-app.is-soccer .tut-tour--goat .tut-ring { border-color: var(--u2-accent-ink, #3b8cf5); }

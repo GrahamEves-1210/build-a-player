@@ -1,7 +1,7 @@
 /* UI2: the app's Home stage (HomeStage.jsx). App only (html.is-app). README.md has the rules. */
 
 html.is-app .u2-home {
-  position: fixed; left: 0; right: 0; top: 0; bottom: calc(var(--ag-dock-h, 62px) + var(--ovh-pad, 0px)); z-index: 1000;
+  position: fixed; left: 0; right: 0; top: 0; bottom: calc(var(--ag-dock-h, 62px) + var(--ovh-pad, 0px) + 18px); z-index: 1000;   /* (+18: the dock's lit plate stands 24px over the bar) */
   display: flex; flex-direction: column; overflow: hidden;
   padding: calc(var(--safe-top, 0px) + var(--u2-hud-h, 64px)) 0 16px;
   color: #fff; background: var(--u2-bg);
@@ -22,12 +22,13 @@ html.is-app .u2-bg-cool { background: radial-gradient(72% 48% at 106% 36%, rgba(
 html.is-app .u2-bg-spot { background: radial-gradient(42% 30% at 50% 58%, rgba(255, 255, 255, .12), transparent 70%); }
 html.is-app .u2-bg-fade { background: linear-gradient(180deg, rgba(4, 6, 12, .92) 0%, rgba(4, 6, 12, .35) 18%, rgba(4, 6, 12, 0) 34%, rgba(4, 6, 12, 0) 58%, rgba(4, 6, 12, .78) 80%, #04060c 96%); }
 
-/* ═══ the hero title between two slanted rules, the sub line under it ═══ */
+/* ═══ the hero title (the two slanted rules round it hidden: owner 12-18), the sub line under it ═══ */
 html.is-app .u2-title { position: relative; z-index: 3; flex: none; display: grid; justify-items: center; padding: 6px 16px 0; }
 html.is-app .u2-rule {
   display: block; width: 76%; height: 3px; transform: rotate(-3.2deg);
   background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--u2-cool) 85%, #fff) 18%, #fff 50%, color-mix(in srgb, var(--u2-accent) 80%, #fff) 82%, transparent 100%);
   opacity: .8;
+  visibility: hidden;   /* (owner 12-18: too close to the reference's title ornament; the website's titles stand alone. Their room stays) */
 }
 html.is-app .u2-rule--top { width: 62%; margin: 0 0 4px 12%; }
 html.is-app .u2-rule--bot { margin: 2px -6% 0 0; }
@@ -41,6 +42,18 @@ html.is-app .u2-sub {
 }
 html.is-app .u2-sub svg { color: var(--u2-accent-ink); opacity: .9; }
 html.is-app .u2-sub:active { opacity: .7; }
+/* the position and players as a key (owner 12-18: one way to change them, and it must read as a key): the website's
+   dark tile with its hairline and top light, as a pill; it opens their picker. The modes not built at a position keep
+   its room empty so the stage stays put */
+html.is-app .u2-sub.u2-sub--key {
+  min-height: 40px; margin: 4px 0 -4px; padding: 0 16px 0 18px; gap: 9px; transform: none; text-shadow: none;
+  border: 1.2px solid rgb(180 198 240 / 0.28); border-radius: 999px; background-color: rgba(5, 8, 17, .82);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, 0) 55%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 4px 12px rgba(0, 0, 0, .45);
+  font-size: 18px;
+}
+html.is-app .u2-sub.u2-sub--key:active { opacity: 1; transform: scale(.96); }
+html.is-app .u2-sub-room { display: block; height: 40px; margin: 4px 0 -4px; }
+html.is-app .u2-pick .u2-setup { padding-top: 4px; }
 
 /* ═══ the stage: the figure on a lit floor, the chevrons, the edge tabs ═══ */
 html.is-app .u2-stage { position: relative; z-index: 2; flex: 1 1 auto; min-height: 0; touch-action: pan-y; }
@@ -166,9 +179,14 @@ html.is-app .u2-card-art .u2-goat { position: absolute; right: 30px; bottom: -6p
   html.is-app .u2-home { --u2-t-hero: 42px; }
   html.is-app .u2-title-slot { min-height: 48px; }
   html.is-app .u2-sub { font-size: 17px; margin-top: -4px; }
+  html.is-app .u2-sub.u2-sub--key { font-size: 16px; min-height: 38px; margin-top: 2px; }
+  html.is-app .u2-sub-room { height: 38px; margin-top: 2px; }
   html.is-app .u2-play { min-height: 60px; font-size: 38px; }
   html.is-app .u2-mode { min-height: 52px; font-size: 26px; }
   html.is-app .u2-pager { padding-top: 8px; }
 }
 /* (soccer's cup-night purple is too deep for a dot on the night: its lighter step) */
 html.is-app .u2-pg.u2-sport--soccer:not(.is-locked) .u2-pg-dot { background: var(--u2-sport-hi); }
+/* the position and players picker: as tall as its keys, not the modes drawer's height (owner 12-18) */
+html.is-app .u2-drawer.u2-pick { height: auto; min-height: 0; }
+html.is-app .u2-drawer.u2-pick .u2-drawer-body { flex: none; overflow: visible; padding-bottom: calc(var(--safe-bottom, 0px) + 22px); }

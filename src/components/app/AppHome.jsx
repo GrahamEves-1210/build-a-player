@@ -1287,7 +1287,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
           catalog={catalog} modeId={modeId} onChoose={choose} figure={heroFig} resume={resume}
           setup={{ positions: nfl ? [...positions].sort((a, b) => (SIDE_OF[a.pos] === 'def' ? 1 : 0) - (SIDE_OF[b.pos] === 'def' ? 1 : 0) || (SIDE_OF[a.pos] === 'def' ? (SIDE_ORDER[a.pos] ?? 9) - (SIDE_ORDER[b.pos] ?? 9) : 0)) : positions, position, onPick: pick, pool, onPool: pickPool, long: isSoccer,
             poolNames: { classic: isSoccer ? SOCCER_POOL.current.label : 'CURRENT', alltime: isSoccer ? SOCCER_POOL.alltime.label : 'ALL-TIME' } }}
-          onPotd={() => setSheet('potd')} onTourney={onAuction}
+          onTourney={onAuction}
           legal={<>
             <a className="ag-home-maker-link" href="https://playmkr.net" target="_blank" rel="noopener noreferrer" aria-label="Playmkr, the studio behind Build-A-Player"><img className="ag-home-maker" src="/playmkr.png" alt="Playmkr" width="1272" height="283" loading="lazy" draggable={false} /></a>
             <Disclaimer sport={isBaseball ? 'baseball' : isSoccer ? 'soccer' : isBucket ? 'bucket' : 'nfl'} />

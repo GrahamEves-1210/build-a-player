@@ -133,7 +133,7 @@ function Game() {
 // the boot guard in index.html: the app's code is running
 window.__bapStarted = true
 
-// The app's launch screen (index.html, the stadium's lights coming on) stays until the app is ready: the code is
+// The app's launch screen (index.html, the light coming up on the icon's goat and stripes) stays until the app is ready: the code is
 // running now, then the fonts, the account (who's signed in, their coins, level and seasons, so home doesn't open as a
 // guest and then change), the first real screen drawn and its pictures. It plays its own second while this loads and
 // never holds the app past it (BOOT_MIN 0: the old logo animation held it 1.6 s); nothing it waits on can hold it past its cap.

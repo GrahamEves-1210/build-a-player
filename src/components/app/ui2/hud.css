@@ -18,10 +18,10 @@ html.is-app .u2-hud-me {
   transition: transform var(--u2-press);
 }
 html.is-app .u2-hud-me:active { transform: scale(.96); }
-html.is-app .u2-hud-ring {   /* the avatar in a thick ring of the sport's colour */
-  flex: none; position: relative; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%;
-  background: radial-gradient(circle at 50% 35%, #1a2340, #090e1c 72%); color: rgba(226, 234, 255, .82);
-  box-shadow: inset 0 0 0 3.5px var(--u2-accent), inset 0 0 0 5.5px rgba(0, 0, 0, .6), 0 0 0 1px rgba(0, 0, 0, .5), 0 4px 12px rgba(0, 0, 0, .55);
+html.is-app .u2-hud-ring {   /* the avatar in a ring of the accent (a thin one, as the website's: owner 12-18, the reference's thick ring was too close) */
+  flex: none; position: relative; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%;
+  background: #0b1222; color: rgba(226, 234, 255, .82);
+  box-shadow: inset 0 0 0 2px var(--u2-accent), 0 0 0 1px rgba(0, 0, 0, .5), 0 3px 8px rgba(0, 0, 0, .5);
 }
 html.is-app .u2-hud-ring .avb { --avs: 42px; width: 42px !important; height: 42px !important; }
 html.is-app .u2-hud-who { min-width: 0; display: grid; gap: 4px; }
@@ -59,23 +59,26 @@ html.is-app .coin-pill.u2-coin .coin-ico {   /* the coin, big, half over the pil
   position: absolute; left: -18px; top: 50%; width: 42px; height: 42px; margin-top: -21px; font-size: 14px;
   box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .25), inset 0 0 0 2px rgba(255, 236, 170, .55), 0 3px 8px rgba(0, 0, 0, .6);
 }
-html.is-app .coin-pill.u2-coin::after {   /* the + to buy */
+html.is-app .coin-pill.u2-coin::after {   /* the + to buy (the brand cobalt: owner 12-18, the reference's green + was too close) */
   content: '+'; position: absolute; left: 10px; bottom: -1px; z-index: 2; width: 18px; height: 18px; display: grid; place-items: center;
-  font: 900 17px/1 var(--u2-body); color: #04140b; background: linear-gradient(180deg, #86ECBA, #2FCB7E); border-radius: 4px;
+  font: 900 17px/1 var(--u2-body); color: #fff; background: var(--u2-accent); border-radius: 5px;
   box-shadow: 0 0 0 2px #04060c;
 }
 html.is-app .coin-pill.u2-coin.coin-pill--signin { font-size: 16px; letter-spacing: .06em; padding-right: 14px; }
 html.is-app .coin-pill.u2-coin.coin-pill--signin::after { display: none; }
 html.is-app .coin-pill.u2-coin:active { transform: scale(.96); }
 
-/* the menu key: a square with a thin rim */
+/* the menu key: the website's gear key (owner 12-18: "use our more button the gear"): its navy fill, blue-grey
+   hairline, 12px corners and the light along its top (styles/nav-hud.css) */
 html.is-app .u2-hud-menu {
   flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; margin: 0;
-  border: 1.5px solid rgba(190, 210, 255, .32); border-radius: 7px; background: rgba(6, 10, 20, .72); color: #fff; cursor: pointer;
+  border: 1.2px solid rgb(180 198 240 / 0.2); border-radius: 12px; background-color: #050811; color: #fff; cursor: pointer;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0) 50%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2);
   -webkit-tap-highlight-color: transparent; transition: transform var(--u2-press);
 }
+html.is-app .u2-hud-menu svg { width: 22px; height: 22px; }
 html.is-app .u2-hud-menu:active { transform: scale(.92); }
-html.is-app.is-android .u2-hud-menu { background: rgb(6, 10, 20); }
 
 /* the tab screens clear the HUD (Shop, Daily, Ranks, Profile: their own titles start under it) */
 html.is-app.u2-hud-on .ag-screen:is(.sh, .dv2, .lbd-screen) { padding-top: calc(var(--safe-top, 0px) + var(--u2-hud-h) + 4px); }
@@ -84,51 +87,63 @@ html.is-app.u2-hud-on .prf-page { padding-top: calc(var(--u2-hud-h) + 4px) !impo
 html.is-app.u2-hud-on .sh :is(.ag-screen-head, .s2-top) .coin-pill:not(.u2-coin) { display: none; }
 
 /* (the dock keeps the sport's colour, as the website's does: owner 12-18, the rest of the app is the cobalt) */
-/* ═══ THE DOCK: five tabs on a dark bar, a thin accent line over it; the lit tab a raised slanted block ═══ */
-html.is-app.ovh-shell.ovh-shell.ovh-shell.u2-dock-on { --ag-dock-h: 62px; }
+/* ═══ THE DOCK (owner 12-18: "closer to the reference", "it doesn't even have the curve", "cuts off at the corners"):
+   a dark steel bar with a light bevel along its top; the lit tab a plate of the sport's colour raised above the bar on
+   curved shoulders, its body running on to the screen's bottom edge, the icon and the word on it ═══ */
+html.is-app.ovh-shell.ovh-shell.ovh-shell.u2-dock-on { --ag-dock-h: 60px; --app-bottom: calc(var(--ag-dock-h) + var(--ag-dock-gap) + 26px); }   /* (room for the plate standing over the bar) */
 html.is-app .ovh-tabbar.u2-dock {
-  grid-template-columns: repeat(5, 1fr); column-gap: 0; padding: 0 4px var(--ovh-pad); overflow: visible; isolation: isolate;
-  background: linear-gradient(180deg, #0c1222 0%, #060912 100%); border-top: 0; box-shadow: 0 -10px 24px rgba(0, 0, 0, .5);
+  --u2-lit-top: var(--u2-sport-hi); --u2-lit-mid: var(--u2-sport); --u2-lit-rim: color-mix(in srgb, var(--u2-sport-hi) 50%, #fff);
+  grid-template-columns: repeat(5, 1fr); column-gap: 0; padding: 0 10px var(--ovh-pad); overflow: visible; isolation: isolate;
+  background: linear-gradient(180deg, #18213a 0%, #0f1628 12%, #0a0f1d 48%, #05080f 100%); border-top: 0;
+  box-shadow: inset 0 1px 0 rgba(205, 220, 255, .34), inset 0 2px 0 rgba(0, 0, 0, .55), inset 0 3px 0 rgba(150, 175, 235, .08), 0 -8px 22px rgba(0, 0, 0, .55);
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
-html.is-app .ovh-tabbar.u2-dock::before {   /* the accent line across the top, rising a touch to the right (the slant) */
-  content: ''; position: absolute; left: 0; right: 0; top: -2px; height: 2px; z-index: 0; clip-path: none;
-  background: var(--u2-sport); transform: none; opacity: .9;
+html.is-app .ovh-tabbar.u2-dock::before {   /* the steel's grain: a faint lighter band under the bevel */
+  content: ''; position: absolute; left: 0; right: 0; top: 3px; height: 16px; z-index: -1; clip-path: none; transform: none; opacity: 1;
+  background: linear-gradient(180deg, rgba(160, 185, 255, .07), rgba(160, 185, 255, 0)); pointer-events: none;
 }
 html.is-app .ovh-tabbar.u2-dock::after { display: none; }
+html.is-app.dock-away .ovh-tabbar.u2-dock { translate: 0 calc(100% + 40px); }   /* (the plate stands 24px over the bar) */
 html.is-app .u2-tab {
-  position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  padding: 4px 0 2px; margin: 0; border: 0; background: none; color: rgba(214, 226, 255, .74); cursor: pointer; outline: none;
+  position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  padding: 6px 0 0; margin: 0; border: 0; background: none; color: rgba(205, 218, 250, .66); cursor: pointer; outline: none;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
-html.is-app .u2-tab + .u2-tab::before {   /* thin slanted seams between tabs */
-  content: ''; position: absolute; left: 0; top: 12px; bottom: 10px; width: 1px; background: rgba(160, 185, 255, .12); transform: skewX(var(--u2-skew));
+html.is-app .u2-tab + .u2-tab::before {   /* thin slanted seams between tabs: a dark cut with a lit edge */
+  content: ''; position: absolute; left: -1px; top: 14px; bottom: 8px; width: 2px; transform: skewX(var(--u2-skew));
+  background: linear-gradient(90deg, rgba(0, 0, 0, .6) 50%, rgba(170, 195, 255, .12) 50%);
 }
-html.is-app .u2-tab-ico { position: relative; display: grid; place-items: center; width: 30px; height: 28px; }
-html.is-app .u2-tab-ico svg { width: 27px; height: 27px; }
-html.is-app .u2-tab-lbl { font-family: var(--u2-label); font-size: 14px; line-height: 1; letter-spacing: .12em; white-space: nowrap; }
+html.is-app .u2-tab-ico { position: relative; display: grid; place-items: center; width: 30px; height: 27px; }
+html.is-app .u2-tab-ico svg { width: 25px; height: 25px; }
+html.is-app .u2-tab-lbl { font-family: var(--u2-label); font-size: 14px; line-height: 1; letter-spacing: .1em; white-space: nowrap; }
 html.is-app .u2-tab:active .u2-tab-ico { transform: scale(.88); }
 html.is-app .u2-tab:focus-visible .u2-tab-ico { outline: 2px solid var(--u2-accent); outline-offset: 3px; border-radius: 6px; }
-/* the lit tab: a block of the sport's colour standing up out of the bar, slanted, the icon and the word on it */
-html.is-app .u2-tab-lit {
-  position: absolute; left: 3px; right: 3px; top: -14px; bottom: 4px; z-index: 0; transform: skewX(var(--u2-skew)); border-radius: 4px;
-  background: linear-gradient(180deg, var(--u2-sport-hi) 0%, var(--u2-sport-lo) 100%);
-  border: 1.5px solid color-mix(in srgb, var(--u2-sport-hi) 60%, #fff);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -3px 0 rgba(0, 0, 0, .14), 0 6px 16px -4px rgba(0, 0, 0, .7);
+/* the lit plate (Dock.jsx LitPlate): the top an SVG stretched across the plate's width, its shoulders spilling 10% into
+   the tabs either side; the body a block to the bottom of the screen */
+html.is-app .u2-tab-lit { position: absolute; left: -10%; right: -10%; top: -24px; bottom: calc(-1 * var(--ovh-pad)); z-index: 0; pointer-events: none; filter: drop-shadow(0 -3px 8px rgba(0, 0, 0, .55)); }
+html.is-app .u2-lit-cap { position: absolute; left: 0; top: 0; width: 100%; height: 34px; overflow: visible; }
+html.is-app .u2-lit-edge { stroke: rgba(3, 6, 14, .85); stroke-width: 4px; stroke-linejoin: round; }
+html.is-app .u2-lit-rim { stroke: var(--u2-lit-rim); stroke-width: 1.6px; stroke-linejoin: round; }
+html.is-app .u2-lit-body {
+  position: absolute; left: 9.6%; right: 9.6%; top: 33px; bottom: 0; display: block;
+  background: linear-gradient(180deg, var(--u2-lit-mid) 0%, var(--u2-sport-lo) 46%, color-mix(in srgb, var(--u2-sport-lo) 34%, #070b16) 82%, color-mix(in srgb, var(--u2-sport-lo) 22%, #070b16) 100%);
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, .16), inset -1px 0 0 rgba(0, 0, 0, .25);
 }
-html.is-app .u2-tab.is-on { color: var(--u2-on-sport); }
+html.is-app .u2-tab.is-on { color: var(--u2-on-sport); z-index: 1; }
 html.is-app .u2-tab.is-on .u2-tab-ico, html.is-app .u2-tab.is-on .u2-tab-lbl { position: relative; z-index: 1; }
-html.is-app .u2-tab.is-on .u2-tab-ico { margin-top: -10px; }
-html.is-app .u2-tab.is-on .u2-tab-ico svg { width: 30px; height: 30px; }
-html.is-app .u2-tab.is-on .u2-tab-lbl { font-family: var(--u2-display); font-size: 14px; letter-spacing: .05em; transform: skewX(var(--u2-skew)); }
-html.is-app .u2-tab.is-on + .u2-tab::before, html.is-app .u2-tab:has(+ .u2-tab.is-on)::before { opacity: 0; }
+html.is-app .u2-tab.is-on .u2-tab-ico { margin-top: -16px; }
+html.is-app .u2-tab.is-on .u2-tab-ico svg { width: 30px; height: 30px; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .28)); }
+html.is-app .u2-tab.is-on .u2-tab-lbl { font-family: var(--u2-display); font-size: 15px; letter-spacing: .05em; transform: skewX(var(--u2-skew)); }
+html.is-app .u2-tab.is-on + .u2-tab::before, html.is-app .u2-tab:has(+ .u2-tab.is-on)::before, html.is-app .u2-tab.is-on::before { opacity: 0; }
 html.is-app .u2-tab-badge {
-  position: absolute; top: -6px; right: -10px; z-index: 2; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; display: grid; place-items: center;
-  font: 800 12px/1 var(--u2-body); color: #fff; background: #ef4444; box-shadow: 0 0 0 2px #070b16;
+  position: absolute; top: -6px; right: -11px; z-index: 2; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; display: grid; place-items: center;
+  font: 800 12px/1 var(--u2-body); color: #fff; background: #ef4444; box-shadow: 0 0 0 2px #070b16, 0 2px 3px rgba(0, 0, 0, .5);
 }
-html.is-app .u2-tab-badge.is-streak { color: var(--u2-on-accent); background: var(--u2-accent); }
-html.is-app .u2-tab.is-on .u2-tab-badge { box-shadow: 0 0 0 2px var(--u2-sport-lo); }
+html.is-app .u2-tab-badge.is-streak { color: #fff; background: var(--u2-accent); }
+html.is-app .u2-tab.is-on .u2-tab-badge { box-shadow: 0 0 0 2px #fff, 0 2px 3px rgba(0, 0, 0, .5); }
 html.is-app.bap-reduce-motion .u2-tab-lit { transition: none; }
-/* (the filled icons' inner marks on the lit block: the block's light top, so they read on the dark icon) */
+/* soccer's purple is deep: its plate's top a step lighter, its rim the purple's ink */
+html.is-app.is-soccer .ovh-tabbar.u2-dock { --u2-lit-top: #6a52e6; --u2-lit-mid: #3a22b4; --u2-lit-rim: #b6a6ff; }
+/* (the filled icons' inner marks on the lit plate: the plate's light top, so they read on the dark icon) */
 html.is-app .u2-tab.is-on { --ag-ink: var(--u2-sport-hi); }
 html.is-app .u2-tab.is-on:first-child { --ag-ink: var(--u2-on-sport); }

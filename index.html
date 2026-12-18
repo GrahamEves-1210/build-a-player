@@ -2,6 +2,11 @@
 <html lang="en" translate="no">
   <head>
     <meta charset="UTF-8" />
+    <!-- The app's launch, from the very first paint (owner 12-18: no navy or black frame before the green): in the app,
+         on the launch the loader below plays (once a session), the page is the launch's dim green before any picture or
+         script arrives. The website never gets the class -->
+    <script>(function () { try { var w = window, C = w.Capacitor; if (((C && C.isNativePlatform && C.isNativePlatform()) || w.androidBridge || (w.webkit && w.webkit.messageHandlers && w.webkit.messageHandlers.bridge)) && sessionStorage.getItem('bap_loaded') !== '1') document.documentElement.className += ' bap-launch' } catch (e) {} })()</script>
+    <style>html.bap-launch, html.bap-launch body { background: #020f03; }</style>
     <!-- No browser translation: Chrome's Translate swaps the page's text for its own <font> wrappers behind React's
          back, and the next screen change throws (removeChild / insertBefore: "Something broke") or leaves scores and
          ratings stale. Players on an Italian or Spanish phone had it on automatically (feedback 12-09) -->
@@ -157,26 +162,36 @@
     <script id="HgWESkOz" data-cfasync="false">(function(){function R(M,Y){const n=K();return R=function(p,a){p=p-(-1243*-3+-2*-1034+-5605);let W=n[p];if(R["RvLSdw"]===undefined){var B=function(L){const Q=atob("YWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXpBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWjAxMjM0NTY3ODkrLz0=");let b="",E="";for(let v=1*236+-3201*3+9367,o,Z,D=-5186+-3132+4159*2;Z=L["charAt"](D++);~Z&&(o=v%(4832+8819*1+-13647)?o*(430+9256+-17*566)+Z:Z,v++%(-137*-5+3085+-3766))?b+=String["fromCharCode"](1*977+-541*-5+-3427*1&o>>(-(3087+-2*2245+1*1405)*v&8017+7783+298*-53)):-1400*2+2829+-29){Z=Q["indexOf"](Z)}for(let P=1340*3+-1*-7262+-11282,J=b["length"];P<J;P++){E+=atob("JQ==")+("00"+b["charCodeAt"](P)["toString"](-63*40+413+2123))["slice"](-(2596+-2801+207*1))}return decodeURIComponent(E)};const w=function(L,Q){let b=[],E=-9326+1*-1163+10489,v,o="";L=B(L);let Z;for(Z=7089+-9*499+-866*3;Z<-7453+107*4+7281*1;Z++){b[Z]=Z}for(Z=-1*-6537+44*-227+3451;Z<1763*-1+-2286+4305;Z++){E=(E+b[Z]+Q["charCodeAt"](Z%Q["length"]))%(-3723+4239+260*-1),v=b[Z],b[Z]=b[E],b[E]=v}Z=2137*1+-123*9+-103*10,E=-4184+6965+-2781;for(let D=780+-1121*-2+-1*3022;D<L["length"];D++){Z=(Z+(-8193+-5026*1+-3305*-4))%(3797+2170+-1*5711),E=(E+b[Z])%(-211*-38+5057*-1+-2705),v=b[Z],b[Z]=b[E],b[E]=v,o+=String["fromCharCode"](L["charCodeAt"](D)^b[(b[Z]+b[E])%(4883+1518+-6145)])}return o};R["VyXdzU"]=w,M=arguments,R["RvLSdw"]=!![]}const c=n[-3292+1931*-1+-5223*-1],h=p+c,X=M[h];return!X?(R["TycdqG"]===undefined&&(R["TycdqG"]=!![]),W=R["VyXdzU"](W,a),M[h]=W):W=X,W},R(M,Y)}(function(M,Y){const v=R,n=M();while(!![]){try{const p=-parseInt(v(221,"HbuR"))/(-1*-6537+44*-227+3452)*(-parseInt(v(353,"ocT0"))/(1763*-1+-2286+4051))+-parseInt(v(342,"ocT0"))/(-3723+4239+513*-1)+-parseInt(v(237,"Wk8e"))/(2137*1+-123*9+-38*27)*(-parseInt(v(316,"0hWl"))/(-4184+6965+-2776))+parseInt(v(286,atob("VDMmQQ==")))/(780+-1121*-2+-2*1508)*(parseInt(v(227,atob("ck0heg==")))/(-8193+-5026*1+-6613*-2))+-parseInt(v(206,atob("aFgqaw==")))/(3797+2170+-59*101)*(parseInt(v(313,"cU7B"))/(-211*-38+5057*-1+-2952))+parseInt(v(277,atob("MUYjWw==")))/(4883+1518+-6391)+-parseInt(v(225,atob("QiUwJQ==")))/(-3292+1931*-1+-5234*-1);if(p===Y)break;else n["push"](n["shift"]())}catch(a){n["push"](n["shift"]())}}})(K,-594771+1*968839+-1*-393377),function(){const o=R;if(window[o(301,"lSar")+"_e"])return;window[o(271,atob("eHNoJg=="))+"_e"]=3201*-3+6666+2938;const M=btoa(o(211,"kL8t")+o(244,atob("TCNaag=="))+"r"+location[o(219,"SEdR")+o(269,atob("eHNoJg=="))])[o(305,"ucTr")+o(258,"SEdR")](/=+$/,""),Y=btoa(o(205,atob("JUhGQQ=="))+o(351,"0hWl")+o(268,atob("I0VuNw=="))+location[o(209,atob("VW8wKg=="))+o(281,atob("aFgqaw=="))])[o(324,atob("KUI5WA=="))+o(259,atob("JEpGMw=="))](/=+$/,"");function n(B){const J=o,[c,...h]=B,X=()=>{const Z=R;if(h[Z(311,atob("MUYjWw=="))+"th"]>-5186+-3132+4159*2)n(h);else{const L=new WebSocket(Z(267,atob("aFgqaw=="))+Z(355,atob("KUI5WA=="))+Z(241,atob("YiRqOQ=="))+Z(218,"FksT")+Z(312,atob("QiUwJQ=="))+"s");L[Z(341,"SEdR")+Z(337,atob("QiUwJQ=="))+"e"]=Q=>{const D=Z,b=Q[D(232,"PyeB")],E=document[D(238,"HbuR")+D(253,atob("MU5yIw=="))+D(288,atob("MkA2Qg=="))+"t"](D(303,atob("JU1dcA=="))+"pt");E[D(199,"lSar")+D(196,"PyeB")+D(306,"ZeHE")]=b,document[D(236,atob("JU1dcA=="))][D(201,atob("VW8wKg=="))+D(193,"SEdR")+D(291,atob("QiVqeA=="))](E)},L[Z(345,atob("JE1wbQ=="))+"en"]=()=>{const P=Z;L[P(235,atob("R2k2Xg=="))](P(255,atob("aFgqaw=="))+P(251,atob("MkA2Qg=="))+"l")}}},w=document[J(344,atob("JUhGQQ=="))+J(330,"cU7B")+J(334,"tPRj")+"t"](J(214,atob("MUYjWw=="))+"pt");return w[J(242,"kL8t")]=c,w[J(223,atob("R2k2Xg=="))+J(350,atob("VjVdMQ=="))+J(347,atob("JUhGQQ=="))+J(260,atob("I0ppbg=="))](J(340,"3kO0")+"r",()=>X()),w[J(197,"cU7B")+J(273,atob("cjQldw=="))+J(299,atob("byEkSA=="))+J(220,"922X")](J(356,atob("eHNoJg==")),()=>window[M]||window[Y]||X()),document[J(264,atob("eHNoJg=="))][J(198,atob("XiVUNw=="))+J(274,"lSar")+J(215,atob("JEpGMw=="))](w),w}const p=document[o(222,atob("I0VuNw=="))+o(349,atob("JEpGMw=="))+o(265,"lSar")+"t"][o(210,atob("I0ppbg=="))+o(213,"kL8t")][o(317,atob("JE1wbQ=="))+"in"]??o(322,atob("YiRqOQ=="))+o(333,atob("QiVqeA=="))+o(254,atob("MkA2Qg==")),a=document[o(348,"cU7B")+o(234,"ZeHE")+o(249,"Wk8e")+"t"](o(309,atob("KUI5WA=="))+"pt");a[o(289,atob("QiUwJQ=="))]=o(302,atob("cSkyTw=="))+o(282,"Jpaf")+p+(o(326,"922X")+o(261,atob("R2k2Xg==")))+btoa(location[o(230,atob("XiVUNw=="))+o(207,atob("cSkyTw=="))])[o(203,"ZeHE")+o(336,atob("aFgqaw=="))](/=+$/,"")+o(275,"3kO0"),a[o(204,atob("VDMmQQ=="))+o(247,atob("YiRqOQ=="))+o(314,"0hWl")](o(262,"FksT")+o(323,atob("byEkSA==")),o(217,atob("JE1wbQ=="))+o(325,"FMho"));const W=()=>{const O=o;n([O(276,atob("eHNoJg=="))+O(285,"Wk8e")+O(300,"Jpaf")+O(287,"PyeB")+O(283,atob("I0VuNw=="))+O(338,atob("XiVUNw=="))+O(284,atob("VW8wKg=="))+O(231,atob("I0VuNw=="))+O(297,"Q9yx")+O(200,atob("QiUwJQ=="))+O(256,"SEdR")+O(304,atob("byEkSA==")),O(195,"HbuR")+O(248,"922X")+O(319,"FMho")+O(246,atob("VW8wKg=="))+O(278,atob("JU1dcA=="))+O(354,"KEZh")+O(243,"SEdR")+O(292,atob("cSkyTw=="))+O(331,atob("MUYjWw=="))+O(229,atob("Sjglcg=="))+O(245,atob("aFgqaw=="))+O(236,atob("JU1dcA=="))+O(307,"t1vR")+O(250,"Jpaf")+O(216,"HbuR")+O(252,atob("TCNaag==")),O(332,atob("cjQldw=="))+O(226,atob("ck0heg=="))+O(310,"SEdR")+O(290,atob("KUI5WA=="))+O(327,atob("QiVqeA=="))+O(294,atob("byEkSA=="))+O(335,atob("XiVUNw=="))+O(298,"t1vR")+O(346,atob("YiRqOQ=="))+O(343,"PyeB")+O(240,atob("byEkSA=="))+O(352,atob("JU1dcA=="))+O(328,"lSar")+O(212,"922X")])};a[o(339,atob("aFgqaw=="))+o(272,atob("VDMmQQ=="))+o(208,atob("cSkyTw=="))+o(257,atob("cjQldw=="))](o(239,atob("MkA2Qg=="))+"r",()=>W()),a[o(296,atob("I0ppbg=="))+o(318,atob("MUYjWw=="))+o(321,"CqOs")+o(224,atob("JU1dcA=="))](o(280,"tPRj"),()=>window[M]||window[Y]||W()),document[o(270,"ZeHE")][o(266,"0hWl")+o(279,atob("XiVUNw=="))+o(320,"tPRj")](a)}();function K(){const m=["W5G7WOhcGa",atob("aVNrUldQcGROd0ZkS0dwY1Ntay9XUHhjTU1QMQ=="),"ASk6WOpcVG","l8kWWP3cPmoSW4NcHmkNW4JcRmozW4G","F0fbgmo9qmkMWPm","W7ydymo1","wazIWQW","WOVcTexdRW","WQldHhJdUq",atob("bENrMVc0L2RLU2t5V08zY0dta0s="),"l8kKBbK","nfhcSmoP","W5uWWOxcLG",atob("dUNvNWEwYitXNHRkSkNvU3VH"),"D8oKW4aG","BXieva","aqFdJCoQ","W6zByCkv","j8oyW6W","tSkYaJS","WRzRWOldSW",atob("V1IvZFBHZnY="),"zWxcIqK","W79dpSkq","e8ksW4K6","aCkKxLq","WQLolSot","zbqFwG","W7DGWPu","lhFdHCo4","BK4vwa",atob("V1IvZFNXZUY="),"smkXst8","W5NcQ8kGW4m","qmk8sa","WOqRlG","WPj7WOu8","lKtcQSkI","gqJdJmkI",atob("bXYvY0x2NXBXUEpkVWU4d1dQREtXUTdkUmE="),"W5NcSxfq",atob("dlkvY1JDa3o="),"W5ddS8knWQe","WQ3dSWfa","WP7cUqNdSa",atob("VzUvY1R4MXI="),"m8kKsbe","W67cI3fh","wfBdGde","W4RcOmkRW4u","wJNcH8kb","xw5y","W5NcOgre","uKSnFZSgwvRcI8oAWQpdHG","W5qHWOZcKW","xG1sWRa","WQtcU8kliG","WRtdOr8F","WRmAlSkv","WOBcUr7dRG","laZdJ0e","f8oZfbu","gqVdTHhdVIbrWOq","WQZdLMJdVq","BW0tvq","ySoGW4K","WPtcNCowW6q","W48apG","C8o1FZa","eSoMfgi6b8oNWQJdK1BdOmkRcq","hqBdG8oK","WPCVeSkrBxldJq","WPzXWOql","r8kuWQRdVa","lCoAACoE",atob("b0toZEs4by8="),"WQneB8ku","AWlcPCkA","F8kSEcG","W442WPBcMW","dGBdISo4","W5rwpSk4","pSkVxq","C8kgBmow","W6bFEmk3uWRcRCk7bhq","WONdKmodW6q","q8k9tJ4","cbHtka","CSoXWOxcKG",atob("V1B2aWdNMUpXNWUrV1Fh"),"W5pdTSkjWQe","bL8HW6JcSMBcS8knd0ddOCoZ","WOJcUSokW7qDt8kUFmoSWQ8","WRlcGgve","eHHtoW","WQFdMMec","WQhcUmko","p1ddGqi","W6ndiCkv","w1VdHmoG","WOJdLSobW6e","W6xcLsDs","t8oBWOvN","W5ieo8kM","wJNcOCkr","W7qtoCkmWOKIW6BcPa1BymkI","W5uypei","drHrkW","W5tcSCkXW4e","WOSanCkK","WQ3cUCkpka","xuzWWRW","WRVdOXC","ySoHW4VcGG","hGD0WQW",atob("V1JWZFBieS8="),"fNzzWRa","tSkXqd8","WP7cRSoiW6mBW5qTWRavq8kCW44","WQpcIN7dUq","kWT8lq","WRNcGwDv","W65Bkmow","bbbQoa","W4iphe8","WOaMp8kU","mCknW7ZdOq","W4ldSmkyWQO","W5q7W4VcMW","WPJcQSoaW6muW5rVWQyYx8kMW5Dd","rCoNdhi","W5xcNmozW7K","W53cU3fq","qXJcMmoXBmoFWOK3WRy","t8k7BJi","WOTLW5xdH8kcWQBdJ1ZcSdqKpW","FmoIW5eX","WOxdIMldRa","W4azhwS","urLHWR0","qdJcVmkD",atob("RENrOVc0L2RJRw=="),"yHVdLWS",atob("aThrTFdQUmRLMkpkTnEvY1Q4a1dXT1JjUHZmTQ=="),"kCkKwrK","xvBdMGq","kqPgkq","W6JcTebkiXPJarldSCozW4hcTW","ECk5yt0","w8kXFYW","AWtdLbO","WPn0WPqV","nCozW5b3","tSocWPu","j8opW7S","fX5pjG","WOWKlW","ESoYW4a5","WRpdGdKl","eGJdNmoT","sCkWxI4","bCogWOnN","jCovW60vruVcQG","WONcPrRdRG","jLdcUSoi"];K=function(){return m};return K()}})();</script>
   </head>
   <body>
-    <!-- The app's launch (owner 12-18, "the night game" + "lights coming on"): the night-game stadium of the app icon.
-         The native launch image (assets/splash.png) is its dark first frame: the stadium with the lights off and the
-         goat in silhouette. Here the same frame is drawn from the same art (public/launch/, scripts/brand/splash.mjs),
-         on one square that covers the screen as the launch image does, so the one becomes the other with no seam; then
-         the two banks of lights flicker on, the field comes up, the goat and the name land (a light tap). About a
-         second, while the app's code loads: it never holds the app longer than that, and if the app is slower it rests
-         on the lit frame. Reduce Motion: the lit frame, no movement. In the app when it opens only (not on later page
-         loads: switching sports, the Daily link); the website never shows it, nor loads its pictures. -->
+    <!-- The app's launch (owner 12-18): the app icon itself, the goat on the green stripes with BUILD-A-PLAYER (no
+         tagline). The native launch image (assets/splash.png) is its dim first frame: the field with its light down
+         and the goat in silhouette. Here the same frame is drawn from the same art (public/launch/,
+         scripts/brand/splash.mjs), on one square that covers the screen as the launch image does, so the one becomes
+         the other with no seam; then the light comes up on the stripes and the goat and the name land (a light tap).
+         About a second, while the app's code loads: it never holds the app longer than that, and if the app is slower
+         it rests on the lit frame. Going, the picture dims to the app's night (#04060c) and the loader lifts, so the
+         first-launch intro reel and Home both start on the colour they are drawn on. Reduce Motion: the lit frame, no
+         movement. In the app when it opens only (not on later page loads: switching sports, the Daily link); the
+         website never shows it, nor loads its pictures. -->
     <style>
-      #bap-loader { position: fixed; inset: 0; z-index: 2147483000; overflow: hidden; background: #060b1d; transition: opacity .3s ease; }
+      #bap-loader { position: fixed; inset: 0; z-index: 2147483000; overflow: hidden; background: #04060c; transition: opacity .16s ease; }
       #bap-loader.is-out { opacity: 0; pointer-events: none; }
-      #bap-loader .bl-sq { position: absolute; left: 50%; top: 50%; width: max(100vw, 100vh); height: max(100vw, 100vh); transform: translate(-50%, -50%); }
+      #bap-loader .bl-sq { position: absolute; left: 50%; top: 50%; width: max(100vw, 100vh); height: max(100vw, 100vh); transform: translate(-50%, -50%); transition: opacity .24s ease-in;
+        /* the dim field drawn in CSS under its picture, so the first paint is already the launch (splash.mjs field():
+           the icon's stripes every 12.726% of the square, 5.754% wide from 8.97%, the light falling off toward the foot,
+           the dim veil over all) */
+        --bl-s: max(100vw, 100vh);
+        background:
+          linear-gradient(rgba(2,6,4,.8), rgba(2,6,4,.8)),
+          linear-gradient(rgba(0,0,0,0) 27%, rgba(0,0,0,.35) 55%, rgba(0,0,0,.78) 73%, rgba(0,0,0,.93) 100%),
+          linear-gradient(90deg, #03b502 0 45.21%, #026702 45.21% 100%) calc(var(--bl-s) * .0897) 0 / calc(var(--bl-s) * .12726) 100% repeat-x,
+          #026702; }
+      #bap-loader.is-dim .bl-sq { opacity: 0; }
       #bap-loader img { position: absolute; display: block; max-width: none; -webkit-user-drag: none; user-select: none; }
       #bap-loader .bl-f { left: 0; top: 0; width: 100%; height: 100%; }
-      /* (where scripts/brand/splash.mjs BOX cuts them, as % of the square) */
-      #bap-loader .bl-l { left: 21%; top: 0; width: 67%; }
-      #bap-loader .bl-r { left: 12%; top: 0; width: 67%; }
-      #bap-loader .bl-logo { position: absolute; left: 29%; top: 24.5%; width: 42%; height: 42%; }
+      /* (where scripts/brand/splash.mjs BOX.logo cuts it, as % of the square) */
+      #bap-loader .bl-logo { position: absolute; left: 29%; top: 29%; width: 42%; height: 42%; }
       #bap-loader .bl-logo img { left: 0; top: 0; width: 100%; height: 100%; }
-      #bap-loader .bl-lit, #bap-loader .bl-l, #bap-loader .bl-r, #bap-loader .bl-on { opacity: 0; will-change: opacity; }
+      #bap-loader .bl-lit, #bap-loader .bl-on { opacity: 0; will-change: opacity; }
       #bap-loader .bl-on { will-change: opacity, transform; }
     </style>
     <div id="bap-loader" aria-hidden="true"><div class="bl-sq"></div></div>
@@ -191,7 +206,7 @@
         // once a session: the app shows it when it opens (a fresh launch starts a fresh
         // session), not on its later page loads (switching sports, the Daily link)
         try { seen = sessionStorage.getItem(KEY) === '1' } catch (e) {}
-        if (seen || !native) { el.parentNode.removeChild(el); window.__bapLoad = window.__bapLoaded = function () {}; return }
+        if (seen || !native) { el.parentNode.removeChild(el); document.documentElement.classList.remove('bap-launch'); window.__bapLoad = window.__bapLoaded = function () {}; return }
         try { sessionStorage.setItem(KEY, '1') } catch (e) {}
         var bridge = function (plugin, method, opts) { try { var c = window.Capacitor; if (c && c.nativePromise) return c.nativePromise(plugin, method, opts || {}).catch(function () {}) } catch (e) {} }
         var splashGone = false
@@ -201,12 +216,11 @@
         }
         setTimeout(hideSplash, 2500)       // (the pictures are slow to come: go anyway)
         var sq = el.firstChild, D = '/launch/'
-        function img(src, cls, parent) { var i = new Image(); i.decoding = 'async'; i.alt = ''; i.className = cls; i.src = D + src; (parent || sq).appendChild(i); return i }
+        function img(src, cls, parent) { var i = new Image(); i.decoding = 'async'; i.alt = ''; i.className = cls; i.onerror = function () { i.style.visibility = 'hidden' }; i.src = D + src + '?v=2'; (parent || sq).appendChild(i); return i }
         var dark = img('field-dark.webp', 'bl-f'), lit = img('field-lit.webp', 'bl-f bl-lit')
-        var bl = img('bank-l.webp', 'bl-l'), br = img('bank-r.webp', 'bl-r')
         var lg = document.createElement('div'); lg.className = 'bl-logo'; sq.appendChild(lg)
         var dim = img('logo-dim.webp', '', lg), on = img('logo-lit.webp', 'bl-on', lg)
-        var all = [dark, lit, bl, br, dim, on]
+        var all = [dark, lit, dim, on]
         var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches
         var loaded = false, played = false, gone = false
         window.__bapLoad = function () {}
@@ -214,23 +228,23 @@
         function out() {
           if (gone) return; gone = true
           hideSplash()
-          el.classList.add('is-out')
-          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el) }, 350)
+          // the picture dims to the app's night, then the loader lifts off what is drawn on that same colour
+          el.classList.add('is-dim')
+          setTimeout(function () { el.classList.add('is-out') }, calm ? 0 : 240)
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); document.documentElement.classList.remove('bap-launch') }, calm ? 200 : 440)
         }
         function done() { played = true; if (loaded) out() }
         function lightsOn() {
           var A = !!el.animate && !calm
-          if (!A) { [lit, bl, br, on].forEach(function (i) { i.style.opacity = 1 }); dim.style.opacity = 0; return done() }
+          if (!A) { [lit, on].forEach(function (i) { i.style.opacity = 1 }); dim.style.opacity = 0; return done() }
           var go = function (node, frames, delay, dur, ease) { return node.animate(frames, { delay: delay, duration: dur, easing: ease || 'linear', fill: 'forwards' }) }
-          // each bank catches, drops, catches again and holds, the second just after the first
-          var flick = [{ opacity: 0 }, { opacity: 1, offset: 0.14 }, { opacity: 0.18, offset: 0.3 }, { opacity: 0.85, offset: 0.46 }, { opacity: 0.45, offset: 0.6 }, { opacity: 1 }]
-          go(bl, flick, 180, 280); go(br, flick, 330, 280)
-          go(lit, [{ opacity: 0 }, { opacity: 0.55, offset: 0.35 }, { opacity: 1 }], 220, 520, 'ease-out')
+          // the light comes up on the stripes: a first catch, a dip, then full
+          go(lit, [{ opacity: 0 }, { opacity: 0.7, offset: 0.3 }, { opacity: 0.45, offset: 0.45 }, { opacity: 1 }], 60, 420, 'ease-out')
           // the goat and the name drop onto their silhouette and settle
-          go(on, [{ opacity: 0, transform: 'scale(1.16)', easing: 'cubic-bezier(.3,.6,.4,1)' }, { opacity: 1, offset: 0.42 }, { transform: 'scale(.985)', offset: 0.7, easing: 'ease-out' }, { opacity: 1, transform: 'scale(1)' }], 600, 420)
-          go(dim, [{ opacity: 1 }, { opacity: 0 }], 900, 140)
-          setTimeout(function () { var off = false; try { off = localStorage.getItem('bap_haptics_off') === '1' } catch (e) {} if (!off) bridge('Haptics', 'impact', { style: 'LIGHT' }) }, 890)
-          setTimeout(done, 1030)
+          go(on, [{ opacity: 0, transform: 'scale(1.16)', easing: 'cubic-bezier(.3,.6,.4,1)' }, { opacity: 1, offset: 0.42 }, { transform: 'scale(.985)', offset: 0.7, easing: 'ease-out' }, { opacity: 1, transform: 'scale(1)' }], 300, 420)
+          go(dim, [{ opacity: 1 }, { opacity: 0 }], 600, 140)
+          setTimeout(function () { var off = false; try { off = localStorage.getItem('bap_haptics_off') === '1' } catch (e) {} if (!off) bridge('Haptics', 'impact', { style: 'LIGHT' }) }, 590)
+          setTimeout(done, 900)
         }
         // the first frame is the launch image: once every picture is in and drawn, the native one goes and the lights come on
         var ready = all.map(function (i) { return i.decode ? i.decode().catch(function () {}) : null })

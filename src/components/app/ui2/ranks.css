@@ -182,5 +182,5 @@ html.is-app .u2r-pick {
 html.is-app .u2r-pick:active { transform: scale(.985); }
 html.is-app .u2r-pick b { font-family: var(--u2-display); font-weight: 400; font-size: 21px; line-height: 1.1; text-transform: uppercase; transform: skewX(var(--u2-skew)); transform-origin: left bottom; white-space: nowrap; }
 html.is-app .u2r-pick > svg { flex: none; width: 12px; height: 20px; color: var(--u2-text-3); }
-html.is-app .u2r-pick.is-on { border-color: var(--u2-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--u2-accent) 18%, transparent); }
+html.is-app .u2r-pick.is-on { border-color: var(--u2-accent); }   /* (no halo: owner 12-18, the website's plain outline) */
 html.is-app .u2r-pick.is-on > svg { width: 20px; height: 20px; color: var(--u2-accent-ink); }

@@ -40,7 +40,7 @@ export function openOnboarding({ onStart } = {}) {
   const el = document.createElement('div')
   el.id = 'bap-onboard'
   // the cover, until the chunk is in (the same colour as the screen's own background)
-  el.style.cssText = 'position:fixed;inset:0;z-index:2147481000;background:#070b0a'
+  el.style.cssText = 'position:fixed;inset:0;z-index:2147481000;background:#04060c'
   document.body.appendChild(el)
   const close = () => { opened = false; setTimeout(() => el.remove(), 0) }
   Promise.all([import('react-dom/client'), import('./Onboarding.jsx')])

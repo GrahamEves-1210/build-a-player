@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, lazy, Suspense } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useProgress } from '../../lib/progress'
 import { getUsername } from '../../lib/discord'
 // the player is their username (Guest when signed out), never "you"
@@ -14,7 +14,6 @@ import { spectrumColor } from '../../lib/gradeColors'
 // is there by the time a build opens. The website never loads it
 const loadU2 = () => import('./ui2/BuildU2')
 if (IS_APP) loadU2().catch(() => {})
-const BuildCompleteU2 = IS_APP ? lazy(() => loadU2().then(m => ({ default: m.BuildCompleteU2 }))) : null
 
 // App: Spin and Build are one continuous field. The spin wheel sits on top and
 // your player stands right below it (the head peeks up under the SPIN button);
@@ -457,11 +456,12 @@ const TIERS = [
 export const tierFor = ovr => TIERS.find(t => ovr >= t.min)
 // quick (the website, owner 12-16: "the overall animation that's in the app when you complete a build, in a simple
 // quick animation"): the ring fills as the overall counts up and the build's name stamps down, over the screen for
-// under two seconds, nothing to tap and nothing blocked under it. The app keeps the full card with its grades.
-// The app's is UI2's (ui2/BuildU2.jsx BuildCompleteU2: the OVR slammed down on a plate, the grades, the tier stamped on)
+// under two seconds, nothing to tap and nothing blocked under it.
+// The app plays the website's quick one too (owner 12-18: "the overall reveal animation is better on web, use that
+// one"), with a firm haptic as the number lands. UI2's slammed plate (ui2/BuildU2.jsx BuildCompleteU2) is retired;
+// the full card (quick off) is no longer shown anywhere
 export function BuildComplete(props) {
-  if (BuildCompleteU2) return <Suspense fallback={null}><BuildCompleteU2 {...props} /></Suspense>
-  return <BuildCompleteCard {...props} />
+  return <BuildCompleteCard {...props} quick />
 }
 function BuildCompleteCard({ complete, ovr, name = null, label = 'OVR', build = null, types = [], attrMap = null, quick = !IS_APP }) {
   const was = useRef(complete)
@@ -477,7 +477,7 @@ function BuildCompleteCard({ complete, ovr, name = null, label = 'OVR', build = 
       window.dispatchEvent(new CustomEvent('bap:build-complete', { detail: { ovr } }))
       import('../../lib/juice').then(({ sfx, haptic }) => {
         sfx('complete', tier.tier)
-        if (quick) return
+        if (quick) { if (IS_APP) timers.current.push(setTimeout(() => haptic('heavy'), 620)); return }
         chips.forEach((t, i) => timers.current.push(setTimeout(() => sfx('gradepop', build[t].val), 180 + i * 75)))
         timers.current.push(setTimeout(() => { haptic('heavy') }, 1000))
       }).catch(() => {})

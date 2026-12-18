@@ -4,8 +4,7 @@ import { getUsername } from '../../../lib/discord'
 import { sfx, haptic } from '../../../lib/juice'
 import { AvatarBadge, NameTag } from '../NameTag'
 import { CoinPill } from '../AppShop'
-import { IconProfile } from '../icons'
-import { GlyphMenu } from './kit'
+import { IconProfile, IconGear } from '../icons'
 import './hud.css'
 
 // The app's top HUD (UI2, owner 12-17), the same on all five tabs: the player in a ring of the sport's colour (a tap
@@ -36,7 +35,7 @@ export default memo(function HudBar() {
         <CoinPill className="u2-coin" />
       </span>
       <button type="button" className="u2-hud-menu u2-press" aria-label="Settings and more" onPointerDown={() => haptic('light')} onClick={() => { sfx('tap'); openMenu() }}>
-        <GlyphMenu size={24} />
+        <IconGear size={22} />
       </button>
     </header>
   )

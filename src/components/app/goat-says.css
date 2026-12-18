@@ -118,3 +118,15 @@ html.is-bucket .gs-box { background: #16110d; }
 html.bap-reduce-motion .gs, html.bap-reduce-motion .gs-next-mark, html.bap-reduce-motion .gs-turn { animation: none; }
 /* (the marker's key holds the keyboard from the first letter, but there is nothing in it to ring until the line is whole) */
 .gs-next:empty:focus-visible { outline: none; }
+
+/* ── the app (owner 12-18: the website's goat intro "just tweaked for the app"): the UI2 kit's panel, his nameplate on
+   the one slant, the cobalt (the app's primary, ui2.css) for the next marker and what to tap in every sport ── */
+html.is-app .gs, html.is-app.is-soccer .gs { --gs-ink: var(--u2-accent-ink, #3b8cf5); --gs-on: #fff; }
+html.is-app .gs-box, html.is-app.is-bucket .gs-box {
+  border-radius: var(--u2-r, 4px); background: var(--u2-panel, #0a1020); border-color: var(--u2-line-hi, rgba(190, 210, 255, .3));
+  box-shadow: 0 6px 0 rgba(0, 0, 0, .45);
+}
+html.is-app .gs-name { border-radius: var(--u2-r, 4px); transform: skewX(var(--u2-skew, -11deg)); font-family: var(--u2-display); }
+html.is-app :is(.gs-skip, .gs-back, .gs-next-word, .gs-turn) { font-family: var(--u2-label); }
+html.is-app .gs-turn { border-radius: var(--u2-r, 4px); transform: skewX(var(--u2-skew, -11deg)); }
+html.is-app .gs-line { font-family: var(--u2-body); }

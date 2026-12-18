@@ -75,8 +75,9 @@ export function startTutorial() {
   window.dispatchEvent(new CustomEvent(TUTORIAL_EVENT))
 }
 
-// (the app's replay is the full-screen onboarding, then the guided game; the website keeps the spotlight tour)
-if (typeof window !== 'undefined') window.addEventListener(TUTORIAL_EVENT, () => (IS_APP ? openOnboarding({ onStart: startGuided }) : openTour()))
+// (the app's replay is its short intro reel, then the goat's welcome and tour as on the website, which ends in the guided
+// game (owner 12-18); the website keeps the goat's tour on its own)
+if (typeof window !== 'undefined') window.addEventListener(TUTORIAL_EVENT, () => (IS_APP ? openOnboarding({ onStart: openTour }) : openTour()))
 
 function finish() {
   if (!isDone()) track('tutorial_done')
@@ -150,7 +151,8 @@ export default function Tutorial({ onGuided }) {
   useEffect(() => {
     if (autoShown || state.phase !== 'idle') return
     // the app's first launch: the full-screen onboarding in place of the tour (app only, once: onboarding/gate.jsx)
-    if (wantsOnboarding()) { autoShown = true; openOnboarding({ onStart: startGuided }); return }
+    // (then the goat's welcome and tour, as on the website, which ends in the guided game: owner 12-18)
+    if (wantsOnboarding()) { autoShown = true; openOnboarding({ onStart: IS_APP ? openTour : startGuided }); return }
     if (!IS_APP || isDone()) return
     const t = setTimeout(() => {
       if (autoShown || isDone() || state.phase !== 'idle') return

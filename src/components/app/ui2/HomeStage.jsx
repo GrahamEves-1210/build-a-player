@@ -5,16 +5,18 @@ import { TIERS } from '../../../lib/pass'
 import { sfx, haptic, claimFx } from '../../../lib/juice'
 import { EASE_OUT } from '../../../lib/motion'
 import { useTourneyShown } from '../TourneyEvent'
-import { IconGift, IconCrown, IconTrophy, IconCaret } from '../icons'
-import { SkewButton, MetalTitle, ChevronKey, EdgeBadge, ChamferCard, DrawerSheet, GlyphLock } from './kit'
+import { IconGift, IconCaret } from '../icons'
+import { SkewButton, MetalTitle, EdgeBadge, ChamferCard, DrawerSheet, GlyphLock } from './kit'
 import './home-stage.css'
 
-// The app's Home (UI2, owner 12-17): a stage, not a page. The sport's arena behind, lit warm on one side and cool on the
-// other; the mode's name as the hero title in metal between two slanted rules, what it is under it; the player's
-// figure standing in the middle; big chevrons page through the modes (a swipe too); event tabs docked to the edges
-// (the Builder Pass, the daily drop, the Players of the Day, the daily tournament); PLAY (the mode, exactly as its
-// card opens it) beside MODE (the drawer of every mode, with Quick Build's position and players); the sports under them.
-// AppHome works out the modes (its `catalog`) and the figure; this lays them out.
+// The app's Home (UI2, owner 12-17; one way to do each thing, owner 12-18): a stage, not a page. The sport's arena
+// behind, lit warm on one side and cool on the other; the mode's name as the hero title in metal; under it, for the
+// modes built at a position, the position and the players as one key (it opens their picker); the player's figure
+// standing in the middle; two event tabs docked to the edges (the Builder Pass, the daily drop); PLAY (the mode,
+// exactly as its card opens it) beside MODE (the drawer: a plain list of every mode, the daily tournament with them);
+// the sports under them. The mode changes only in the drawer, the position and players only in their picker.
+// (Players of the Day is on Ranks' TODAY tab.) AppHome works out the modes (its `catalog`) and the figure; this lays
+// them out.
 
 const nav = to => window.dispatchEvent(new CustomEvent('bap:nav', { detail: to }))
 const signIn = () => window.dispatchEvent(new CustomEvent('bap:auth'))
@@ -55,14 +57,10 @@ function DropTab() {
       label={ready ? `Daily drop: claim ${n} free coins` : `Daily drop claimed. Next one in ${fmtLeft(msToReset())}`} onClick={tap} />
   )
 }
-function TourneyTab({ onOpen }) {
-  const on = useTourneyShown()
-  if (!on || !onOpen) return null
-  return <EdgeBadge side="right" title="TOURNAMENT" value="TODAY" icon={<IconTrophy size={24} />} label="The daily tournament" onClick={() => { sfx('tap'); onOpen() }} />
-}
 
-// ── Quick Build's setup, in the drawer under its card: the position and the players ──────────────────────────
-function Setup({ setup }) {
+// ── the position and players picker (the key under the title opens it): the position, then the players ───────────
+// (era: false for a mode that is built at a position but not from a pool of players, Salary Cap)
+function Setup({ setup, era = true }) {
   const { positions, position, onPick, pool, onPool, poolNames, long } = setup
   return (
     <div className="u2-setup">
@@ -75,7 +73,7 @@ function Setup({ setup }) {
           </button>
         ))}
       </div>
-      <div className="u2-qchips u2-qchips--2" role="radiogroup" aria-label="Players">
+      {era && <div className="u2-qchips u2-qchips--2" role="radiogroup" aria-label="Players">
         {[['classic', poolNames.classic], ['all-time', poolNames.alltime]].map(([id, name]) => (
           <button type="button" key={id} role="radio" aria-checked={pool === id}
             className={`u2-qchip u2-press${pool === id ? ' is-on' : ''}${id === 'all-time' ? ' is-gold' : ''}${long ? ' is-long' : ''}`}
@@ -83,33 +81,27 @@ function Setup({ setup }) {
             <b>{name}</b>
           </button>
         ))}
-      </div>
+      </div>}
     </div>
   )
 }
 
-export default function HomeStage({ sport, sports, onSport, catalog, modeId, onChoose, figure, setup, resume = null, onPotd, onTourney, legal = null, sportName, rootRef = null }) {
+// the modes built at a position: the key under the title shows for these (Quick Build with its players too)
+const AT_POSITION = { quick: true, salary: false }
+
+export default function HomeStage({ sport, sports, onSport, catalog: modes, modeId, onChoose, figure, setup, resume = null, onTourney, legal = null, sportName, rootRef = null }) {
+  // the daily tournament is a mode: its row sits under Trait Auction's while it's on (it opens the auction, where it's held)
+  const tourneyOn = useTourneyShown() && !!onTourney
+  const catalog = !tourneyOn ? modes : modes.flatMap(m => (m.id !== 'auction' ? [m]
+    : [m, { id: 'tourney', title: 'TOURNAMENT', sub: `${sportName} · DAILY`, run: onTourney, art: <img className="u2-goat" src="/brand/goat/goat-trophy-210.webp" alt="" loading="lazy" decoding="async" draggable={false} /> }]))
   const at = Math.max(0, catalog.findIndex(m => m.id === modeId))
   const mode = catalog[at] ?? catalog[0]
   const [drawer, setDrawer] = useState(false)
-  const dir = useRef(1)
-  const step = by => {
-    if (catalog.length < 2) return
-    dir.current = by; sfx('swap'); haptic('light')
-    onChoose(catalog[(at + by + catalog.length) % catalog.length].id)
-  }
-  // a swipe across the stage pages the modes too
-  const from = useRef(null)
-  const down = e => { if (e.target.closest('button')) return; from.current = { x: e.clientX, y: e.clientY } }
-  const up = e => {
-    const f = from.current; from.current = null
-    if (!f) return
-    const dx = e.clientX - f.x, dy = e.clientY - f.y
-    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) step(dx < 0 ? 1 : -1)
-  }
-  const fresh = catalog.some(m => m.tag)
+  const [picker, setPicker] = useState(false)   // the position and players picker
   const open = () => { sfx('tap'); haptic('light'); setDrawer(true) }
   const close = () => setDrawer(false)
+  const atPos = setup && mode.id in AT_POSITION
+  const openPicker = () => { sfx('tap'); haptic('light'); setPicker(true) }
   // the title: set to fit its length (COLLEGE BASKETBALL is long), never past the screen's width
   const len = Math.max(8, String(mode.title).length)
   const titleSize = `min(var(--u2-t-hero), ${(620 / len / 3.9).toFixed(2)}vw)`
@@ -124,33 +116,31 @@ export default function HomeStage({ sport, sports, onSport, catalog, modeId, onC
       <div className="u2-title">
         <i className="u2-rule u2-rule--top" aria-hidden="true" />
         <div className="u2-title-slot">
-          <AnimatePresence initial={false} mode="popLayout" custom={dir.current}>
-            <motion.div key={mode.id} className="u2-title-word" custom={dir.current}
-              initial={{ opacity: 0, x: dir.current * 46 }} animate={{ opacity: 1, x: 0, transition: { duration: 0.26, ease: EASE_OUT } }}
-              exit={{ opacity: 0, x: dir.current * -46, transition: { duration: 0.16, ease: 'easeIn' } }}>
+          <AnimatePresence initial={false} mode="popLayout">
+            <motion.div key={mode.id} className="u2-title-word"
+              initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.24, ease: EASE_OUT } }}
+              exit={{ opacity: 0, transition: { duration: 0.12, ease: 'easeIn' } }}>
               <MetalTitle style={{ fontSize: titleSize }}>{mode.title}</MetalTitle>
             </motion.div>
           </AnimatePresence>
         </div>
         <i className="u2-rule u2-rule--bot" aria-hidden="true" />
-        {/* what it is: Quick Build's position and players (a tap opens the drawer to change them), else the sport */}
-        <button type="button" className="u2-sub u2-press" onClick={open} aria-label={`${mode.sub}. Change the mode`}>
-          <span>{mode.sub}</span><IconCaret dir="down" size={12} />
-        </button>
+        {/* the position and the players, as one key (it opens their picker): only for the modes built at a position */}
+        {atPos ? (
+          <button type="button" className="u2-sub u2-sub--key u2-press" onClick={openPicker} aria-label={`${mode.sub}. Change the position${AT_POSITION[mode.id] ? ' and players' : ''}`}>
+            <span>{mode.sub}</span><IconCaret dir="down" size={12} />
+          </button>
+        ) : <span className="u2-sub-room" aria-hidden="true" />}
       </div>
 
-      <div className="u2-stage" onPointerDown={down} onPointerUp={up} onPointerCancel={() => { from.current = null }}>
+      <div className="u2-stage">
         <i className="u2-floor" aria-hidden="true" />
         <div className="u2-hero">{figure}</div>
-        <ChevronKey dir="left" label="Last mode" onClick={() => step(-1)} className="u2-stage-prev" />
-        <ChevronKey dir="right" label="Next mode" onClick={() => step(1)} className="u2-stage-next" />
         <div className="u2-edges u2-edges--left">
           <PassTab />
-          {onPotd && <EdgeBadge side="left" title="TOP 5" value="TODAY" icon={<IconCrown size={24} />} label="Players of the Day" onClick={() => { sfx('tap'); onPotd() }} />}
         </div>
         <div className="u2-edges u2-edges--right">
           <DropTab />
-          <TourneyTab onOpen={onTourney} />
         </div>
       </div>
 
@@ -163,7 +153,7 @@ export default function HomeStage({ sport, sports, onSport, catalog, modeId, onC
 
       <div className="u2-go">
         <SkewButton variant="primary" className="u2-play" breathe onClick={() => { sfx('tap'); mode.run?.() }} aria-label={`Play ${mode.title}`}>PLAY</SkewButton>
-        <SkewButton variant="secondary" className="u2-mode" haptics="light" tag={fresh ? 'NEW' : null} onClick={open} aria-label="Game modes">MODE</SkewButton>
+        <SkewButton variant="secondary" className="u2-mode" haptics="light" onClick={open} aria-label="Game modes">MODE</SkewButton>
       </div>
 
       <nav className="u2-pager" aria-label="Sport">
@@ -185,11 +175,16 @@ export default function HomeStage({ sport, sports, onSport, catalog, modeId, onC
           <div key={m.id} className="u2-mode-slot">
             <ChamferCard title={m.title} line={m.line} art={m.art} tag={m.tag} on={m.id === mode.id}
               onClick={() => { sfx('tap'); onChoose(m.id); close() }} />
-            {m.id === 'quick' && setup && <Setup setup={setup} />}
           </div>
         ))}
         {legal && <div className="u2-legal">{legal}</div>}
       </DrawerSheet>
+
+      {atPos && (
+        <DrawerSheet open={picker} onClose={() => setPicker(false)} title={AT_POSITION[mode.id] ? 'POSITION & PLAYERS' : 'POSITION'} className={`u2-modes u2-pick u2-sport--${sport}`}>
+          <Setup setup={{ ...setup, onPick: p => { setup.onPick(p); if (!AT_POSITION[mode.id]) setPicker(false) }, onPool: id => { setup.onPool(id); setPicker(false) } }} era={AT_POSITION[mode.id]} />
+        </DrawerSheet>
+      )}
     </div>
   )
 }

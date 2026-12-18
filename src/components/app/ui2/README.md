@@ -17,6 +17,7 @@ Check it with before/after website screenshots at 390x844 and 1280x800 and a pix
 | `Dock.jsx` | The dock's tab (`AppTabBar` uses it in the app) |
 | `HomeStage.jsx`, `home-stage.css` | Home: the stage, PLAY / MODE, the sports, the mode drawer |
 | `BuildU2.jsx`, `build.css` | The build screen (phase 3A): `SpinKey` (SPIN under the nameplate), `BuildCompleteU2` (the build-complete moment), and the look of the bar, the slot rail, the spin sheet, the stage and the nameplate |
+| `popups.css` | The popups a season meets, in the kit with the website's shapes kept (owner 12-18): the team spin / pick (`.tpm-*`), every `OvhSheet` (the build's OPTIONS), Share the Build (`.share-modal`, with SHARE and COPY LINK keys in the app) and Share Season (`.ss-sheet`). Loaded by `modes.js` |
 | `KitSheet.jsx` | A page with every piece on it, for screenshots. Nothing imports it |
 | `modes.js`, `sim.css`, `career.css` | Phase 3B: the season sim (the sim kit's `sk-*` pieces: football, basketball, soccer, the college seasons), Career (`.cr`) and College (`.cfb-screen`, `.cfbr`) restyled in the kit. These screens are shared with the website, so the look is CSS only, under `html.is-app`; `main.jsx` loads `modes.js` behind `IS_APP`. The one JSX change: SimKit's `SimGrid` uses `SlantTabs` in its app-only tab branch |
 
@@ -139,5 +140,6 @@ behind `IS_APP`, so the website's build screen is untouched.
 - **The sheet**: the reels in slanted frames with the line lit in the accent, a band of light running while they turn, a
   flash as each lands; the drafted player on a plate in his team's colour; the traits as slanted plates. Reel skins from
   the shop keep their own look.
-- **Build complete** (`BuildCompleteU2`): the OVR slams down on a chamfered plate rimmed in the tier's colour and counts
-  up, the grades land one by one, then the tier stamps on with the heavy haptic (paper for Elite and Legendary).
+- **Build complete**: the app plays the website's quick reveal (AppBuildTray `BuildComplete`, owner 12-18: "the overall
+  reveal animation is better on web, use that one"): OVERALL on its tab, the number rising into a tile in the tier's
+  colour, the build's name on the plate, with a heavy haptic as it lands. `BuildCompleteU2` is no longer used.
