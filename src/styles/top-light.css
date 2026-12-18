@@ -116,6 +116,15 @@ html:is(.is-app, .app-look):not(.tl-x) .spin-panel .spin-panel-body .qb-reveal-c
   background-image: linear-gradient(90deg, rgba(255,255,255,0) 6%, rgba(255,255,255,.42) 30%, rgba(255,255,255,.42) 70%, rgba(255,255,255,0) 94%), linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,0) 45%) !important;
   background-size: 100% 1px, 100% 100% !important; background-position: 0 1px, 0 0 !important; background-repeat: no-repeat !important;
 }
+/* (phones on the website: the card's team colour is a gradient, a background image, which the line above replaced, so the
+   header showed black over the green chip panel; it goes back under the light. Desktop's is a plain colour and kept it) */
+html.app-look:not(.is-app):not(.tl-x) .game-layout.ag-drop .spin-panel .spin-panel-body .qb-reveal-card.qb-reveal-card.qb-reveal-card {
+  background-image: linear-gradient(90deg, rgba(255,255,255,0) 6%, rgba(255,255,255,.42) 30%, rgba(255,255,255,.42) 70%, rgba(255,255,255,0) 94%), linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,0) 45%),
+    linear-gradient(90deg, color-mix(in srgb, var(--qb-color, #444) 72%, #000) 0%, color-mix(in srgb, var(--qb-color, #444) 55%, #15191b) 35%, #15191b 100%) !important;
+  background-size: 100% 1px, 100% 100%, 100% 100% !important; background-position: 0 1px, 0 0, 0 0 !important;
+  /* its sides the same 2px black edge as the chip panel under it, so the two meet flush (the card is zoomed to .92) */
+  border-left-width: calc(2px / .92) !important; border-right-width: calc(2px / .92) !important;
+}
 /* the trait chips: no grade-coloured outline (owner 12-15); their own hairline lightens along the top */
 /* (owner 12-16: "work on top light on attribute chips": a lighter top border met the grey sides in a slanted seam at each
    corner. The border is one grey all round now, and the light is a fine line just inside the top edge, brightest

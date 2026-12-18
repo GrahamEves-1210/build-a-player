@@ -1,3 +1,4 @@
+import { lite } from './figRes'
 // ── QB3D_LIVE: the build screen's quarterback, lit from the Blender model ─────────────────────────────────────
 // The figure is painted exactly as before (QBFigureOverlay: helmet, chest, sleeves, skin, pants, socks, shoes,
 // numbers, team marks). With this on, that paint goes over the model's unlit figure instead of the flat black
@@ -14,11 +15,11 @@
 // Dev server only: it is always off in the production build. Flip the line below to `true` to ship it.
 export const QB3D_LIVE = true   // (live, owner 12-17)
 export const QB3D = {
-  base: '/qb3d/base.webp',
-  shade: '/qb3d/shade.webp',
-  lift: '/qb3d/lift.webp',
-  shine: '/qb3d/shine.webp',
-  hard: '/qb3d/hard.webp',
+  base: lite('/qb3d/base.webp'),
+  shade: lite('/qb3d/shade.webp'),
+  lift: lite('/qb3d/lift.webp'),
+  shine: lite('/qb3d/shine.webp'),
+  hard: lite('/qb3d/hard.webp'),
 }
 // dim-<slot>.webp: black over the parts one trait slot colours. Each sits over the lit figure until its slot is
 // filled, so a part with no colour yet is a dark silhouette, not a lit black uniform (owner 12-15)

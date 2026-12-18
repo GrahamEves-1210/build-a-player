@@ -2949,6 +2949,10 @@ a:focus-visible {
   -webkit-mask: url(/qb3d/base.webp) center / contain no-repeat;
   mask: url(/qb3d/base.webp) center / contain no-repeat;
 }
+/* phones: the half-size cut (lib/figRes.js) */
+@media (max-width: 600px), (max-height: 600px) {
+  .player-qbfig--3d { -webkit-mask-image: url(/qb3d/base-m.webp); mask-image: url(/qb3d/base-m.webp); }
+}
 .player-qbfig--3d path[fill="url(#helm-gloss)"] { display: none; }
 .qb3d-l {
   position: absolute;

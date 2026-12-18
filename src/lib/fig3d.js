@@ -6,6 +6,7 @@
 // `matte`: the dims carry their own strength and cancel most of the gloss on parts with no colour yet (scripts/fig3d/matte-dims.mjs)
 // `dim` maps each dim layer to the build keys that clear it (WR and TE colour the arms from different traits).
 // Dev server only: always off in the production build. Flip the line below to `true` to ship it.
+import { lite } from './figRes'
 export const FIG3D_LIVE = true   // (live, owner 12-17: "New player models" in the Dec 17 patch notes)
 const self = ks => Object.fromEntries(ks.map(k => [k, [k]]))
 export const FIG3D = {
@@ -40,4 +41,4 @@ export const lift3d = hex => { const m = /^#([0-9a-f]{6})$/i.exec(hex || ''); if
 export const paint3d = svg => liftBlack(svg)
   .replace(/opacity:0\.[4-9]\d*;/g, 'opacity:1;')
   .replace(/rgba\(255,\s*255,\s*255,\s*0\.\d+\)/g, 'rgb(236,236,236)')
-export const mask3d = fig => fig ? { WebkitMaskImage: `url(${fig.dir}/base.webp)`, maskImage: `url(${fig.dir}/base.webp)` } : null
+export const mask3d = fig => fig ? { WebkitMaskImage: `url(${lite(`${fig.dir}/base.webp`)})`, maskImage: `url(${lite(`${fig.dir}/base.webp`)})` } : null
