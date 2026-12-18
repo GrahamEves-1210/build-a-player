@@ -25,3 +25,15 @@
 .s2-feature-stage .ip-stage { max-width: 100%; box-shadow: none; }
 .s2-tile--stage .s2-tile-stage { padding: 0; }
 .lk-tile-stage .ip-stage { width: auto; height: 100%; max-width: 100%; }
+
+/* Christmas Night's snowfall (StageBackdrop.jsx StageSnow): each flake falls three times and is gone (no loop for good),
+   fading in at the top and out near the foot, so stopping never shows. Transform and opacity only. */
+.stg-snow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.stg-snow i { position: absolute; top: -12px; border-radius: 50%; background: #fff; opacity: 0; will-change: transform, opacity; animation-timing-function: linear; animation-iteration-count: 3; animation-fill-mode: both; }
+.stg-snow.is-held i, html.mg-live .stg-snow i { animation-play-state: paused; }
+html.bap-reduce-motion .stg-snow { display: none; }
+@media (prefers-reduced-motion: reduce) { .stg-snow { display: none; } }
+@keyframes stgFall0 { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 8% { opacity: var(--o); } 85% { opacity: var(--o); } 100% { transform: translate3d(14px, 105cqh, 0); opacity: 0; } }
+@keyframes stgFall1 { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 8% { opacity: var(--o); } 85% { opacity: var(--o); } 100% { transform: translate3d(-12px, 105cqh, 0); opacity: 0; } }
+@keyframes stgFall2 { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 8% { opacity: var(--o); } 85% { opacity: var(--o); } 100% { transform: translate3d(5px, 105cqh, 0); opacity: 0; } }
+.stg-snow { container-type: size; }

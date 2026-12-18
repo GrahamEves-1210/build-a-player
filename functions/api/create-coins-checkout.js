@@ -36,6 +36,14 @@ const TABLES = {
   },
 }
 
+// The Exclusive Christmas Bundle (src/lib/xmasBundle.js): 10,000 coins and two looks for $3.99, website only, on sale
+// Dec 24 00:00 to Jan 1 23:59 New York time, once per account. It checks out as a coin pack (kind 'coins', so the
+// webhook, the daily check and refunds handle it as one); the game owns the looks when it sees the pack's row.
+const BUNDLES = {
+  bap_xmas_bundle_2026: { coins: 10000, cents: 399, name: 'Exclusive Christmas Bundle: 10,000 BAP Coins, Holiday Goat avatar, Christmas Night stage',
+    start: Date.UTC(2026, 11, 24, 5), end: Date.UTC(2027, 0, 2, 5) },
+}
+
 export async function onRequestPost(context) {
   try {
     const stripe = new Stripe(context.env.STRIPE_SECRET_KEY)
@@ -45,8 +53,20 @@ export async function onRequestPost(context) {
     const me = await sessionUser(context.request, context.env)
     const userId = me?.id ?? body.userId, email = payEmail(me) ?? payEmail({ email: body.email })   // never the hidden @buildaplayer.app one: Checkout asks instead
     if (!userId) return Response.json({ error: 'userId required' }, { status: 400 })
-    const p = (TABLES[table] ?? TABLES[1])[pack]
+    const bundle = BUNDLES[pack] ?? null
+    const p = bundle ?? (TABLES[table] ?? TABLES[1])[pack]
     if (!p) return Response.json({ error: 'unknown pack' }, { status: 400 })
+    if (bundle) {
+      const now = Date.now()
+      if (app) return Response.json({ error: 'The bundle is sold on the website' }, { status: 400 })
+      if (now < bundle.start || now >= bundle.end) return Response.json({ error: 'The bundle is not on sale' }, { status: 400 })
+      if (!me) return Response.json({ error: 'Sign in again.' }, { status: 401 })
+      // once per account: a bundle already bought (and not refunded) answers 'owned'
+      const sb = createClient(context.env.VITE_SUPABASE_URL, context.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })
+      const { data: had, error } = await sb.from('coin_purchases').select('*').eq('user_id', me.id).eq('pack', pack).limit(5)
+      if (error) return Response.json({ error: 'Try again in a moment' }, { status: 500 })
+      if (had?.some(r => !r.refunded_at)) return Response.json({ error: 'owned', owned: true }, { status: 409 })
+    }
 
     // the app (capacitor://) checks out in the phone's browser: it comes back to the website
     const hdr = context.request.headers.get('origin') || ''
@@ -63,7 +83,7 @@ export async function onRequestPost(context) {
           currency: 'usd',
           unit_amount: p.cents,
           // optional: STRIPE_COINS_PRODUCT groups every pack under one product in Stripe's reports
-          ...(context.env.STRIPE_COINS_PRODUCT
+          ...(bundle ? { product_data: { name: bundle.name } } : context.env.STRIPE_COINS_PRODUCT
             ? { product: context.env.STRIPE_COINS_PRODUCT }
             : { product_data: { name: `${p.coins.toLocaleString('en-US')} BAP Coins` } }),
         },

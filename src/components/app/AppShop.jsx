@@ -17,6 +17,7 @@ import { IconClose, IconLock, IconGift, IconCrown, IconPlay, IconArrow, IconStar
 import './ovh-hub.css'
 import { ProCard } from './Promos'
 import PassStrip from './PassStrip'
+import { XmasShopFeature } from './XmasBundle'
 import { RollingNumber } from './MotionText'
 import { AnimatePresence, motion } from 'motion/react'
 import { SPRING_LAYOUT } from '../../lib/motion'
@@ -560,6 +561,8 @@ function AppShopWeb({ onClose, tab: initialTab = 'featured' }) {
                 <span className="s2-key s2-key--accent">SIGN IN</span>
               </button>
             )}
+            {/* the Exclusive Christmas Bundle, first while it's on sale (lib/xmasBundle.js) */}
+            <XmasShopFeature />
             <section className="s2-block">
               <header className="s2-head"><h2>FREE COINS</h2></header>
               <div className="s2-list">

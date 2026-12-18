@@ -20,6 +20,7 @@ import { competeDelta, blacktopDelta, FORFEIT_RATING } from './rating'
 import { track } from './track'
 import { ACHIEVEMENTS, achById } from './achievements'
 import { IS_APP } from './platform'
+import { XMAS_PACK, XMAS_ITEMS } from './xmasBundle'
 import { SOCCER_LIVE } from './soccerLive'
 import { BASEBALL_LIVE } from './baseballLive'
 import { BASEBALL_MODES } from './baseballUi'
@@ -729,6 +730,20 @@ async function checkTourneyAvatar() {
     if (!r.error && r.data?.length && !S.owned[TOURNEY_ITEM]) { S.owned[TOURNEY_ITEM] = Date.now(); emit() }
   } catch {}
 }
+// The Exclusive Christmas Bundle's two looks (lib/xmasBundle.js): an account with the bundle's row in coin_purchases
+// (not refunded) owns them on every device, whichever one collected the coins
+let xmChecked = null
+const ownXmas = () => { let got = false; for (const id of XMAS_ITEMS) if (!S.owned[id]) { S.owned[id] = Date.now(); got = true } return got }
+export const ownsXmasBundle = () => XMAS_ITEMS.every(id => !!S.owned[id])
+async function checkXmasBundle() {
+  if (!uid || !supabase || ownsXmasBundle() || xmChecked === uid) return
+  xmChecked = uid
+  try {
+    // (select *: refunded_at is in account_guards.sql, which may not be on every database)
+    const r = await supabase.from('coin_purchases').select('*').eq('pack', XMAS_PACK).limit(5)
+    if (!r.error && r.data?.some(x => !x.refunded_at) && ownXmas()) { S.walletAt = Date.now(); emit() }
+  } catch {}
+}
 async function payWeeklyCup() {
   const last = weekOf(keyOfIndex(dayIndex(weekOf()) - 7))
   if (!uid || !supabase || S.cupPaid === last || cupChecking || pulledFor !== uid) return
@@ -1202,7 +1217,7 @@ function switchUser(u) {
   const synced = sync()
   // coins bought on the website land after the wallet is pulled (so a newer remote wallet can't overwrite them)
   const pulled = pullWallet(id)
-  pulled.then(() => { claimCoinPurchases(); payPlayersOfDay(); payWeeklyCup(); checkTourneyAvatar(); loadPassOwners(id); syncRating(id) })
+  pulled.then(() => { claimCoinPurchases(); payPlayersOfDay(); payWeeklyCup(); checkTourneyAvatar(); checkXmasBundle(); loadPassOwners(id); syncRating(id) })
   // an invite link this new account came in on, and a friend's reward waiting on a first season (lib/referral.js)
   if (id) pulled.then(() => import('./referral').then(m => m.onSignedIn(u))).catch(() => {})
   Promise.allSettled([synced, pulled]).then(() => settle())
@@ -1307,6 +1322,7 @@ export function lockReason(id) {
   if (i.tourney) return 'Win the daily Trait Auction tournament'
   if (i.pass) return `Builder Pass ${seasonById(i.pass.season)?.name ?? 'Season'}, tier ${i.pass.tier}`
   if (i.pro && !isPro()) return 'BAP Pro members only'
+  if (i.bundle) return 'Exclusive Christmas Bundle'
   if (i.vault) return 'Not available right now'
   return null
 }
@@ -1372,9 +1388,11 @@ export async function claimCoinPurchases() {
     const n = !error && typeof data === 'number' ? data : 0
     if (n > 0) {
       // what just came in: invite rewards (lib/referral.js) come this way too, and say so
-      let invite = false, prize = false, btweek = false
+      let invite = false, prize = false, btweek = false, xmas = false
       try {
-        const r = await supabase.from('coin_purchases').select('source').gte('claimed_at', new Date(Date.now() - 120000).toISOString()).limit(20)
+        const r = await supabase.from('coin_purchases').select('source, pack').gte('claimed_at', new Date(Date.now() - 120000).toISOString()).limit(20)
+        // (the Exclusive Christmas Bundle: its two looks come with its coins, lib/xmasBundle.js)
+        xmas = !r.error && !!r.data?.some(x => x.pack === XMAS_PACK)
         invite = !r.error && !!r.data?.length && r.data.every(x => x.source === 'referral')
         // (the daily tournament's prize comes this way too: live/src/tourney.js)
         prize = !r.error && !!r.data?.length && r.data.every(x => x.source === 'tourney')
@@ -1382,7 +1400,8 @@ export async function claimCoinPurchases() {
         btweek = !r.error && !!r.data?.length && r.data.every(x => x.source === 'btweek')
       } catch {}
       if (prize && !S.owned[TOURNEY_ITEM]) S.owned[TOURNEY_ITEM] = Date.now()   // (the champion's name effect comes with the prize)
-      grantCoins(n, invite ? 'Invite reward' : prize ? 'Tournament champion, with the Crowned name effect' : btweek ? 'Top 3 in Blacktop this week' : 'Coins purchased')
+      if (xmas) { ownXmas(); window.dispatchEvent(new CustomEvent('bap:xmasbundle')) }
+      grantCoins(n, invite ? 'Invite reward' : prize ? 'Tournament champion, with the Crowned name effect' : btweek ? 'Top 3 in Blacktop this week' : xmas ? 'Exclusive Christmas Bundle: Holiday Goat and Christmas Night unlocked' : 'Coins purchased')
       if (!invite && !prize && !btweek) window.dispatchEvent(new CustomEvent('bap:coinpack', { detail: { n } }))
     }
     return n

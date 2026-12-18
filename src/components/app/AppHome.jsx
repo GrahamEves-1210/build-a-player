@@ -11,6 +11,7 @@ import SoundToggle from './SoundToggle'
 import Tutorial, { startTutorial } from './Tutorial'
 import useHowtoFlash from './useHowtoFlash'
 import { IS_APP } from '../../lib/platform'
+import { XmasHomeBanner } from './XmasBundle'
 import { goSport, prefetchSports, rootGen } from '../../lib/sportSwitch'
 import Disclaimer from '../Disclaimer'
 import { rampAdd } from '../../lib/ads'
@@ -937,6 +938,8 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   // picks the mode, and PLAY opens it)
   const modesFor = act => isBaseball ? (
     <section className="ag-ways" aria-label="More ways to play">
+      {/* the Exclusive Christmas Bundle's banner, Dec 24 to Jan 1 (website only: XmasBundle.jsx; nothing in the app) */}
+      <XmasHomeBanner />
       <h2 className="ag-ways-label">MORE WAYS TO PLAY</h2>
       {/* baseball: Career and the Trait Auction (soccer's layout: the daily tournament's place in it), Salary Cap and
           Squad Builder under them. The auction only once the live server runs baseball's (onAuction): until then
@@ -970,6 +973,8 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
     </section>
   ) : isSoccer ? (
     <section className="ag-ways" aria-label="More ways to play">
+      {/* the Exclusive Christmas Bundle's banner, Dec 24 to Jan 1 (website only: XmasBundle.jsx; nothing in the app) */}
+      <XmasHomeBanner />
       <h2 className="ag-ways-label">MORE WAYS TO PLAY</h2>
       {/* soccer: Career and the Trait Auction (the wider card, the daily tournament in it, owner 12-04), Salary Cap under them */}
       <div className="ag-cards ag-cards--au">
@@ -994,6 +999,8 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
     </section>
   ) : (
     <section className="ag-ways" aria-label="More ways to play">
+      {/* the Exclusive Christmas Bundle's banner, Dec 24 to Jan 1 (website only: XmasBundle.jsx; nothing in the app) */}
+      <XmasHomeBanner />
       <h2 className="ag-ways-label">MORE WAYS TO PLAY</h2>
       {/* football and basketball (owner 12-16): Career and the Trait Auction lead (the daily tournament is in the
           auction's card); under them the rest as one block (restRow): the first card the large square (basketball:

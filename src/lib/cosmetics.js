@@ -16,6 +16,7 @@ import { FRANCHISE_LIVE } from './franchiseLive'
 //   streak   a login-streak reward (days) — never sold
 //   cup      a Weekly Cup reward (a top-10 week) — never sold
 //   fresh    shows a NEW tag in the Shop through that day (YYYY-MM-DD)
+//   bundle   comes only with a real-money bundle (lib/xmasBundle.js); vault too, so it's never sold and shows once owned
 
 export const SLOTS = [
   { id: 'avatar',    label: 'Avatars',      short: 'AVATAR' },
@@ -117,6 +118,8 @@ const AV = [
   it('avatar', 'av-goatmode',  'Goat Mode', 1, 1800, { art: 'goatmode', pal: 'royal', vault: true }),
   it('avatar', 'av-robo',      'Arm Cannon', 1, 1600, { art: 'robo', pal: 'onyx', vault: true }),
   it('avatar', 'av-bobble',    'Bobblehead', 1, 1600, { art: 'bobble', pal: 'sunset', vault: true }),
+  // The Exclusive Christmas Bundle's avatar (lib/xmasBundle.js): never sold alone, shown only once owned
+  it('avatar', 'av-xmas-goat', 'Holiday Goat', 3, 0, { art: 'xmasgoat', pal: 'xmas', vault: true, bundle: 'xmas26' }),
 ]
 
 // ── Name colors ──────────────────────────────────────────────────────────────
@@ -258,6 +261,8 @@ const STG = [
   it('stage', 'stg-blueprint', 'Blueprint', 0, 0, { free: true }),
   it('stage', 'stg-stadium',   'Stadium', 0, 0, { free: true, fresh: '2026-12-31' }),
   it('stage', 'stg-chalk',     'Chalkboard', 1, 4000, { fresh: '2026-12-31' }),   // (scripts/brand/stage-chalk.mjs)
+  // the Exclusive Christmas Bundle's stage (lib/xmasBundle.js; scripts/brand/stage-xmas.mjs): never sold alone
+  it('stage', 'stg-xmas',      'Christmas Night', 3, 0, { vault: true, bundle: 'xmas26' }),
 ]
 
 // ── Reel skins: the look of the spin reels on the build screen (app-shop.css .rs-*)

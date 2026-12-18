@@ -231,6 +231,7 @@
 .avp-galaxy  { --avb-bg: radial-gradient(1.5px 1.5px at 22% 28%, #fff, transparent), radial-gradient(1px 1px at 70% 62%, #fff, transparent), radial-gradient(1px 1px at 40% 80%, #e9d5ff, transparent), radial-gradient(circle at 35% 40%, #7e22ce, #1e1b4b 60%, #020617); --avb-ring: conic-gradient(#a78bfa, #38bdf8, #f472b6, #a78bfa); }
 .avp-diamond { --avb-bg: linear-gradient(135deg, #f0f9ff 0%, #bae6fd 30%, #ffffff 45%, #93c5fd 60%, #e0f2fe 100%); color: #1e3a8a; --avb-ink: #1e3a8a; --ag-ink: rgba(255,255,255,.8); --avb-ring: linear-gradient(140deg, #fff, #60a5fa); }
 .avp-blackgold { --avb-bg: linear-gradient(140deg, #000, #1f1a0d); color: #f2c94c; --avb-ink: #f2c94c; --avb-ring: linear-gradient(140deg, #fde68a, #b8860b); }
+.avp-xmas    { --avb-bg: #0f3d2c; --avb-ring: linear-gradient(140deg, #f2c94c, #c42436); }   /* the Holiday Goat (the Exclusive Christmas Bundle) */
 .avp-sky     { --avb-bg: linear-gradient(160deg, #f0f9ff, #bae6fd 60%, #7dd3fc); --avb-ink: #0c4a6e; }
 .avp-holo, .ava-holo { background-size: 300% 300% !important; }
 .ava-holo  { background: var(--avb-bg); animation: nt-holo 5s linear infinite; }
