@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, lazy, Suspense } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { track } from '../../lib/track'
 import { createPortal } from 'react-dom'
@@ -53,7 +53,7 @@ const PRO_PERKS = [
   ['Pro badge and Discord role', 'Link Discord on the profile'],
 ]
 
-function ProView({ onVault }) {
+export function ProView({ onVault }) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState(null)
   const [plan, setPlan] = useState('year')
@@ -140,7 +140,7 @@ function ProView({ onVault }) {
 }
 
 
-export default function AppMenu({ sport, onClose, initialView = 'menu' }) {
+function AppMenuWeb({ sport, onClose, initialView = 'menu' }) {
   const [view, setViewNow] = useState(initialView)       // 'menu' | 'pro' | 'help' | 'alerts'
   const [dir, setDir] = useState(1)
   const setView = v => { setDir(v === 'menu' ? -1 : 1); setViewNow(v) }
@@ -279,4 +279,10 @@ export default function AppMenu({ sport, onClose, initialView = 'menu' }) {
     </motion.div>,
     document.body,
   )
+}
+
+// the app: UI2's More sheet (ui2/MoreSheet.jsx, owner 12-17), the same contents in the notched drawer
+const MoreSheet = IS_APP ? lazy(() => import('./ui2/MoreSheet')) : null
+export default function AppMenu(props) {
+  return IS_APP ? <Suspense fallback={null}><MoreSheet {...props} /></Suspense> : <AppMenuWeb {...props} />
 }

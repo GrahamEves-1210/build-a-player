@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
 import { createPortal } from 'react-dom'
 import { useProgress, buy, equip, owns, priceOf, lockReason, dealsFor, claimFreeCoins, msToReset, isPro, COINS, achStats, walletOpen, hasDiscord, claimDiscordCoins, DISCORD_COINS, AD_COINS, AD_MAX, adsLeft, claimAdCoins, BOOSTS, buyBoost, buyFreeze, startBoost, boostLeftMs, TIMED, FREEZE_PRICE, FREEZE_MAX } from '../../lib/progress'
 import { openCheckout } from '../../lib/webCheckout'
@@ -13,11 +13,7 @@ import { achById } from '../../lib/achievements'
 import { getUsername } from '../../lib/discord'
 import { sfx, haptic, previewVictory, warmVictory, flyCoins } from '../../lib/juice'
 import { NameTag, AvatarBadge, ItemPreview } from './NameTag'
-import { IconClose, IconLock, IconGift, IconCrown, IconPlay, IconArrow, IconStar, IconDiscord, IconBolt, IconFlame, IconShield, IconSend } from './icons'
-import { useReferral, REFERRAL_COINS } from '../../lib/referral'
-import { TIERS, TIER_XP, daysLeft, daysLeftText } from '../../lib/pass'
-import { dayKey } from '../../lib/progress'
-import HubSheet from './HubSheet'
+import { IconClose, IconLock, IconGift, IconCrown, IconPlay, IconArrow, IconStar, IconDiscord, IconBolt, IconFlame, IconShield } from './icons'
 import './ovh-hub.css'
 import { ProCard } from './Promos'
 import PassStrip from './PassStrip'
@@ -37,13 +33,13 @@ import { ScreenFooter } from '../SiteFooter'
 const nav = to => window.dispatchEvent(new CustomEvent('bap:nav', { detail: to }))
 // Four sections, each with its own few chips (a tab is still one of these ids: deep links like
 // shop:court land on the chip, inside its section)
-const LABEL = { featured: 'Featured', coins: 'Get Coins', boosts: 'Boosts', ...Object.fromEntries(SLOTS.map(s => [s.id, s.label])) }
-const GROUPS = [
+export const LABEL = { featured: 'Featured', coins: 'Get Coins', boosts: 'Boosts', ...Object.fromEntries(SLOTS.map(s => [s.id, s.label])) }
+export const GROUPS = [
   { id: 'featured', label: 'Featured', tabs: ['featured'] },
   { id: 'coins', label: 'Coins', tabs: ['coins', 'boosts'] },
   ...SLOT_GROUPS.map(g => ({ id: g.id, label: g.label, tabs: g.slots })),
 ]
-const fmtLeft = ms => { const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000); return h ? `${h}h ${m}m` : `${m}m` }
+export const fmtLeft = ms => { const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000); return h ? `${h}h ${m}m` : `${m}m` }
 
 const signIn = () => window.dispatchEvent(new CustomEvent('bap:auth'))
 
@@ -129,7 +125,7 @@ function EarnRow({ art, title, sub, go, onClick, disabled, done, tone = '', busy
 
 // Watch a short ad: 50 coins (AD_COINS), 3 times a day. The app only (AdMob, lib/rewardedAd.js): the website's
 // videos were dropped for invites (owner 11-30)
-function useVideoCoins() {
+export function useVideoCoins() {
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
   const left = adsLeft()
@@ -161,14 +157,14 @@ function VideoCoins() {
 // Coin packs for real money: Stripe Checkout on the web (the app opens it in the
 // phone's browser and collects the coins when it closes)
 // the app outside the US App Store: no buying and no Pro Vault (lib/storefront.js)
-function useSells() {
+export function useSells() {
   const [sells, setSells] = useState(sellsHere)
   useEffect(() => onStorefront(() => setSells(sellsHere())), [])
   return sells
 }
 
 // coin pack art, smallest pack to largest (public/shop, cut from the BAP coin stacks)
-const PACK_ART = ['/shop/coins-1.webp', '/shop/coins-2.webp', '/shop/coins-3.webp', '/shop/coins-4.webp']
+export const PACK_ART = ['/shop/coins-1.webp', '/shop/coins-2.webp', '/shop/coins-3.webp', '/shop/coins-4.webp']
 
 function CoinPacks({ p }) {
   const [busy, setBusy] = useState(null)
@@ -202,7 +198,7 @@ function CoinPacks({ p }) {
 }
 
 // Join the Discord: one-time coins (linking Discord also joins the server)
-function useDiscordCoins(p) {
+export function useDiscordCoins(p) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const linked = hasDiscord(p.user)
@@ -235,8 +231,8 @@ const BOOST_ART = {
   freeze: <span className="bp-art bp-art--freeze"><IconShield size={20} /></span>,
 }
 // a slot's items in the shop: vaulted ones (kept for future rewards) only once owned
-const shown = slot => itemsFor(slot).filter(i => !i.vault || owns(i.id))
-const slotOrder = (a, b) => (a.pro - b.pro) || (!!a.pass - !!b.pass) || (!!(a.ach || a.streak || a.cup || a.tourney) - !!(b.ach || b.streak || b.cup || b.tourney)) || (a.rarity - b.rarity) || (a.price - b.price)
+export const shown = slot => itemsFor(slot).filter(i => !i.vault || owns(i.id))
+export const slotOrder = (a, b) => (a.pro - b.pro) || (!!a.pass - !!b.pass) || (!!(a.ach || a.streak || a.cup || a.tourney) - !!(b.ach || b.streak || b.cup || b.tourney)) || (a.rarity - b.rarity) || (a.price - b.price)
 
 function Boosts({ p, onNeedCoins }) {
   const [msg, setMsg] = useState('')
@@ -367,120 +363,6 @@ function DealsHero({ items, dealPrice, equipOf, onOpen, name, resetIn }) {
   )
 }
 
-// Today's deals as a featured rotation (app overhaul 12-02): one deal a card, swiped like a real store's banner;
-// it turns to the next deal by itself once through, and stops for good the moment the player touches it
-function DealsCarousel({ items, dealPrice, equipOf, onOpen, name, resetIn }) {
-  const ref = useRef(null)
-  const [at, setAt] = useState(0)
-  const held = useRef(false)
-  useEffect(() => {
-    if (items.length < 2 || motionReduced()) return undefined
-    let i = 0
-    const t = setInterval(() => {
-      const el = ref.current
-      if (!el || held.current || document.hidden) return
-      i += 1
-      if (i >= items.length) { clearInterval(t); return }
-      el.scrollTo({ left: el.children[i].offsetLeft - el.children[0].offsetLeft, behavior: 'smooth' })
-    }, 4200)
-    return () => clearInterval(t)
-  }, [items.length])
-  if (!items.length) return null
-  const onScroll = () => { const el = ref.current; if (!el) return; const w = el.children[0]?.offsetWidth + 8 || 1; setAt(Math.min(items.length - 1, Math.round(el.scrollLeft / w))) }
-  const go = i => { const el = ref.current; held.current = true; el?.scrollTo({ left: el.children[i].offsetLeft - el.children[0].offsetLeft, behavior: motionReduced() ? 'auto' : 'smooth' }) }
-  return (
-    <section className="s3-deals" aria-label="Today's deals">
-      <header className="hub-head s3-pad"><h2>TODAY'S DEALS</h2><span className="hub-head-end s3-timer">NEW IN {resetIn}</span></header>
-      <div className="s3-deals-row" ref={ref} onScroll={onScroll} onPointerDown={() => { held.current = true }} onTouchStart={() => { held.current = true }}>
-        {items.map(it => {
-          const mine = owns(it.id), deal = dealPrice(it.id)
-          return (
-            <button key={it.id} className={`s3-deal s2-tile--${it.slot}${mine ? ' is-owned' : ''}`} style={{ '--rar': RARITY[it.rarity].color }} onClick={() => { sfx('tap'); onOpen(it.id) }}>
-              <span className="s3-deal-stage">
-                {it.slot === 'avatar' ? <AvatarBadge cos={{ avatar: it.id }} name={name} size={84} /> : <ItemPreview item={it} name={name} big={it.slot !== 'court' && it.slot !== 'stage'} />}
-              </span>
-              <span className="s3-deal-info">
-                {deal != null && !mine && <span className="s3-deal-off">-30%</span>}
-                <span className="s3-deal-rar">{RARITY[it.rarity].name.toUpperCase()}, {SLOTS.find(x => x.id === it.slot)?.short}</span>
-                <span className="s3-deal-name">{it.name}</span>
-                <span className="s3-deal-buy">
-                  {mine ? <span className={`s2-own${equipOf(it) ? ' is-on' : ''}`}>{equipOf(it) ? 'EQUIPPED' : 'OWNED'}</span>
-                    : <><span className="coin-ico" />{(deal ?? it.price).toLocaleString()}{deal != null && <s>{it.price.toLocaleString()}</s>}</>}
-                </span>
-              </span>
-            </button>
-          )
-        })}
-      </div>
-      {items.length > 1 && <div className="hub-dots" role="tablist" aria-label="Deals">{items.map((it, i) => <button key={it.id} role="tab" aria-selected={i === at} aria-label={it.name} className={i === at ? 'is-on' : ''} onClick={() => go(i)} />)}</div>}
-    </section>
-  )
-}
-
-// The free coins as a row of offers (the daily drop first), each with its own key: a real store's "free" strip.
-// The invite link opens in a sheet.
-function FreeTile({ art, title, amount, go, onClick, done, tone = '', busy, disabled }) {
-  return (
-    <button className={`s3-free s3-free--${tone}${done ? ' is-done' : ''} hub-press`} onClick={onClick} disabled={disabled}>
-      <span className="s3-free-art">{art}</span>
-      <span className="s3-free-title">{title}</span>
-      <span className="s3-free-amt">{amount}</span>
-      <span className="s3-free-go">{busy ? <span className="bt-dots bt-dots--btn" aria-label="Working"><i /><i /><i /></span> : go}</span>
-    </button>
-  )
-}
-function FreeRow({ p, pro, name, onInvite }) {
-  const video = useVideoCoins()
-  const discord = useDiscordCoins(p)
-  const ref = useReferral(p.signedIn ? (p.user?.id ?? null) : null)
-  const open = walletOpen()
-  const claim = () => {
-    if (!open) { signIn(); return }
-    if (!p.freeReady) return
-    const n = claimFreeCoins()
-    if (n) { sfx('coins'); haptic('success') }
-  }
-  const showVideo = rewardedOn() && rewardedReady()
-  const ready = (open && p.freeReady ? 1 : 0) + (showVideo && video.can ? 1 : 0)
-  const note = video.note || discord.err
-  return (
-    <section className="s3-freewrap" aria-label="Free coins">
-      <header className="hub-head s3-pad"><h2>FREE COINS</h2>{open && <span className="hub-head-end">{ready ? `${ready} READY` : `NEXT DROP IN ${fmtLeft(msToReset()).toUpperCase()}`}</span>}</header>
-      <div className="s3-free-row">
-        <FreeTile art={<IconGift size={22} />} tone="gold" title="DAILY DROP" amount={`+${pro ? COINS.freePro : COINS.free}`} done={open && !p.freeReady}
-          go={!open ? 'SIGN IN' : p.freeReady ? 'CLAIM' : fmtLeft(msToReset()).toUpperCase()} onClick={claim} />
-        {showVideo && <FreeTile art={<IconPlay size={20} />} tone="accent" title="WATCH AN AD" amount={`+${AD_COINS}`} done={open && !video.can}
-          go={!open ? 'SIGN IN' : video.can ? `${video.left} LEFT` : 'DONE'} busy={video.busy} disabled={video.busy} onClick={video.watch} />}
-        {!p.discordPaid && <FreeTile art={<IconDiscord size={22} />} tone="discord" title="JOIN DISCORD" amount={`+${DISCORD_COINS}`}
-          go={!p.signedIn ? 'SIGN IN' : discord.linked ? 'CLAIM' : 'JOIN'} busy={discord.busy && !discord.linked} disabled={discord.busy} onClick={discord.act} />}
-        {ref && (ref.guest || !p.signedIn || ref.code) && <FreeTile art={<IconSend size={20} />} tone="invite" title="INVITE A FRIEND" amount={`+${ref.coins ?? REFERRAL_COINS}`}
-          go={!p.signedIn ? 'SIGN IN' : 'INVITE'} onClick={() => { sfx('tap'); if (!p.signedIn) signIn(); else onInvite() }} />}
-      </div>
-      {note && <p className="s2-note s3-pad">{note}</p>}
-    </section>
-  )
-}
-
-// The Builder Pass in one row: the level, its bar, what's waiting (the pass opens on a tap)
-function PassRow() {
-  const p = useProgress()
-  const bp = p.bp
-  if (!bp) return null
-  const s = bp.season
-  const pct = bp.tier >= TIERS ? 100 : Math.min(100, (bp.into / TIER_XP) * 100)
-  return (
-    <button className={`s3-pass hub-press${bp.owned ? ' is-premium' : ''}`} onClick={() => { sfx('tap'); nav('pass') }}>
-      <span className="s3-pass-lvl"><small>LVL</small><b>{bp.tier}</b></span>
-      <span className="s3-pass-mid">
-        <span className="s3-pass-name">BUILDER PASS<em>{(s.title || s.name).toUpperCase()}</em></span>
-        <span className="s3-pass-bar"><span style={{ width: `${pct}%` }} /></span>
-        <span className="s3-pass-sub">{bp.over ? 'SEASON OVER' : daysLeftText(daysLeft(s, dayKey()))}{bp.owned ? ', PREMIUM' : `, ${TIERS} LEVELS`}</span>
-      </span>
-      <span className={`s3-pass-go${bp.ready > 0 ? ' is-ready' : ''}`}>{bp.ready > 0 ? <>CLAIM <b>{bp.ready}</b></> : <>OPEN <IconArrow size={12} /></>}</span>
-    </button>
-  )
-}
-
 function ItemSheet({ id, onClose, name, onNeedCoins }) {
   const p = useProgress()
   const item = itemById(id)
@@ -568,135 +450,6 @@ function ItemSheet({ id, onClose, name, onNeedCoins }) {
       )}
     </motion.div>,
     document.body,
-  )
-}
-
-// the app overhaul (12-02): the phone app only; the website keeps its own shop (AppShopWeb, below)
-function AppShopApp({ onClose, tab: initialTab = 'featured' }) {
-  useEffect(() => { warmVictory() }, [])   // victory sounds ready for previews
-  const p = useProgress()
-  // (shop:vault opens the PRO tab)
-  const [tab, setTab] = useState(initialTab)
-  const rootRef = useRef(null)
-  const bodyRef = useRef(null)
-  const lastIn = useRef({})   // each section reopens on the chip it was left on
-  const [open, setOpen] = useState(null)
-  const [invite, setInvite] = useState(false)
-  const name = getUsername(p.user) || 'Guest'
-  const deals = useMemo(() => dealsFor(), [])
-  const dealPrice = id => deals.find(d => d.id === id)?.price ?? null
-  const pro = isPro()
-  const sells = useSells()
-  // five sections (app overhaul 12-02): the Pro Vault is its own tab, as a real store's premium aisle
-  const groups = [...GROUPS, ...(sells || pro ? [{ id: 'pro', label: 'Pro', tabs: ['vault'] }] : [])].map(g => ({ ...g, tabs: g.tabs.filter(t => sells || t !== 'coins') }))
-  const group = groups.find(g => g.tabs.includes(tab)) ?? groups[0]
-  const isShelves = SLOT_GROUPS.some(g => g.id === group.id)
-  const slotTab = isShelves ? (group.tabs.includes(tab) ? tab : group.tabs[0]) : null
-  lastIn.current[group.id] = tab
-  const top = () => bodyRef.current?.scrollTo({ top: 0 })
-  const openGroup = g => { if (g.id === group.id) return; setTab(lastIn.current[g.id] ?? g.tabs[0]); sfx('tap'); haptic('light'); top() }
-  const ownedCount = ITEMS.filter(i => owns(i.id) && !i.free).length
-  const reach = useMemo(() => ITEMS.filter(i => !i.unlock && !owns(i.id) && !lockReason(i.id) && i.price && !i.ach && !i.vault && priceOf(i.id) <= Math.max(300, (p.coins ?? 0))).sort((a, b) => b.price - a.price).slice(0, 8), [p.coins, p.owned]) // eslint-disable-line react-hooks/exhaustive-deps
-  const pickDefault = slot => { equip(slot, null); sfx('tap') }
-  const equipOf = i => p.equip?.[i.slot] === i.id
-  const sellable = list => list.filter(i => sells || !i.pro || owns(i.id))
-  const tiles = list => sellable(list).map(i => <ItemCard key={i.id} item={i} deal={dealPrice(i.id)} equipped={equipOf(i)} onOpen={setOpen} name={name} />)
-  const fresh = ITEMS.filter(i => isFresh(i) && (!i.vault || owns(i.id)))   // the NEW shelf (cosmetics.js fresh)
-  // the lit chip stays in view in its row (a deep link to a slot far along it)
-  useEffect(() => {
-    const row = rootRef.current?.querySelector('.s2-sub'), on = row?.querySelector('.is-on')
-    if (row && on && (on.offsetLeft < row.scrollLeft || on.offsetLeft + on.offsetWidth > row.scrollLeft + row.clientWidth)) row.scrollLeft = on.offsetLeft - 16
-  }, [tab])
-  const [resetMs, setResetMs] = useState(msToReset)
-  useEffect(() => { const t = setInterval(() => setResetMs(msToReset()), 30000); return () => clearInterval(t) }, [])
-  const resetIn = fmtLeft(resetMs).toUpperCase()
-  const needCoins = () => { setTab(sells ? 'coins' : 'featured'); top() }
-
-  return (
-    <div className="ag-screen sh s2 hub-fit" ref={rootRef}>
-      <header className="s2-top hub-top">
-        <div className="hub-bar">
-          <h1 className="hub-title">Shop</h1>
-          <div className="hub-bar-end">
-            <button className="s2-locker hub-press" onClick={() => { sfx('tap'); nav('locker') }} aria-label={`Locker, ${ownedCount} owned`}>LOCKER<b>{ownedCount}</b></button>
-            <CoinPill onClick={() => { if (sells) { setTab('coins'); sfx('tap'); top() } else setTab('featured') }} />
-            <button className="ag-round-btn ovh-root-x" onClick={onClose} aria-label="Close"><IconClose size={16} /></button>
-          </div>
-        </div>
-        <nav className="hub-tabs s3-tabs" role="tablist" aria-label="Shop sections">
-          {groups.map(g => (
-            <button key={g.id} role="tab" aria-selected={g.id === group.id} className={`${g.id === group.id ? 'is-on' : ''}${g.id === 'pro' ? ' s3-tab-pro' : ''}`} onClick={() => openGroup(g)}>
-              {g.id === 'pro' && <IconCrown size={13} />}{g.label}
-              {g.id === group.id && <motion.span layoutId="s2-tab-line" className="hub-tab-line" transition={SPRING_LAYOUT} />}
-            </button>
-          ))}
-        </nav>
-        {group.tabs.length > 1 && (
-          <div className="s2-sub" role="tablist" aria-label={group.label}>
-            {group.tabs.map(id => (
-              <button key={id} role="tab" aria-selected={(slotTab ?? tab) === id} className={(slotTab ?? tab) === id ? 'is-on' : ''}
-                onClick={() => { if (tab === id) return; setTab(id); sfx('tap'); haptic('light'); top() }}>
-                {LABEL[id]}{SLOTS.some(s => s.id === id) && <b>{shown(id).filter(i => owns(i.id)).length}/{shown(id).length}</b>}
-              </button>
-            ))}
-          </div>
-        )}
-      </header>
-
-      <div className={`s2-body s3-body hub-scroll s3-body--${isShelves ? 'grid' : tab}`} ref={bodyRef}>
-        {tab === 'boosts' ? (
-          <Boosts p={p} onNeedCoins={needCoins} />
-        ) : tab === 'coins' ? (
-          <>
-            {/* videos: AdMob in the app, the app's AdMob only (the website's were dropped 11-30) */}
-            {rewardedOn() && rewardedReady() && <section className="s2-block"><div className="s2-list"><VideoCoins /></div></section>}
-            {sells && <CoinPacks p={p} />}
-            <section className="s2-block">
-              <header className="s2-head"><h2>EARNING COINS</h2><button className="s2-link" onClick={() => nav('achievements')}>ACHIEVEMENTS <IconArrow size={12} /></button></header>
-              <div className="s2-pay">
-                <span><b>+{COINS.season}</b><small>A SEASON</small></span>
-                <span><b>+{COINS.playoffs}</b><small>PLAYOFFS</small></span>
-                <span><b>+{COINS.ring}</b><small>TITLE</small></span>
-                <span><b>+{COINS.award}</b><small>AWARD</small></span>
-              </div>
-            </section>
-          </>
-        ) : tab === 'vault' ? (
-          <section className="s3-vault">
-            <header className="s3-vault-head"><h2><IconCrown size={18} /> PRO VAULT</h2><span>{pro ? 'INCLUDED WITH PRO' : `${ITEMS.filter(i => i.pro).length} LOOKS, INCLUDED WITH PRO`}</span></header>
-            {!pro && <ProCard />}
-            <div className="s3-grid">{tiles(ITEMS.filter(i => i.pro))}</div>
-          </section>
-        ) : tab === 'featured' ? (
-          <>
-            {/* (owner 12-02: today's deals kept compact) the rotation, then the free coins, the pass, a shelf */}
-            <DealsCarousel items={sellable(deals.map(d => itemById(d.id)).filter(Boolean))} dealPrice={dealPrice} equipOf={equipOf} onOpen={setOpen} name={name} resetIn={resetIn} />
-            <FreeRow p={p} pro={pro} name={name} onInvite={() => setInvite(true)} />
-            <div className="s3-pad"><PassRow /></div>
-            {fresh.length > 0 && <Shelf title="NEW" count={`${fresh.length} ${fresh.length === 1 ? 'LOOK' : 'LOOKS'}`}>{tiles(fresh)}</Shelf>}
-            {reach.length > 0 && <Shelf title="WITHIN REACH" count={`${(p.coins ?? 0).toLocaleString()} COINS`}>{tiles(reach)}</Shelf>}
-          </>
-        ) : (() => {
-          // one slot at a time, as a grid: the slot's chips above pick it
-          const slot = slotTab
-          const list = sellable(shown(slot).sort(slotOrder))
-          return (
-            <div className={`s3-grid s3-grid--${slot}`} key={slot}>
-              {DEFAULTS[slot] === null && <DefaultCard slot={slot} equipped={!p.equip?.[slot]} onPick={() => pickDefault(slot)} name={name} />}
-              {list.map(i => <ItemCard key={i.id} item={i} deal={dealPrice(i.id)} equipped={equipOf(i)} onOpen={setOpen} name={name} />)}
-            </div>
-          )
-        })()}
-        <ScreenFooter />
-      </div>
-      <AnimatePresence>{open && <ItemSheet key={open} id={open} name={name} onClose={() => setOpen(null)} onNeedCoins={needCoins} />}</AnimatePresence>
-      <AnimatePresence>{invite && (
-        <HubSheet key="invite" title="Invite a friend" onClose={() => setInvite(false)}>
-          <p className="hs-line">A friend who joins on {name}'s link and plays a first season pays coins to both accounts.</p>
-          <div className="s2-list"><InviteCoins name={name} /></div>
-        </HubSheet>
-      )}</AnimatePresence>
-    </div>
   )
 }
 
@@ -861,6 +614,8 @@ function AppShopWeb({ onClose, tab: initialTab = 'featured' }) {
   )
 }
 
+// the app: UI2's store (ui2/ShopU2.jsx, owner 12-17), loaded only in the app
+const ShopU2 = IS_APP ? lazy(() => import('./ui2/ShopU2')) : null
 export default function AppShop(props) {
-  return IS_APP ? <AppShopApp {...props} /> : <AppShopWeb {...props} />
+  return IS_APP ? <Suspense fallback={null}><ShopU2 {...props} /></Suspense> : <AppShopWeb {...props} />
 }

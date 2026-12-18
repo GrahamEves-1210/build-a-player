@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, forwardRef } from 'react'
+import { useState, useEffect, useRef, forwardRef, lazy, Suspense } from 'react'
 import { motion } from 'motion/react'
 import { SPRING_LAYOUT } from '../lib/motion'
 import { sfx, haptic } from '../lib/juice'
@@ -166,6 +166,11 @@ const ScrollWrap = forwardRef(function ScrollWrap({ on, onScroll, children }, re
   if (!on) return children
   return <div className="pf2-scroll" ref={ref} onScroll={onScroll}>{children}</div>
 })
+
+// the app's UI2 profile (owner 12-17): its player card, tabs and the Showcase's cards strip (app only, loaded only there)
+const U2Card = IS_APP ? lazy(() => import('./app/ui2/ProfileCard')) : null
+const U2Tabs = IS_APP ? lazy(() => import('./app/ui2/ProfileCard').then(m => ({ default: m.ProfileTabs }))) : null
+const U2Cards = IS_APP ? lazy(() => import('./app/ui2/ProfileCard').then(m => ({ default: m.ShowcaseCards }))) : null
 
 function getInitials(user) {
   const name = getUsername(user) || ''
@@ -876,7 +881,7 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
   }
 
   return (
-    <div className={`prf-page${APP_FIT ? ' pf2-fit' : ''}${folded ? ' pf2-folded' : ''}`}>
+    <div className={`prf-page${APP_FIT ? ' pf2-fit' : ''}${folded ? ' pf2-folded' : ''}${IS_APP ? ' u2p' : ''}`}>
       {/* the old site's stadium backdrop; the new look keeps the app's own background, like every screen */}
       {!isBucket && !(IS_APP || APP_LOOK) && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', overflow: 'hidden' }}>
@@ -927,7 +932,8 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
 
         {/* App look: player card with level, XP and spotlights (replaces the hero below) */}
         {/* the page's title bar (the dock's other screens' look): the eyebrow, the title, close to Home */}
-        {(IS_APP || APP_LOOK) && (
+        {/* (the app: the HUD holds the player, the coins and the menu key, so no title bar) */}
+        {!IS_APP && APP_LOOK && (
           <header className="ag-screen-head prf-head">
             <div>
               <h1 className="ag-h1">Profile</h1>
@@ -947,7 +953,7 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
             column far shorter than the sections beside it) */}
         {(IS_APP || APP_LOOK) && (
           <aside className="pf2-side">
-            <AppCareerCard user={user} />
+            {IS_APP ? <Suspense fallback={<div className="u2p-card is-wait" />}><U2Card user={user} /></Suspense> : <AppCareerCard user={user} />}
             {V2 && (
               <nav className="pf2-sidenav" aria-label="Profile sections">
                 {[['showcase', 'SHOWCASE'], ['career', 'CAREER'], ['pass', 'PASS'], ['friends', 'FRIENDS'], ['account', 'ACCOUNT']].map(([id, label]) => (
@@ -959,7 +965,13 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
         )}
 
         {/* App look: the sections, a tab each (a real game's profile: the card up top, then tabs) */}
-        {V2 && (
+        {IS_APP && (
+          <Suspense fallback={<div className="u2-tabs u2p-tabs" />}>
+            <U2Tabs tabs={[['showcase', 'SHOWCASE'], ['career', 'CAREER'], ['pass', 'PASS'], ['friends', 'FRIENDS'], ['account', 'ACCOUNT']]} value={pfTab}
+              onChange={id => { setPfTab(id); scrollRef.current?.scrollTo({ top: 0 }) }} />
+          </Suspense>
+        )}
+        {V2 && !IS_APP && (
           <nav className="pf2-tabs" role="tablist" aria-label="Profile sections">
             {[['showcase', 'SHOWCASE'], ['career', 'CAREER'], ['pass', 'PASS'], ['friends', 'FRIENDS'], ['account', 'ACCOUNT']].map(([id, label]) => (
               <button key={id} role="tab" aria-selected={pfTab === id} className={pfTab === id ? 'is-on' : ''} onClick={() => { if (!IS_APP) { setPfTab(id); return } if (pfTab === id) return; setPfTab(id); sfx('tap'); haptic('light'); scrollRef.current?.scrollTo({ top: 0 }) }}>
@@ -976,6 +988,7 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
         {/* App look: the Builder Pass, a strip of tiers to scroll through */}
         {V2 && part('pass') && <PassStrip />}
         {/* App look: trophy case (hardware won, best build at each position) */}
+        {IS_APP && part('showcase') && <Suspense fallback={null}><U2Cards /></Suspense>}
         {V2 && part('showcase') && <TrophyCase user={user} />}
 
         {/* App look: friends (tap one for their profile) */}
