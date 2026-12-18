@@ -65,6 +65,7 @@ import './app-brand.css'    // the Setup sheet's sport tiles and soccer's blue (
 import './sport-lock.css'   // chains and a padlock over a sport's button that isn't open yet
 // the daily Trait Auction tournament: a panel inside the Trait Auction's card (football, basketball and soccer Home)
 import TourneyEvent, { TourneyTag, useTourneyShown } from './TourneyEvent'
+import { HS_LIVE } from '../../lib/hsLive'
 
 // Home screen — a game main menu. The app and the website (APP_LOOK) both use
 // it in place of the old splash; same callbacks, so nothing else changes.
@@ -1025,7 +1026,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
           Blacktop, its online hub; football: Salary Cap, the daily), Franchise in the bottom row */}
       <div className="ag-cards ag-cards--au">
         {onCareer && (
-          <ModeArt kind="career" tone="career" title="CAREER" tag={sport === 'nfl' || sport === 'bucket' ? 'NOW WITH ERAS' : 'POPULAR'} tagCls={sport === 'nfl' || sport === 'bucket' ? 'ag-mc-tag--eras' : ''} line={crLine} color={career?.fit?.color} onClick={act('career', onCareer)}>
+          <ModeArt kind="career" tone="career" title="CAREER" tag={sport === 'nfl' || sport === 'bucket' ? (HS_LIVE ? 'NOW WITH ERAS & HS' : 'NOW WITH ERAS') : 'POPULAR'} tagCls={sport === 'nfl' || sport === 'bucket' ? 'ag-mc-tag--eras' : ''} line={crLine} color={career?.fit?.color} onClick={act('career', onCareer)}>
             <Rafters career={career} />
             {!isBucket && (career?.build
               ? <Suspense fallback={null}><CareerFigure c={career} /></Suspense>
@@ -1308,7 +1309,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
     const go = (id, fn) => () => { markSeen(id); fn?.() }
     // the rail: the same modes in the same order as MORE WAYS TO PLAY (the All modes sheet and the website's Home)
     const railCareer = onCareer && (
-      <ModeArt key="career" small kind="career" tone="career" title="CAREER" tag={sport === 'nfl' || sport === 'bucket' ? 'NOW WITH ERAS' : null} tagCls={sport === 'nfl' || sport === 'bucket' ? 'ag-mc-tag--eras' : ''} line={crLine} color={career?.fit?.color} onClick={onCareer} soon={!!soon?.career}>
+      <ModeArt key="career" small kind="career" tone="career" title="CAREER" tag={sport === 'nfl' || sport === 'bucket' ? (HS_LIVE ? 'NOW WITH ERAS & HS' : 'NOW WITH ERAS') : null} tagCls={sport === 'nfl' || sport === 'bucket' ? 'ag-mc-tag--eras' : ''} line={crLine} color={career?.fit?.color} onClick={onCareer} soon={!!soon?.career}>
         <Rafters career={career} sport={isSoccer || isBaseball ? sport : undefined} />
       </ModeArt>
     )

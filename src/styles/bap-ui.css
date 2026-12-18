@@ -535,6 +535,8 @@ html.cb {
 /* Career's NOW WITH ERAS tag on Home's mode card (and the website's How it plays card): the Build-A-Player blue with
    white type, not the gold the other mode tags wear (owner 12-16) */
 .ag-mc-tag.ag-mc-tag--eras.ag-mc-tag--eras { background: var(--bap-blue); color: var(--bap-on-blue); }
+/* (NOW WITH ERAS & HS, owner 12-18: on a phone the longer plate ran into the RINGS banner; tighter letters there, same size) */
+@media (max-width: 520px) { .ag-mc-tag.ag-mc-tag--eras.ag-mc-tag--eras { letter-spacing: .4px; padding-left: 8px; padding-right: 8px; } }
 /* ...and the other tags of that family on Home's mode cards: UPDATED, POPULAR, the tournament card's sport (owner 12-16:
    "there are more chips like the Eras one"). COMING SOON keeps its chalk; Pro's gold keys stay gold */
 .ag-mc-tag.ag-mc-tag:not(.ag-mc-tag--soon), html .tn-ev-head.tn-ev-head em { background: var(--bap-blue); color: var(--bap-on-blue); }
