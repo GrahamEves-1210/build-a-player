@@ -1,7 +1,7 @@
 // HIGH SCHOOL: the made-up schools (owner 12-18). His own is named on the new-career form (typed, or a random one
 // like his name); the rest of his league is made here from a seed. Real high school rosters are minors: every
 // school, coach and teammate is made up.
-// A school: { name: 'Cedar Ridge', mascot: 'Manatees', logo: 0-9 (components/hs/HSLogo.jsx), colors: [main, second], abbr: 'CR' }
+// A school: { name: 'Cedar Ridge', mascot: 'Manatees', logo: an index into LOGO_ART (components/hs/HSLogo.jsx), colors: [main, second], abbr: 'CR' }
 import { seeded } from './rng.js'
 import { cleanWords } from './customRosters.js'
 
@@ -26,15 +26,22 @@ const TOWNS = [
   'Our Lady of Peace', 'Bishop Kearney', 'Bishop Moore', 'Archbishop Ryan', 'Bishop Carroll', 'Father Judge',
   'Calvary Christian', 'Grace Academy', 'Heritage Academy', 'Shoreline Academy',
 ]
-// what a school's teams are called: plural, the kind a town picks. Never a pro or college club's nickname
+// the logos (owner 12-18, his own art in public/hs-logos, recoloured per school by components/hs/HSLogo.jsx) and the
+// team names each one can carry: plural, the kind a town picks. Never a pro or college club's nickname
 // (data/jersey-index.json: the clean build's filter would name a town for it) and never a soccer club's.
-const MASCOTS = [
-  'Manatees', 'Otters', 'Herons', 'Stallions', 'Foxes', 'Kodiaks', 'Stingrays', 'Tarpons', 'Breakers', 'Comets',
-  'Millers', 'Loggers', 'Wranglers', 'Settlers', 'Shamrocks', 'Ridgerunners', 'Mallards', 'Bighorns', 'Thoroughbreds',
-  'Cheetahs', 'Vipers', 'Copperheads', 'Cobras', 'Barracudas', 'Sea Lions', 'Blackbirds', 'Cranes', 'Hounds',
-  'Generals', 'Admirals', 'Skippers', 'Engineers', 'Thunderbolts', 'Tornadoes', 'Bandits', 'Outlaws', 'Moose',
-  'Blue Streaks', 'Sentinels', 'Voyagers', 'Firebirds',
+export const LOGO_ART = [
+  { art: 'manatee', names: ['Manatees'] },
+  { art: 'wildcat', names: ['Lynx'] },
+  { art: 'bolt', names: ['Thunderbolts', 'Blue Streaks'] },
+  { art: 'arrowhead', names: ['Arrows'] },
+  { art: 'wave', names: ['Breakers'] },
+  { art: 'owl', names: ['Night Owls'] },
+  { art: 'tornado', names: ['Tornadoes', 'Twisters'] },
+  { art: 'pirate', names: ['Corsairs'] },
+  { art: 'stallion', names: ['Stallions', 'Thoroughbreds', 'Wranglers'] },
+  { art: 'tiger', names: ['White Tigers'] },
 ]
+const MASCOTS = LOGO_ART.flatMap(x => x.names)
 // a school's two colours [main, second], as their athletic departments set them. The second is always the light (or
 // the strong) one, so the letters and the keyline read on the game's dark screens.
 const COLORS = [
@@ -58,7 +65,7 @@ const COLORS = [
   ['#5c0f24', '#e8b21a'],   // burgundy, gold
 ]
 export const SCHOOL_COLORS = COLORS
-export const SCHOOL_LOGOS = 10
+export const SCHOOL_LOGOS = LOGO_ART.length
 const pick = (r, a) => a[Math.floor(r() * a.length) % a.length]
 
 // the letters on the logo: a name's initials ('Cedar Ridge' CR, 'St. Benedict' SB, 'Our Lady of Peace' OLP), or a
@@ -122,7 +129,7 @@ export const typeSchoolName = raw => String(raw ?? '').replace(/[^A-Za-z .'-]/g,
 // alone, so typing a name never changes them; a new seed (the dice) deals all of it again.
 export function newSchool(seed, name = null) {
   const r = seeded(`hs-${seed}`)
-  const town = pick(r, TOWNS), mascot = pick(r, MASCOTS), logo = Math.floor(r() * SCHOOL_LOGOS) % SCHOOL_LOGOS, colors = pick(r, COLORS)
+  const town = pick(r, TOWNS), logo = Math.floor(r() * SCHOOL_LOGOS) % SCHOOL_LOGOS, mascot = pick(r, LOGO_ART[logo].names), colors = pick(r, COLORS)
   const nm = name ?? town
   return { name: nm, mascot, logo, colors: [...colors], abbr: abbrOf(nm) }
 }
