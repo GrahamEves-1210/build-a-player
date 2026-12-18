@@ -135,3 +135,9 @@
 .xb-ico .avb { width: 34px !important; height: 34px !important; --avs: 34px !important; }
 .xb-ico .coin-ico { width: 28px; height: 28px; }
 .xb-buy { height: 50px; font-size: 21px; }
+/* (owner 12-18: still too large) the picture is the preview: one line says what's in it, the list and note are gone */
+.xb-hero { aspect-ratio: 12 / 5; }
+@media (min-width: 769px) { .xb-hero { aspect-ratio: 3 / 1; } }
+.xb-sheet .xb-title { margin-bottom: 6px; }
+.xb-in { margin: 0 0 12px; font-family: var(--bap-label); font-size: 14px; letter-spacing: var(--bap-track-s, .1em); line-height: 1.35; color: var(--bap-text-2); }
+.xb-in i { font-style: normal; color: var(--bap-gold-hi); }
