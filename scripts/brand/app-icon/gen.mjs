@@ -33,7 +33,8 @@ const YARD = `<rect width="${S}" height="${S}" fill="#149a3c"/>${[0, 2, 4, 6].ma
 // (owner 12-18, "lets try the night game one": the sheet's NIGHT GAME field, navy with two banks of lights coming
 // down from the corners and the turf along the foot, scripts/brand/icon-green-brown.mjs BGS.lights)
 const LIGHTS = `<defs><linearGradient id="nv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a4fb5"/><stop offset=".72" stop-color="#16307a"/></linearGradient></defs><rect width="${S}" height="${S}" fill="url(#nv)"/><path d="M${S * 0.02} 0L${S * 0.3} 0L${S * 0.95} ${S}L${S * 0.35} ${S}Z" fill="#fff" fill-opacity=".13"/><path d="M${S * 0.98} 0L${S * 0.7} 0L${S * 0.05} ${S}L${S * 0.65} ${S}Z" fill="#fff" fill-opacity=".13"/><rect y="${S * 0.72}" width="${S}" height="${S * 0.28}" fill="#159a42"/><rect y="${S * 0.72 - 4}" width="${S}" height="8" fill="#fff" fill-opacity=".75"/>`   // (brighter, owner 12-18: the sheet's blue, not near-black)
-const FIELD = 'lights'   // 'stripes' | 'yard' | 'lights'
+// (owner 12-18: "lets go back to the green striped background")
+const FIELD = 'stripes'   // 'stripes' | 'yard' | 'lights'
 const BG = FIELD === 'lights' ? LIGHTS : FIELD === 'yard' ? YARD : STRIPES
 const FLAT = `<rect width="${S}" height="${S}" fill="${D}"/>`
 // the flat copy the shading layer closes toward: the stripes' dark stripe, or the turf smoothed (as on the sheet)
