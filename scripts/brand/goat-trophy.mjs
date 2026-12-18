@@ -1,4 +1,5 @@
-// The GOAT trophy: the brand goat (public/brand/goat/goat-brown.webp) cast in polished gold and stood on a plinth, for
+// The GOAT trophy: the brand goat's head (public/brand/goat/goat-head-brown.webp; owner 12-18: the head, not the bust
+// holding the football) cast in polished gold and stood on a plinth, for
 // the GOAT counter (lib/progress.js goats; the Profile showcase and the season / career celebrations, GoatTrophy.jsx).
 // The goat's own shading is read as a height map and gradient-mapped onto gold, with a key light from the top left and
 // an embossed rim off its silhouette; the plinth is drawn here. The source art is only read.
@@ -10,7 +11,7 @@ import path from 'node:path'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const sharp = createRequire(path.join(root, 'package.json'))('sharp')
-const SRC = path.join(root, 'public/brand/goat/goat-brown.webp'), OUT = path.join(root, 'public/brand/goat')
+const SRC = path.join(root, 'public/brand/goat/goat-head-brown.webp'), OUT = path.join(root, 'public/brand/goat')
 
 // gold, dark to light (a gradient map: luminance in, metal out)
 const STOPS = [[0, [34, 19, 4]], [0.16, [74, 45, 10]], [0.34, [128, 86, 22]], [0.52, [190, 140, 44]], [0.68, [226, 182, 80]], [0.82, [245, 214, 128]], [0.93, [253, 238, 186]], [1, [255, 251, 236]]]
@@ -57,7 +58,7 @@ for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
 const goat = await sharp(out, { raw: { width: W, height: H, channels: 4 } }).png().toBuffer()
 
 // the plinth: a gold collar, a black lacquered block with gold edges and a gold plate, a gold foot
-const CW = 840, GW = 760, GH = Math.round(H * GW / W), TOP = 18, PY = TOP + GH - 92, CH = PY + 250
+const CW = 840, GW = 540, GH = Math.round(H * GW / W), TOP = 18, PY = TOP + GH - 34, CH = PY + 250
 const plinth = `<svg xmlns="http://www.w3.org/2000/svg" width="${CW}" height="${CH}">
   <defs>
     <linearGradient id="g" x1="0" x2="1" y1="0" y2="0">
@@ -88,7 +89,7 @@ const plinth = `<svg xmlns="http://www.w3.org/2000/svg" width="${CW}" height="${
 
 const goatSized = await sharp(goat).resize({ width: GW, kernel: 'lanczos3' }).png().toBuffer()
 const full = await sharp({ create: { width: CW, height: CH, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
-  .composite([{ input: Buffer.from(plinth), top: 0, left: 0 }, { input: goatSized, top: TOP, left: Math.round((CW - GW) / 2) + 6 }])
+  .composite([{ input: Buffer.from(plinth), top: 0, left: 0 }, { input: goatSized, top: TOP, left: Math.round((CW - GW) / 2) - 10 }])
   .png().toBuffer()
 const trimmed = await sharp(full).trim({ threshold: 1 }).png().toBuffer()
 const { width: tw, height: th } = await sharp(trimmed).metadata()
