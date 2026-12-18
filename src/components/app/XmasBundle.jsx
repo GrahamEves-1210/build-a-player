@@ -106,7 +106,12 @@ export function XmasSheet({ open, onClose }) {
             </div>
             <span className="sh-sheet-rar xb-when">LIMITED TIME · {DATES}</span>
             <h2 className="sh-sheet-name xb-title">Exclusive Christmas Bundle</h2>
-            <p className="xb-in">HOLIDAY GOAT AVATAR · CHRISTMAS NIGHT STAGE · <i>{COINS} COINS</i></p>
+            <ul className="xb-list" aria-label="In the bundle">
+              <li><span className="xb-ico"><AvatarBadge cos={{ avatar: 'av-xmas-goat' }} name="G" size={42} /></span><b>HOLIDAY GOAT</b><small>AVATAR</small></li>
+              <li><span className="xb-ico xb-ico--stage" aria-hidden="true" style={{ backgroundImage: ART }} /><b>CHRISTMAS NIGHT</b><small>BUILD STAGE</small></li>
+              <li><span className="xb-ico"><span className="coin-ico" aria-hidden="true" /></span><b>{COINS} COINS</b><small /></li>
+            </ul>
+            <p className="sh-sheet-blurb xb-blurb">Only in this bundle. One per account.</p>
             {owned ? (
               <div className="sh-sheet-row">
                 <button className="sh-equip is-on" onClick={() => { sfx('tap'); onClose(); nav('locker') }}>OWNED · OPEN THE LOCKER</button>
@@ -118,7 +123,7 @@ export function XmasSheet({ open, onClose }) {
                 </button>
               </div>
             )}
-            <p className="sh-hint xb-hint">{note || (owned ? `${name} owns the bundle.` : walletOpen() ? 'Paid through Stripe. One per account.' : 'Sign in to buy. One per account.')}</p>
+            <p className="sh-hint xb-hint">{note || (owned ? `${name} owns the bundle.` : walletOpen() ? 'Paid through Stripe. On sale through Jan 1.' : 'Sign in to buy. On sale through Jan 1.')}</p>
           </motion.div>
         </motion.div>
       )}
