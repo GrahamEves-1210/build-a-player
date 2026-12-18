@@ -73,6 +73,7 @@ html.is-app .u2-edges { position: absolute; top: 6px; z-index: 5; display: grid;
 html.is-app .u2-edges--left { left: 0; justify-items: start; }
 html.is-app .u2-edges--right { right: 0; justify-items: end; }
 html.is-app .u2-edges .u2-edge { min-width: 86px; }
+@media (max-width: 370px) { html.is-app .u2-edges { gap: 8px; } html.is-app .u2-edges .u2-edge { min-width: 70px; } }
 
 /* ═══ CONTINUE: the build or season under way, a slim slanted strip over PLAY ═══ */
 html.is-app .u2-resume {

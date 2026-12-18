@@ -17,7 +17,11 @@
   }
   html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-header > .sc-title-block { grid-column: 1 / 3; grid-row: 1; }
   html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-header > .sc-head-back { grid-column: 3; grid-row: 1; justify-self: end; }
-  html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-header > .sc-footer-icons { grid-column: 1 / 3; grid-row: 2; justify-self: end; }
+  html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-header > .sc-footer-icons { grid-column: 2; grid-row: 2; justify-self: end; }
+  /* the position and the day fill the second row's left, beside the tools (no empty run under the title) */
+  html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-header > .sc-title-block { display: contents !important; }
+  html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-header > .sc-title-block > .sc-title { grid-column: 1 / 3; grid-row: 1; justify-self: start; }
+  html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-header > .sc-title-block > .sc-title-mode { grid-column: 1; grid-row: 2; align-self: center; min-width: 0; }
   html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-header > .sc-date-wrap { grid-column: 3; grid-row: 2; justify-self: end; }
   html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-title-block { display: grid; gap: 3px; overflow: visible !important; }
   html.is-app.ovh-shell .sc-screen:not(.au-screen) .sc-title {

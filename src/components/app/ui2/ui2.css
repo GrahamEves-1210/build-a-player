@@ -190,6 +190,13 @@ html.is-app .u2-edge-pip {
   font: 800 12px/1 var(--u2-body); font-style: normal; color: #fff; background: #ef4444; box-shadow: 0 0 0 2px #0b1430;
 }
 html.is-app .u2-edge--left .u2-edge-pip { right: 10px; }
+@media (max-width: 370px) {   /* the small phones: slimmer tabs, so the figure keeps the stage */
+  html.is-app .u2-edge { min-width: 66px; padding: 4px 11px 4px; }
+  html.is-app .u2-edge-ico { height: 18px; }
+  html.is-app .u2-edge-ico :is(svg, img) { width: 17px; height: 17px; }
+  html.is-app .u2-edge b { font-size: 13px; }
+  html.is-app .u2-edge small { margin-top: 2px; padding: 0 5px; }
+}
 
 /* ═══ CHAMFER CARD: a full-width mode card, corners cut, art on the right, the name leaning with a short rule ═══ */
 html.is-app .u2-card {
@@ -357,3 +364,12 @@ html.is-app .u2-btn > .u2-tag { right: -6px; top: -12px; }
    its ring and its art (the old 10px corner rule in app-game.css is !important, so this one is too) */
 html.is-app :is(.avb, .avb-ring, .avb-img, .ag-avatar) { border-radius: 50% !important; }
 html.is-app .avb { overflow: hidden; }
+
+/* ═══ shared screens' small app-only pieces (AppTraitAuction busy state, MiniGameLab after-game keys) ═══ */
+html.is-app .u2-busy { display: grid; justify-items: center; gap: 12px; padding: 28px var(--u2-gut); text-align: center; }
+html.is-app .u2-busy .u2-busy-title { margin: 0; font-size: 30px; }
+html.is-app .u2-busy .cp-sub { font: 500 15px/1.4 var(--u2-body); color: var(--u2-text-2); max-width: 300px; }
+html.is-app .u2-busy .u2-btn { min-width: 140px; margin-top: 6px; }
+html.is-app .pr-after.u2-pr-after { display: grid; gap: 12px; margin-top: 14px; padding: 0 4px; }
+html.is-app .pr-after.u2-pr-after .u2-btn { width: 100%; }
+html.is-app .pr-after.u2-pr-after .u2-btn--primary { min-height: 56px; font-size: 26px; }

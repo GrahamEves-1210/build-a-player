@@ -3,11 +3,17 @@
 
 html.is-app .ag-screen.u2p { display: flex; flex-direction: column; overflow: hidden; padding: 0; background: var(--u2-bg); color: var(--u2-text); }
 html.is-app .u2p-top { flex: none; display: flex; justify-content: flex-end; gap: 10px; padding: calc(var(--safe-top, 0px) + 10px) 14px 0; }
-html.is-app .u2p-key {
-  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; margin: 0;
-  border: 1.5px solid rgba(190, 210, 255, .32); border-radius: 7px; background: rgba(6, 10, 20, .72); color: #fff; cursor: pointer;
+html.is-app .u2p-key {   /* the lobbies' close key (lobby.css .u2l-x): a slanted navy plate */
+  position: relative; isolation: isolate; display: grid; place-items: center; width: 46px; height: 42px; padding: 0; margin: 0;
+  border: 0; background: none; color: #fff; cursor: pointer;
   font-family: var(--u2-display); font-size: 22px; line-height: 1; -webkit-tap-highlight-color: transparent; transition: transform var(--u2-press);
 }
+html.is-app .u2p-key::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--u2-skew)); border-radius: var(--u2-r);
+  background: linear-gradient(180deg, var(--u2-navy-hi), var(--u2-navy-lo)); border: 1.5px solid var(--u2-navy-line);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .2), 0 6px 14px -6px rgba(0, 0, 0, .8);
+}
+html.is-app .u2p-key svg { width: 20px; height: 20px; }
 html.is-app .u2p-key:active { transform: scale(.92); }
 html.is-app .u2p-scroll {
   flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;

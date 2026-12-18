@@ -12,6 +12,21 @@ import { SPORT, gameCast, ensureSport } from '../../lib/career'
 import { getProgress } from '../../lib/progress'
 import { getUsername } from '../../lib/discord'
 import { romanOf } from '../../lib/mg/kit'
+import { IS_APP } from '../../lib/platform'
+import { SkewButton } from './ui2/kit'
+
+// the keys under a finished game: the app's in the kit (UI2), the website's as before
+const AfterKeys = ({ res, again, back }) => IS_APP ? (
+  <div className="pr-after u2-pr-after">
+    {res && <SkewButton onClick={again}>GO AGAIN</SkewButton>}
+    <SkewButton variant="secondary" size="sm" onClick={back}>ALL GAMES</SkewButton>
+  </div>
+) : (
+  <div className="pr-after">
+    {res && <button className="ag-btn" onClick={again}>GO AGAIN</button>}
+    <button className="ag-btn ag-btn--ghost" onClick={back}>ALL GAMES</button>
+  </div>
+)
 import { SPRING_LAYOUT } from '../../lib/motion'
 import { sfx } from '../../lib/juice'
 import { IconClose } from './icons'
@@ -150,10 +165,7 @@ export default function MiniGameLab({ onClose }) {
         <div className="pr-stagebar pr-stagebar--simple"><button onClick={back}>EXIT</button><button onClick={again}>AGAIN</button></div>
         <MiniGameSimple key={`${game}-${v}-${run}`} game={game} pos={role} build={null} labV={v} seed={`lab-${run}`} autoStart={auto}
           onDone={r => setLog(l => ({ ...l, [`${game}-${run}`]: r, [game]: r }))} />
-        <div className="pr-after">
-          {res && <button className="ag-btn" onClick={again}>GO AGAIN</button>}
-          <button className="ag-btn ag-btn--ghost" onClick={back}>ALL GAMES</button>
-        </div>
+        <AfterKeys res={res} again={again} back={back} />
       </div>
     </div>
   )
@@ -164,10 +176,7 @@ export default function MiniGameLab({ onClose }) {
           onDone={r => setLog(l => ({ ...l, [`${game}-${run}`]: r, [game]: r }))}>
           <div className="pr-stagebar"><button onClick={back}>EXIT</button><button onClick={again}>AGAIN</button></div>
         </MiniGame>
-        <div className="pr-after">
-          {res && <button className="ag-btn" onClick={again}>GO AGAIN</button>}
-          <button className="ag-btn ag-btn--ghost" onClick={back}>ALL GAMES</button>
-        </div>
+        <AfterKeys res={res} again={again} back={back} />
       </div>
     </div>
   )
@@ -234,10 +243,7 @@ function DunkLab({ v, go, cast, run, q, back, again, onDone, res }) {
         <MgStage key={`${v}-${run}`} game="dunk-contest" def={def} v={v} seed={`practice-dunk-${run}`} sport="bucket" team={go.team} opp={go.opp} home={go.home} cast={cast ?? go.cast} onDone={onDone}>
           <div className="pr-stagebar"><button onClick={back}>EXIT</button><button onClick={again}>AGAIN</button></div>
         </MgStage>
-        <div className="pr-after">
-          {res && <button className="ag-btn" onClick={again}>GO AGAIN</button>}
-          <button className="ag-btn ag-btn--ghost" onClick={back}>ALL GAMES</button>
-        </div>
+        <AfterKeys res={res} again={again} back={back} />
       </div>
     </div>
   )

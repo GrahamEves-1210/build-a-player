@@ -103,6 +103,8 @@ html.is-app .game-layout.ag-drop .drop-sheet .spin-panel-body { padding: 10px 14
 /* while a drafted player waits, the key under it only says so (PICK A TRAIT): the sheet may run down over it, so every
    trait on offer shows without scrolling on the small phones */
 html.is-app:has(.u2b-spin.u2-btn--secondary) .game-layout.ag-drop .drop-sheet { max-height: calc(100% - var(--app-bottom, 0px) - 10px) !important; }
+/* (and it always runs at least down to that key, so the nameplate is covered whole, never cut through its title) */
+html.is-app:has(.u2b-spin.u2-btn--secondary) .game-layout.ag-drop .drop-sheet.is-open { min-height: calc(100% - var(--app-bottom, 0px) - 84px) !important; }
 /* the reels: two drums in slanted frames, the name on the line in heavy type, the line lit in the accent */
 html.is-app .game-layout.ag-drop .drop-sheet .reels-wrap:not(.rs-on) .reel-outer {
   background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; overflow: visible !important;

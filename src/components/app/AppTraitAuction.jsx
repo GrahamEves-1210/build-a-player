@@ -16,6 +16,7 @@ import { Foot, FootSlot, useFootSlot } from './ovh-modes/Foot'
 import SubSeg from './ovh-modes/SubSeg'
 import TourneyEvent from './TourneyEvent'   // the daily tournament (lib/tourney.js)
 import { IS_APP } from '../../lib/platform'
+import { SkewButton, MetalTitle } from './ui2/kit'
 const AppAuction = lazy(() => import('./AppAuction'))
 // the app's lobby and queue (UI2, phase 3C: ui2/AuctionLobby.jsx), its own chunk, loaded only in the app
 const AuctionLobby = IS_APP ? lazy(() => import('./ui2/AuctionLobby')) : null
@@ -135,11 +136,19 @@ export default function AppTraitAuction({ au, sport, onHome }) {
   if (au.phase === 'busy') {
     // one live game per device: another tab or window already has one going
     body = (
+      IS_APP ? (   // (the app: the kit's title and key, UI2)
+        <div className="cp-finding u2-busy">
+          <MetalTitle as="h2" className="u2-busy-title">ALREADY IN A GAME</MetalTitle>
+          <span className="cp-sub">A live game is already going. Finish it first.</span>
+          <SkewButton variant="secondary" size="sm" onClick={() => au.leave()}>OK</SkewButton>
+        </div>
+      ) : (
       <div className="cp-finding ag-pop">
         <span className="ag-eyebrow">ALREADY IN A GAME</span>
         <span className="cp-sub">A live game is already going. Finish it first.</span>
         <button className="ag-btn ag-btn--ghost" onClick={() => au.leave()}>OK</button>
       </div>
+      )
     )
   } else if (live) {
     body = <Suspense fallback={null}><AppAuction au={au} posName={posName} onHome={onHome} onPlayAgain={() => au.join()} /></Suspense>

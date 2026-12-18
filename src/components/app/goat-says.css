@@ -21,6 +21,8 @@ html.is-app .gs { --gs-b: calc(max(var(--gs-lift, 0px), var(--app-bottom, 90px))
 html.is-soccer .gs { --gs-ink: #A08CFF; --gs-on: #06071c; }
 .gs--bottom { bottom: var(--gs-b); }
 .gs--top { top: var(--gs-t); animation-name: gs-in-top; }
+/* the app's build screen: he stands under its bar, never over the position's title (ui2/build.css .u2b-bar) */
+html.is-app:has(.navbar.u2b-bar) .gs--top { top: calc(var(--gs-t) + 64px); }
 /* the two insets, measured by the script to choose a side (never seen) */
 .gs-probe { position: fixed; left: 0; top: 0; width: 0; visibility: hidden; pointer-events: none; }
 .gs-probe--b { height: var(--gs-b); }

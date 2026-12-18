@@ -152,7 +152,7 @@ html.is-app .u2r-pin-rank .gt-badge img { width: 100%; height: 100%; }
 html.is-app .u2r-pin-who { flex: 1 1 auto; min-width: 0; display: grid; gap: 4px; }
 html.is-app .u2r-pin-name { min-width: 0; font: 700 17px/1.2 var(--u2-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html.is-app .u2r-pin-name .ntag { font-size: 17px; }
-html.is-app .u2r-pin-who small { font-family: var(--u2-label); font-size: 14px; letter-spacing: .1em; line-height: 1.1; color: var(--u2-text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.is-app .u2r-pin-who small { font-family: var(--u2-label); font-size: 14px; letter-spacing: .1em; line-height: 1.1; color: var(--u2-text-3); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }   /* (two lines: the chase never cut, a 4-digit rank included) */
 html.is-app .u2r-pin-who small em { font-style: normal; }
 html.is-app .u2r-pin-val { flex: none; display: grid; justify-items: end; gap: 3px; }
 html.is-app .u2r-pin-val b { font-family: var(--u2-display); font-weight: 400; font-size: 24px; line-height: 1; color: var(--u2-accent-ink); transform: skewX(var(--u2-skew)); }
