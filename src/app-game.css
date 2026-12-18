@@ -8916,7 +8916,8 @@ html:is(.is-app, .app-look) .spin-respin-split--one .spin-respin-half { border-r
    found by measuring Daily, Ranks and Profile, owner 11-30) */
 html:root { --bap-r-1: 10px; --bap-r-btn: 10px; }
 :is(.ag-round-btn, .ag-card, .ag-milestone, .ag-freeze-buy, .ag-btn, .lbd-me, .lbd-list, .coin-pill, .pf2-lvl, .pf2-key, .ag-cards-tile, .tc, .tc-cab, .ag-seg, .bap-btn) { border-radius: 10px !important; }
-:is(.avb, .avb-ring) { border-radius: 10px !important; }
+:is(.avb, .avb-ring, .avb-img) { border-radius: 50% !important; }   /* (every profile picture a circle, website and app, owner 12-18) */
+.avb { overflow: hidden; }
 .ag-streak-track .ag-milestone, .ag-streak-track .ag-milestone.is-reached { border-radius: 10px !important; }
 
 /* Phone Home a size smaller (owner 12-01: "look too zoomed in ... scaled down almost universally"): the whole Home
