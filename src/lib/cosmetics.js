@@ -1,5 +1,7 @@
 import { PASS_ITEMS } from './pass'
 import { CBB_LIVE } from './cbbLive'
+import { HS_LIVE } from './hsLive'
+const HS_GATE = HS_LIVE ? {} : { vault: true }
 import { FRANCHISE_LIVE } from './franchiseLive'
 
 // The shop's catalog (app): everything you can buy with coins, earn from
@@ -118,18 +120,19 @@ const AV = [
   it('avatar', 'av-goatmode',  'Goat Mode', 1, 1800, { art: 'goatmode', pal: 'royal', vault: true }),
   it('avatar', 'av-robo',      'Arm Cannon', 1, 1600, { art: 'robo', pal: 'onyx', vault: true }),
   it('avatar', 'av-bobble',    'Bobblehead', 1, 1600, { art: 'bobble', pal: 'sunset', vault: true }),
+  // (gated with high school: held back, not sold, until HS_LIVE)
   // The high school logos (owner 12-18: the Career high school art, in the shop too, all one tier): each in one
   // school's colours (scripts/brand/hs-avatars.mjs makes the pictures)
-  it('avatar', 'av-hs-manatee', 'Manatees', 1, 1800, { art: 'hs-manatee', img: '/avatars/hs-manatee.webp', pal: 'turf' }),
-  it('avatar', 'av-hs-wildcat', 'Lynx', 1, 1800, { art: 'hs-wildcat', img: '/avatars/hs-wildcat.webp', pal: 'violet' }),
-  it('avatar', 'av-hs-bolt', 'Thunderbolts', 1, 1800, { art: 'hs-bolt', img: '/avatars/hs-bolt.webp', pal: 'royal' }),
-  it('avatar', 'av-hs-arrowhead', 'Arrows', 1, 1800, { art: 'hs-arrowhead', img: '/avatars/hs-arrowhead.webp', pal: 'crimson' }),
-  it('avatar', 'av-hs-wave', 'Breakers', 1, 1800, { art: 'hs-wave', img: '/avatars/hs-wave.webp', pal: 'ice' }),
-  it('avatar', 'av-hs-owl', 'Night Owls', 1, 1800, { art: 'hs-owl', img: '/avatars/hs-owl.webp', pal: 'turf' }),
-  it('avatar', 'av-hs-tornado', 'Tornadoes', 1, 1800, { art: 'hs-tornado', img: '/avatars/hs-tornado.webp', pal: 'crimson' }),
-  it('avatar', 'av-hs-pirate', 'Corsairs', 1, 1800, { art: 'hs-pirate', img: '/avatars/hs-pirate.webp', pal: 'sunset' }),
-  it('avatar', 'av-hs-stallion', 'Stallions', 1, 1800, { art: 'hs-stallion', img: '/avatars/hs-stallion.webp', pal: 'crimson' }),
-  it('avatar', 'av-hs-tiger', 'White Tigers', 1, 1800, { art: 'hs-tiger', img: '/avatars/hs-tiger.webp', pal: 'sunset' }),
+  it('avatar', 'av-hs-manatee', 'Manatees', 1, 1800, { art: 'hs-manatee', img: '/avatars/hs-manatee.webp', pal: 'turf', ...HS_GATE }),
+  it('avatar', 'av-hs-wildcat', 'Lynx', 1, 1800, { art: 'hs-wildcat', img: '/avatars/hs-wildcat.webp', pal: 'violet', ...HS_GATE }),
+  it('avatar', 'av-hs-bolt', 'Thunderbolts', 1, 1800, { art: 'hs-bolt', img: '/avatars/hs-bolt.webp', pal: 'royal', ...HS_GATE }),
+  it('avatar', 'av-hs-arrowhead', 'Arrows', 1, 1800, { art: 'hs-arrowhead', img: '/avatars/hs-arrowhead.webp', pal: 'crimson', ...HS_GATE }),
+  it('avatar', 'av-hs-wave', 'Breakers', 1, 1800, { art: 'hs-wave', img: '/avatars/hs-wave.webp', pal: 'ice', ...HS_GATE }),
+  it('avatar', 'av-hs-owl', 'Night Owls', 1, 1800, { art: 'hs-owl', img: '/avatars/hs-owl.webp', pal: 'turf', ...HS_GATE }),
+  it('avatar', 'av-hs-tornado', 'Tornadoes', 1, 1800, { art: 'hs-tornado', img: '/avatars/hs-tornado.webp', pal: 'crimson', ...HS_GATE }),
+  it('avatar', 'av-hs-pirate', 'Corsairs', 1, 1800, { art: 'hs-pirate', img: '/avatars/hs-pirate.webp', pal: 'sunset', ...HS_GATE }),
+  it('avatar', 'av-hs-stallion', 'Stallions', 1, 1800, { art: 'hs-stallion', img: '/avatars/hs-stallion.webp', pal: 'crimson', ...HS_GATE }),
+  it('avatar', 'av-hs-tiger', 'White Tigers', 1, 1800, { art: 'hs-tiger', img: '/avatars/hs-tiger.webp', pal: 'sunset', ...HS_GATE }),
   // The Exclusive Christmas Bundle's avatar (lib/xmasBundle.js): never sold alone, shown only once owned
   it('avatar', 'av-xmas-goat', 'Holiday Goat', 3, 0, { art: 'xmasgoat', img: '/avatars/xmas-goat.webp', pal: 'xmas', vault: true, bundle: 'xmas26' }),
 ]
