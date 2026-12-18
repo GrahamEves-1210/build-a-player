@@ -1,0 +1,167 @@
+/* UI2: the app's Home stage (HomeStage.jsx). App only (html.is-app). README.md has the rules. */
+
+html.is-app .u2-home {
+  position: fixed; left: 0; right: 0; top: 0; bottom: calc(var(--ag-dock-h, 62px) + var(--ovh-pad, 0px)); z-index: 1000;
+  display: flex; flex-direction: column; overflow: hidden;
+  padding: calc(var(--safe-top, 0px) + var(--u2-hud-h, 64px)) 0 10px;
+  color: #fff; background: var(--u2-bg);
+  -webkit-user-select: none; user-select: none;
+}
+
+/* ═══ the arena: the sport's photo, dimmed; the sport's colour lighting it from the left, a cool blue from the right,
+   a spot on the middle, the top and bottom falling to night (it runs on under the dock) ═══ */
+html.is-app .u2-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--u2-bg); }
+html.is-app .u2-bg > i { position: absolute; inset: 0; display: block; }
+html.is-app .u2-bg-photo {
+  inset: -12px !important; background: var(--bg) center 46% / auto 112% no-repeat;
+  filter: saturate(.75) brightness(.46) blur(1.5px);
+}
+html.is-app .u2-home--soccer .u2-bg-photo { filter: saturate(.9) brightness(.9) blur(1.5px); }
+html.is-app .u2-bg-warm { background: radial-gradient(70% 46% at -6% 40%, color-mix(in srgb, var(--u2-warm) 62%, transparent), transparent 72%); mix-blend-mode: screen; opacity: .62; }
+html.is-app .u2-bg-cool { background: radial-gradient(72% 48% at 106% 36%, rgba(61, 107, 255, .75), transparent 72%); mix-blend-mode: screen; opacity: .6; }
+html.is-app .u2-bg-spot { background: radial-gradient(42% 30% at 50% 58%, rgba(255, 255, 255, .12), transparent 70%); }
+html.is-app .u2-bg-fade { background: linear-gradient(180deg, rgba(4, 6, 12, .92) 0%, rgba(4, 6, 12, .35) 18%, rgba(4, 6, 12, 0) 34%, rgba(4, 6, 12, 0) 58%, rgba(4, 6, 12, .78) 80%, #04060c 96%); }
+
+/* ═══ the hero title between two slanted rules, the sub line under it ═══ */
+html.is-app .u2-title { position: relative; z-index: 3; flex: none; display: grid; justify-items: center; padding: 6px 16px 0; }
+html.is-app .u2-rule {
+  display: block; width: 76%; height: 3px; transform: rotate(-3.2deg);
+  background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--u2-cool) 85%, #fff) 18%, #fff 50%, color-mix(in srgb, var(--u2-accent) 80%, #fff) 82%, transparent 100%);
+  opacity: .8;
+}
+html.is-app .u2-rule--top { width: 62%; margin: 0 0 4px 12%; }
+html.is-app .u2-rule--bot { margin: 2px -6% 0 0; }
+html.is-app .u2-title-slot { position: relative; display: grid; place-items: center; width: 100%; min-height: 58px; }
+html.is-app .u2-title-word { grid-area: 1 / 1; display: grid; place-items: center; white-space: nowrap; }
+html.is-app .u2-title .u2-metal { margin: 0; font-size: var(--u2-t-hero); line-height: 1.08; }
+html.is-app .u2-sub {
+  display: inline-flex; align-items: center; gap: 7px; margin-top: 7px; padding: 4px 10px; border: 0; background: none; color: #fff; cursor: pointer;
+  font-family: var(--u2-display); font-size: 19px; letter-spacing: .04em; line-height: 1.1; text-transform: uppercase;
+  transform: skewX(var(--u2-skew)); text-shadow: 0 2px 0 rgba(0, 0, 0, .7), 0 0 14px rgba(0, 0, 0, .6); -webkit-tap-highlight-color: transparent;
+}
+html.is-app .u2-sub svg { color: var(--u2-accent-ink); opacity: .9; }
+html.is-app .u2-sub:active { opacity: .7; }
+
+/* ═══ the stage: the figure on a lit floor, the chevrons, the edge tabs ═══ */
+html.is-app .u2-stage { position: relative; z-index: 2; flex: 1 1 auto; min-height: 0; touch-action: pan-y; }
+html.is-app .u2-floor {
+  position: absolute; left: 50%; bottom: 2%; width: 74%; height: 13%; transform: translateX(-50%); border-radius: 50%; display: block;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--u2-accent) 34%, transparent), transparent);
+}
+html.is-app .u2-floor::after {   /* the ring the figure stands in */
+  content: ''; position: absolute; left: 14%; right: 14%; top: 26%; bottom: 26%; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--u2-accent) 70%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--u2-accent) 40%, transparent);
+}
+html.is-app .u2-hero { position: absolute; left: 14%; right: 14%; top: 2%; bottom: 7%; pointer-events: none; }
+/* the build screen's figure, drawn on the stage (StageModel / StageGhost; the website's .ag-stage rules, here) */
+html.is-app .u2-hero .ag-stage-model { position: absolute; inset: 0; overflow: visible; pointer-events: none; animation: u2-fig-in .3s var(--u2-ease) both; }
+html.is-app .u2-hero .ag-stage-model-in { position: absolute; left: 50%; bottom: 0; width: 100%; height: 100%; translate: -50% 0; transform-origin: 50% 100%; }
+html.is-app .u2-hero .ag-stage-model-in--fill { left: 0; right: 0; top: 0; bottom: 0; width: auto !important; height: auto !important; translate: none; }
+html.is-app .u2-hero .ag-stage-model .field-center { position: absolute !important; inset: 0; width: auto !important; height: auto !important; max-height: none !important; padding: 0 !important; background: none !important; isolation: auto; display: block; min-height: 0 !important; }
+html.is-app .u2-hero .ag-stage-model .sil-wrap { position: absolute !important; inset: 0; width: auto; height: auto !important; margin: 0 !important; transform: none !important; }
+html.is-app .u2-hero .ag-stage-model.is-leaving { opacity: .25; transition: opacity .12s ease-out; }
+html.is-app .u2-hero .ag-stage-model--ghost .ag-stage-ghost { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; opacity: .7; }
+html.is-app .u2-hero .ag-figure { position: absolute; inset: 0; }
+@keyframes u2-fig-in { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+html.is-app.bap-reduce-motion .u2-hero .ag-stage-model { animation: none; }
+
+html.is-app .u2-stage .u2-chev { position: absolute; top: 60%; z-index: 4; margin-top: -36px; }
+html.is-app .u2-stage-prev { left: 2px; }
+html.is-app .u2-stage-next { right: 2px; }
+
+html.is-app .u2-edges { position: absolute; top: 6px; z-index: 5; display: grid; gap: 10px; }
+html.is-app .u2-edges--left { left: 0; justify-items: start; }
+html.is-app .u2-edges--right { right: 0; justify-items: end; }
+html.is-app .u2-edges .u2-edge { min-width: 86px; }
+
+/* ═══ CONTINUE: the build or season under way, a slim slanted strip over PLAY ═══ */
+html.is-app .u2-resume {
+  position: relative; z-index: 3; flex: none; display: flex; align-items: center; gap: 10px; margin: 0 22px 10px; min-height: 40px; padding: 0 16px;
+  border: 0; background: none; color: #fff; cursor: pointer; isolation: isolate; text-align: left; -webkit-tap-highlight-color: transparent;
+}
+html.is-app .u2-resume::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--u2-skew)); border-radius: 3px;
+  background: rgba(8, 13, 28, .9); border: 1.5px solid color-mix(in srgb, var(--u2-accent) 60%, transparent);
+}
+html.is-app .u2-resume small { font-family: var(--u2-label); font-size: 14px; letter-spacing: .14em; color: var(--u2-accent-ink); }
+html.is-app .u2-resume b { flex: 1 1 auto; min-width: 0; font-family: var(--u2-display); font-weight: 400; font-size: 18px; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transform: skewX(var(--u2-skew)); }
+html.is-app .u2-resume span { font-family: var(--u2-label); font-size: 14px; letter-spacing: .1em; color: var(--u2-text-2); white-space: nowrap; }
+html.is-app .u2-resume svg { flex: none; color: var(--u2-accent-ink); }
+
+/* ═══ PLAY + MODE ═══ */
+html.is-app .u2-go { position: relative; z-index: 3; flex: none; display: grid; grid-template-columns: 1.62fr 1fr; gap: 12px; padding: 0 22px 0 26px; }
+html.is-app .u2-go .u2-btn { width: 100%; }
+html.is-app .u2-play { min-height: 68px; font-size: 44px; }
+html.is-app .u2-mode { min-height: 60px; margin-top: 8px; font-size: 30px; }
+html.is-app .u2-mode .u2-btn-tag { right: -4px; top: -14px; }
+
+/* ═══ the sports: dots and their names ═══ */
+html.is-app .u2-pager { position: relative; z-index: 3; flex: none; display: flex; justify-content: center; gap: 4px; padding: 12px 10px 0; }
+html.is-app .u2-pg {
+  display: grid; justify-items: center; gap: 5px; min-width: 70px; padding: 2px 6px; border: 0; background: none; cursor: pointer; color: var(--u2-text-3);
+  -webkit-tap-highlight-color: transparent;
+}
+html.is-app .u2-pg-dot {
+  display: grid; place-items: center; width: 12px; height: 12px; border-radius: 50%; background: rgba(200, 212, 240, .45); color: #04060c; font-style: normal;
+  transition: transform .2s var(--u2-ease), background .2s ease;
+}
+html.is-app .u2-pg b { font-family: var(--u2-label); font-weight: 400; font-size: 15px; letter-spacing: .1em; line-height: 1; white-space: nowrap; }
+html.is-app .u2-pg.is-on { color: #fff; }
+html.is-app .u2-pg.is-on .u2-pg-dot { width: 18px; height: 18px; margin-top: -3px; background: #fff; box-shadow: inset 0 0 0 4px #04060c, 0 0 0 2px #fff, 0 0 10px var(--u2-glow); }
+html.is-app .u2-pg.is-on b { font-family: var(--u2-display); font-size: 16px; letter-spacing: .05em; transform: skewX(var(--u2-skew)); }
+html.is-app .u2-pg.is-locked { opacity: .55; }
+html.is-app .u2-pg.is-locked .u2-pg-dot { width: 16px; height: 16px; margin-top: -2px; background: rgba(200, 212, 240, .7); }
+html.is-app .u2-pg:active .u2-pg-dot { transform: scale(.8); }
+
+/* ═══ the drawer's own contents: a card, Quick Build's position and players, the legal lines ═══ */
+html.is-app .u2-mode-slot { display: grid; gap: 10px; }
+html.is-app .u2-setup { display: grid; gap: 8px; padding: 0 4px 6px; }
+html.is-app .u2-chips { display: grid; grid-template-columns: repeat(var(--cols, 4), 1fr); gap: 8px 10px; }
+html.is-app .u2-chips--2 { grid-template-columns: 1fr 1fr; }
+html.is-app .u2-chip {
+  position: relative; display: grid; place-items: center; min-height: 42px; padding: 0 8px; margin: 0; border: 0; background: none; color: #fff; cursor: pointer; isolation: isolate;
+  -webkit-tap-highlight-color: transparent; transition: transform var(--u2-press);
+}
+html.is-app .u2-chip::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--u2-skew)); border-radius: 3px;
+  background: var(--u2-panel-2); border: 1.5px solid var(--u2-line-hi);
+}
+html.is-app .u2-chip b { font-family: var(--u2-display); font-weight: 400; font-size: 19px; letter-spacing: .04em; transform: skewX(var(--u2-skew)); white-space: nowrap; }
+html.is-app .u2-chip.is-long b { font-size: 15px; }
+html.is-app .u2-chip small { position: absolute; right: 6px; top: -7px; font-family: var(--u2-display); font-size: 13px; letter-spacing: .04em; color: var(--u2-text-2); padding: 0 4px; background: var(--u2-bg); transform: skewX(var(--u2-skew)); }
+html.is-app .u2-chip:active { transform: scale(.96); }
+html.is-app .u2-chip.is-on { color: var(--u2-on-accent); }
+html.is-app .u2-chip.is-on::before { background: linear-gradient(180deg, var(--u2-btn-hi), var(--u2-btn-lo)); border-color: color-mix(in srgb, var(--u2-btn-hi) 60%, #fff); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .4); }
+html.is-app .u2-chip.is-gold.is-on { color: #1d1503; }
+html.is-app .u2-chip.is-gold.is-on::before { background: linear-gradient(180deg, #fbe28c, #d9a21a); border-color: #fff0b8; }
+html.is-app .u2-chip.is-locked { color: var(--u2-text-3); cursor: default; }
+html.is-app .u2-chip.is-locked::before { border-style: dashed; background: rgba(15, 23, 43, .5); }
+
+html.is-app .u2-legal { display: grid; justify-items: center; gap: 10px; padding: 18px 8px 4px; text-align: center; }
+html.is-app .u2-legal .ag-home-maker { width: 150px; height: auto; opacity: .8; }
+html.is-app .u2-legal :is(p, small, span) { font-size: 13px; line-height: 1.45; color: var(--u2-text-3); }
+
+/* the mode cards' art: the game's own pieces, sized for a card 104px tall */
+html.is-app .u2-card-art .u2-faces { position: absolute; right: 30px; bottom: 6px; display: flex; gap: 0; }
+html.is-app .u2-card-art .u2-faces img { width: 66px; height: auto; margin-left: -14px; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .6)); }
+html.is-app .u2-card-art .u2-fig { position: absolute; right: 26px; bottom: -36%; height: 150%; width: auto; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .6)); }
+html.is-app .u2-card-art .u2-shot { position: absolute; right: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 12%; opacity: .9; }
+html.is-app .u2-card-art .ag-gavel { position: absolute; right: 34px; bottom: 6px; height: 84%; width: auto; }
+html.is-app .u2-card-art .ag-drive { left: 34%; right: 34px; bottom: 10px; }
+html.is-app .u2-card-art .ag-drive-bug { height: 24px; }
+html.is-app .u2-card-art .ag-drive-svg { height: 40px; width: 100%; display: block; }
+html.is-app .u2-card-art .ag-team { position: absolute; left: 22%; right: 26px; bottom: -14%; height: 120%; display: flex; justify-content: flex-end; }
+html.is-app .u2-card-art .ag-team img { height: 100%; width: auto; margin-left: -18%; }
+html.is-app .u2-card-art .u2-logos { position: absolute; right: 36px; top: 50%; translate: 0 -50%; display: flex; gap: 6px; }
+html.is-app .u2-card-art .u2-logos img { width: 38px; height: 38px; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .6)); }
+html.is-app .u2-card-art .u2-goat { position: absolute; right: 30px; bottom: -6px; height: 112%; width: auto; }
+
+/* ═══ smaller phones: everything a step tighter ═══ */
+@media (max-height: 760px) {
+  html.is-app .u2-home { --u2-t-hero: 42px; }
+  html.is-app .u2-title-slot { min-height: 48px; }
+  html.is-app .u2-sub { font-size: 17px; margin-top: 4px; }
+  html.is-app .u2-play { min-height: 60px; font-size: 38px; }
+  html.is-app .u2-mode { min-height: 52px; font-size: 26px; }
+  html.is-app .u2-pager { padding-top: 8px; }
+}
