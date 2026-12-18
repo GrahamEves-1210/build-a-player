@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lite } from '../../lib/figRes'
 import { APP_BADGE_URL as APP_STORE_URL } from '../../lib/storeLinks'
 import { POS_OPTIONS, AvatarTrio, StackedSilhouette, SPLASH_ATTRS } from '../SplashScreen'
 import { getUsername } from '../../lib/discord'
@@ -66,10 +67,10 @@ function GavelArt() {
 }
 
 const NFL_FIGURE = {
-  qb: { src: '/qb3d/base.webp', scale: 1 },
+  qb: { src: lite('/qb3d/base.webp'), scale: 1 },
   rb: { src: '/rb-silhouette.webp', scale: 1 },
   wr: { src: '/wr-silhouette.png', scale: 1.18 },
-  te: { src: '/fig3d/te/base.webp', scale: 1.18 },
+  te: { src: lite('/fig3d/te/base.webp'), scale: 1.18 },
   db: { src: '/db-silhouette.png', scale: 1.05 },
   dl: { src: '/dl-silhouette.webp', scale: 1 },
   lb: { src: '/lb-silhouette.webp', scale: 1 },

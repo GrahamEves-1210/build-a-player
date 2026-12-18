@@ -1,4 +1,5 @@
 ﻿import { useEffect, useState, useMemo, useRef } from 'react'
+import { lite } from '../lib/figRes'
 import { nflHeadshot, HEADSHOT_BASE } from '../utils/simulation'
 import SiteFooter from './SiteFooter'
 import SiteFeatures from './SiteFeatures'
@@ -343,10 +344,10 @@ function useRevealOnMount(ready) {
 }
 
 const STACK_MASK = {
-  qb: { src: '/qb3d/base.webp', scale: 1 },   // (the ghosts retaken off the new models' outlines, owner 12-15: the QB's neck, the TE's own build)
+  qb: { src: lite('/qb3d/base.webp'), scale: 1 },   // (the ghosts retaken off the new models' outlines, owner 12-15: the QB's neck, the TE's own build)
   rb: { src: '/rb-silhouette.webp', scale: 1 },
   wr: { src: '/wr-silhouette.png',  scale: 1.2 },   // (grown from his feet: Home's CSS sets the origin)
-  te: { src: '/fig3d/te/base.webp', scale: 1.2 },
+  te: { src: lite('/fig3d/te/base.webp'), scale: 1.2 },
   db: { src: '/db-silhouette.png',  scale: 1.05 },
   dl: { src: '/dl-silhouette.webp',  scale: 1 },
   lb: { src: '/lb-silhouette.webp',  scale: 1 },

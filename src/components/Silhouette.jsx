@@ -1,4 +1,5 @@
 ﻿import { useState, useRef, useLayoutEffect, useEffect, useCallback, useMemo } from 'react'
+import { lite } from '../lib/figRes'
 import './app/stage-blueprint.css'
 import { flyChipTo, impactTilt, LAND_MS } from '../lib/chipFly'
 import { spectrumColor } from '../lib/gradeColors'
@@ -607,7 +608,7 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
   const fig3d = !FIG3D_LIVE ? null : isBucket ? (!isSoccer && !isBaseball && !isStriker ? FIG3D.bkt : null) : isRB ? FIG3D.rb : isTE ? FIG3D.te : isWR ? FIG3D.wr : isOL ? FIG3D.ol : isLB ? FIG3D.lb : isDLPos ? FIG3D.dl : isDB ? FIG3D.db : isK ? FIG3D.k : null
   const pit3d = FIG3D_LIVE && isPit ? FIG3D.pit : null   // the pitcher's, drawn inside his own overlay's box
   const st3d = FIG3D_LIVE && isStriker && !isPit ? FIG3D.st : null   // the striker's, the same way
-  const fig3dBase = fig3d &&<img src={`${fig3d.dir}/base.webp`} alt="" className="qb3d-l fig3d-base" draggable={false} />
+  const fig3dBase = fig3d &&<img src={lite(`${fig3d.dir}/base.webp`)} alt="" className="qb3d-l fig3d-base" draggable={false} />
   const figW   = isStriker ? ST_FIG_W : isBucket ? BUCKET_FIG_W : isK ? K_FIG_W : isLB ? LB_FIG_W : isDL ? DL_FIG_W : isOL ? OL_FIG_W : isDB ? DB_FIG_W : (isRB || isWR || isTE ? RB_FIG_W : FIG_W)
   const figH   = isStriker ? ST_FIG_H : isBucket ? BUCKET_FIG_H : isK ? K_FIG_H : isLB ? LB_FIG_H : isDL ? DL_FIG_H : isOL ? OL_FIG_H : isDB ? DB_FIG_H : (isRB || isWR || isTE ? RB_FIG_H : FIG_H)
   const zones  = isPit ? PIT_ZONES : isStriker ? STRIKER_ZONES : isK ? K_ZONES : isBucket ? (types.includes('interiorDefense') ? BUCKET_BIG_ZONES : BUCKET_ZONES) : isLB ? LB_ZONES : isDL ? DL_ZONES : isOL ? OL_ZONES : isDB ? DB_ZONES : isTE ? TE_ZONES : isWR ? WR_ZONES : isRB ? RB_ZONES : ZONES
@@ -1176,7 +1177,7 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
         {isBucket && !isStriker && (fig3d
           // lit from the model (lib/fig3d.js): the unlit figure, the paint and the light in one box scaled as the art is,
           // cut to the art's outline (the headless art's once a head is on, so the head still shows behind the collar)
-          ? <div style={{ position: 'absolute', inset: 0, zIndex: 4, transform: `scale(${bucketScale})`, transformOrigin: 'center center', WebkitMask: `url(${bucketPhoto ? '/basketballsilhouetteheadless.png' : `${fig3d.dir}/base.webp`}) center / contain no-repeat`, mask: `url(${bucketPhoto ? '/basketballsilhouetteheadless.png' : `${fig3d.dir}/base.webp`}) center / contain no-repeat` }}>
+          ? <div style={{ position: 'absolute', inset: 0, zIndex: 4, transform: `scale(${bucketScale})`, transformOrigin: 'center center', WebkitMask: `url(${bucketPhoto ? '/basketballsilhouetteheadless.png' : lite(`${fig3d.dir}/base.webp`)}) center / contain no-repeat`, mask: `url(${bucketPhoto ? '/basketballsilhouetteheadless.png' : lite(`${fig3d.dir}/base.webp`)}) center / contain no-repeat` }}>
               {fig3dBase}
               <div style={{ position: 'absolute', inset: 0, zIndex: 2, transform: `scale(${1 / BUCKET_FIGURE_SCALE})`, transformOrigin: 'center center' }}><BucketFigureOverlay build={kitBuild} logoDir={logoDirProp} nickOf={kitNick} backCollar={!fitsFiller(bucketPhoto)} fig3d={fig3d} /></div>
               <Fig3DLayers fig={fig3d} build={build} />
