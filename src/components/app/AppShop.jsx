@@ -563,6 +563,8 @@ function AppShopWeb({ onClose, tab: initialTab = 'featured' }) {
             )}
             {/* the Exclusive Christmas Bundle, first while it's on sale (lib/xmasBundle.js) */}
             <XmasShopFeature />
+            {/* (owner 12-18: the Builder Pass at the top, above the deals; it's off Home now) */}
+            <div className="s2-block s2-pass ag-promos"><PassStrip /></div>
             <section className="s2-block">
               <header className="s2-head"><h2>FREE COINS</h2></header>
               <div className="s2-list">
@@ -577,7 +579,6 @@ function AppShopWeb({ onClose, tab: initialTab = 'featured' }) {
             </section>
             {/* (owner 12-02: free coins at the top, today's deals under them) */}
             <DealsHero items={sellable(deals.map(d => itemById(d.id)).filter(Boolean))} dealPrice={dealPrice} equipOf={equipOf} onOpen={setOpen} name={name} resetIn={resetIn} />
-            <div className="s2-block s2-pass ag-promos"><PassStrip /></div>
             {fresh.length > 0 && <Shelf title="NEW" count={`${fresh.length} ${fresh.length === 1 ? 'LOOK' : 'LOOKS'}`}>{tiles(fresh)}</Shelf>}
             {reach.length > 0 && <Shelf title="WITHIN REACH" count={`${(p.coins ?? 0).toLocaleString()} COINS`}>{tiles(reach)}</Shelf>}
             {(sells || pro) && (
