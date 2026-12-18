@@ -54,7 +54,7 @@ import { savePos } from '../lib/seasonLive'
 import { SeasonShareSheet } from './app/SeasonShare'
 import { sfx } from '../lib/juice'
 import { buildBody } from './ReportCard'
-import { Promo32, SimFrame, SimHeader, SimAd, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, DepthList, RecordHero, PulseFrame, Ticker, PlayByPlay, MomentCard, MilestoneList, WeekStrip, GameList, StatSheet, sheetRows, rankTag, LeadersList, PlayoffPath, Between, EndCard, ResultHero, RankList, StoryList, AwardRows, SectionHead, StatStrip, GoatScreen, GoatHead, GoatChecking, GoatTicker, GoatMiss, GoatBanner } from './sim/SimKit'
+import { Promo32, SimFrame, SimHeader, SimAd, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, DepthList, RecordHero, PulseFrame, Ticker, PlayByPlay, MomentCard, WeekStrip, GameList, StatSheet, sheetRows, rankTag, LeadersList, PlayoffPath, Between, EndCard, ResultHero, RankList, StoryList, AwardRows, SectionHead, StatStrip, GoatScreen, GoatHead, GoatChecking, GoatTicker, GoatMiss, GoatBanner } from './sim/SimKit'
 import GoatBadge from './app/GoatBadge'
 import { nflSeasonCard } from '../utils/seasonCard'
 import { useOnLeave } from './simFlow'
@@ -469,8 +469,8 @@ function ScreenSeason({ result, onNext, kind, adsDisabled = false, build = null,
       final && { key: 'stats', label: 'Stats', node: <NflSheet kind={kind} r={final} build={build} userName={userName} director={director} pool={pool} /> },
       final && director && pool && { key: 'leaders', label: 'Leaders', node: <NflLeaders pos={leaderPos} pool={pool} seed={director.seed} name={userName} team={result.team} value={leaderValue(final, leaderPos)} award={seasonAward(final, kind)} /> },
     ]}>
-      {/* (the milestones under the W/L strip, owner 11-30) */}
-      <SeasonBoard schedule={!IS_APP} games={shown} all={director ? director.games : games} total={total} sub={sub} tone={tone} kind={kind} momentsPill={momentsPill} after={director ? <MilestoneList items={dr.fresh} /> : null}>
+      {/* (the milestones under the W/L strip came off, owner 12-18) */}
+      <SeasonBoard schedule={!IS_APP} games={shown} all={director ? director.games : games} total={total} sub={sub} tone={tone} kind={kind} momentsPill={momentsPill} after={null}>
         {director && <PulseFrame><Pulse games={dr.games} all={director.games} pace={240} total={dr.total} playoffWins={10} /></PulseFrame>}
         {director && <Ticker items={trueWire(dr.headlines, { clinched: !!playoffs, eliminated: !playoffs })} />}
         {/* only the moments get a card: a card per game flashed by too fast to read */}

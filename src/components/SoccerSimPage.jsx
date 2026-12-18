@@ -519,8 +519,6 @@ function ScreenSeason({ r, pool, info, onNext, onDone, userName, adsDisabled, se
       <Ticker items={wire} />
       {dr && M && <M.MomentsLayer dr={dr} userName={userName} part="moment" />}
       <WeekStrip tieWord="D" games={stripOf(games)} revealed={shown.length} total={total} per={total > 24 ? Math.ceil(total / 2) : 0} />
-      {/* (the milestones under the W-D-L strip, owner 11-30) */}
-      {dr && M && <M.MomentsLayer dr={dr} userName={userName} part="milestones" />}
       {IS_APP && rv.done && <StageEnd r={r} isWc={isWc} isUcl={isUcl} compLine={compLine} />}
       {/* (the website: the page as it was before the app overhaul) */}
       {!IS_APP && rv.done && (
@@ -742,7 +740,6 @@ function ScreenMatchDay({ r, pool, onNext, onDone, userName, seen, director = nu
         {!waiting && (
           <>
             {top}
-            {momentsLayer && cloneElement(momentsLayer, { part: 'milestones' })}
             <StageEnd r={r} isWc={isWc} isUcl={!isWc} compLine={compLine} />
             {/* (the website: the page as it was before the app overhaul) */}
             {!IS_APP && (isWc
@@ -766,7 +763,6 @@ function ScreenMatchDay({ r, pool, onNext, onDone, userName, seen, director = nu
         <Ticker items={wire} />
         {momentsLayer && cloneElement(momentsLayer, { part: 'moment' })}
         <WeekStrip tieWord="D" games={stripOf(games.slice(0, total))} revealed={counted} total={total} />
-        {momentsLayer && cloneElement(momentsLayer, { part: 'milestones' })}
       </SimGrid>
     )
   }

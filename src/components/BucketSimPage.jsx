@@ -20,7 +20,7 @@ import { teamHint } from '../lib/teamHint'
 import { SeasonShareSheet } from './app/SeasonShare'
 import { buildBody } from './ReportCard'
 import { leaderBoard, trueWire } from '../lib/seasonFacts'
-import { Promo32, SimFrame, SimHeader, SimAd, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, RecordHero, PulseFrame, Ticker, MomentCard, MilestoneList, WeekStrip, GameList, StatSheet, StatStrip, LeadersList, StandingsTable, AwardRows, ScoreBug, SpeedControl, SeriesPips, Between, EndCard, ResultHero, RankList, StoryList, SectionHead, SheetShell, GoatScreen, GoatHead, GoatChecking, GoatTicker, GoatMiss, GoatBanner } from './sim/SimKit'
+import { Promo32, SimFrame, SimHeader, SimAd, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, RecordHero, PulseFrame, Ticker, MomentCard, WeekStrip, GameList, StatSheet, StatStrip, LeadersList, StandingsTable, AwardRows, ScoreBug, SpeedControl, SeriesPips, Between, EndCard, ResultHero, RankList, StoryList, SectionHead, SheetShell, GoatScreen, GoatHead, GoatChecking, GoatTicker, GoatMiss, GoatBanner } from './sim/SimKit'
 import GoatBadge from './app/GoatBadge'
 import { bucketSeasonCard } from '../utils/seasonCard'
 import { bucketSeasonAwards, placeWord } from '../lib/bucketAwards'
@@ -889,8 +889,6 @@ function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime =
         <SectionHead small count={`${shown.length}/${total}`}>The season</SectionHead>
         <WeekStrip games={director ? director.games : games} revealed={shown.length} total={total} />
       </section>
-      {/* (the milestones under the W/L strip, owner 11-30) */}
-      {director && <MilestoneList items={dr.fresh} />}
       {director && dr.k >= 10 && !dr.moment && (
         <Stretch games={director.games} from={Math.max(0, dr.k - 10)} to={dr.k} />
       )}
