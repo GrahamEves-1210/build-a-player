@@ -7343,19 +7343,6 @@ html body .ag-dock.ag-dock .ag-tab--home:not(.ag-tab--on)::before { box-shadow: 
 #ramp-cntr1-spin-mob-1 > *, #ramp-cntr1-spin-mob-1 iframe, #ramp-cntr1-spin-mob-2 > *, #ramp-cntr1-spin-mob-2 iframe { margin-top: 0 !important; margin-bottom: 0 !important; }
 html.app-look:not(.is-app):not(.ads-hidden) .spin-ad-slot { min-height: 60px; }
 
-/* the mini game result screen's 320x50 under GO AGAIN / ALL GAMES (MiniGameLab MgResultAd, lib/ads.js rampMgResultAd, owner
-   12-18): website phones only. A mini game hides every ad (ads-hidden); html.mg-ad, set while this slot is up, lifts that off
-   this slot and Playwire's boxes inside it, nothing else. 60px held from the start (the 50px ad and our ADVERTISEMENT label) */
-.mg-ad-slot { display: none; }
-@media (max-width: 768px) {
-  html:not(.is-app):is(:not(.ads-hidden), .mg-ad) .mg-ad-slot { display: block; position: relative; width: 320px; max-width: 100%; min-height: 60px; margin: 4px auto 0; }
-  .mg-ad-slot > div { width: 320px; max-width: 100%; min-height: 50px; }
-  .mg-ad-slot.is-dev > div { border: 1.5px solid rgba(255,255,255,.18); border-radius: 2px; background: rgba(255,255,255,.04); box-sizing: border-box; }
-}
-html.ads-hidden.mg-ad #ramp-cntr1-mg-result, html.ads-hidden.mg-ad #ramp-cntr1-mg-result :is([id^="pw-"], [class^="pw-"], [id^="ramp-"]) { display: revert !important; }
-#ramp-cntr1-mg-result:has(iframe)::before { margin: 0 0 1.5px; line-height: 1; }
-#ramp-cntr1-mg-result > *, #ramp-cntr1-mg-result iframe { margin-top: 0 !important; margin-bottom: 0 !important; }
-
 /* the ADVERTISEMENT label once per ad: Playwire's own boxes inside our slot can carry an id that starts the same way
    (ramp-cntr1-...), and each drew a label, so it showed twice in Simulate Season. Only the outer slot draws it (owner 11-13) */
 :is([id^="ramp-cntr1"], [id^="ramp-season"]) :is([id^="ramp-cntr1"], [id^="ramp-season"])::before { content: none !important; display: none !important; }
@@ -7442,7 +7429,7 @@ button.cr-team:active { transform: scale(.96); background: rgba(255,255,255,.12)
 .cr-team-back b { font-weight: 400; font-size: 17px; letter-spacing: 1px; }
 
 /* Playwire labels these units itself (Simulate Season's two, Home's): ours would be a second ADVERTISEMENT (owner 11-13) */
-:is([id^="ramp-cntr1"], [id^="ramp-season"]):not(#ramp-cntr1-spin-mob-1):not(#ramp-cntr1-spin-mob-2):not(#ramp-cntr1-sim-mob):not(#ramp-cntr1-mg-result)::before { content: none !important; display: none !important; }   /* (every standard unit: Playwire labels them; only the spin screen's, the season's and the mini game result's 320x50s keep ours) */
+:is([id^="ramp-cntr1"], [id^="ramp-season"]):not(#ramp-cntr1-spin-mob-1):not(#ramp-cntr1-spin-mob-2):not(#ramp-cntr1-sim-mob)::before { content: none !important; display: none !important; }   /* (every standard unit: Playwire labels them; only the spin screen's and the season's 320x50s keep ours) */
 
 /* The trait chips as they were before the 11-13 redesign (owner, 11-14), with two things kept: desktop two across in each
    category, phones every chip the same size (each row as tall as the tallest chip) */

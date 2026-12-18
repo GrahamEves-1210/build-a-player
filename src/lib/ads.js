@@ -273,36 +273,6 @@ export function rampSimAd() {
   rampAdd([{ type: SPIN_AD_TYPE, selectorId: SIM_AD_ID }])
 }
 
-// The mini game's result screen 320x50 (owner 12-18, MiniGameLab AfterKeys): under GO AGAIN / ALL GAMES once a game is
-// over. The one unit a mini game allows: asked for as the result shows (never while the game's being played), taken down
-// the moment the next game starts or he leaves. html.mg-ad lifts ads-hidden off this slot alone (index.css); the rail and
-// the rest stay down. Website phones only (hidden above 768px, so never asked for there); never in the app or for an
-// ad-free player (a mini game hid the ads only if they were showing: hidHere). At most once every RAIL_GAP_MS: a quick
-// GO AGAIN, GO AGAIN, GO AGAIN doesn't ask each time (the slot isn't drawn on those)
-export const MG_AD_ID = 'ramp-cntr1-mg-result'
-let lastMgAd = 0
-export function mgResultAdOk() {
-  if (IS_APP || Date.now() - lastMgAd < RAIL_GAP_MS) return false
-  return inGame ? hidHere : !document.documentElement.classList.contains('ads-hidden')
-}
-// (call as the slot mounts; returns the take-down for its unmount)
-export function rampMgResultAd() {
-  if (IS_APP) return () => {}
-  const root = document.documentElement
-  root.classList.add('mg-ad')
-  const el = document.getElementById(MG_AD_ID)
-  if (!el || !el.offsetParent) { root.classList.remove('mg-ad'); return () => {} }
-  lastMgAd = Date.now()
-  serial(() => (document.getElementById(MG_AD_ID) ? window.ramp.spaAddAds([{ type: SPIN_AD_TYPE, selectorId: MG_AD_ID }]) : null))
-  return () => {
-    root.classList.remove('mg-ad')
-    serial(() => {
-      const slots = Object.entries(window.ramp?.settings?.slots ?? {}).filter(([, s]) => String(s?.selectorId ?? s?.element?.id ?? s?.el?.id ?? '') === MG_AD_ID).map(([name]) => name)
-      return slots.length ? window.ramp.destroyUnits(slots) : null
-    })
-  }
-}
-
 // The bottom rail on its own, between page changes (a tab in the nav, a spin):
 // its slots removed, then requested again, closed or not. At most once every
 // RAIL_GAP_MS; never for ad-free players
