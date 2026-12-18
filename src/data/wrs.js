@@ -135,7 +135,7 @@ const _WRS = [
     attrs: { speed: 10, bodyControl: 9,  vertical: 9,  routeRunning: 8,  release: 8,  hands: 7,  awareness: 8,  size: 9,  afterCatch: 5  } },
   { name: 'Matthew Golden',      short: 'M. Golden',   team: 'GB',  teamName: 'Green Bay Packers',     skin: '#5e3c22', height: 71, weight: 185, starter: false, number: 0,
     attrs: { speed: 10, bodyControl: 7,  vertical: 6,  routeRunning: 8,  release: 6,  hands: 4,  awareness: 7,  size: 5,  afterCatch: 6  } },
-  { name: 'Skyy Moore',            short: 'S. Moore',     team: 'GB',  teamName: 'Green Bay Packers', skin: '#b07848', height: 70, weight: 195, starter: true, number: 23,
+  { name: 'Skyy Moore',            short: 'S. Moore',     team: 'GB',  teamName: 'Green Bay Packers', skin: '#b07848', height: 70, weight: 195, starter: false, number: 23,
     attrs: { speed: 7, bodyControl: 4, vertical: 4, routeRunning: 4, release: 4, hands: 4, awareness: 4, size: 4, afterCatch: 5 } },
   // HOU
   { name: 'Nico Collins',        short: 'Collins',     team: 'HOU', teamName: 'Houston Texans',        skin: '#3a2010', height: 76, weight: 215, starter: true,  captain: true,  number: 12,
