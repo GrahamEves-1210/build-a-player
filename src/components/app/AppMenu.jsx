@@ -4,7 +4,6 @@ import { track } from '../../lib/track'
 import { createPortal } from 'react-dom'
 import { supabase } from '../../lib/supabase'
 import FeedbackModal from '../FeedbackModal'
-import { isMuted, setMuted, hapticsOff, setHapticsOff, haptic } from '../../lib/juice'
 import { reduceMotion, setReduceMotion, cbSafe, setCbSafe } from '../../lib/settings'
 import { IS_APP, PLAY_BILLING } from '../../lib/platform'
 import { proSale } from '../../lib/pass'
@@ -18,11 +17,10 @@ import './menu-v2.css'
 import { SectionHead } from '../ui/Bap'
 import { WHATS_NEW } from '../../lib/whatsNew'
 import { useProgress } from '../../lib/progress'
-import { Toggle, Line, ResetEmail, AlertsView, HelpView, notifsOn } from './AppSettings'
+import { Toggle, Line, ResetEmail, AlertsView, HelpView } from './AppSettings'
 import DeleteAccount from '../DeleteAccount'
 import { SIMPLE_JERSEYS_KEY } from '../../lib/jerseyArt'
 import { CLASSIC_HOME_SWITCH, classicHome, setClassicHome } from '../../lib/homeLook'
-import { getUsername } from '../../lib/discord'
 import { guardLeave } from '../../lib/liveLock'
 import './pass.css'
 import { useSheetDrag, sheetMotion, overlayMotion } from './Sheet'
@@ -161,8 +159,6 @@ function AppMenuWeb({ sport, onClose, initialView = 'menu' }) {
     return () => ro.disconnect()
   }, [])
   const [feedbackUser, setFeedbackUser] = useState(null) // null = closed
-  const [muted, setMutedState] = useState(isMuted)
-  const [haptics, setHaptics] = useState(() => !hapticsOff())
   const [calm, setCalm] = useState(reduceMotion)
   // colorblind-friendly colors: grades, wins and losses, and the mini games' two teams one light, one dark (MgStage.jsx cbFix)
   const [cb, setCb] = useState(cbSafe)
@@ -173,11 +169,8 @@ function AppMenuWeb({ sport, onClose, initialView = 'menu' }) {
   const [simple, setSimple] = useState(() => { try { return localStorage.getItem(SIMPLE_JERSEYS_KEY) === '1' } catch { return false } })
   const flipSimple = v => { try { localStorage.setItem(SIMPLE_JERSEYS_KEY, v ? '1' : '0') } catch { /* */ } setSimple(v); setTimeout(() => window.location.reload(), 250) }
   const [oldHome, setOldHome] = useState(classicHome)
-  const [alertsOn, setAlertsOn] = useState(notifsOn)
-  useEffect(() => { if (view === 'menu') setAlertsOn(notifsOn()) }, [view])
   const replay = () => { onClose(); setTimeout(() => window.dispatchEvent(new CustomEvent('bap:tutorial')), 250) }
-  const { signedIn, user } = useProgress()
-  const name = signedIn ? getUsername(user) : null
+  const { signedIn } = useProgress()
   const isBucket = sport === 'bucket'
 
   const openFeedback = async () => {
@@ -224,45 +217,35 @@ function AppMenuWeb({ sport, onClose, initialView = 'menu' }) {
           <ProView onVault={go(() => nav('shop:vault'))} />
         ) : (
           <div className="mm-cols"><div className="mm-col">
-            {/* the player first: who's signed in (a guest signs in here), the Pro membership, the reset email */}
+            {/* (owner 12-18, "trim it", the app's MORE sheet's cut: no Guest / profile row, the header's player chip does
+                that; no Sound switch, the header has the sound key; Discord and X with the quiet links) */}
             <div className="bap-list mm-list">
-              {signedIn
-                ? <Line label={name || 'Profile'} value="PROFILE" onClick={go(() => nav('profile'))} />
-                : <Line label="Guest" value="SIGN IN" valueTone="accent" onClick={() => { onClose(); window.dispatchEvent(new CustomEvent('bap:auth')) }} />}
               {(isPro() || sellsHere()) && <Line label="BAP Pro" tone="gold" value={isPro() ? 'ACTIVE' : null} onClick={() => setView('pro')} />}
-              {signedIn && <ResetEmail />}
-            </div>
-            <SectionHead small>Settings</SectionHead>
-            <div className="bap-list mm-list">
-              <Toggle label="Sound" on={!muted} onFlip={v => { setMuted(!v); setMutedState(!v); window.dispatchEvent(new CustomEvent('bap:sound')) }} />
-              {IS_APP && <Toggle label="Haptics" on={haptics} onFlip={v => { setHapticsOff(!v); setHaptics(v); if (v) haptic('medium') }} />}
-              <Toggle label="Reduce motion" on={calm} onFlip={v => { setReduceMotion(v); setCalm(v) }} />
-              <Toggle label="Colorblind mode" on={cb} onFlip={v => { setCbSafe(v); setCb(v) }} />
-              <Toggle label="Retro mini games" on={retro} onFlip={flipRetro} />
-              <Toggle label="Simple jerseys" on={simple} onFlip={flipSimple} />
-              {CLASSIC_HOME_SWITCH && <Toggle label="Classic Home" on={oldHome} onFlip={v => { setClassicHome(v); setOldHome(v) }} />}
-              {IS_APP && <Line label="Notifications" value={`${alertsOn} ON`} onClick={() => setView('alerts')} />}
-              <Line label="Replay the tutorial" onClick={replay} />
-              {/* testing tool: only in a local dev build, never for players */}
-              {import.meta.env.DEV && IS_APP && <Line label="Sound lab" onClick={go(() => nav('soundlab'))} />}
-            </div>
-          </div><div className="mm-col">
-            <SectionHead small>Game</SectionHead>
-            <div className="bap-list mm-list">
               <Line label="Practice" onClick={go(() => nav('mglab'))} />
-              {/* Depth Chart left Home for Final Drive (owner 11-30): the app has no website footer, so it's here */}
+              {/* Depth Chart left Home for Final Drive (owner 11-30) */}
               {sport === 'nfl' && <Line label="Depth Chart" onClick={go(() => nav('depth-chart'))} />}
               <Line label="Patch notes" value={WHATS_NEW.date} onClick={go(() => nav('whatsnew'))} />
-              {!IS_APP && <Line label="Player wiki" onClick={go(() => nav('wiki'))} />}
+              <Line label="Player wiki" onClick={go(() => nav('wiki'))} />
             </div>
             <SectionHead small>Support</SectionHead>
             <div className="bap-list mm-list">
               <Line label="Help" onClick={() => setView('help')} />
               <Line label="Contact us" onClick={openFeedback} />
-              <Line label="Discord" onClick={goOut(() => window.open('https://discord.gg/zdZBu2VjUD', '_blank'))} />
-              <Line label="Follow on X" onClick={goOut(() => window.open('https://x.com/Build_A_Player', '_blank'))} />
+              <Line label="Replay the tutorial" onClick={replay} />
+              {signedIn && <ResetEmail />}
+            </div>
+          </div><div className="mm-col">
+            <SectionHead small>Settings</SectionHead>
+            <div className="bap-list mm-list">
+              <Toggle label="Reduce motion" on={calm} onFlip={v => { setReduceMotion(v); setCalm(v) }} />
+              <Toggle label="Colorblind mode" on={cb} onFlip={v => { setCbSafe(v); setCb(v) }} />
+              <Toggle label="Retro mini games" on={retro} onFlip={flipRetro} />
+              <Toggle label="Simple jerseys" on={simple} onFlip={flipSimple} />
+              {CLASSIC_HOME_SWITCH && <Toggle label="Classic Home" on={oldHome} onFlip={v => { setClassicHome(v); setOldHome(v) }} />}
             </div>
             <div className="mm-quiet">
+              <button onClick={goOut(() => window.open('https://discord.gg/zdZBu2VjUD', '_blank'))}>Discord</button>
+              <button onClick={goOut(() => window.open('https://x.com/Build_A_Player', '_blank'))}>X</button>
               <button onClick={go(() => { window.location.href = '/privacy' })}>Privacy</button>
               <button onClick={go(() => { window.location.href = '/terms' })}>Terms</button>
               <button onClick={go(() => nav('about'))}>About</button>

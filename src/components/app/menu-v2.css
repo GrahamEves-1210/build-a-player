@@ -57,3 +57,7 @@
   .ag-menu .mm-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; align-items: start; }
   .ag-menu .mm-col + .mm-col > .bap-sechead--sm:first-child { margin-top: 2px; }
 }
+
+/* LEANER (owner 12-18, "trim it", as the app's sheet): rows 44px, the names a size down */
+.ag-menu .mm-list .bap-row.bap-row { min-height: 44px; padding-top: 5px; padding-bottom: 5px; }
+.ag-menu .mm-row .bap-row-title.bap-row-title { font-size: 16px; }
