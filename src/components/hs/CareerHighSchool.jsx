@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import HSLogo from './HSLogo'
 import { schoolTitle, newSchool } from '../../lib/hsSchool'
 import { CALENDAR, ALLSTAR_CUT, hsInit, bookSeason, bookSummer, bookSigning, bookAllStar, sign, nextStage, stageDone, toCollege } from '../../lib/hs/recruit'
-import { SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, SeasonLog, StatSheet, sheetRows, GameDetail, EndCard, Ceremony, SectionHead, Ico } from '../sim/SimKit'
+import { SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, SeasonLog, StatSheet, sheetRows, GameDetail, EndCard, Ceremony, SectionHead, Ico, MilestoneList } from '../sim/SimKit'
+import { MILESTONES } from '../../lib/seasonFacts'
 import { useSeasonReveal, reducedMotion } from '../simFlow'
 import { footballDetail, hoopsQuarters } from '../../lib/gameDetail'
 import { OfferBoard as FBBoard, Stars } from '../cfb/CFBOffers'
@@ -129,8 +130,11 @@ function RecruitCard({ c, hs, from = null, offers = null }) {
 
 // the offers a stretch brought, the best first: a row a school (its badge, its name, its conference, when it came);
 // past `show`, the rest as a count
-function OfferList({ title = 'New offers', list, teamsBy, confOf, U, show = 6, when = null, empty = null }) {
+function OfferList({ title = 'New offers', list, teamsBy, confOf, U, show: show0 = 6, when = null, empty = null }) {
   const rows = sortOffers(list.filter(o => teamsBy[o.short]), teamsBy)
+  // (owner 12-18: the count opens the rest of the list)
+  const [all, setAll] = useState(false)
+  const show = all ? rows.length : show0
   if (!rows.length) return empty ? <section className="sk-sec"><SectionHead small>{title}</SectionHead><p className="hs-empty">{empty}</p></section> : null
   return (
     <section className="sk-sec">
@@ -146,7 +150,7 @@ function OfferList({ title = 'New offers', list, teamsBy, confOf, U, show = 6, w
             </div>
           )
         })}
-        {rows.length > show && <div className="bap-row hs-offer is-more"><span className="hs-offer-name"><b>{rows.length - show} more</b></span></div>}
+        {rows.length > show && <button type="button" className="bap-row hs-offer is-more" onClick={() => { setAll(true); sfx('tap') }}><span className="hs-offer-name"><b>SHOW {rows.length - show} MORE</b></span></button>}
       </div>
     </section>
   )
@@ -188,6 +192,40 @@ function PreView(P) {
 }
 
 // ── a season: the games coming in, then where it ended, his numbers, his honors, the offers that followed ──
+// The season's milestones as the games come in (owner 12-18: college has them, high school didn't): his stat marks
+// from the pro and college lists (the same keys), and a high school season's own team marks
+const HS_TEAM = {
+  nfl: [
+    { id: 'streak-4', label: '4 straight wins', test: x => x.streak >= 4 },
+    { id: 'streak-7', label: 'Seven straight', test: x => x.streak >= 7, big: true },
+    { id: 'start-5-0', label: '5-0 start', test: x => x.games.length === 5 && x.wins === 5, big: true },
+    { id: 'perfect-10', label: 'A perfect regular season', test: x => x.games.length === 10 && x.losses === 0, big: true },
+  ],
+  bucket: [
+    { id: 'streak-6', label: 'Six straight wins', test: x => x.streak >= 6 },
+    { id: 'streak-12', label: 'Twelve straight', test: x => x.streak >= 12, big: true },
+    { id: 'wins-20', label: '20 wins', test: x => x.wins >= 20 },
+    { id: 'g-30', label: '30-point game', test: x => x.last?.pts >= 30 }, { id: 'g-40', label: '40-point game', test: x => x.last?.pts >= 40, big: true },
+    { id: 'g-20-10', label: '20 and 10', test: x => x.last?.pts >= 20 && x.last?.reb >= 10 },
+    { id: 'trip-dbl', label: 'Triple-double', test: x => x.last && x.last.pts >= 10 && x.last.reb >= 10 && x.last.ast >= 10, big: true },
+    { id: 'pts-500', label: '500 points', test: x => x.games.reduce((t, g) => t + (g.pts ?? 0), 0) >= 500 },
+    { id: 'pts-750', label: '750 points', test: x => x.games.reduce((t, g) => t + (g.pts ?? 0), 0) >= 750, big: true },
+  ],
+}
+function hsMilestones(sport, pos, games, n) {
+  const defs = [...HS_TEAM[sport], ...(sport === 'nfl' ? MILESTONES.nfl[pos] ?? [] : [])]
+  const out = [], hit = new Set()
+  let wins = 0, losses = 0, streak = 0
+  const lines = []
+  for (let i = 0; i < n; i++) {
+    const g = games[i]
+    if (g.won) { wins++; streak++ } else { losses++; streak = 0 }
+    lines.push(g.stats ?? {})
+    const x = { games: lines, wins, losses, streak, last: g.stats ?? {} }
+    for (const m of defs) if (!hit.has(m.id) && m.test(x)) { hit.add(m.id); out.push({ id: m.id, label: m.label, big: !!m.big, at: i }) }
+  }
+  return out
+}
 function SeasonView(P) {
   const { c, A, hs, school, k, teamsBy, confOf, U, put, sport } = P
   const s = useMemo(() => A.playSeason(c, k), [c.seed, school?.name, k]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -217,6 +255,7 @@ function SeasonView(P) {
     }
   })
   const cols = over ? colsOf(A, c, s) : null
+  const miles = useMemo(() => hsMilestones(sport, c.twoWay ? 'wr' : c.pos, s.games, n), [s, n]) // eslint-disable-line react-hooks/exhaustive-deps
   const tone = s.champion ? 'champ' : /Missed/.test(s.finish) ? 'miss' : 'out'
   const offerWhen = o => (o.g == null ? 'AFTER THE SEASON' : s.games[o.g]?.round ? roundShort(s.games[o.g].round) : `${sport === 'bucket' ? 'G' : 'WK'} ${s.games[o.g]?.n ?? ''}`)
   const rail = <>
@@ -237,6 +276,7 @@ function SeasonView(P) {
           </EndCard>
         )}
         {over && cols?.length > 0 && <StatSheet name={name} cols={cols} rows={A.statRow ? [{ ...sheetRows(cols, s.games.length)[0], label: A.statRow }] : sheetRows(cols, s.games.length)} top={topOf(A, c, s)} lead={topOf(A, c, s)?.[0] ?? null} color={school.colors?.[0]} />}
+        <MilestoneList items={miles} />
         <SeasonLog rows={rows} title={over ? 'The season' : 'Schedule'} count={`${w}-${l}`} />
       </SimGrid>
       {cer && (
@@ -272,10 +312,10 @@ function SummerView(P) {
   const log = hs.log.find(x => x.at === 'summer') ?? { from: hs.st, to: hs.st, offers: [] }
   const add = hs.offers.filter(o => o.at === 'summer')
   const d = (log.from?.rank?.overall ?? 0) - (log.to?.rank?.overall ?? 0)
-  const head = sport === 'bucket'
-    ? (d > 0 && (log.form ?? 0) >= 0.4 ? 'One of the best players on the summer circuit' : d > 0 ? 'A strong summer on the circuit' : d < 0 ? 'An uneven summer on the circuit' : 'A steady summer on the circuit')
-    : (d > 0 && (log.form ?? 0) >= 0.4 ? 'One of the standouts of the camp season' : d > 0 ? 'A strong summer in front of college coaches' : d < 0 ? 'An uneven summer at the camps' : 'A steady summer at the camps')
-  const line = d > 0 ? `Up ${n0(d)} spots in the national rankings.` : d < 0 ? `Down ${n0(-d)} spots in the national rankings.` : 'His national ranking held.'
+  // (owner 12-18, "what does this even mean": the summer in plain numbers, where he's ranked now and where he was)
+  const to = log.to?.rank?.overall, from = log.from?.rank?.overall
+  const head = to ? `No. ${n0(to)} in the country` : 'His summer'
+  const line = [d > 0 ? `Up ${n0(d)} from No. ${n0(from)} before the summer.` : d < 0 ? `Down ${n0(-d)} from No. ${n0(from)} before the summer.` : 'Same ranking as before the summer.', `${add.length} new offer${add.length === 1 ? '' : 's'}.`].join(' ')
   const rail = <>
     <RecruitCard c={c} hs={hs} from={log.from} />
     <ActionBar><PrimaryButton onClick={() => advance(P)}>{nextLabel(c, teamsBy)}</PrimaryButton></ActionBar>
@@ -284,7 +324,7 @@ function SummerView(P) {
     <Frame {...P} k={1}>
       <SimGrid rail={rail}>
         <section className="bap-panel hs-summer">
-          <span className="bap-eyebrow">{sport === 'bucket' ? 'The summer circuit' : 'Spring evaluation and summer camps'}</span>
+          <span className="bap-eyebrow">{sport === 'bucket' ? 'After the summer circuit' : 'After the summer camps'}</span>
           <h2>{head}</h2>
           <p>{line}</p>
         </section>
@@ -319,7 +359,16 @@ function SigningView(P) {
   const top = all.slice(0, 5), more = all.slice(5)
   const Board = U.Board
   const pos = sport === 'bucket' ? c.pos : c.twoWay ? 'wr' : c.pos
-  const sel = picked ? all.find(o => o.short === picked) : null
+  // (owner 12-18: "a search where you can pick another smaller school on signing day, like NDSU"): any school a step
+  // under his best offer would take him (a smaller program takes a recruit the bigger ones wanted), found by name
+  const [q, setQ] = useState('')
+  const rk = t => t?.fpiRank ?? t?.bpiRank ?? 400
+  const bar = all.length ? Math.min(...all.map(o => rk(teamsBy[o.short]))) : 0
+  const have = new Set(all.map(o => o.short))
+  const pool = useMemo(() => [...new Map(Object.values(teamsBy).filter(t => t?.short).map(t => [t.short, t])).values()].filter(t => !have.has(t.short) && rk(t) >= bar), [teamsBy, bar]) // eslint-disable-line react-hooks/exhaustive-deps
+  const qq = q.trim().toLowerCase()
+  const hits = qq.length < 2 ? [] : pool.filter(t => [t.school, t.name, t.short].some(x => String(x ?? '').toLowerCase().includes(qq))).sort((a, b) => String(a.school).localeCompare(String(b.school))).slice(0, 8)
+  const sel = picked ? all.find(o => o.short === picked) ?? (teamsBy[picked] ? { short: picked } : null) : null
   const go = () => { if (!sel) return; put({ ...sign(hs, sel.short), cel: { ...(hs.cel ?? {}), sign: false } }); sfx('purchase'); haptic('success'); window.scrollTo?.({ top: 0, behavior: 'instant' }) }
   // (the key in the same place as every other stretch's: under the board on a phone, beside it on a desktop)
   const rail = <>
@@ -335,6 +384,21 @@ function SigningView(P) {
           {all.length
             ? <div className="cfbr hs-board"><Board compete={false} pos={pos} teamsBy={teamsBy} confOf={confOf} offers={top} more={more} picked={picked} onPick={s => { setPicked(s); sfx('tap') }} /></div>
             : <p className="hs-empty">No offers.</p>}
+        </section>
+        <section className="sk-sec hs-find">
+          <SectionHead small>Another school</SectionHead>
+          <input className="cr-name-in hs-find-in" value={q} onChange={e => setQ(e.target.value.slice(0, 30))} placeholder="Search a smaller school" autoComplete="off" spellCheck={false} aria-label="Search a smaller school" />
+          {qq.length >= 2 && (
+            <div className="bap-list hs-offers">
+              {hits.length ? hits.map(t => (
+                <button key={t.short} type="button" className={`bap-row hs-offer hs-find-row${picked === t.short ? ' is-on' : ''}`} onClick={() => { setPicked(t.short); sfx('tap') }}>
+                  <img src={U.logo(t.short)} alt="" loading="lazy" onError={e => { if (!e.currentTarget.dataset.f) { e.currentTarget.dataset.f = 1; e.currentTarget.src = U.logo2(t.short) } else e.currentTarget.style.visibility = 'hidden' }} />
+                  <span className="hs-offer-name"><b>{t.school}</b><small>{confOf[t.conf]?.short ?? ''}</small></span>
+                  <span className="hs-offer-when">{picked === t.short ? 'PICKED' : 'PICK'}</span>
+                </button>
+              )) : <p className="hs-empty">No smaller school by that name.</p>}
+            </div>
+          )}
         </section>
       </SimGrid>
     </Frame>
