@@ -12,6 +12,7 @@ import { SPRING_LAYOUT } from '../../lib/motion'
 import { NameTag, AvatarBadge } from './NameTag'
 import { IconArrow, IconCoin, IconClose } from './icons'
 import { Empty } from '../ui/Bap'
+import GoatBadge from './GoatBadge'
 import { goSport } from '../../lib/sportSwitch'
 import { ScreenFooter } from '../SiteFooter'
 import { IS_APP } from '../../lib/platform'
@@ -88,7 +89,8 @@ function SubTabs({ items, value, onPick, label, chips = false }) {
   )
 }
 
-// The top three on a podium: first in the middle and highest, the medal colours on the blocks
+// The top three on a podium: first in the middle and highest, the medal colours on the blocks; No. 1 has the gold
+// GOAT trophy by the name (owner 12-17), as on the list
 function Podium({ rows, me, unit, prizes, tierSub }) {
   const order = [1, 0, 2]
   return (
@@ -98,7 +100,7 @@ function Podium({ rows, me, unit, prizes, tierSub }) {
         return (
           <div key={r.uid ?? `${r.name}-${i}`} className={`lbd-pod-spot lbd-pod-spot--${i + 1}${r.uid && r.uid === me ? ' is-me' : ''}`}>
             <AvatarBadge name={r.name} uid={r.uid} size={i === 0 ? 58 : 46} className="lbd-pod-av" />
-            <span className="lbd-pod-name"><NameTag name={r.name || 'Guest'} uid={r.uid} /></span>
+            <span className="lbd-pod-name"><NameTag name={r.name || 'Guest'} uid={r.uid} />{i === 0 && <GoatBadge title="No. 1" />}</span>
             <span className="lbd-pod-block">
               <b className="lbd-pod-rank">{i + 1}</b>
               <span className="lbd-pod-val">{r.display}<i>{prizes && r.coins ? <><IconCoin size={12} />{r.coins.toLocaleString()}</> : tierSub && r.sub ? <span style={{ color: TIER_COLOR[r.sub] }}>{r.sub.toUpperCase()}</span> : unit.length <= 8 ? unit : r.sub ?? ""}</i></span>
@@ -170,11 +172,13 @@ function Standing({ boardId, board, unit, p, sport, boardSport }) {
   )
 }
 
+// No. 1 has the gold GOAT trophy by the name (owner 12-17: every board, whoever is No. 1)
 // line: the board's second line (a season's stat line) sits under the name, not beside it (the app, where it cut the name)
 function Row({ r, i, me, style, tierSub, prizes, line }) {
   return (
     <div className={`lbd-row lbd-row--${Math.min(i + 1, 4)}${r.uid && r.uid === me ? ' is-me' : ''}${line ? ' has-line' : ''}`} style={style}>
-      <span className="lbd-rank">{i + 1}</span>
+      {/* (No. 1: the trophy stands in the rank's spot, so it never takes the name's room, owner 12-17) */}
+      <span className="lbd-rank">{i === 0 ? <GoatBadge title="No. 1" /> : i + 1}</span>
       <AvatarBadge name={r.name} uid={r.uid} size={32} className="lbd-av" />
       <span className="lbd-name">
         <NameTag name={r.name || 'Guest'} uid={r.uid} />

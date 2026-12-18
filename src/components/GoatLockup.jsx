@@ -1,4 +1,5 @@
 import './goat-lockup.css'
+import { WM_LINE } from '../lib/wordmark'
 
 // The website's logo on Home (owner 12-16: "on menu enlarge text and use the goat mascot over the text placed
 // delicately, use all the assets around that that make sense"): his icon art, taken apart and laid out for the page.
@@ -16,19 +17,24 @@ const set = (name, widths, full) => widths.map(w => `/brand/goat/${name}${w === 
 const at = (tall, desk, phone) => `(min-width: 1024px) and (min-height: 880px) ${tall}px, (min-width: 1024px) ${desk}px, ${phone}px`
 // the figure behind the letters: 'goat' (his art as drawn), 'goat-brown' (the head recoloured), 'qb' (the
 // helmeted quarterback). Owner 12-16 asked to try each; all four are the same size and cut (scripts/brand/goat-variants.mjs)
-const FIGURE = 'goat-brown'
+const FIGURE = 'goat-gd'   // (12-17: the icon designer's drawing in the brown goat's tones, scripts/brand/goat-designer.mjs)
 // the lettering: 'line' (BUILD-A-PLAYER on one line with small hyphens, owner 12-16) or 'stack' (BUILD A over PLAYER)
 const LAYOUT = 'line'
 const PIC = {
   goat: { w: 765, h: 665, widths: [192, 384, 765], sizes: at(236, 192, 96) },
   stack: { w: 727, h: 303, widths: [291, 582, 727], sizes: at(320, 270, 206) },
-  line: { w: 1388, h: 145, widths: [380, 760, 1388], sizes: at(500, 440, 340) },   // BUILD-A-PLAYER on one line, small hyphens (scripts/brand/wordmark-hyphen.mjs)
+  line: { w: 1388, h: 145, widths: [380, 760, 1388], sizes: at(500, 440, 340) },   // BUILD-A-PLAYER on one line: the designer's lettering, WM_LINE (scripts/brand/wordmark-designer.mjs)
   'badge-arm': { w: 299, h: 308, widths: [75, 150, 299], sizes: at(92, 75, 37) },
   'badge-bolt': { w: 184, h: 223, widths: [46, 92, 184], sizes: at(57, 46, 23) },
   'badge-brain': { w: 299, h: 309, widths: [75, 150, 299], sizes: at(92, 75, 37) },
 }
-const Pic = ({ name, file = name, alt = '' }) => {
+const Pic = ({ name, file = name, alt = '', svg = false, src = null }) => {
   const p = PIC[name]
+  // (the lettering is the designer's SVG, owner 12-17: the same file as every other wordmark on the site, lib/wordmark.js)
+  if (src) return <img className={`gl-${name}`} src={src} width={p.w} height={p.h} alt={alt} decoding="async" draggable={false} />
+  // (the hexagons are SVG, owner 12-17: the icon designer's marks in the blue, on the same frame as the webp cuts they
+  // replace, scripts/brand/web-badges.mjs; one file serves every size)
+  if (svg) return <img className={`gl-${name}`} src={`/brand/goat/${file}.svg`} width={p.w} height={p.h} alt={alt} decoding="async" draggable={false} />
   return <img className={`gl-${name}`} src={`/brand/goat/${file}-${p.widths[0]}.webp${V}`} srcSet={set(file, p.widths, p.w)} sizes={p.sizes} width={p.w} height={p.h} alt={alt} decoding="async" draggable={false} />
 }
 
@@ -40,13 +46,13 @@ export default function GoatLockup({ name = 'Build A Player' }) {
   const fig = FIGURE, lay = LAYOUT
   return (
     <div className={`goat-lock goat-lock--${lay}`} role="img" aria-label={`${name}: Make the GOAT. The goat quarterback, ball in hand, behind the BUILD A PLAYER lettering`}>
-      <Pic name="badge-bolt" file="badge-bolt-blue" />
+      <Pic name="badge-bolt" file="hex-bolt-blue" svg />
       <Pic name="goat" file={fig} />
-      <Pic name="badge-arm" file="badge-arm-blue" />
-      <Pic name={lay} alt={name} />
-      {/* (the tagline under the one-line lettering, from the owner's icon art, 12-16) */}
-      {lay === 'line' && <span className="gl-tag">MAKE THE GOAT</span>}
-      <Pic name="badge-brain" file="badge-brain-blue" />
+      <Pic name="badge-arm" file="hex-arm-blue" svg />
+      <Pic name={lay} alt={name} src={lay === 'line' ? WM_LINE.src : null} />
+      {/* (the tagline under the one-line lettering: the designer's own MAKE THE GOAT, 12-17; it was typed before) */}
+      {lay === 'line' && <img className="gl-tag" src="/brand/wordmark/bap-tag.svg" width="623.7" height="26.8" alt="" decoding="async" draggable={false} />}
+      <Pic name="badge-brain" file="hex-brain-blue" svg />
     </div>
   )
 }

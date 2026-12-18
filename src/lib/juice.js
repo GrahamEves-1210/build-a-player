@@ -861,7 +861,7 @@ export function previewVictory(fx, sound) {
 // big = a title (a little longer)
 export function victory({ big = false, of = null } = {}) {
   stopTicks()
-  const v = of ? { fx: FX[of.winFx] ? of.winFx : 'fx-confetti', sound: of.winSound || 'snd-horn' } : myVictory()
+  const v = of ? { fx: FX[of.winFx] ? of.winFx : 'fx-confetti', sound: of.winSound || 'snd-badge' } : myVictory()
   if (!motionReduced()) {   // reduce motion: the sound, no fireworks
     ;(FX[v.fx] ?? FX['fx-confetti'])()
     if (big && v.fx !== 'fx-confetti') setTimeout(() => confetti(90), 600)
@@ -869,7 +869,7 @@ export function victory({ big = false, of = null } = {}) {
   // the winner's equipped sound is theirs alone: everyone else just sees the effect
   if (of) { haptic('light'); return }
   // just the equipped victory sound
-  sfx(SYNTH[v.sound] || SAMPLED[v.sound] || STAGED[v.sound] ? v.sound : 'snd-horn')
+  sfx(SYNTH[v.sound] || SAMPLED[v.sound] || STAGED[v.sound] ? v.sound : 'snd-badge')   // (the default is Badge Pop, owner 12-17)
   haptic('success')
 }
 

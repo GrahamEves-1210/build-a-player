@@ -9,6 +9,7 @@ import { figureKit } from '../lib/jerseyArt'
 import { paint3d, mask3d } from '../lib/fig3d'
 import { kitOf, sleeveBands } from '../lib/kitStripes'
 import { APP_ART } from '../lib/platform'
+import { helmetMark } from '../lib/helmetMark'
 
 const processed = raw => raw.replace('<svg width="568" height="975"',
   '<svg id="wr-fg" width="568" height="975" style="width:100%;height:100%;display:block" preserveAspectRatio="xMidYMid meet"')
@@ -18,8 +19,7 @@ const TE_SVG = processed(teSvgRaw)
 // the captain's patch (Career): upper right chest, the viewer's left; CaptainPatch's units, 24x32
 const CAPTAIN_AT = 'translate(187 281) rotate(3) scale(0.9)'
 
-// Helmets without a standalone logo mark (same list as the other figures; the app's art badges every helmet)
-const NO_HELMET_LOGO = new Set(APP_ART ? [] : ['CLE', 'LAR', 'CIN', 'MIN', 'PHI'])
+// (the lit figure's helmet wears the team's letter mark, every team: lib/helmetMark.js)
 
 const SVG_STYLE = { position: 'absolute', inset: 0, width: '100%', height: '100%' }
 
@@ -176,10 +176,10 @@ export default function WRFigureOverlay({ build, fig3d = null, isTE = false }) {
         </g>
 
         {/* The lit figure: the team's logo on the side of the shell he shows, cut to the helmet, as on the quarterback */}
-        {fig3d && has('awareness') && build.awareness.team && !String(build.awareness.team).startsWith('cfb/') && !NO_HELMET_LOGO.has(build.awareness.team) && (<>
+        {fig3d && has('awareness') && helmetMark(build.awareness.team) && (<>
           <defs><clipPath id="wr3d-helmet" dangerouslySetInnerHTML={{ __html: shapesOf(PROCESSED_SVG, ['helmet']) }} /></defs>
           <g clipPath="url(#wr3d-helmet)" style={{ pointerEvents: 'none' }}>
-            <image href={`/logos/${build.awareness.team}.png`} x="-19" y="-19" width="38" height="38" transform="translate(295 171) rotate(20) scale(.86, 1)" />
+            <image href={helmetMark(build.awareness.team)} x="-19" y="-19" width="38" height="38" transform="translate(295 171) rotate(20) scale(.86, 1)" />
           </g>
         </>)}
 

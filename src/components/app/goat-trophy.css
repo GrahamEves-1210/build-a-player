@@ -75,6 +75,7 @@ button.gt-show:focus-visible { outline: 2px solid var(--bap-gold, #f7cf55); outl
 .gt-row { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 12px 4px; border: 0; border-bottom: 1px solid rgba(255,255,255,.08); background: none; color: inherit; text-align: left; font: inherit; cursor: pointer; }
 .gt-row:active { background: rgba(255,255,255,.04); }
 .gt-row-no { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.gt-row-no .gt-badge { margin-bottom: 4px; font-size: 16px; }
 .gt-row-no small { font-family: var(--bap-label); font-size: 13px; letter-spacing: 1.5px; color: var(--bap-text-3); }
 .gt-row-no b { font-family: var(--bap-display); font-weight: 400; font-size: 30px; color: var(--bap-gold, #f7cf55); }
 .gt-row-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }

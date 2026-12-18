@@ -11,16 +11,16 @@ import { IS_APP } from './platform'
 //   - the pictorial mark (bap-mark.webp, the icons) is not this
 export const NEW_WORDMARK = !IS_APP
 
-// The pictures, as cut (w x h), with smaller sizes beside them so a slot is never sent more than it shows: the browser
-// takes the one that fits `sizes` (the widest the slot draws it) at the screen's density. Nearly every slot draws the
-// line under 220px wide; a wider one hands Wordmark its own `sizes`.
-const set = (name, widths, full) => widths.map(w => `/brand/wordmark/${name}${w === full ? '' : `-${w}`}.webp ${w}w`).join(', ')
-// one line: BUILD A PLAYER (headers, the footer, sign-in, Home)
-// (owner 12-16: the hyphenated BUILD-A-PLAYER, small hyphens, is the lettering everywhere now, every sport; made by
-// scripts/brand/wordmark-hyphen.mjs. The unhyphenated cut, build-a-player-line*, is no longer used)
-export const WM_LINE = { w: 1388, h: 145, src: '/brand/wordmark/build-a-player-hy-242.webp', srcSet: set('build-a-player-hy', [242, 484, 726, 1388], 1388), sizes: '220px' }
-// two lines: BUILD A over PLAYER. No slot uses it yet: Home's lockup has no height to spare (with it PLAY goes under
-// the dock on a phone and on a 768px-high laptop once the ad rail is up). <Wordmark stack /> draws it.
-export const WM_STACK = { w: 680, h: 250, src: '/brand/wordmark/build-a-player-stack-272.webp', srcSet: set('build-a-player-stack', [272, 544, 680], 680), sizes: '200px' }
-// drawn on a share card (a 1080 canvas shows it about 250px wide)
-export const WM_LINE_CANVAS = '/brand/wordmark/build-a-player-hy-726.webp'
+// The pictures (w x h: the frame of the cuts they replaced, so every slot draws them at the size it did). Since 12-17 the
+// lettering is the icon designer's own (owner: "I'd use his wordmark, it's a little cleaner"), drawn from his vector
+// title.svg with the site's silver finish by scripts/brand/wordmark-designer.mjs: SVG, one small file crisp at every
+// size and density, so no srcSet. (The raster cuts before it, build-a-player-hy* and -stack*, stay in public/ for the
+// scripts that made them.)
+// one line: BUILD-A-PLAYER (headers, the footer, sign-in, the wiki, the tutorial)
+export const WM_LINE = { w: 1388, h: 145, src: '/brand/wordmark/bap-line.svg', srcSet: undefined, sizes: '220px' }
+// two lines: BUILD A over PLAYER, his letters set as the old two-line cut was. No slot uses it yet: Home's lockup has
+// no height to spare (with it PLAY goes under the dock on a phone and on a 768px-high laptop once the ad rail is up).
+// <Wordmark stack /> draws it.
+export const WM_STACK = { w: 680, h: 250, src: '/brand/wordmark/bap-stack.svg', srcSet: undefined, sizes: '200px' }
+// drawn on a share card (a 1080 canvas shows it about 250px wide): a raster, so every canvas draws it the same
+export const WM_LINE_CANVAS = '/brand/wordmark/bap-line-726.webp'

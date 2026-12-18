@@ -112,6 +112,11 @@
   color: var(--inf-muted);
 }
 .inf-crash-card .inf-btn { width: 100%; }
+/* the brand goat over the words (GoatPose.jsx: crash, page not found) */
+.inf-goat { display: block; width: 168px; height: auto; aspect-ratio: 765 / 665; margin: -6px 0 2px; }
+@media (max-height: 620px) { .inf-goat { width: 120px; } }
+/* page not found: the website's bottom ad rail stays clear (--web-rail) */
+.inf-lost { bottom: var(--web-rail, 0px); z-index: 2147483000; }
 .inf-update-ver { margin-top: 2px; font-size: 12px; color: var(--inf-muted); }
 
 /* ── Update available card ─────────────────────────────────────────────────── */

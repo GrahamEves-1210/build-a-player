@@ -14,11 +14,13 @@ import { valToGrade, nflHeadshot } from '../utils/simulation'
 import QBAvatar from './QBAvatar'
 import HEADSHOTS from '../data/headshots.json'
 import { NameTag } from './app/NameTag'
+import GoatBadge from './app/GoatBadge'
 import { IS_APP as _LB_APP, APP_LOOK as _LB_LOOK } from '../lib/platform'
 import { OL_LIVE } from '../lib/olLive'
 import { SkRows } from './app/Skeleton'
 // App look: every name on the board wears that player's look (looked up by account id)
-const LbName = ({ name, uid }) => ((_LB_APP || _LB_LOOK) ? <NameTag name={name} uid={uid} className="lb-ntag" /> : <>{name}</>)
+// (first: the board's No. 1, the gold GOAT trophy by the name: owner 12-17)
+const LbName = ({ name, uid, first = false }) => <>{(_LB_APP || _LB_LOOK) ? <NameTag name={name} uid={uid} className="lb-ntag" /> : name}{first && <GoatBadge title="No. 1" />}</>
 
 // S grade = val 11 (see GRADES in utils/simulation.js). Best Builds ranks by
 // how many maxed-out slots a build has, not raw OVR, so a build with more S's
@@ -1447,7 +1449,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                         <RankBadge rank={i + 1} />
                         <div className="lb-row-info">
                           <div className="lb-row-name">
-                            {<LbName name={row.username} uid={row.uid ?? row.user_id} />}
+                            {<LbName name={row.username} uid={row.uid ?? row.user_id} first={i === 0} />}
                             {plusUids.has(row.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
                                                       </div>
                           <div className="lb-row-sub">
@@ -1512,7 +1514,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                         <RankBadge rank={i + 1} />
                         <div className="lb-row-info">
                           <div className="lb-row-name">
-                            {<LbName name={row.username} uid={row.uid ?? row.user_id} />}
+                            {<LbName name={row.username} uid={row.uid ?? row.user_id} first={i === 0} />}
                             {plusUids.has(row.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
                                                       </div>
                           <div className="lb-row-sub">
@@ -1579,7 +1581,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                       <RankBadge rank={i + 1} />
                       <div className="lb-row-info">
                         <div className="lb-row-name">
-                          {<LbName name={c?.username || row.username} uid={row.uid ?? row.user_id} />}
+                          {<LbName name={c?.username || row.username} uid={row.uid ?? row.user_id} first={i === 0} />}
                           {plusUids.has(row.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
                                                   </div>
                         {c ? <div className="lb-row-sub">{c.wins}W, {c.losses}L, {c.rings} ring{c.rings !== 1 ? 's' : ''}, {c.count} season{c.count !== 1 ? 's' : ''}</div> : null}
@@ -1604,7 +1606,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                       <RankBadge rank={i + 1} />
                       <div className="lb-row-info">
                         <div className="lb-row-name">
-                          {<LbName name={row.username} uid={row.uid ?? row.user_id} />}
+                          {<LbName name={row.username} uid={row.uid ?? row.user_id} first={i === 0} />}
                           {plusUids.has(row.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
                                                   </div>
                         <div className="lb-row-sub">
@@ -1691,7 +1693,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                     <RankBadge rank={i + 1} />
                     <div className="lb-row-info">
                       <div className="lb-row-name">
-                        {<LbName name={c?.username || row.username} uid={row.uid ?? row.user_id} />}
+                        {<LbName name={c?.username || row.username} uid={row.uid ?? row.user_id} first={i === 0} />}
                         {plusUids.has(row.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
                                               </div>
                       {c ? <div className="lb-row-sub">{c.wins}W, {c.losses}L, {c.rings} ring{c.rings !== 1 ? 's' : ''}, {c.count} season{c.count !== 1 ? 's' : ''}</div> : null}
@@ -1716,7 +1718,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                       <RankBadge rank={i + 1} />
                       <div className="lb-row-info">
                         <div className="lb-row-name">
-                          {<LbName name={row.username} uid={row.uid ?? row.user_id} />}
+                          {<LbName name={row.username} uid={row.uid ?? row.user_id} first={i === 0} />}
                           {plusUids.has(row.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
                                                   </div>
                         <div className="lb-row-sub">
@@ -1871,7 +1873,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                       >
                         <RankBadge rank={i + 1} />
                         <div className="lb-row-info">
-                          <div className="lb-row-name">{<LbName name={row.username || 'Guest'} uid={row.uid ?? row.user_id} />}</div>
+                          <div className="lb-row-name">{<LbName name={row.username || 'Guest'} uid={row.uid ?? row.user_id} first={i === 0} />}</div>
                           <div className="lb-row-sub">{row.wins}W, {row.losses}L</div>
                         </div>
                         <div className="lb-row-ovr">
@@ -1945,7 +1947,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                         <RankBadge rank={i + 1} />
                         <div className="lb-row-info">
                           <div className="lb-row-name">
-                            {<LbName name={career?.username || row.username} uid={row.uid ?? row.user_id} />}
+                            {<LbName name={career?.username || row.username} uid={row.uid ?? row.user_id} first={i === 0} />}
                                                       </div>
                           {career && (
                             <div className="lb-row-sub">
@@ -1975,7 +1977,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                       <RankBadge rank={i + 1} />
                       <div className="lb-row-info">
                         <div className="lb-row-name">
-                          {<LbName name={row.username} uid={row.uid ?? row.user_id} />}
+                          {<LbName name={row.username} uid={row.uid ?? row.user_id} first={i === 0} />}
                           {plusUids.has(row.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
                                                   </div>
                         <div className="lb-row-sub">
@@ -2035,7 +2037,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                       <RankBadge rank={i + 1} />
                       <div className="lb-row-info">
                         <div className="lb-row-name">
-                          {<LbName name={row.username} uid={row.uid ?? row.user_id} />}
+                          {<LbName name={row.username} uid={row.uid ?? row.user_id} first={i === 0} />}
                           {plusUids.has(row.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
                                                   </div>
                         <div className="lb-row-sub">
@@ -2098,7 +2100,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                       <RankBadge rank={i + 1} />
                       <div className="lb-row-info">
                         <div className="lb-row-name">
-                          {<LbName name={row.username} uid={row.uid ?? row.user_id} />}
+                          {<LbName name={row.username} uid={row.uid ?? row.user_id} first={i === 0} />}
                           {plusUids.has(row.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
                                                   </div>
                         <div className="lb-row-sub">
@@ -2160,7 +2162,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                       <RankBadge rank={i + 1} />
                       <div className="lb-row-info">
                         <div className="lb-row-name">
-                          {<LbName name={row.username} uid={row.uid ?? row.user_id} />}
+                          {<LbName name={row.username} uid={row.uid ?? row.user_id} first={i === 0} />}
                           {plusUids.has(row.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
                                                   </div>
                         <div className="lb-row-sub">
@@ -2222,7 +2224,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                       <RankBadge rank={i + 1} />
                       <div className="lb-row-info">
                         <div className="lb-row-name">
-                          {<LbName name={row.username} uid={row.uid ?? row.user_id} />}
+                          {<LbName name={row.username} uid={row.uid ?? row.user_id} first={i === 0} />}
                           {plusUids.has(row.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
                                                   </div>
                         <div className="lb-row-sub">
@@ -2285,7 +2287,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                           <RankBadge rank={i + 1} />
                           <div className="lb-row-info">
                             <div className="lb-row-name">
-                              {<LbName name={career?.username || row.username} uid={row.uid ?? row.user_id} />}
+                              {<LbName name={career?.username || row.username} uid={row.uid ?? row.user_id} first={i === 0} />}
                                                           </div>
                             {career && (
                               <div className="lb-row-sub">
@@ -2320,7 +2322,7 @@ export default function LeaderboardPage({ onBack, currentUser, adsDisabled = fal
                       <RankBadge rank={i + 1} />
                       <div className="lb-row-info">
                         <div className="lb-row-name">
-                          {<LbName name={row.username} uid={row.uid ?? row.user_id} />}
+                          {<LbName name={row.username} uid={row.uid ?? row.user_id} first={i === 0} />}
                           {plusUids.has(row.uid) && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
                                                   </div>
                         <div className="lb-row-sub">

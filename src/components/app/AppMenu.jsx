@@ -4,7 +4,7 @@ import { track } from '../../lib/track'
 import { createPortal } from 'react-dom'
 import { supabase } from '../../lib/supabase'
 import FeedbackModal from '../FeedbackModal'
-import { isMuted, setMuted } from '../../lib/juice'
+import { isMuted, setMuted, hapticsOff, setHapticsOff, haptic } from '../../lib/juice'
 import { reduceMotion, setReduceMotion, cbSafe, setCbSafe } from '../../lib/settings'
 import { IS_APP, PLAY_BILLING } from '../../lib/platform'
 import { proSale } from '../../lib/pass'
@@ -13,18 +13,24 @@ import { useStorePrices, PRO_PLAN_ID } from '../../lib/iap'
 import { openCheckout, openBillingPortal, billingDue, restorePro, PRO_PRICE, perMonth } from '../../lib/webCheckout'
 import { sellsHere } from '../../lib/storefront'
 import { isPro } from '../../lib/progress'
-import { IconQuestion, IconInfo, IconChat, IconDiscord, IconX, IconClose, IconShield, IconDoc, IconPodium, IconPlay, IconCrown, IconHome, IconGear, IconStar, IconFlame, IconTarget, IconClipboard, IconSound, IconSpin, IconEye } from './icons'
+import { IconClose, IconCrown } from './icons'
 import './menu-v2.css'
 import { SectionHead } from '../ui/Bap'
 import { WHATS_NEW } from '../../lib/whatsNew'
 import { useProgress } from '../../lib/progress'
-import AppSettings from './AppSettings'
+import { Toggle, Line, ResetEmail, AlertsView, HelpView, notifsOn } from './AppSettings'
+import DeleteAccount from '../DeleteAccount'
+import { SIMPLE_JERSEYS_KEY } from '../../lib/jerseyArt'
+import { CLASSIC_HOME_SWITCH, classicHome, setClassicHome } from '../../lib/homeLook'
+import { getUsername } from '../../lib/discord'
 import { guardLeave } from '../../lib/liveLock'
 import './pass.css'
 import { useSheetDrag, sheetMotion, overlayMotion } from './Sheet'
 import { EASE_OUT, SPRING_PANEL, useReducedMotionApp } from '../../lib/motion'
 
-// App "More" sheet (gear on the home screen): tiles + a How to Play view.
+// The More sheet (the gear on Home and on the build and sim bar): one list, the player first, then the settings, the
+// game's other screens and support, with Privacy, Terms and About quiet at the foot (owner 12-17: "so busy and
+// repetetive"). Pro, Help and Notifications open in place.
 // It slides in from its edge (the app: the bottom; the website: the top), drags back
 // to close, and its height follows the view (menu, Pro, Settings) instead of snapping.
 
@@ -134,20 +140,8 @@ function ProView({ onVault }) {
 }
 
 
-// a line on the More sheet: the glyph, the name, what's there at the right (a date, a handle), the chevron.
-// One list (the Ranks row), no tinted tiles, no sentence under the name (design wave 1)
-function Row({ Icon, title, end, onClick, tone = '' }) {
-  return (
-    <button className={`bap-row ag-mrow${tone ? ` ag-mrow--${tone}` : ''}`} onClick={onClick}>
-      <span className="ag-mrow-ico" aria-hidden="true"><Icon size={20} /></span>
-      <span className="bap-row-title">{title}</span>
-      <span className="ag-mrow-end">{end && <small>{end}</small>}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19" /></svg></span>
-    </button>
-  )
-}
-
 export default function AppMenu({ sport, onClose, initialView = 'menu' }) {
-  const [view, setViewNow] = useState(initialView)       // 'menu' | 'pro' | 'settings'
+  const [view, setViewNow] = useState(initialView)       // 'menu' | 'pro' | 'help' | 'alerts'
   const [dir, setDir] = useState(1)
   const setView = v => { setDir(v === 'menu' ? -1 : 1); setViewNow(v) }
   const from = IS_APP ? 'bottom' : 'top'   // the website's sheet drops from the top (app-game.css)
@@ -168,11 +162,22 @@ export default function AppMenu({ sport, onClose, initialView = 'menu' }) {
   }, [])
   const [feedbackUser, setFeedbackUser] = useState(null) // null = closed
   const [muted, setMutedState] = useState(isMuted)
+  const [haptics, setHaptics] = useState(() => !hapticsOff())
   const [calm, setCalm] = useState(reduceMotion)
-  // colorblind-friendly colors (MgStage.jsx cbFix), beside Reduce Motion (owner 11-23: in the More tab) and in Settings
+  // colorblind-friendly colors: grades, wins and losses, and the mini games' two teams one light, one dark (MgStage.jsx cbFix)
   const [cb, setCb] = useState(cbSafe)
-  const flipCb = () => { setCbSafe(!cb); setCb(!cb) }
-  const signedIn = useProgress().signedIn
+  // Retro mini games (the default): the pixel look with scanlines; off is the clean look. MgStage.jsx reads it per game
+  const [retro, setRetro] = useState(() => { try { return localStorage.getItem('bap_mg_pixel') !== '0' } catch { return true } })
+  const flipRetro = v => { try { if (v) { localStorage.removeItem('bap_mg_pixel'); localStorage.removeItem('bap_mg_pixel_pt'); localStorage.removeItem('bap_mg_tex') } else { localStorage.setItem('bap_mg_pixel', '0'); localStorage.setItem('bap_mg_tex', '') } } catch {}; setRetro(v) }
+  // Simple jerseys: the flat 2D drawing (lib/jerseyArt.js); every picture is drawn again, so it reloads
+  const [simple, setSimple] = useState(() => { try { return localStorage.getItem(SIMPLE_JERSEYS_KEY) === '1' } catch { return false } })
+  const flipSimple = v => { try { localStorage.setItem(SIMPLE_JERSEYS_KEY, v ? '1' : '0') } catch { /* */ } setSimple(v); setTimeout(() => window.location.reload(), 250) }
+  const [oldHome, setOldHome] = useState(classicHome)
+  const [alertsOn, setAlertsOn] = useState(notifsOn)
+  useEffect(() => { if (view === 'menu') setAlertsOn(notifsOn()) }, [view])
+  const replay = () => { onClose(); setTimeout(() => window.dispatchEvent(new CustomEvent('bap:tutorial')), 250) }
+  const { signedIn, user } = useProgress()
+  const name = signedIn ? getUsername(user) : null
   const isBucket = sport === 'bucket'
 
   const openFeedback = async () => {
@@ -192,7 +197,7 @@ export default function AppMenu({ sport, onClose, initialView = 'menu' }) {
   const grab = <div className="ag-menu-grab" onPointerDown={startDrag} aria-hidden="true" />
   return createPortal(
     <motion.div className="ag-menu-overlay" {...overlayMotion} onClick={e => e.target === e.currentTarget && onClose()}>
-      <motion.div ref={sheetRef} className={`ag-menu ag-menu--${sport}`} role="dialog" aria-label={view === 'pro' ? 'BAP Pro' : view === 'settings' ? 'Settings' : 'More'}
+      <motion.div ref={sheetRef} className={`ag-menu ag-menu--${sport}`} role="dialog" aria-label={{ pro: 'BAP Pro', help: 'Help', alerts: 'Notifications' }[view] ?? 'More'}
         {...sheetMotion(from)} {...dragProps}
         animate={{ y: 0, ...(height != null ? { height } : null), transition: { y: sheetMotion(from).animate.transition, height: reduce ? { duration: 0 } : SPRING_PANEL } }}>
         <div ref={innerRef}>
@@ -204,75 +209,67 @@ export default function AppMenu({ sport, onClose, initialView = 'menu' }) {
             </button>
           )}
           <div className="bap-titlebar-txt">
-            <h2 className="bap-title ag-menu-title">{view === 'pro' ? 'BAP Pro' : view === 'settings' ? 'Settings' : 'More'}</h2>
+            <h2 className="bap-title ag-menu-title">{{ pro: 'BAP Pro', help: 'Help', alerts: 'Notifications' }[view] ?? 'More'}</h2>
           </div>
           <button className="bap-iconbtn" onClick={onClose} aria-label="Close"><IconClose size={18} /></button>
         </div>
 
         <AnimatePresence mode="wait" initial={false} custom={dir}>
         <motion.div key={view} custom={dir} variants={VIEW} initial="enter" animate="show" exit="leave">
-        {view === 'settings' ? (
-          <AppSettings signedIn={signedIn} onFeedback={openFeedback} onClose={onClose} />
+        {view === 'alerts' ? (
+          <AlertsView />
+        ) : view === 'help' ? (
+          <HelpView />
         ) : view === 'pro' ? (
           <ProView onVault={go(() => nav('shop:vault'))} />
         ) : (
-          <>
-            <div className="ag-mcols"><div className="ag-mcol">
-            <SectionHead small>Play</SectionHead>
-            <div className="bap-list ag-mlist">
-              {/* website: the dock isn't on the game pages, so Home lives here too (Sign in and
-                  BAP Pro are on Home's player card and the profile, not here: too many buttons) */}
-              {!IS_APP && <Row tone="mint" Icon={IconHome} title="Home" onClick={go(() => nav('home'))} />}
-              <Row tone="sky" Icon={IconTarget} title="Practice" end="MINI GAMES" onClick={go(() => nav('mglab'))} />
-              {/* Depth Chart left Home for Final Drive (owner 11-30): the app has no website footer, so it's here */}
-              {sport === 'nfl' && <Row tone="red" Icon={IconClipboard} title="Depth Chart" end="MINI GAME" onClick={go(() => nav('depth-chart'))} />}
-              <Row tone="violet" Icon={IconStar} title="Builder Pass" onClick={go(() => nav('pass'))} />
-              {(isPro() || sellsHere()) && <Row tone="gold" Icon={IconCrown} title="BAP Pro" end={isPro() ? 'ACTIVE' : '+50% COINS'} onClick={() => setView('pro')} />}
+          <div className="mm-cols"><div className="mm-col">
+            {/* the player first: who's signed in (a guest signs in here), the Pro membership, the reset email */}
+            <div className="bap-list mm-list">
+              {signedIn
+                ? <Line label={name || 'Profile'} value="PROFILE" onClick={go(() => nav('profile'))} />
+                : <Line label="Guest" value="SIGN IN" valueTone="accent" onClick={() => { onClose(); window.dispatchEvent(new CustomEvent('bap:auth')) }} />}
+              {(isPro() || sellsHere()) && <Line label="BAP Pro" tone="gold" value={isPro() ? 'ACTIVE' : null} onClick={() => setView('pro')} />}
+              {signedIn && <ResetEmail />}
             </div>
-            <SectionHead small>Community</SectionHead>
-            <div className="bap-list ag-mlist">
-              <Row tone="orange" Icon={IconDoc} title="Patch notes" end={WHATS_NEW.date} onClick={go(() => nav('whatsnew'))} />
-              <Row tone="pink" Icon={IconChat} title="Feedback" end="IDEAS & BUGS" onClick={openFeedback} />
-              <Row tone="ink" Icon={IconX} title="Follow" end="@BUILD_A_PLAYER" onClick={goOut(() => window.open('https://x.com/Build_A_Player', '_blank'))} />
-              <Row tone="discord" Icon={IconDiscord} title="Discord" onClick={goOut(() => window.open('https://discord.gg/zdZBu2VjUD', '_blank'))} />
-            </div>
-            </div><div className="ag-mcol">
             <SectionHead small>Settings</SectionHead>
-            <div className="bap-list ag-mlist">
-            <button className={`ag-row-btn${muted ? ' ag-sound--off' : ''}`} role="switch" aria-checked={!muted} onClick={() => { setMuted(!muted); setMutedState(!muted) }}>
-              <IconSound size={18} /><span className="ag-sound-lbl">SOUND</span>
-              <span className="ag-sound-switch"><span className="ag-sound-knob" /></span>
-            </button>
-            <button className={`ag-row-btn${calm ? '' : ' ag-sound--off'}`} role="switch" aria-checked={calm} onClick={() => { setReduceMotion(!calm); setCalm(!calm) }}>
-              <IconSpin size={18} /><span className="ag-sound-lbl">REDUCE MOTION</span>
-              <span className="ag-sound-switch"><span className="ag-sound-knob" /></span>
-            </button>
-            <button className={`ag-row-btn${cb ? '' : ' ag-sound--off'}`} role="switch" aria-checked={cb} onClick={flipCb}>
-              <IconEye size={18} /><span className="ag-sound-lbl">COLORBLIND MODE</span>
-              <span className="ag-sound-switch"><span className="ag-sound-knob" /></span>
-            </button>
-            <button className="ag-row-btn" onClick={() => setView('settings')}>
-              <IconGear size={18} /><span className="ag-sound-lbl">SETTINGS</span><svg className="ag-mchev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
-            </button>
-            {/* testing tool: only in a local dev build, never for players */}
-            {import.meta.env.DEV && IS_APP && (
-              <button className="ag-row-btn" onClick={go(() => nav('soundlab'))}>
-                <IconPlay size={18} /><span className="ag-sound-lbl">SOUND LAB · PICK THE SOUNDS</span>
-              </button>
-            )}
-            {!IS_APP && (
-              <button className="ag-row-btn" onClick={go(() => nav('wiki'))}>
-                <IconDoc size={19} /><span className="ag-sound-lbl">PLAYER WIKI</span><svg className="ag-mchev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
-              </button>
-            )}
+            <div className="bap-list mm-list">
+              <Toggle label="Sound" on={!muted} onFlip={v => { setMuted(!v); setMutedState(!v); window.dispatchEvent(new CustomEvent('bap:sound')) }} />
+              {IS_APP && <Toggle label="Haptics" on={haptics} onFlip={v => { setHapticsOff(!v); setHaptics(v); if (v) haptic('medium') }} />}
+              <Toggle label="Reduce motion" on={calm} onFlip={v => { setReduceMotion(v); setCalm(v) }} />
+              <Toggle label="Colorblind mode" on={cb} onFlip={v => { setCbSafe(v); setCb(v) }} />
+              <Toggle label="Retro mini games" on={retro} onFlip={flipRetro} />
+              <Toggle label="Simple jerseys" on={simple} onFlip={flipSimple} />
+              {CLASSIC_HOME_SWITCH && <Toggle label="Classic Home" on={oldHome} onFlip={v => { setClassicHome(v); setOldHome(v) }} />}
+              {IS_APP && <Line label="Notifications" value={`${alertsOn} ON`} onClick={() => setView('alerts')} />}
+              <Line label="Replay the tutorial" onClick={replay} />
+              {/* testing tool: only in a local dev build, never for players */}
+              {import.meta.env.DEV && IS_APP && <Line label="Sound lab" onClick={go(() => nav('soundlab'))} />}
             </div>
-            <div className="ag-menu-links">
-              <button onClick={go(() => { window.location.href = '/privacy' })}><IconShield size={15} /> Privacy</button>
-              <button onClick={go(() => { window.location.href = '/terms' })}><IconDoc size={15} /> Terms</button>
-              <button onClick={go(() => nav('about'))}><IconInfo size={15} /> About</button>
+          </div><div className="mm-col">
+            <SectionHead small>Game</SectionHead>
+            <div className="bap-list mm-list">
+              <Line label="Practice" onClick={go(() => nav('mglab'))} />
+              {/* Depth Chart left Home for Final Drive (owner 11-30): the app has no website footer, so it's here */}
+              {sport === 'nfl' && <Line label="Depth Chart" onClick={go(() => nav('depth-chart'))} />}
+              <Line label="Patch notes" value={WHATS_NEW.date} onClick={go(() => nav('whatsnew'))} />
+              {!IS_APP && <Line label="Player wiki" onClick={go(() => nav('wiki'))} />}
             </div>
-            </div></div>
-          </>
+            <SectionHead small>Support</SectionHead>
+            <div className="bap-list mm-list">
+              <Line label="Help" onClick={() => setView('help')} />
+              <Line label="Contact us" onClick={openFeedback} />
+              <Line label="Discord" onClick={goOut(() => window.open('https://discord.gg/zdZBu2VjUD', '_blank'))} />
+              <Line label="Follow on X" onClick={goOut(() => window.open('https://x.com/Build_A_Player', '_blank'))} />
+            </div>
+            <div className="mm-quiet">
+              <button onClick={go(() => { window.location.href = '/privacy' })}>Privacy</button>
+              <button onClick={go(() => { window.location.href = '/terms' })}>Terms</button>
+              <button onClick={go(() => nav('about'))}>About</button>
+              {signedIn && <button onClick={async () => { await supabase?.auth.signOut().catch(() => {}); onClose() }}>Sign out</button>}
+            </div>
+            {signedIn && <div className="mm-delete"><DeleteAccount onDeleted={onClose} /></div>}
+          </div></div>
         )}
         </motion.div>
         </AnimatePresence>

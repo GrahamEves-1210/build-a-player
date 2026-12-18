@@ -4,8 +4,9 @@ import { NameTag } from './app/NameTag'
 import { MLB_TEAMS } from '../data/mlb-teams'
 import MLB_HEADSHOTS from '../data/mlb-headshots.json'
 import { MLB_SAL_POOL as ALL_PLAYERS, MLB_SAL_COLS as SAL_COLS, mlbSalTypesFor as typesFor, mlbSalBuild, mlbSalStats } from '../data/mlb-salary'
-import { salaryKit, seededRandom, TIERS, TIER_BANDS, BUDGET_OPTIONS, RECENT_PENALTY, budgetForDateStr } from '../lib/salaryCore'
+import { salaryKit, seededRandom, TIERS, BUDGET_OPTIONS, budgetForDateStr } from '../lib/salaryCore'
 import { supabase } from '../lib/supabase'
+import { loadDailyBoard, hydrateCell, withShuffle, shuffleOnBoard, picksOnBoard } from '../lib/salaryBoard'
 import { valToGrade, HEADSHOT_BASE } from '../utils/simulation'
 import { getUsername } from '../lib/discord'
 import './baseball-salary.css'
@@ -324,34 +325,17 @@ export default function BaseballSalaryCap({ onConfirm, onBack, user, initialDate
   const [infShufflesLeft, setInfShufflesLeft] = useState(1)
   const [infScoutsLeft,   setInfScoutsLeft]   = useState(1)
 
-  // A day's board is frozen in baseball_salary_cap_grids the first time it's made, so it never
-  // drifts out from under players who already played it when the ratings change. A stored board is only as good
-  // as whoever wrote it, so it's taken only if it checks out (every price its tier's, real players at real
-  // ratings, nobody far cheaper than their rank); photos are always our own. Anything else: this phone's own board.
+  // The day's frozen board as the screen draws it: today's look for each player (photo, colors), the
+  // board's own players, prices and ratings (a re-rate since doesn't move it: lib/salaryBoard.js)
+  const hydrate = (frozen) => frozen.map(col => col.map(cell => {
+    const real = playerMap.get(cell.name)
+    return hydrateCell(cell, real, real ? { ...look({ ...real, ...cell }), photo: photoOf(real) } : { photo: null })
+  }))
+  // This device's own deal of a day's board: shown (dimmed) while the frozen one loads, and played as a
+  // practice board only if that can't be had
   const recentFor = (date) => {
     const yesterday = new Date(date.y, date.m - 1, date.day - 1)
     return getPickedNamesForSeed(yesterday.getFullYear() * 10000 + (yesterday.getMonth() + 1) * 100 + yesterday.getDate(), SAL_COLS, ALL_PLAYERS)
-  }
-  const trustedFrozen = (frozen) => {
-    if (!Array.isArray(frozen) || frozen.length !== SAL_COLS.length || !frozen.every(col => Array.isArray(col) && col.length === TIERS.length)) return null
-    const recent = recentFor(activeDate)
-    const regulars = ALL_PLAYERS.filter(p => !p.legend)
-    let legends = 0
-    for (let ci = 0; ci < frozen.length; ci++) {
-      const col = SAL_COLS[ci]
-      const score = p => { const ts = typesFor(p, col); return ts.reduce((s, x) => s + (p.attrs?.[x] ?? 5), 0) / ts.length - (recent.has(p.name) ? RECENT_PENALTY : 0) }
-      const ranked = regulars.map(p => [p.name, score(p)]).sort((x, y) => y[1] - x[1]).map(x => x[0])
-      for (let ti = 0; ti < TIERS.length; ti++) {
-        const cell = frozen[ci][ti]
-        if (!cell || cell.price !== TIERS[ti] || typeof cell.name !== 'string') return null
-        const real = ALL_PLAYERS.find(p => p.name === cell.name && p.team === cell.team) ?? ALL_PLAYERS.find(p => p.name === cell.name)
-        if (!real || Object.entries(cell.attrs || {}).some(([k, v]) => v !== (real.attrs?.[k] ?? 5))) return null
-        if (real.legend) { if (++legends > 2) return null; continue }
-        const at = ranked.indexOf(real.name) / Math.max(1, ranked.length)
-        if (at < TIER_BANDS[ti][0] - 0.2) return null
-      }
-    }
-    return frozen.map(col => col.map(cell => { const real = playerMap.get(cell.name); return { ...cell, ...(real ? { espn: real.espn, role: real.role, legend: real.legend, fullAttrs: real.attrs } : {}), photo: real ? photoOf(real) : null } }))
   }
   const localGenerateGrid = (date) => generateGrid(SAL_COLS, ALL_PLAYERS, seededRandom(date.seed), recentFor(date), date.seed)
   const computeGridSync = (date, currentMode, seed) => (currentMode === 'infinite'
@@ -366,30 +350,32 @@ export default function BaseballSalaryCap({ onConfirm, onBack, user, initialDate
     setGrid(computeGridSync(activeDate, mode, infiniteSeed))
   }, [mode, infiniteSeed, activeDate.seed, activeDate.y, activeDate.m, activeDate.day]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The day's board comes from the live server (it makes and freezes it; lib/salaryBoard.js). Until
+  // it's here the board can't be picked from; if it can't be had, this device's own board is a
+  // practice board (the play doesn't post). A pick or saved shuffle that isn't on it goes.
+  const [board, setBoard] = useState({ str: null, s: 'loading' })
+  const [boardTry, setBoardTry] = useState(0)
   useEffect(() => {
-    if (mode === 'infinite' || !supabase) return
+    if (mode === 'infinite') return
     let cancelled = false
-    const localGuess = localGenerateGrid(activeDate)
-    supabase.from(T.grids)
-      .select('grid')
-      .eq('date_str', activeDate.str)
-      .maybeSingle()
-      .then(({ data, error }) => {
-        if (cancelled) return
-        if (error) { console.error('[baseball-salary] grid fetch failed:', error); return }
-        const frozen = data?.grid ? trustedFrozen(data.grid) : null
-        if (data?.grid && !frozen) { console.warn(`[baseball-salary] the stored board for ${activeDate.str} didn't check out; using this phone's own`); return }
-        if (frozen) setGrid(frozen)
-        else if (user) {
-          // no frozen copy yet (the day's first visitor): this board becomes the day's
-          const slim = localGuess.map(col => col.map(({ fullAttrs, photo, catScore, ...cell }) => cell))   // eslint-disable-line no-unused-vars
-          supabase.from(T.grids)
-            .upsert({ date_str: activeDate.str, grid: slim }, { onConflict: 'date_str', ignoreDuplicates: true })
-            .then(({ error }) => { if (error) console.error('[baseball-salary] grid save failed:', error) })
-        }
-      }, () => {})
+    setBoard({ str: activeDate.str, s: 'loading' })
+    loadDailyBoard({ sport: 'baseball', table: T.grids, dateStr: activeDate.str, ncols: SAL_COLS.length }).then(frozen => {
+      if (cancelled) return
+      if (!frozen) { setBoard({ str: activeDate.str, s: 'practice' }); return }
+      const g = hydrate(frozen)
+      const key = SHUFFLED_KEY(pos, activeDate.str, user?.id)
+      let sh = { col: {}, row: {} }
+      try { const saved = ls.get(key); if (saved) sh = shuffleOnBoard(g, parseShuffle(saved)) ?? (localStorage.removeItem(key), setShufflesLeft(1), { col: {}, row: {} }) } catch {}
+      setGrid(g)
+      setShuffleOverride(sh.col)
+      setRowOverrides(sh.row)
+      setSel(prev => picksOnBoard(prev, withShuffle(g, sh.col, sh.row)))
+      setBoard({ str: activeDate.str, s: 'ok' })
+    })
     return () => { cancelled = true }
-  }, [mode, activeDate.seed, activeDate.str, activeDate.y, activeDate.m, activeDate.day]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [mode, activeDate.str, boardTry, user?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  const boardState = mode === 'infinite' ? 'ok' : board.str === activeDate.str ? board.s : 'loading'
+  const boardWait = boardState === 'loading'
 
   // the board's photos ready before they're needed
   useEffect(() => {
@@ -419,7 +405,7 @@ export default function BaseballSalaryCap({ onConfirm, onBack, user, initialDate
 
   const executeShuffleCol = (ci) => {
     const effectiveShuffle = mode === 'infinite' ? infShufflesLeft : shufflesLeft
-    if (effectiveShuffle === 0 || shufflingCol !== null || (mode === 'daily' && alreadyPlayed)) return
+    if (effectiveShuffle === 0 || shufflingCol !== null || boardWait || (mode === 'daily' && alreadyPlayed)) return
     setShuffleMode(false)
     setShufflingCol(ci)
     setShufflePhase('out')
@@ -446,7 +432,7 @@ export default function BaseballSalaryCap({ onConfirm, onBack, user, initialDate
 
   const executeShuffleRow = (ti) => {
     const effectiveShuffle = mode === 'infinite' ? infShufflesLeft : shufflesLeft
-    if (effectiveShuffle === 0 || shufflingCol !== null || shufflingRow !== null || (mode === 'daily' && alreadyPlayed)) return
+    if (effectiveShuffle === 0 || shufflingCol !== null || shufflingRow !== null || boardWait || (mode === 'daily' && alreadyPlayed)) return
     setShuffleMode(false)
     setShufflingRow(ti)
     setShufflePhase('out')
@@ -464,7 +450,7 @@ export default function BaseballSalaryCap({ onConfirm, onBack, user, initialDate
       const newMap = {}
       current.forEach((p, ci) => {
         const col = SAL_COLS[ci]
-        const srcAttrs = playerMap.get(p.name)?.attrs ?? p.fullAttrs ?? p.attrs ?? {}
+        const srcAttrs = p.fullAttrs ?? playerMap.get(p.name)?.attrs ?? p.attrs ?? {}
         const attrs = {}
         typesFor(p, col).forEach(t => { attrs[t] = srcAttrs[t] ?? 5 })
         newMap[ci] = { ...p, price, attrs, id: `${col.key}-${price}-${p.name}-r` }
@@ -552,7 +538,7 @@ export default function BaseballSalaryCap({ onConfirm, onBack, user, initialDate
   const overBudget = totalCost > dailyBudget
 
   const pick = (ci, player) => {
-    if (alreadyPlayed) return
+    if (alreadyPlayed || boardWait) return
     if (scoutMode) { executeScout(player); return }
     setSel(prev => (prev[ci]?.id === player.id ? (({ [ci]: _, ...rest }) => rest)(prev) : { ...prev, [ci]: player }))
   }
@@ -624,7 +610,7 @@ export default function BaseballSalaryCap({ onConfirm, onBack, user, initialDate
     }
 
     if (alreadyPlayed) { onConfirm(buildFromSel(), true, activeDate.str, { pos }); return }
-    if (overBudget) return
+    if (overBudget || boardWait) return
 
     const stats = calcStats(sel)
     const picks = pickRows()
@@ -633,17 +619,21 @@ export default function BaseballSalaryCap({ onConfirm, onBack, user, initialDate
     // the day's board was already played on this device by someone else (a guest, another
     // account): they've seen every pick on it, so this play doesn't post
     const devKey = `bb_sal_dev_${pos}_${activeDate.str}`, me = user?.id || 'guest'
+    // a practice board (the day's couldn't be had) plays the season but neither posts nor uses up the day
+    const practice = boardState === 'practice'
     let scouted = false
-    const by = ls.get(devKey)
-    if (by && by !== me) scouted = true
-    else if (!by) ls.set(devKey, me)
-    ls.set(PLAYED_KEY(pos, activeDate.str, user?.id), JSON.stringify(playData))
-    setAlreadyPlayed(playData)
+    if (!practice) {
+      const by = ls.get(devKey)
+      if (by && by !== me) scouted = true
+      else if (!by) ls.set(devKey, me)
+      ls.set(PLAYED_KEY(pos, activeDate.str, user?.id), JSON.stringify(playData))
+      setAlreadyPlayed(playData)
+    }
 
     // BaseballApp saves it after the season, with the season's OVR
     onConfirm(buildFromSel(), false, activeDate.str, {
       pos, picks, row: statRow(stats),
-      userId: user?.id ?? null, noPost: scouted, username: getUsername(user) || null, totalCost,
+      userId: user?.id ?? null, noPost: scouted || practice, username: getUsername(user) || null, totalCost,
     })
   }
 
@@ -651,8 +641,8 @@ export default function BaseballSalaryCap({ onConfirm, onBack, user, initialDate
   const effectiveScoutsLeft   = mode === 'infinite' ? infScoutsLeft   : scoutsLeft
   const missing   = SAL_COLS.length - Object.keys(sel).length
   const viewReady = mode === 'daily' && alreadyPlayed && pickedAll
-  const disabled  = viewReady ? false : (!pickedAll || overBudget)
-  const ctaLabel  = mode === 'daily' && alreadyPlayed
+  const disabled  = viewReady ? false : (!pickedAll || overBudget || boardWait)
+  const ctaLabel  = boardWait ? 'Loading the board…' : mode === 'daily' && alreadyPlayed
     ? (pickedAll ? 'View Results →' : '…')
     : !pickedAll
     ? `Sign ${missing} more`
@@ -778,7 +768,14 @@ export default function BaseballSalaryCap({ onConfirm, onBack, user, initialDate
         </div>
       )}
 
-      <div className="sc-grid-wrap">
+      {mode === 'daily' && !alreadyPlayed && boardState === 'practice' && (
+        <div className="sc-played-banner">
+          The day's board couldn't be reached. Practice board: this play won't post.
+          <button type="button" className="sc-board-retry" onClick={() => setBoardTry(n => n + 1)}>Retry</button>
+        </div>
+      )}
+
+      <div className="sc-grid-wrap" style={boardWait ? { opacity: 0.45, pointerEvents: 'none' } : undefined} aria-busy={boardWait || undefined}>
         <div className={`sc-grid${shuffleMode ? ' sc-grid--shuffle-mode' : ''}${scoutMode ? ' sc-grid--scout-mode' : ''}`} style={{ gridTemplateColumns: `var(--price-col, 40px) repeat(${SAL_COLS.length}, 1fr)` }}>
           <div />
           {SAL_COLS.map((col, ci) => (

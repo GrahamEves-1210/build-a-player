@@ -208,7 +208,7 @@ export function make({ v = 9, seed = 1, def = null } = {}) {
   }
   function horn() {
     g.horned = true; g.hornAt = g.t; g.clock = 0
-    g.fx.push('snd-horn', 'h:heavy')
+    g.fx.push('h:heavy')   // (the clock's end: no Air Horn any more, owner 12-17)
     g.hud.prompt = null; g.hud.hot = false
     // anything not off his hand by now doesn't count (the one in his hands stays there)
     const m = g.rep

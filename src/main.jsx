@@ -29,6 +29,7 @@ import './index.css'
 import './app-game.css'
 import './styles/top-light.css'   // the top light on raised surfaces (app + the website's app look), after app-game.css so it wins
 import './styles/bap-ui.css'   // the design system: --bap-* tokens and .bap-* primitives (DESIGN-SYSTEM.md)
+import './styles/nav-hud.css'   // the website's build and sim top bar as Home's top, and the joined sound + settings key
 import './styles/sim-dialogs.css'   // Simulate Season's team picker and award popups, as they were (the season pages are the sim kit's)
 import './styles/native-app.css'   // the phone app only (html.is-app): safe corners, no web tells
 import './components/app/skeleton.css'   // loading placeholders and their per-block shine (components/app/Skeleton.jsx), every screen's

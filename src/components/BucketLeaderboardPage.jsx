@@ -10,11 +10,13 @@ import { valToGrade, HEADSHOT_BASE } from '../utils/simulation'
 import NBA_HEADSHOTS from '../data/nba-headshots.json'
 import { rampAdd } from '../lib/ads'
 import { NameTag } from './app/NameTag'
+import GoatBadge from './app/GoatBadge'
 import { IS_APP as _LB_APP, APP_LOOK as _LB_LOOK } from '../lib/platform'
 import { IconTrophy } from './app/icons'
 import { SkRows } from './app/Skeleton'
 // App look: every name on the board wears that player's look (looked up by account id)
-const LbName = ({ name, uid }) => ((_LB_APP || _LB_LOOK) ? <NameTag name={name} uid={uid} className="lb-ntag" /> : <>{name}</>)
+// (first: the board's No. 1, the gold GOAT trophy by the name: owner 12-17)
+const LbName = ({ name, uid, first = false }) => <>{(_LB_APP || _LB_LOOK) ? <NameTag name={name} uid={uid} className="lb-ntag" /> : name}{first && <GoatBadge title="No. 1" />}</>
 
 const TEAM_COLOR = Object.fromEntries(NBA_TEAMS.map(t => [t.short, t.color]))
 const SLOTS = 20
@@ -481,7 +483,7 @@ export default function BucketLeaderboardPage({ onBack, currentUser, adsDisabled
                     <RankBadge rank={i + 1} />
                     <div className="lb-row-info">
                       <div className="lb-row-name-line">
-                        <span className="lb-username">{<LbName name={row.username ?? 'Guest'} uid={row.uid ?? row.user_id} />}</span>
+                        <span className="lb-username">{<LbName name={row.username ?? 'Guest'} uid={row.uid ?? row.user_id} first={i === 0} />}</span>
                         {isPlus && <span className="lb-plus-badge" title="BAP Pro">PRO</span>}
                       </div>
                       <div className="lb-row-sub">
@@ -509,7 +511,7 @@ export default function BucketLeaderboardPage({ onBack, currentUser, adsDisabled
                       </div>
                       <div className="lb-row-info">
                         <div className="lb-row-name-line">
-                          <span className="lb-username">{<LbName name={row.username ?? 'Guest'} uid={row.uid ?? row.user_id} />}</span>
+                          <span className="lb-username">{<LbName name={row.username ?? 'Guest'} uid={row.uid ?? row.user_id} first={i === 0} />}</span>
                           <PosBadge position={row.position} />
                           {row.champion && <span className="lb-champ-icon"><IconTrophy size="1em" className="ico-inline ico-gold" /></span>}
                         </div>
@@ -543,7 +545,7 @@ export default function BucketLeaderboardPage({ onBack, currentUser, adsDisabled
                       <RankBadge rank={i + 1} />
                       <div className="lb-row-info">
                         <div className="lb-row-name-line">
-                          <span className="lb-username">{<LbName name={row.username ?? 'Guest'} uid={row.uid ?? row.user_id} />}</span>
+                          <span className="lb-username">{<LbName name={row.username ?? 'Guest'} uid={row.uid ?? row.user_id} first={i === 0} />}</span>
                           <PosBadge position={row.position} />
                           {row.champion && <span className="lb-champ-icon"><IconTrophy size="1em" className="ico-inline ico-gold" /></span>}
                         </div>

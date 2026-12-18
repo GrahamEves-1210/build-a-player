@@ -26,10 +26,10 @@ import './goat-says.css'
 
 const G = '/brand/goat/'
 const ART = {
-  head: { w: 471, h: 387, src: `${G}goat-head-brown.webp`, set: `${G}goat-head-brown-236.webp 236w, ${G}goat-head-brown.webp 471w`,
-    talk: `${G}goat-head-brown-talk.webp`, talkSet: `${G}goat-head-brown-talk-236.webp 236w, ${G}goat-head-brown-talk.webp 471w` },
-  body: { w: 765, h: 665, src: `${G}goat-brown.webp`, set: `${G}goat-brown-384.webp 384w, ${G}goat-brown.webp 765w`,
-    talk: `${G}goat-brown-talk.webp`, talkSet: `${G}goat-brown-talk-384.webp 384w, ${G}goat-brown-talk.webp 765w` },
+  head: { w: 471, h: 387, src: `${G}goat-head-gd.webp`, set: `${G}goat-head-gd-236.webp 236w, ${G}goat-head-gd.webp 471w`,
+    talk: `${G}goat-head-gd-talk.webp`, talkSet: `${G}goat-head-gd-talk-236.webp 236w, ${G}goat-head-gd-talk.webp 471w` },
+  body: { w: 765, h: 665, src: `${G}goat-gd.webp`, set: `${G}goat-gd-384.webp 384w, ${G}goat-gd.webp 765w`,
+    talk: `${G}goat-gd-talk.webp`, talkSet: `${G}goat-gd-talk-384.webp 384w, ${G}goat-gd-talk.webp 765w` },
 }
 
 // about sixty letters a second (owner 12-16: "text doesnt move fast enough"): a row of the box in under a second, a

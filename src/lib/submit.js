@@ -38,12 +38,19 @@ export async function saveSeason(sport, pos, mode, row) {
   return res
 }
 
-// Salary Cap: the server checks the picks against the day's board (or an Infinite board's
-// prices) and works out the score itself
-export async function saveSalary({ sport, infinite, date, picks, pos, sent }, row, table) {
-  const r = await viaServer('salary', { sport, infinite: !!infinite, date, picks, pos, sent })
-  if (r) return asInsert(r)
-  return supabase.from(table).insert(row)
+// Salary Cap: the server checks the picks against the day's frozen board (or an Infinite board's
+// prices) and works out the score itself.
+export async function saveSalary({ sport, infinite, date, picks, pos, sent }) {
+  // (never saved the old way: a play off the wrong board could reach the board that way. No server, no save)
+  const payload = { sport, infinite: !!infinite, date, picks, pos, sent }
+  let r = await viaServer('salary', payload)
+  // (out of reach, or a dropped answer: once more after a moment; the server keeps one play a day)
+  if (!r || (!r.ok && !r.rejected && r.code !== '23505')) { await new Promise(res => setTimeout(res, 2500)); r = await viaServer('salary', payload) }
+  if (!r || (!r.ok && !r.rejected && r.code !== '23505')) {
+    import('./progress').then(m => m.toastNow({ kind: 'xp', title: 'RESULT NOT SAVED', sub: 'The board couldn’t be reached. Check the connection.', ms: 4200 }), () => {})
+    return { error: { code: r?.code ?? 'unavailable', message: 'Couldn’t save the result. Try again.' } }
+  }
+  return asInsert(r)
 }
 
 export async function saveDaily(row) {

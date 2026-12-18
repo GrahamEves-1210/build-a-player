@@ -71,6 +71,8 @@ html:is(.is-app, .app-look) {
   overscroll-behavior: none;
 }
 html.is-app input, html.is-app textarea { -webkit-user-select: text; user-select: text; }
+/* the website's reading pages can be highlighted and copied (owner 12-17): the wiki, patch notes, about/legal, the footer; the app stays as it is */
+html.app-look:not(.is-app) :is(.wk, .wn-screen, .about-page, .ag-screen--read, .splash-site-footer) { -webkit-user-select: text; user-select: text; }
 /* Desktop testing: fake an iPhone's notch / home-bar insets */
 html.is-app.sim-notch { --safe-top: 47px; --safe-bottom: 34px; }
 /* (basketball: the --bap-* tokens switch on html.is-bucket, so the --ag-* names above follow on their own) */

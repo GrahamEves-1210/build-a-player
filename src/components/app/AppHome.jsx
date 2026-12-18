@@ -48,8 +48,9 @@ import './calm-cards.css'
 // left to the modes' own screens. app/calm-cards.css; false puts them back
 const CALM_CARDS = false   // (tried 12-16; owner: "revert this card simplification")
 if (typeof document !== 'undefined') document.documentElement.classList.toggle('calm-cards', CALM_CARDS)
+// (PLAY in the designer's lettering, owner 12-17: his P L A Y in the key's near-black, scripts/brand/wordmark-designer.mjs)
 const PlayWord = () => NEW_WORDMARK
-  ? <b className="play-word"><img src="/brand/wordmark/play-black-120.webp" srcSet="/brand/wordmark/play-black-120.webp 120w, /brand/wordmark/play-black-240.webp 240w, /brand/wordmark/play-black-360.webp 360w, /brand/wordmark/play-black.webp 453w" sizes="120px" width="453" height="145" alt="PLAY" draggable={false} /></b>
+  ? <b className="play-word"><img src="/brand/wordmark/bap-play-black.svg" width="453" height="145" alt="PLAY" draggable={false} /></b>
   : <b>PLAY</b>
 import AppHero from './AppHero'
 import { BonusBall, DropButton, PassRing, PotdButton, HomeSheet, markSeen, PassPanel, DailyPanel } from './ovh-home-delight'

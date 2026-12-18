@@ -3,6 +3,7 @@ import Visor3d from './Visor3d'
 import { warmSkin, warmSkinLight } from '../utils/footballSkin'
 import CaptainPatch, { captainIn } from './CaptainPatch'
 import { APP_ART } from '../lib/platform'
+import { helmetMark } from '../lib/helmetMark'
 import FigureChestMarks from './FigureChestMarks'
 import { paint3d, mask3d } from '../lib/fig3d'
 import { figureKit } from '../lib/jerseyArt'
@@ -43,12 +44,7 @@ const HELMET_CLIP_D = 'M208 102.185L211 123.031L222 142.86L231 162.688L237 175.9
 // number so it can't bleed past the jersey's actual silhouette.
 const JERSEY_CLIP_D = 'M213.5 148.5L218.5 153L219.5 155L212.5 158.5L208 161L203 166L202 174.5L201.5 188.5L206 205.5L216.5 242L223.5 260L232 279L237 287.5L245.5 300.5L256.5 318.5L269 328.5L298 307.5L308.5 300.5L316.5 292L327 280L329.5 275.5L338 259L343.5 244L346 236V228V217.5L352.5 215.5L359 211L364 206L367 200L372.5 199L375 196L376 185L378 179L379.5 170L385 171.5L402 178L412 184.5L420.5 193.5L424.5 201C426.167 206 429.5 216.2 429.5 217C429.5 217.8 430.833 222 431.5 224L433 237.5L430.5 249.5L426.5 256L425.5 260L415.5 279L407 286.5L387 299.5L370 310L357.5 317L345.5 328.5L338.5 338H336.5L332.5 347L328.5 355L320 363.5L313.5 368L307 377L298.5 389L295 392.5L296 395L293 399.5L289 404.5V407L287.5 412L284.5 417V419L286.5 422.5L281 431.5L272.5 438.5L260.5 446L242.5 451.5H216.5L198.5 450.5L179.5 447L159 442L142.5 435.5L134.5 432.5L122 426.5L110 422.5L99 415.5L93 412L94.5 410L93 402L96.5 395L98 388L101.5 378L109 365L117 351L121 343L129 325.5L135.5 310L131 296.5L121 289L109 284L98 274.5L87.5 261.5L78 244.5L75.5 240.5L72.5 233.5L70.5 222.5L71 214L75.5 204.5L82.5 192.5L90.5 178.5L96.5 171.5L101.5 168.5C106 166.667 115.1 163 115.5 163C115.9 163 126 158.667 131 156.5L142 153H164.5L185 151L213.5 148.5Z'
 
-// These teams' real helmets don't carry a standalone logo mark (Browns have
-// none at all; Rams/Bengals/Vikings/Eagles build their helmet identity into
-// the shell itself — horns, stripes, wings — not a separate decal) so we
-// skip the logo overlay for them rather than fake one on.
-// (the app and the clean build put our team's badge on every helmet, these too: lib/appArt.js gearDecal)
-const NO_HELMET_LOGO = new Set(APP_ART ? [] : ['CLE', 'LAR', 'CIN', 'MIN', 'PHI'])
+// (the helmet wears the team's letter mark, every team: lib/helmetMark.js)
 
 // (the app and the clean build: the team's place, lib/teamPlace.js)
 const TEAM_NICKNAMES = APP_ART ? NFL_CHEST_PLACE : {
@@ -294,7 +290,7 @@ export default function DBFigureOverlay({ build, fig3d = null, numberNudgePx = n
             The player faces forward, so the helmet curves away from camera on
             its left side — taper the logo in from that edge to sell the curve,
             anchored on its right edge so only the left side compresses. */}
-        {has(headKey) && helmetTeam && !NO_HELMET_LOGO.has(helmetTeam) && (
+        {has(headKey) && helmetMark(helmetTeam) && (
           <g style={{ pointerEvents: 'none' }}>
             <defs>
               <clipPath id="db-helmet-clip">
@@ -306,11 +302,11 @@ export default function DBFigureOverlay({ build, fig3d = null, numberNudgePx = n
                 actually line up with it. The image rotates freely inside it. */}
             <g clipPath="url(#db-helmet-clip)">
               <g transform={`rotate(${BODY_ANGLE}, 297, 91)`}>
-                {/* turned 10deg and squeezed to 70% about its right-centre (274.5, 71): an SVG
+                {/* turned 10deg and squeezed to 70% about its right-centre (278, 71): an SVG
                     transform rather than CSS with transform-box, so every browser places it alike */}
-                <image href={`/logos/${helmetTeam}.png`} x="159.5" y="13.5" width="115" height="115"
-                  transform="translate(274.5 71) rotate(10) scale(0.7 1) translate(-274.5 -71)"
-                  style={{ opacity: 0.95, mixBlendMode: 'screen' }} />
+                <image href={helmetMark(helmetTeam)} x="182" y="23" width="96" height="96"
+                  transform="translate(278 71) rotate(10) scale(0.7 1) translate(-278 -71)"
+                  style={{ opacity: 1 }} />
               </g>
             </g>
           </g>

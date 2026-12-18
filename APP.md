@@ -86,8 +86,13 @@ Then choose the TestFlight build and **Submit for Review**.
   (Android's adaptive background: the shaded striped field alone), `icon-foreground.png` (Android's adaptive foreground,
   transparent: goat, hexagons, name and tagline scaled into the safe zone; @capacitor/assets insets both layers 16.7%,
   so each picture fills the 72dp the launcher shows), `icon-source.png` (the master, the same as `icon-only.png`).
-  All four are made by `node scripts/brand/app-icon/gen.mjs [previewDir]` from the pieces in `public/brand/goat/` and
-  the owner's art `assets/brand-src/goat-icon-source-v2.jpeg`; with a preview folder it also writes the 512 Play Store icon.
+  All four are made by `node scripts/brand/app-icon/gen.mjs [previewDir]` from the icon designer's vectors
+  (`assets/brand-src/icon-designer/BuildAPlayer.icon`, laid out as its `icon.json` says, hexagons in the blue, on the
+  yard-lines field) and the shading measured from `assets/brand-src/goat-icon-source-v2.jpeg`; with a preview folder it
+  also writes the 512 Play Store icon. It also writes `icon-dark.png`, the iPhone's dark-mode icon (iOS 18): after
+  @capacitor/assets, `npm run assets:app` runs `scripts/brand/app-icon/ios-dark.mjs`, which copies it into the AppIcon set
+  and lists it in `Contents.json` as the dark appearance. Android has no dark icon (its themed icons need a one-colour
+  `monochrome` layer, which this art doesn't have), so Android shows the normal icon in dark mode.
 
 ## Android (Google Play)
 

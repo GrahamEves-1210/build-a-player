@@ -7,6 +7,7 @@ import { loadHardware, loadBestBuilds, loadTrophySeasons, seasonPos, modeName, s
 import { sfx, haptic } from '../../lib/juice'
 import { TrophyArt, TrophyDefs } from './TrophyArt'
 import { GoatShowcase } from './GoatTrophy'
+import GoatBadge from './GoatBadge'
 import { IconClose, IconFootball, IconBasketball, IconSoccer, IconBaseball, IconRing, IconCaret } from './icons'
 import { HEADSHOT_BASE, nflHeadshot, valToGrade } from '../../utils/simulation'
 import HEADSHOTS from '../../data/headshots.json'
@@ -512,7 +513,7 @@ function GoatListSheet({ goats, onPick, onClose }) {
           return (
             <button key={g.key} type="button" className="gt-row" onClick={() => onPick(g)}
               aria-label={`GOAT No. ${g.no}: ${goatKind(g).toLowerCase()}, ${pos.label}${s?.name ? `, ${s.name}` : ''}`}>
-              <span className="gt-row-no"><small>NO.</small><b>{g.no}</b></span>
+              <span className="gt-row-no"><GoatBadge title={`GOAT No. ${g.no}`} /><small>NO.</small><b>{g.no}</b></span>
               <span className="gt-row-main">
                 <span className="gt-row-top"><SportIcon sport={pos.sport} size={13} tint />{pos.label}, {goatKind(g)}</span>
                 <span className="gt-row-who">{[s?.name, s?.team].filter(Boolean).join(', ') || 'No build on file'}</span>

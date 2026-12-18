@@ -6,14 +6,13 @@ import { CAN_SELL_PLUS, IS_APP, APP_LOOK, setClassicLook } from '../lib/platform
 const MORE_SHEET = !IS_APP && APP_LOOK
 import FeedbackModal from './FeedbackModal'
 import { getUsername } from '../lib/discord'
-import { IconGear } from './app/icons'
-import SoundToggle from './app/SoundToggle'
 import { PROFILE_ICON_EMOJI, initialsOf } from '../data/profile-icons'
 import { LB_LIVE } from '../lib/lbLive'
 import { OL_LIVE } from '../lib/olLive'
 import { K_LIVE } from '../lib/kLive'
 import Wordmark from './Wordmark'
 import { guardLeave } from '../lib/liveLock'
+import { NavMe, NavKeys } from './NavHud'
 
 const STEPS_DESKTOP = (isRB, isWR, isTE, isDB, isOL, isDL, isLB, isK) => [
   { title: 'Spin',      body: `Pull a random NFL team, then a${isK ? ' K' : isOL ? 'n OL' : isWR ? ' WR' : isRB ? 'n RB' : isTE ? ' TE' : isDL ? ' DL' : isLB ? 'n LB' : isDB ? ' DB' : 'n QB'} from their roster.` },
@@ -259,6 +258,10 @@ export default function Navbar({ onReset, onAbout, onHome, onSignIn, onProfile, 
     return () => document.removeEventListener('mousedown', close)
   }, [posDropOpen])
 
+  // the website's bar (not the app's, not the classic look's, not a head-to-head's): Home's top with the wordmark in the
+  // middle (owner 12-17). No position menu: the position is picked on Home
+  const hud = MORE_SHEET && !versusState
+
   const handleReset       = () => { onReset?.();       setOpen(false) }
   const handleAbout       = () => { onAbout?.();       setOpen(false) }
   const handleSignIn      = () => { onSignIn?.();      setOpen(false) }
@@ -266,7 +269,8 @@ export default function Navbar({ onReset, onAbout, onHome, onSignIn, onProfile, 
   const handleLeaderboard = () => { onLeaderboard?.(); setOpen(false) }
 
   return (
-    <header className={`navbar${gameMode === 'all-time' ? ' alltime-mode' : ''}`}>
+    <header className={`navbar${gameMode === 'all-time' ? ' alltime-mode' : ''}${hud ? ' navbar--hud' : ''}`}>
+      {hud && <NavMe user={user} />}
       {/* the app on a phone: a back key to Home on the pushed game screens (the HOME tab does the same; polish 12-02) */}
       {IS_APP && !versusState && (
         <button type="button" className="nav-back" aria-label="Back to Home"
@@ -291,7 +295,7 @@ export default function Navbar({ onReset, onAbout, onHome, onSignIn, onProfile, 
         </div>
       )}
 
-      {versusState ? (
+      {hud ? null : versusState ? (
         <div className="nav-versus-counter">
           {versusState.countdownSec != null && (
             <div className={`nvc-countdown${versusState.countdownSec <= 30 ? ' nvc-countdown--urgent' : ''}`}>
@@ -467,15 +471,8 @@ export default function Navbar({ onReset, onAbout, onHome, onSignIn, onProfile, 
       {gradesToggle && IS_APP && <GradesSwitch />}
       <div className="nav-right" ref={ref}>
         {MORE_SHEET ? (
-          <>
-            {gradesToggle && !IS_APP && <GradesSwitch />}
-            {/* desktop: sound on / off right here (the phone has it in More) */}
-            <SoundToggle className="nav-sound-btn" />
-            {/* the app's settings-and-more button (opens the More sheet) */}
-            <button className="ag-icon-btn nav-more-btn" onClick={() => { dismissHint(); window.dispatchEvent(new CustomEvent('bap:menu')) }} aria-label="Settings and more">
-              <IconGear size={21} />
-            </button>
-          </>
+          // the grades switch (phones), Home's coins, then sound (desktop; the phone has it in More) and settings as one key
+          <NavKeys coins={hud} grades={gradesToggle && !IS_APP ? <GradesSwitch /> : null} onMenu={dismissHint} />
         ) : (
           <button
             className={`waffle-btn${open ? ' waffle-open' : ''}`}

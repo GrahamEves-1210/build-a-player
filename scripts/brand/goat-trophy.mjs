@@ -3,7 +3,7 @@
 // The goat's own shading is read as a height map and gradient-mapped onto gold, with a key light from the top left and
 // an embossed rim off its silhouette; the plinth is drawn here. The source art is only read.
 //   node scripts/brand/goat-trophy.mjs
-//   -> public/brand/goat/goat-trophy.webp (840 wide) + goat-trophy-420.webp + goat-trophy-210.webp
+//   -> public/brand/goat/goat-trophy.webp (840 wide) + goat-trophy-420.webp + goat-trophy-210.webp + goat-trophy-64.webp (the row badge)
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
@@ -93,5 +93,5 @@ const full = await sharp({ create: { width: CW, height: CH, channels: 4, backgro
 const trimmed = await sharp(full).trim({ threshold: 1 }).png().toBuffer()
 const { width: tw, height: th } = await sharp(trimmed).metadata()
 await sharp(trimmed).webp({ quality: 90, alphaQuality: 100, effort: 6 }).toFile(path.join(OUT, 'goat-trophy.webp'))
-for (const w of [420, 210]) await sharp(trimmed).resize({ width: w, kernel: 'lanczos3' }).webp({ quality: 90, alphaQuality: 100, effort: 6 }).toFile(path.join(OUT, `goat-trophy-${w}.webp`))
-console.log(`goat-trophy.webp ${tw}x${th}, -420, -210`)
+for (const w of [420, 210, 64]) await sharp(trimmed).resize({ width: w, kernel: 'lanczos3' }).webp({ quality: 90, alphaQuality: 100, effort: 6 }).toFile(path.join(OUT, `goat-trophy-${w}.webp`))
+console.log(`goat-trophy.webp ${tw}x${th}, -420, -210, -64`)

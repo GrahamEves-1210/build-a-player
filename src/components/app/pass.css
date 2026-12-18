@@ -2,6 +2,9 @@
    The free track wears the game's teal, the premium track the Pro gold. */
 
 .bp .ag-screen-body { padding-bottom: 8px; }
+/* the website's pass on a computer: the reading column (816), not the hub's 1200, so its buttons and the two
+   tracks don't run the width of the screen (owner 12-17: "way too wide") */
+.ag-screen.bp--web { --scr-w: var(--bap-read, 816px); }
 
 /* ── Hero: tier, XP to the next one, claim all ── */
 .bp-hero {

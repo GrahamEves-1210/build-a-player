@@ -33,6 +33,7 @@ import { valToGrade } from '../../utils/simulation'
 import { reducedMotion, readable } from '../simFlow'
 import { APP_ART } from '../../lib/platform'
 import { trueWire } from '../../lib/seasonFacts'
+import GoatBadge from '../app/GoatBadge'
 
 const cx = (...a) => a.filter(Boolean).join(' ')
 // a bare team code ("DAL"): never printed beside the team's badge, which carries it (owner 12-02)
@@ -774,7 +775,8 @@ export function ResultHero({ tone, eyebrow, title, record, ovr, trophy = null, l
   )
 }
 
-// GOAT status: the all-time list as leaderboard rows (rank, face, name, team and years), his row lit.
+// GOAT status: the all-time list as leaderboard rows (rank, face, name, team and years), his row lit. No. 1 carries the
+// gold trophy (GoatBadge), his own row too when he took it.
 // rows: [{ rank, avatar, name (node), meta, color, me, goat }]
 export function RankList({ rows, listRef = null }) {
   return (
@@ -783,7 +785,7 @@ export function RankList({ rows, listRef = null }) {
         <div key={r.rank} className={cx('bap-row bap-row--stripe sk-rankrow', r.me && 'is-me', r.goat && 'is-gold')} style={r.me || r.goat ? undefined : { '--c': r.color ?? 'transparent' }} data-me={r.me ? '' : undefined}>
           <span className={cx('bap-place', r.rank <= 3 && `is-${r.rank}`)}>{r.rank}</span>
           <span className="sk-rank-who">{r.avatar}<span className="bap-row-main"><span className="sk-rank-name">{r.name}</span>{r.meta && <span className="bap-row-sub">{r.meta}</span>}</span></span>
-          {r.goat ? <span className="bap-chip bap-chip--gold">GOAT</span> : <span />}
+          {r.goat || (r.me && r.rank === 1) ? <GoatBadge label="GOAT" /> : <span />}
         </div>
       ))}
     </div>

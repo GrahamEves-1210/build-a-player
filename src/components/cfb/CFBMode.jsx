@@ -19,13 +19,13 @@ import { collegeHint } from '../../lib/teamHint'
 import { HEADSHOT_BASE, calcOVR, calcOVRRB, calcOVRWR, calcOVRTE, calcOVRDL, calcOVRDB, calcOVRLB, calcOVROL, getArchetype, getArchetypeRB, getArchetypeWR, getArchetypeTE, getArchetypeDL, getArchetypeDB, getArchetypeLB, getArchetypeOL } from '../../utils/simulation'
 import { collegeOVR } from '../../utils/cfbOvr'
 import { useDropMode, useDropSheet, DropBar, DropSheet, BuildComplete } from '../app/AppBuildTray'
-import { IconGear, IconClose, IconPlay, IconSpin } from '../app/icons'
+import { IconClose, IconPlay, IconSpin, IconArrow } from '../app/icons'
 import { IconChevron } from '../Navbar'
 import { collegeArch } from '../../lib/collegeArch'
 import { TW_TYPES, TW_ATTR, TW_LABEL, TW_DB_ONLY, dbBuildOf, collegeDefense, collegePoints, twoWayDefOpt } from '../../lib/twoWay'
 // (the reload's build page is gone back to once a page load: lib/buildSave.js)
 const resumedAtLoad = {}
-import SoundToggle from '../app/SoundToggle'
+import { NavMe, NavKeys } from '../NavHud'
 import { IS_APP } from '../../lib/platform'
 import { sfx } from '../../lib/juice'
 import { owns } from '../../lib/progress'
@@ -37,6 +37,7 @@ import { Stars, OfferBoard, CommitBar } from './CFBOffers'
 import CFBSimPage from './CFBSimPage'
 import CFBDraft from './CFBDraft'
 import CFBOffseason from './CFBOffseason'
+import CFBCareerStats, { seasonEntry, careerOf } from './CFBCareerStats'
 import { CLASSES, CLASS_NAME, classAt, seasonsFrom, canDeclare, canComeBack, isUnder, classAge, draftAge, upgradePoints, backupSeason } from './cfbClass'
 import { randomName } from '../../lib/playerNames'
 import './cfb.css'
@@ -96,7 +97,7 @@ function GradesSwitch() {
 // The build page's top bar: football's navbar, with the mode in place of the position menu
 // onSwitch: the pill opens the other positions, and a pick starts a new build there (as football's does). 2026-11-19:
 // the pill looked like football's menu but did nothing, so a new build couldn't change position
-function CFBNav({ pos, onHome, grades, era = 'current', onSwitch = null }) {
+function CFBNav({ pos, onHome, grades, era = 'current', onSwitch = null, user = null }) {
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
   useEffect(() => {
@@ -111,7 +112,7 @@ function CFBNav({ pos, onHome, grades, era = 'current', onSwitch = null }) {
     <span className="nav-pos-name">{era === 'alltime' ? 'All-Time' : 'College'} {CFB_POS[pos].name}</span>
   </>
   return (
-    <header className="navbar cfb-nav">
+    <header className={`navbar cfb-nav${IS_APP ? '' : ' navbar--hud'}`}>
       {/* the app on a phone: the same back key the pro build's bar has (Navbar.jsx), out of the build the way the
           logo goes. This bar had none, and the only way off the build was the tab bar (audit 12-15) */}
       {IS_APP && (
@@ -119,6 +120,8 @@ function CFBNav({ pos, onHome, grades, era = 'current', onSwitch = null }) {
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="15 5 8 12 15 19" /></svg>
         </button>
       )}
+      {/* the website: Home's top with the wordmark in the middle, no position menu (owner 12-17, as Navbar.jsx) */}
+      {!IS_APP && <NavMe user={user} />}
       <div className="logo" onClick={onHome} style={{ cursor: 'pointer' }}>
         <div className="logo-text-stack">
           <img src="/bap-mark.webp" alt="Build-A-Player" className="logo-img-full" draggable={false} />
@@ -127,7 +130,7 @@ function CFBNav({ pos, onHome, grades, era = 'current', onSwitch = null }) {
           </div>
         </div>
       </div>
-      <div className="nav-pos-dropdown" ref={ref}>
+      {IS_APP && <div className="nav-pos-dropdown" ref={ref}>
         {onSwitch ? (
           <button className="tab-pill tab-pill-qb active nav-pos-trigger cfb-nav-pill" onClick={() => { sfx('tap'); setOpen(o => !o) }} aria-expanded={open}>
             {pill}<IconChevron up={open} />
@@ -135,7 +138,7 @@ function CFBNav({ pos, onHome, grades, era = 'current', onSwitch = null }) {
         ) : <span className="tab-pill tab-pill-qb active nav-pos-trigger nav-pos-trigger--static cfb-nav-pill">{pill}</span>}
         {open && onSwitch && (
           <div className="nav-pos-menu">
-            {Object.keys(CFB_POS).filter(p => p !== pos && !(era === 'alltime' && p === 'ol')).map(p => (
+            {Object.keys(CFB_POS).filter(p => p !== pos).map(p => (
               <button key={p} className="nav-pos-item" onClick={() => { setOpen(false); onSwitch(p) }}>
                 <span className="nav-pos-badge" style={{ '--pos-col': '#ffffff' }}>{CFB_POS[p].label}</span>
                 {CFB_POS[p].name}
@@ -143,23 +146,17 @@ function CFBNav({ pos, onHome, grades, era = 'current', onSwitch = null }) {
             ))}
           </div>
         )}
-      </div>
+      </div>}
       {grades && IS_APP && <GradesSwitch />}
       <div className="nav-right">
-        {!IS_APP && (
-          <>
-            {grades && <GradesSwitch />}
-            <SoundToggle className="nav-sound-btn" />
-            <button className="ag-icon-btn nav-more-btn" onClick={() => window.dispatchEvent(new CustomEvent('bap:menu'))} aria-label="Settings and more"><IconGear size={21} /></button>
-          </>
-        )}
+        {!IS_APP && <NavKeys grades={grades ? <GradesSwitch /> : null} />}
       </div>
     </header>
   )
 }
 
 // The way in: which position, plus where things stand (a build or a season to pick back up, the last few seasons)
-function CFBEntry({ data, progress, seasons, era, onEra, onPick, onResume, onClose }) {
+function CFBEntry({ data, progress, seasons, userName, era, onEra, onPick, onResume, onClose }) {
   // (phone, app overhaul: the pool and the positions on one screen; the conferences and the recent seasons are sections under them)
   const fit = usePhoneFit()
   const poolTag = progress && poolOf(progress.pool) === 'alltime' ? ', All-Time' : ''
@@ -168,6 +165,10 @@ function CFBEntry({ data, progress, seasons, era, onEra, onPick, onResume, onClo
   // simulated, so the home card used to show the final record before he'd played it: the owner, 2026-11-12)
   const playing = !!progress?.result && !progress.off?.open && progress.stage !== 'final'
   const past = playing ? seasons.slice(1) : seasons
+  // the college career on this save, season by season (CFBCareerStats): the row opens it once a season is over
+  const career = useMemo(() => careerOf(progress), [progress])
+  const [stats, setStats] = useState(false)
+  const name = progress?.playerName?.trim() || userName
   const resumeLine = progress && (progress.result
     ? `${progress.twoWay ? TW_LABEL : CFB_POS[progress.pos].label}${poolTag}${clsTag}, ${progress.result.team?.school ?? progress.result.team?.name ?? ''}${playing ? '' : ` ${progress.result.cfb?.record?.final ?? `${progress.result.wins}-${progress.result.losses}`}`}`
     : `${progress.twoWay ? TW_LABEL : CFB_POS[progress.pos].label}${poolTag}, ${Object.values(progress.build ?? {}).filter(Boolean).length} of ${progress.twoWay ? TW_TYPES.length : POS[progress.pos].types.length} traits`)
@@ -195,7 +196,7 @@ function CFBEntry({ data, progress, seasons, era, onEra, onPick, onResume, onClo
         </div>
         <h2 className="cfb-label">PICK A POSITION</h2>
         <div className="cfb-pos-row" role="list">
-          {Object.entries(CFB_POS).filter(([k]) => !(era === 'alltime' && k === 'ol')).flatMap(([k, p]) => (k === 'wr' ? [[k, p], ['wrdb', { ...p, label: TW_LABEL, name: 'Two-way' }]] : [[k, p]])).map(([k, p]) => (
+          {Object.entries(CFB_POS).flatMap(([k, p]) => (k === 'wr' ? [[k, p], ['wrdb', { ...p, label: TW_LABEL, name: 'Two-way' }]] : [[k, p]])).map(([k, p]) => (
             <button key={k} role="listitem" className={`cfb-pos cfb-pos--${k === 'wrdb' ? 'wr' : k}`} onClick={() => { sfx('tap'); onPick(k) }}>
               <img className="cfb-pos-fig" src={p.fig} alt="" draggable={false} />
               <span className="cfb-pos-txt"><b>{p.label}</b><small>{p.name.toUpperCase()}</small></span>
@@ -203,9 +204,16 @@ function CFBEntry({ data, progress, seasons, era, onEra, onPick, onResume, onClo
           ))}
         </div>
         {/* (the conferences strip is gone from the menu, owner 12-16; the recent seasons are the only thing under the positions) */}
-        {past.length > 0 && (
+        {(past.length > 0 || career.length > 0) && (
           <section className="cfb-past" aria-label="Recent seasons">
             <h2 className="cfb-label">RECENT SEASONS</h2>
+            {career.length > 0 && (
+              <button type="button" className="cfb-past-row cfb-career-link" onClick={() => { sfx('tap'); setStats(true) }}>
+                <img src={cfbLogoDark(career[career.length - 1].school)} alt="" loading="lazy" onError={e => { e.currentTarget.style.visibility = 'hidden' }} />
+                <span className="cfb-past-main"><b>Career stats</b><small>{name}, {progress.twoWay ? TW_LABEL : CFB_POS[progress.pos]?.label}, {career.length} {career.length === 1 ? 'season' : 'seasons'}, {[...new Set(career.map(s => s.schoolName ?? s.school))].join(', ')}</small></span>
+                <IconArrow size={14} className="cfb-career-chev" />
+              </button>
+            )}
             {past.slice(0, 5).map(s => (
               <div key={s.at} className="cfb-past-row">
                 <img src={cfbLogoDark(s.team)} alt="" loading="lazy" onError={e => { e.currentTarget.style.visibility = 'hidden' }} />
@@ -217,6 +225,7 @@ function CFBEntry({ data, progress, seasons, era, onEra, onPick, onResume, onClo
         )}
         <Disclaimer sport="cfb" className="cfb-disclaimer" />
       </div>
+      {stats && <CFBCareerStats name={name} pos={progress.pos} twoWay={!!progress.twoWay} seasons={career} onClose={() => setStats(false)} />}
     </div>
   )
 }
@@ -336,6 +345,7 @@ export default function CFBMode({ user, onHome, onCareer }) {
   const [spinPhase, setSpinPhase] = useState('idle')
   const [picker, setPicker] = useState(false)
   const [drafting, setDrafting] = useState(false)
+  const [statsOpen, setStatsOpen] = useState(false)   // the college career's stats, from the season report
   const [seasons, setSeasons] = useState(seasonsLocal)
   // Sandbox: on for this mode, the ratings it edits, Starters Only for this build
   // (Sandbox here is a 5,000-coin unlock, sandbox-cfb: AppSandbox asks to buy it; on only once it's owned)
@@ -476,8 +486,7 @@ export default function CFBMode({ user, onHome, onCareer }) {
     tainted.current = sandboxOn
   }, [sandboxOn])
   // (a new build from the first screen takes its switch; Reset and a new build off the season page stay in the pool they're in)
-  // (the line has this season's rosters only: no All-Time offensive linemen yet, so an OL build is a Current one)
-  const start = (p, e = era) => { if (p === 'ol' && e === 'alltime') e = 'current'; setEra(e); setPickEra(e); freshBuild(p); setPhase('build'); window.scrollTo(0, 0) }
+  const start = (p, e = era) => { setEra(e); setPickEra(e); freshBuild(p); setPhase('build'); window.scrollTo(0, 0) }
   const resume = () => { setPickEra(era); setPhase(result ? 'season' : 'build'); window.scrollTo(0, 0) }
   const reset = useCallback(() => { freshBuild(twoWay ? 'wrdb' : pos); window.scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('.game-page-scroll')?.scrollTo({ top: 0, behavior: 'instant' }) }, [freshBuild, pos, twoWay])
 
@@ -549,16 +558,9 @@ export default function CFBMode({ user, onHome, onCareer }) {
   // with the offseason's upgrades on the build, from the pre-season page, booked like any season
   const another = useCallback(team => {
     if (!result || !team) return
-    const a = result.cfb?.awards ?? {}
-    const rec = result.cfb?.record?.final ?? `${result.wins}-${result.losses}`
     const earned = twoPts(upgradePoints(result, pos))
-    const prior = [...history, {
-      cls, role: result.role === 'backup' ? 'backup' : 'starter', pts: earned.pts,
-      w: +String(rec).split('-')[0], l: +String(rec).split('-')[1], cfp: !!result.cfb?.cfpSeed, title: !!result.champion, confChamp: !!result.cfb?.confChamp,
-      school: result.team?.short, schoolName: result.team?.school ?? result.team?.name, record: result.cfb?.record?.final ?? `${result.wins}-${result.losses}`,
-      heisman: a.heisman?.userWon ? 'won' : a.heisman?.userFinalist ? 'finalist' : null, allAmerica: a.allAmerica?.user ?? null,
-      totals: Object.fromEntries(Object.entries(result.cfb?.totals?.full ?? {}).filter(([, x]) => typeof x === 'number')),
-    }]
+    // (the season's line, OVR and honors stay with it: the career stats read them, CFBCareerStats)
+    const prior = [...history, { ...seasonEntry(result, { cls, pos }), pts: earned.pts }]
     // (the offseason's upgrades go on the build now; the points he didn't spend stay in the bank)
     const next = off?.build ?? build
     setBuild(next); setBank(off ? off.left : bank + earned.pts); setOff(null)
@@ -604,7 +606,7 @@ export default function CFBMode({ user, onHome, onCareer }) {
   }, [moving, data, result, nextBuild, P, history.length, pos, buildKey, confOf, canReturn, cls0])
 
   if (phase === 'pick') {
-    return <CFBEntry data={data} progress={progress} seasons={seasons} era={pickEra} onEra={setPickEra} onPick={p => start(p, pickEra)} onResume={resume} onClose={close} />
+    return <CFBEntry data={data} progress={progress} seasons={seasons} userName={userName} era={pickEra} onEra={setPickEra} onPick={p => start(p, pickEra)} onResume={resume} onClose={close} />
   }
   if (!data || (era === 'alltime' && !legends)) {
     return (
@@ -661,7 +663,7 @@ export default function CFBMode({ user, onHome, onCareer }) {
         {/* football's season page, page for page (the navbar over it, as App.jsx puts football's) */}
         <CFBSimPage result={result} build={build} types={PT} attrMap={PA} pos={pos} userName={who} teams={teamsBy}
           archetype={P.arch(P.ovr(build, P.types), build, P.types)}
-          nav={<CFBNav pos={pos} onHome={close} grades={false} era={era} />}
+          nav={<CFBNav user={user} pos={pos} onHome={close} grades={false} era={era} />}
           stage={stage} onStage={setStage}
           story={story} onStory={setStory} photoOf={photoOf}
           key={result.seed}
@@ -673,7 +675,9 @@ export default function CFBMode({ user, onHome, onCareer }) {
           onReturn={canReturn ? () => openOff('return') : null}
           nextNote={canReturn ? (canDeclare(cls) ? null : `${CLASS_NAME[classAt(cls0, history.length + 1)]} year is next. Draft-eligible after the junior season.`) : 'Out of eligibility: the NFL Draft is next.'}
           onTransfer={canReturn ? () => openOff('transfer') : null}
+          onStats={history.length ? () => setStatsOpen(true) : null}
           onHome={close} />
+        {statsOpen && <CFBCareerStats name={who} pos={pos} twoWay={twoWay} seasons={careerOf({ result, history, cls0, stage: 'final', pos })} onClose={() => setStatsOpen(false)} />}
         {drafting && (
           <CFBDraft build={build} types={PT} twoWay={twoWay} pos={pos} result={result} user={user} userName={userName} playerName={who} sandbox={!!result.sandbox}
             cls={cls} age={draftAge(cls)} history={history}
@@ -721,7 +725,7 @@ export default function CFBMode({ user, onHome, onCareer }) {
   // in #root, its flex column: a wrapper here cut that chain and the page couldn't scroll)
   const page = (
     <>
-      <CFBNav pos={pos} onHome={close} grades={drop} era={era} onSwitch={p => start(p)} />
+      <CFBNav user={user} pos={pos} onHome={close} grades={drop} era={era} onSwitch={p => start(p)} />
       <div className="game-page-scroll">
         {drop && <DropBar open={dropOpen} setOpen={setDropOpen} build={vBuild} types={V.types} attrMap={V.attr}
           waiting={spin?.selectedQB?.name ?? null} complete={complete} />}

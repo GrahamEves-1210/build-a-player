@@ -5411,6 +5411,7 @@ a:focus-visible {
 /* the slogan strip (Build a player, Play the season ...) is the home page's only: off on the build screens */
 .build-site-features { display: none !important; }
 .pp-head { margin-bottom: 8px; text-align: center; }
+.pp-wrap .pp-head { color: #fff; }   /* (owner 12-17: white, not the green of the other footer headings) */
 .pp-banner {
   position: relative; display: flex; align-items: center; overflow: hidden; height: 156px; padding: 0 0 0 28px; gap: 26px; border-radius: 8px;
   color: #fff; text-decoration: none; isolation: isolate;
@@ -14273,6 +14274,8 @@ button.cr-attr-add:active { transform: scale(.96); }
   margin-bottom: 6px;
 }
 .sc-played-banner svg { flex-shrink: 0; opacity: 0.7; color: #a855f7; }
+/* the day's board couldn't be reached (lib/salaryBoard.js): a practice board, and a way to try again */
+.sc-board-retry { margin-left: auto; flex-shrink: 0; background: none; border: 1px solid currentColor; border-radius: 8px; color: inherit; font: inherit; font-size: 13px; padding: 5px 12px; cursor: pointer; }
 
 /* ─── Leaderboard button ────────────────────────────────────────────────────── */
 .sc-lb-wrap { position: relative; flex-shrink: 0; }

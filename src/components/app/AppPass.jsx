@@ -335,7 +335,7 @@ function AppPassWeb({ onClose }) {
   if (!bp) {
     const next = nextSeason(dayKey())
     return (
-      <div className="ag-screen bp">
+      <div className="ag-screen bp bp--web">
         <div className="ag-screen-head">
           <div><h1 className="ag-h1">Builder Pass</h1></div>
           <button className="ag-round-btn" onClick={onClose} aria-label="Close"><IconClose size={16} /></button>
@@ -403,7 +403,7 @@ function AppPassWeb({ onClose }) {
   const coinNote = coinErr && !(short > 0 && coinErr.startsWith('The account has')) ? coinErr : ''
 
   return (
-    <div className="ag-screen bp" ref={bodyRef}>
+    <div className="ag-screen bp bp--web" ref={bodyRef}>
       <div className="ag-screen-head">
         <div>
           <span className="ag-eyebrow">BUILDER PASS, {s.name.toUpperCase()}</span>

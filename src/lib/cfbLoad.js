@@ -30,13 +30,14 @@ export function loadCFB() {
 }
 
 // All-Time: each school's legends at QB, RB and WR (data/cfb-legends.js), the tight end greats (data/cfb-te-legends.js)
-// and the defensive linemen, linebackers and backs (data/cfb-dl-legends.js, data/cfb-lb-legends.js, data/cfb-db-legends.js), in the same row shape as the
+// the offensive linemen (data/cfb-ol-legends.js) and the defensive linemen, linebackers and backs (data/cfb-dl-legends.js,
+// data/cfb-lb-legends.js, data/cfb-db-legends.js), in the same row shape as the
 // current rosters. Loaded only when an All-Time build asks for them: a current build never pays for the files
 let legends = null
 export function loadCFBLegends() {
   if (legends) return legends
-  legends = Promise.all([import('../data/cfb-legends.js'), import('../data/cfb-te-legends.js'), import('../data/cfb-dl-legends.js'), import('../data/cfb-db-legends.js'), import('../data/cfb-lb-legends.js'), import('../utils/cfbSimulation.js')])
-    .then(([m, te, dl, db, lb, s]) => ({ qb: up(m.CFB_LEGEND_QBS), wr: up(m.CFB_LEGEND_WRS), rb: up(m.CFB_LEGEND_RBS), te: up(te.CFB_LEGEND_TES), dl: upDef(dl.CFB_LEGEND_DLS, 'dl', s), db: upDef(db.CFB_LEGEND_DBS, 'db', s), lb: upDef(lb.CFB_LEGEND_LBS, 'lb', s), ol: [] }))
+  legends = Promise.all([import('../data/cfb-legends.js'), import('../data/cfb-te-legends.js'), import('../data/cfb-dl-legends.js'), import('../data/cfb-db-legends.js'), import('../data/cfb-lb-legends.js'), import('../data/cfb-ol-legends.js'), import('../utils/cfbSimulation.js')])
+    .then(([m, te, dl, db, lb, ol, s]) => ({ qb: up(m.CFB_LEGEND_QBS), wr: up(m.CFB_LEGEND_WRS), rb: up(m.CFB_LEGEND_RBS), te: up(te.CFB_LEGEND_TES), dl: upDef(dl.CFB_LEGEND_DLS, 'dl', s), db: upDef(db.CFB_LEGEND_DBS, 'db', s), lb: upDef(lb.CFB_LEGEND_LBS, 'lb', s), ol: upDef(ol.CFB_LEGEND_OLS, 'ol', s) }))
     .catch(e => { legends = null; throw e })
   return legends
 }
