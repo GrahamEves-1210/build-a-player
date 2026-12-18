@@ -45,7 +45,13 @@ const raw = async (input, w, h) => { let s = sharp(input).ensureAlpha(); if (w) 
 const LAY = Object.fromEntries(iconLayout().map(l => [l.name, l]))
 const layer = async (name, txt) => { const p = placed(LAY[name], txt ?? readSvg(LAY[name].file), S); return { ...(await raw(Buffer.from(p.svg))), box: p.box } }
 const hexes = {}; for (const [b, n] of [['arm', 'mark 01'], ['brain', 'mark 02'], ['bolt', 'mark 03']]) hexes[b] = await layer(n, recolour(readSvg(LAY[n].file), BLUE))
-const title = await layer('title')
+// (owner 12-18: "try removing the make the goat text and make build-a-player larger to fill that bottom space") the
+// title's last path is MAKE THE GOAT: it comes off, the frame closes to the name's own height (83), and the name is set
+// larger, its foot about where the tagline's was
+const NAME_ONLY = true
+const titleTxt = NAME_ONLY ? readSvg(LAY.title.file).replace(/<path d="M116 141\.375[^>]*\/>/, '').replace('width="855" height="142" viewBox="0 0 855 142"', 'width="855" height="83" viewBox="0 0 855 83"') : undefined
+if (NAME_ONLY) { LAY.title = { ...LAY.title, scale: 1.08 }; LAY.title.t = [LAY.title.t[0], 806 - (1024 - 83 * 1.08) / 2] }
+const title = await layer('title', titleTxt)
 const mascots = { light: await layer('mascot', fingerFix(readSvg(LAY.mascot.file))), dark: await layer('mascot dark mode') }
 for (const [b, im] of Object.entries(hexes)) console.log('hexagon', b, 'at', im.box.map(v => Math.round(v)).join(' '))
 console.log('goat at', mascots.light.box.map(v => Math.round(v)).join(' '), '; name at', title.box.map(v => Math.round(v)).join(' '))
@@ -81,12 +87,17 @@ const toBuf = (f, ch) => { const out = Buffer.alloc(S * S * ch); for (let i = 0;
 const IOS_N = 5
 const shadeIOS = makeShade({ ...sh, n: IOS_N }, S, true)
 const fieldIOS = await svgRaw(BG); shadeIOS.field(fieldIOS, await flatRaw())
-const iconRGB = toBuf((i, k) => fieldIOS[i * 3 + k] * (1 - A[i]) + P[i * 3 + k], 3)
+// (owner 12-18: "maybe increase contrast like a icon wide light filter") more contrast over the whole icon, and a broad
+// light falling from the top centre, fading out by the name
+const CONTRAST = 1.16, LIFT = 46
+const lightAt = i => { const x = i % S, y = (i / S) | 0, dx = (x - S * 0.5) / (S * 0.62), dy = (y + S * 0.08) / (S * 0.78); return LIFT * Math.exp(-(dx * dx + dy * dy) * 1.6) }
+const grade = (v, i) => (v - 118) * CONTRAST + 118 + lightAt(i)
+const iconRGB = toBuf((i, k) => grade(fieldIOS[i * 3 + k] * (1 - A[i]) + P[i * 3 + k], i), 3)
 shadeIOS.rim(iconRGB)
 const png = (buf, ch, w = S, h = S) => sharp(buf, { raw: { width: w, height: h, channels: ch } }).png({ compressionLevel: 9 })
 await png(iconRGB, 3).toFile(R + 'assets/icon-only.png')
 await png(iconRGB, 3).toFile(R + 'assets/icon-source.png')
-await png(toBuf((i, k) => field[i * 3 + k], 3), 3).toFile(R + 'assets/icon-background.png')
+await png(toBuf((i, k) => grade(field[i * 3 + k], i), 3), 3).toFile(R + 'assets/icon-background.png')
 // ---- the dark-mode icon: the designer's dark field (black stripes) and his dark goat, the same blue hexagons and
 // name, with the iPhone tile's rim of light. (DARK_GOAT=light puts the brown-headed goat on it, as his Dark mode.png has.)
 { const darkField = Float32Array.from(await sharp(Buffer.from(placed(LAY['dark mode bg'], readSvg(LAY['dark mode bg'].file), S).svg)).removeAlpha().raw().toBuffer())
@@ -102,7 +113,7 @@ let best = { s: 0, oy: 0 }
 for (let oy = 0; oy <= S * 0.3; oy += 2) { let lo = 0.4, hi = 1; for (let it = 0; it < 18; it++) { const m = (lo + hi) / 2; if (fits(m, oy)) lo = m; else hi = m } if (lo > best.s + 1e-4) best = { s: lo, oy } }
 const FW = Math.round(S * best.s), FX = Math.round((S - FW) / 2), FY = Math.round(best.oy)
 console.log('foreground: scale', best.s.toFixed(3), FW + 'px at', FX, FY, '(safe radius', Math.round(SAFE) + 'px)')
-const fgStraight = Buffer.alloc(S * S * 4); for (let i = 0; i < S * S; i++) { const a = A[i]; fgStraight[i * 4 + 3] = Math.round(a * 255); for (let k = 0; k < 3; k++) fgStraight[i * 4 + k] = a > 0.002 ? Math.min(255, Math.round(P[i * 3 + k] / a)) : 0 }
+const fgStraight = Buffer.alloc(S * S * 4); for (let i = 0; i < S * S; i++) { const a = A[i]; fgStraight[i * 4 + 3] = Math.round(a * 255); for (let k = 0; k < 3; k++) fgStraight[i * 4 + k] = a > 0.002 ? Math.max(0, Math.min(255, Math.round(grade(P[i * 3 + k] / a, i)))) : 0 }
 const small = await sharp(fgStraight, { raw: { width: S, height: S, channels: 4 } }).resize(FW, FW, { kernel: 'lanczos3' }).raw().toBuffer()
 const fg = Buffer.alloc(S * S * 4)
 for (let y = 0; y < Math.min(S, FY + FW); y++) { const sy = y - FY; if (sy < 0) continue; small.copy(fg, (y * S + FX) * 4, sy * FW * 4, (sy + 1) * FW * 4) }
