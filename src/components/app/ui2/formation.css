@@ -1,0 +1,49 @@
+/* ═══ the football position picker as a formation (owner 12-18): a top-down field in the POSITION & PLAYERS sheet.
+   The defense at the top, the line of scrimmage, the offense under it; each position a chip where it lines up, the
+   picked one in the sport's colour. Upright type, no slant. App only ═══ */
+html.is-app .u2-setup--field { gap: 12px; }
+html.is-app .u2-setup--field > .u2-qchips--2 { order: -1; }   /* (CURRENT / ALL-TIME over the field) */
+
+/* the toggle in this sheet: upright, Bebas */
+html.is-app .u2-pick .u2-qchip::before { transform: none; border-radius: 6px; }
+html.is-app .u2-pick .u2-qchip b, html.is-app .u2-pick .u2-qchip small { transform: none; }
+html.is-app .u2-pick .u2-qchip b { font-family: var(--u2-label); font-size: 21px; letter-spacing: .05em; }
+html.is-app .u2-pick .u2-qchip.is-long b { font-size: 17px; }
+
+/* the field */
+html.is-app .u2-fm {
+  position: relative; height: min(372px, 46vh); min-height: 330px; border-radius: 8px; overflow: hidden;
+  background: #0b2a1c; border: 1.5px solid rgba(255, 255, 255, .14);
+}
+html.is-app .u2-fm-turf { position: absolute; inset: 0; pointer-events: none; }
+html.is-app .u2-fm-yd { position: absolute; left: 0; right: 0; height: 1.5px; margin-top: -.75px; background: rgba(255, 255, 255, .1); }
+/* the hashes: short ticks every yard, two columns */
+html.is-app .u2-fm-hash {
+  position: absolute; top: 0; bottom: 0; width: 8px;
+  background: repeating-linear-gradient(180deg, rgba(255, 255, 255, .16) 0 1.5px, transparent 1.5px 13px);
+}
+html.is-app .u2-fm-hash--l { left: 35%; }
+html.is-app .u2-fm-hash--r { right: 35%; }
+/* the line of scrimmage, between the two lines */
+html.is-app .u2-fm-los { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: rgba(255, 255, 255, .5); }
+/* the rest of the eleven, faint: O on offense, X on defense */
+html.is-app .u2-fm-mark { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; opacity: .32; }
+html.is-app .u2-fm-mark--o { border: 2px solid #fff; border-radius: 50%; }
+html.is-app .u2-fm-mark--x::before, html.is-app .u2-fm-mark--x::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 17px; height: 2px; margin: -1px 0 0 -8.5px; background: #fff; transform: rotate(45deg);
+}
+html.is-app .u2-fm-mark--x::after { transform: rotate(-45deg); }
+
+/* a position: a chip where it lines up */
+html.is-app .u2-fm-spot {
+  position: absolute; z-index: 1; transform: translate(-50%, -50%); display: grid; place-items: center; align-content: center;
+  min-width: 60px; min-height: 44px; padding: 0 10px; margin: 0; border-radius: 6px; cursor: pointer;
+  background: #08111f; border: 1.5px solid rgba(200, 214, 240, .45); color: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .45);
+  -webkit-tap-highlight-color: transparent; transition: transform var(--u2-press), background-color .12s ease-out;
+}
+html.is-app .u2-fm-spot b { font-family: var(--u2-label); font-weight: 400; font-size: 22px; line-height: 1; letter-spacing: .06em; white-space: nowrap; }
+html.is-app .u2-fm-spot:active { transform: translate(-50%, -50%) scale(.95); }
+html.is-app .u2-fm-spot.is-on { background: var(--u2-sport); border-color: var(--u2-sport-hi); color: var(--u2-on-sport); }
+html.is-app .u2-fm-spot.is-locked { cursor: default; background: rgba(8, 17, 31, .6); border-style: dashed; color: var(--u2-text-3); }
+html.is-app .u2-fm-spot.is-locked b { font-size: 17px; }
+html.is-app .u2-fm-spot small { font-family: var(--u2-label); font-size: 13px; line-height: 1; letter-spacing: .06em; color: var(--u2-text-2); margin-top: 1px; }

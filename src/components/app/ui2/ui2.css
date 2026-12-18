@@ -9,8 +9,8 @@
 
 html.is-app {
   /* ── the slant: every title, key, pill, tab and bar leans by this one angle ── */
-  --u2-skew: -11deg;
-  --u2-unskew: 11deg;          /* (the counter-angle, for icons standing upright inside a slanted block) */
+  --u2-skew: 0deg;     /* (owner 12-18: "this new slanted everything doesnt really fit": upright, as the website) */
+  --u2-unskew: 0deg;           /* (the counter-angle, for icons standing upright inside a slanted block) */
 
   /* ── type ── */
   --u2-display: 'BAP Anton', 'Anton', Impact, 'Arial Narrow Bold', sans-serif;   /* titles, numbers, keys */
@@ -31,7 +31,7 @@ html.is-app {
   /* ── shape ── */
   --u2-cut: 14px;      /* a chamfered card's cut corner */
   --u2-cut-s: 8px;     /* a small plate's */
-  --u2-r: 4px;         /* the little rounding a slanted key keeps */
+  --u2-r: 8px;         /* a key's corner (upright keys, the website's rounding: owner 12-18) */
 
   /* ── the night: base, panels, lines ── */
   --u2-bg: #04060c;
@@ -111,7 +111,7 @@ html.is-app .u2-metal {
 html.is-app .u2-btn {
   position: relative; display: inline-grid; place-items: center; min-height: 52px; padding: 0 22px; margin: 0;
   border: 0; background: none; color: var(--u2-text); cursor: pointer; isolation: isolate;
-  font-family: var(--u2-display); font-weight: 400; text-transform: uppercase; letter-spacing: .02em; line-height: 1;
+  font-family: var(--u2-label); font-weight: 400; text-transform: uppercase; letter-spacing: .08em; line-height: 1;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   transition: transform var(--u2-press), filter var(--u2-press);
 }
@@ -149,7 +149,7 @@ html.is-app .u2-btn--sm { min-height: 44px; font-size: var(--u2-t-4); padding: 0
 /* ═══ TAG: NEW / UPDATED, a small slanted plate in the accent, pinned to a corner ═══ */
 html.is-app .u2-tag {
   position: absolute; z-index: 2; display: inline-block; padding: 3px 9px 2px; font-style: normal;
-  font-family: var(--u2-display); font-size: var(--u2-t-6); letter-spacing: .04em; line-height: 1.1; text-transform: uppercase;
+  font-family: var(--u2-label); font-size: var(--u2-t-6); letter-spacing: .08em; line-height: 1.1; text-transform: uppercase;
   color: var(--u2-on-accent); background: linear-gradient(180deg, var(--u2-btn-hi), var(--u2-btn-lo));
   transform: skewX(var(--u2-skew)); border-radius: 2px; box-shadow: 0 3px 8px rgba(0, 0, 0, .5);
 }
@@ -177,17 +177,17 @@ html.is-app .u2-edge::before {   /* the plate: navy steel, a bright rim, cut on 
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 8px 18px -6px rgba(0, 0, 0, .8);
 }
 html.is-app .u2-edge--left { margin-left: -2px; }
-html.is-app .u2-edge--left::before { border-left: 0; clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); border-radius: 0 3px 3px 0; }
+html.is-app .u2-edge--left::before { border-left: 0; border-radius: 0 10px 10px 0; }   /* (upright: owner 12-18) */
 html.is-app .u2-edge--right { margin-right: -2px; }
-html.is-app .u2-edge--right::before { border-right: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 12px 100%); border-radius: 3px 0 0 3px; }
+html.is-app .u2-edge--right::before { border-right: 0; border-radius: 10px 0 0 10px; }
 html.is-app .u2-edge:active { transform: translateY(1px) scale(.97); }
 html.is-app .u2-edge.is-hot::before { border-color: var(--u2-accent); background: linear-gradient(180deg, color-mix(in srgb, var(--u2-accent) 30%, #10204a), #0d193e); }
 html.is-app .u2-edge-ico { display: grid; place-items: center; height: 22px; color: #fff; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .5)); }
 html.is-app .u2-edge-ico :is(svg, img) { width: 21px; height: 21px; }
-html.is-app .u2-edge b { font-family: var(--u2-display); font-weight: 400; font-size: 13.5px; line-height: 1.1; letter-spacing: .03em; transform: skewX(var(--u2-skew)); white-space: nowrap; }
+html.is-app .u2-edge b { font-family: var(--u2-label); font-weight: 400; font-size: 13.5px; line-height: 1.1; letter-spacing: .08em; transform: skewX(var(--u2-skew)); white-space: nowrap; }
 html.is-app .u2-edge small {   /* the second line: the level, the clock */
-  display: inline-block; margin-top: 3px; padding: 0 7px; font-family: var(--u2-display); font-size: 13px; line-height: 1.15; letter-spacing: .04em;
-  color: var(--u2-accent-ink); background: rgba(0, 0, 0, .45); border: 1px solid rgba(140, 175, 255, .35); transform: skewX(var(--u2-skew)); white-space: nowrap;
+  display: inline-block; margin-top: 3px; padding: 0 7px; font-family: var(--u2-label); font-size: 13px; line-height: 1.15; letter-spacing: .08em;
+  color: var(--u2-accent-ink); background: rgba(0, 0, 0, .45); border: 1px solid rgba(140, 175, 255, .35); border-radius: 4px; transform: skewX(var(--u2-skew)); white-space: nowrap;
 }
 html.is-app .u2-edge-pip {
   position: absolute; top: -6px; right: 6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; display: grid; place-items: center;
@@ -207,7 +207,7 @@ html.is-app .u2-card {
   --cc-line: var(--u2-line-hi);
   position: relative; display: block; width: 100%; height: 104px; padding: 0; margin: 0; border: 0; background: none; color: #fff; text-align: left;
   cursor: pointer; isolation: isolate; -webkit-tap-highlight-color: transparent; transition: transform var(--u2-press);
-  --cc-shape: polygon(var(--u2-cut) 0, calc(100% - var(--u2-cut)) 0, 100% var(--u2-cut), 100% calc(100% - var(--u2-cut)), calc(100% - var(--u2-cut)) 100%, var(--u2-cut) 100%, 0 calc(100% - var(--u2-cut)), 0 var(--u2-cut));
+  --cc-shape: inset(0 round 10px);
 }
 html.is-app .u2-card:active { transform: scale(.985); }
 html.is-app .u2-card-rim, html.is-app .u2-card-body { position: absolute; clip-path: var(--cc-shape); }

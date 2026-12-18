@@ -37,7 +37,7 @@ html.is-app .u2-title-word { grid-area: 1 / 1; display: grid; place-items: cente
 html.is-app .u2-title .u2-metal { margin: 0; font-size: var(--u2-t-hero); line-height: 1.08; }
 html.is-app .u2-sub {
   display: inline-flex; align-items: center; gap: 7px; margin: -1px 0 -8px; min-height: 44px; padding: 0 12px; border: 0; background: none; color: #fff; cursor: pointer;
-  font-family: var(--u2-display); font-size: 19px; letter-spacing: .04em; line-height: 1.1; text-transform: uppercase;
+  font-family: var(--u2-label); font-size: 19px; letter-spacing: .08em; line-height: 1.1; text-transform: uppercase;
   transform: skewX(var(--u2-skew)); text-shadow: 0 2px 0 rgba(0, 0, 0, .7), 0 0 14px rgba(0, 0, 0, .6); -webkit-tap-highlight-color: transparent;
 }
 html.is-app .u2-sub svg { color: var(--u2-accent-ink); opacity: .9; }
@@ -110,25 +110,24 @@ html.is-app .u2-play { min-height: 68px; font-size: 44px; }
 html.is-app .u2-mode { min-height: 60px; margin-top: 8px; font-size: 30px; }
 html.is-app .u2-mode .u2-btn-tag { right: -4px; top: -14px; }
 
-/* ═══ the sports: dots and their names ═══ */
-html.is-app .u2-pager { position: relative; z-index: 3; flex: none; display: flex; justify-content: center; gap: 4px; padding: 12px 10px 0; }
+/* ═══ the sports (owner 12-18: "the football basketball soccer baseball toggle looks weird, make it closer to web's"):
+   the website's sport tiles. A row of rounded tiles, each a dark plate tinted with its own sport's colour, its ball and
+   name on it; the sport that's on filled in its colour with dark type (soccer's deep purple takes white); a sport not
+   open yet greyed with the lock ═══ */
+html.is-app .u2-pager { position: relative; z-index: 3; flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; padding: 12px var(--u2-gut) 0; }
 html.is-app .u2-pg {
-  display: grid; justify-items: center; align-content: start; gap: 5px; min-width: 70px; min-height: 44px; padding: 2px 6px; border: 0; background: none; cursor: pointer; color: var(--u2-text-3);
-  -webkit-tap-highlight-color: transparent;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 50px; padding: 6px 2px 5px;
+  border: 1px solid color-mix(in srgb, var(--u2-sport) 34%, rgba(255, 255, 255, .06)); border-radius: 10px; cursor: pointer;
+  background: color-mix(in srgb, var(--u2-sport) 16%, #0a0e1a); color: color-mix(in srgb, var(--u2-sport-ink) 55%, #dfe6f5);
+  -webkit-tap-highlight-color: transparent; transition: background .18s ease, color .18s ease, transform var(--u2-press);
 }
-html.is-app .u2-pg-dot {
-  display: grid; place-items: center; width: 12px; height: 12px; border-radius: 50%; background: rgba(200, 212, 240, .45); color: #04060c; font-style: normal;
-  transition: transform .2s var(--u2-ease), background .2s ease;
-}
-html.is-app .u2-pg b { font-family: var(--u2-label); font-weight: 400; font-size: 15px; letter-spacing: .1em; line-height: 1; white-space: nowrap; }
-html.is-app .u2-pg.is-on { color: #fff; }
-html.is-app .u2-pg:not(.is-locked) .u2-pg-dot { background: var(--u2-sport); }   /* (each sport's dot in its own colour: jade, orange, purple; owner 12-18) */
-html.is-app .u2-pg.is-on .u2-pg-dot { width: 18px; height: 18px; margin-top: -3px; background: var(--u2-sport); box-shadow: inset 0 0 0 4px #04060c, 0 0 0 2px var(--u2-sport-ink); }
-html.is-app .u2-pg.is-on b { color: var(--u2-sport-ink); }
-html.is-app .u2-pg.is-on b { font-family: var(--u2-display); font-size: 16px; letter-spacing: .05em; transform: skewX(var(--u2-skew)); }
-html.is-app .u2-pg.is-locked { opacity: .55; }
-html.is-app .u2-pg.is-locked .u2-pg-dot { width: 16px; height: 16px; margin-top: -2px; background: rgba(200, 212, 240, .7); }
-html.is-app .u2-pg:active .u2-pg-dot { transform: scale(.8); }
+html.is-app .u2-pg-dot { display: grid; place-items: center; width: 18px; height: 18px; font-style: normal; color: inherit; }
+html.is-app .u2-pg-dot svg { width: 17px; height: 17px; display: block; }
+html.is-app .u2-pg b { font-family: var(--u2-label); font-weight: 400; font-size: 14px; letter-spacing: .08em; padding-left: .08em; line-height: 1; white-space: nowrap; }
+html.is-app .u2-pg.is-on { background: var(--u2-sport); border-color: transparent; color: var(--u2-on-sport); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3); }
+html.is-app .u2-pg.u2-sport--soccer.is-on { color: #fff; }
+html.is-app .u2-pg.is-locked { background: #0c101c; border-color: rgba(255, 255, 255, .08); color: rgba(200, 212, 240, .5); }
+html.is-app .u2-pg:not(.is-on):active { transform: scale(.96); }
 
 /* ═══ the drawer's own contents: a card, Quick Build's position and players, the legal lines ═══ */
 html.is-app .u2-mode-slot { display: grid; gap: 10px; }
@@ -143,9 +142,9 @@ html.is-app .u2-qchip::before {
   content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--u2-skew)); border-radius: 3px;
   background: var(--u2-panel-2); border: 1.5px solid var(--u2-line-hi);
 }
-html.is-app .u2-qchip b { font-family: var(--u2-display); font-weight: 400; font-size: 19px; letter-spacing: .04em; transform: skewX(var(--u2-skew)); white-space: nowrap; }
+html.is-app .u2-qchip b { font-family: var(--u2-label); font-weight: 400; font-size: 19px; letter-spacing: .08em; transform: skewX(var(--u2-skew)); white-space: nowrap; }
 html.is-app .u2-qchip.is-long b { font-size: 15px; }
-html.is-app .u2-qchip small { position: absolute; right: 6px; top: -7px; font-family: var(--u2-display); font-size: 13px; letter-spacing: .04em; color: var(--u2-text-2); padding: 0 4px; background: var(--u2-bg); transform: skewX(var(--u2-skew)); }
+html.is-app .u2-qchip small { position: absolute; right: 6px; top: -7px; font-family: var(--u2-label); font-size: 13px; letter-spacing: .08em; color: var(--u2-text-2); padding: 0 4px; background: var(--u2-bg); transform: skewX(var(--u2-skew)); }
 html.is-app .u2-qchip:active { transform: scale(.96); }
 html.is-app .u2-qchip.is-on { color: var(--u2-on-accent); }
 html.is-app .u2-qchip.is-on::before { background: linear-gradient(180deg, var(--u2-btn-hi), var(--u2-btn-lo)); border-color: color-mix(in srgb, var(--u2-btn-hi) 60%, #fff); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .4); }
@@ -185,8 +184,6 @@ html.is-app .u2-card-art .u2-goat { position: absolute; right: 30px; bottom: -6p
   html.is-app .u2-mode { min-height: 52px; font-size: 26px; }
   html.is-app .u2-pager { padding-top: 8px; }
 }
-/* (soccer's cup-night purple is too deep for a dot on the night: its lighter step) */
-html.is-app .u2-pg.u2-sport--soccer:not(.is-locked) .u2-pg-dot { background: var(--u2-sport-hi); }
 /* the position and players picker: as tall as its keys, not the modes drawer's height (owner 12-18) */
 html.is-app .u2-drawer.u2-pick { height: auto; min-height: 0; }
 html.is-app .u2-drawer.u2-pick .u2-drawer-body { flex: none; overflow: visible; padding-bottom: calc(var(--safe-bottom, 0px) + 22px); }

@@ -8,6 +8,7 @@ import { useTourneyShown } from '../TourneyEvent'
 import { IconGift, IconCaret } from '../icons'
 import { SkewButton, MetalTitle, EdgeBadge, ChamferCard, DrawerSheet, GlyphLock } from './kit'
 import './home-stage.css'
+import './formation.css'
 
 // The app's Home (UI2, owner 12-17; one way to do each thing, owner 12-18): a stage, not a page. The sport's arena
 // behind, lit warm on one side and cool on the other; the mode's name as the hero title in metal; under it, for the
@@ -60,11 +61,47 @@ function DropTab() {
 
 // ── the position and players picker (the key under the title opens it): the position, then the players ───────────
 // (era: false for a mode that is built at a position but not from a pool of players, Salary Cap)
+// football (owner 12-18): the positions where they line up, on a top-down field: the defense across the line of
+// scrimmage at the top, the offense under it; the rest of the eleven drawn faint (O and X, as on a playbook page)
+const SPOT = {
+  db: { x: 50, y: 9 }, lb: { x: 50, y: 26 }, dl: { x: 50, y: 42, w: 34 },
+  wr: { x: 11, y: 58 }, ol: { x: 50, y: 58, w: 34 }, te: { x: 77, y: 58 }, qb: { x: 50, y: 73 }, rb: { x: 50, y: 89 }, k: { x: 84, y: 89 },
+}
+const FAINT = [
+  ['x', 11, 44], ['x', 92, 44], ['x', 74, 11], ['x', 28, 26], ['x', 72, 26],   // the corners, a safety, the outside backers
+  ['o', 92, 58], ['o', 25, 64],                                                   // the other wideouts
+]
+function Formation({ positions, position, onPick }) {
+  return (
+    <div className="u2-fm" role="radiogroup" aria-label="Position">
+      <div className="u2-fm-turf" aria-hidden="true">
+        {[8, 24, 40, 66, 82].map(y => <i key={y} className="u2-fm-yd" style={{ top: `${y}%` }} />)}
+        <i className="u2-fm-hash u2-fm-hash--l" /><i className="u2-fm-hash u2-fm-hash--r" />
+        <i className="u2-fm-los" />
+        {FAINT.map(([k, x, y]) => <i key={`${x}-${y}`} className={`u2-fm-mark u2-fm-mark--${k}`} style={{ left: `${x}%`, top: `${y}%` }} />)}
+      </div>
+      {positions.filter(o => SPOT[o.pos]).map(o => {
+        const s = SPOT[o.pos], on = o.pos === position
+        return (
+          <button type="button" key={o.pos} role="radio" aria-checked={on} disabled={o.locked}
+            aria-label={o.locked ? `${o.label}, coming soon` : o.label}
+            className={`u2-fm-spot u2-press${on ? ' is-on' : ''}${o.locked ? ' is-locked' : ''}`}
+            style={{ left: `${s.x}%`, top: `${s.y}%`, ...(s.w ? { width: `${s.w}%` } : null) }}
+            onClick={() => { sfx('tap'); haptic('light'); onPick(o.pos) }}>
+            <b>{o.label}</b>{o.locked && <small>SOON</small>}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 function Setup({ setup, era = true }) {
   const { positions, position, onPick, pool, onPool, poolNames, long } = setup
+  const field = positions.length > 2 && positions.every(o => SPOT[o.pos])   // football
   return (
-    <div className="u2-setup">
-      <div className={`u2-qchips${positions.length <= 2 ? ' u2-qchips--2' : ''}`} style={{ '--cols': positions.length > 6 ? Math.ceil(positions.length / 2) : positions.length }} role="radiogroup" aria-label="Position">
+    <div className={`u2-setup${field ? ' u2-setup--field' : ''}`}>
+      {field ? <Formation positions={positions} position={position} onPick={onPick} /> : <div className={`u2-qchips${positions.length <= 2 ? ' u2-qchips--2' : ''}`} style={{ '--cols': positions.length > 6 ? Math.ceil(positions.length / 2) : positions.length }} role="radiogroup" aria-label="Position">
         {positions.map(o => (
           <button type="button" key={o.pos} role="radio" aria-checked={o.pos === position} disabled={o.locked}
             className={`u2-qchip u2-press${o.pos === position ? ' is-on' : ''}${o.locked ? ' is-locked' : ''}`}
@@ -72,7 +109,7 @@ function Setup({ setup, era = true }) {
             <b>{o.label}</b>{o.locked && <small>SOON</small>}
           </button>
         ))}
-      </div>
+      </div>}
       {era && <div className="u2-qchips u2-qchips--2" role="radiogroup" aria-label="Players">
         {[['classic', poolNames.classic], ['all-time', poolNames.alltime]].map(([id, name]) => (
           <button type="button" key={id} role="radio" aria-checked={pool === id}
@@ -163,7 +200,8 @@ export default function HomeStage({ sport, sports, onSport, catalog: modes, mode
             <button type="button" key={s.id} className={`u2-pg u2-sport--${s.id}${s.id === sport ? ' is-on' : ''}${locked ? ' is-locked' : ''} u2-press`} aria-current={s.id === sport ? 'true' : undefined}
               aria-label={locked ? `${s.label}, coming soon` : s.label} aria-disabled={locked || undefined}
               onClick={() => { if (s.id === sport) return; if (locked) { sfx('deny'); haptic('light'); return } sfx('swap'); onSport(s.id) }}>
-              <i className="u2-pg-dot" aria-hidden="true">{locked && <GlyphLock size={12} />}</i>
+              {/* (owner 12-18, "make it closer to web's": the website's sport tiles, its ball icon on each) */}
+              <i className="u2-pg-dot" aria-hidden="true">{locked ? <GlyphLock size={14} /> : s.Icon ? <s.Icon size={17} /> : null}</i>
               <b>{s.label}</b>
             </button>
           )

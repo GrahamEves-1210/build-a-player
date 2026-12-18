@@ -44,7 +44,7 @@ html.is-app .u2d-streak-next.is-ready { color: var(--u2-accent-ink); border-colo
 /* ═══ THE DAILY CHALLENGE: the arena behind, the accent rim, PLAY ═══ */
 html.is-app .u2d-chal {
   --cut: var(--u2-cut);
-  --shape: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+  --shape: inset(0 round 10px);
   position: relative; margin: 16px var(--u2-gut) 0; isolation: isolate;
 }
 html.is-app .u2d-chal-rim { position: absolute; inset: 0; z-index: -2; clip-path: var(--shape); background: var(--u2-accent); }

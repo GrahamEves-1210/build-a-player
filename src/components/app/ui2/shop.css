@@ -48,7 +48,7 @@ html.is-app .u2s-link svg { width: 9px; height: 14px; }
 
 /* ═══ A PANEL: chamfered plate (rim, then face), the rows inside it ruled ═══ */
 html.is-app .u2s-panel {
-  --sh: polygon(var(--u2s-ch) 0, calc(100% - var(--u2s-ch)) 0, 100% var(--u2s-ch), 100% calc(100% - var(--u2s-ch)), calc(100% - var(--u2s-ch)) 100%, var(--u2s-ch) 100%, 0 calc(100% - var(--u2s-ch)), 0 var(--u2s-ch));
+  --sh: inset(0 round 10px);
   position: relative; isolation: isolate;
 }
 html.is-app .u2s-panel::before, html.is-app .u2s-panel::after { content: ''; position: absolute; pointer-events: none; clip-path: var(--sh); }
@@ -62,7 +62,7 @@ html.is-app .u2s-deals-row {
 }
 html.is-app .u2s-deals-row::-webkit-scrollbar { display: none; }
 html.is-app .u2s-deal {
-  --sh: polygon(var(--u2s-ch) 0, calc(100% - var(--u2s-ch)) 0, 100% var(--u2s-ch), 100% calc(100% - var(--u2s-ch)), calc(100% - var(--u2s-ch)) 100%, var(--u2s-ch) 100%, 0 calc(100% - var(--u2s-ch)), 0 var(--u2s-ch));
+  --sh: inset(0 round 10px);
   position: relative; flex: 0 0 calc(100% - 2 * var(--u2-gut) - 18px); scroll-snap-align: start; display: grid; grid-template-columns: 47% minmax(0, 1fr);
   height: 196px; padding: 0; margin: 0; border: 0; background: none; color: #fff; text-align: left; cursor: pointer; isolation: isolate;
   -webkit-tap-highlight-color: transparent; transition: transform var(--u2-press);
@@ -74,7 +74,7 @@ html.is-app .u2s-deal-frame { inset: 0; z-index: -2; background: linear-gradient
 html.is-app .u2s-deal-frame::after { content: ''; inset: 1.5px; background: linear-gradient(90deg, #070b16 0%, #0a1224 60%, #0d1730 100%); }
 html.is-app .u2s-deal-stage {   /* the left window: the look on a floor lit in its rarity, the window's right edge on the slant */
   position: relative; display: grid; place-items: center; overflow: hidden; margin: 1.5px 0 1.5px 1.5px; padding: 14px 18px 18px 12px;
-  clip-path: polygon(var(--u2s-ch) 0, 100% 0, 82% 100%, var(--u2s-ch) 100%, 0 calc(100% - var(--u2s-ch)), 0 var(--u2s-ch));
+  clip-path: inset(0 round 10px 0 0 10px);
   background:
     radial-gradient(58% 26% at 46% 86%, color-mix(in srgb, var(--rar) 60%, transparent), transparent 72%),
     radial-gradient(80% 70% at 46% 100%, color-mix(in srgb, var(--rar) 26%, transparent), transparent 70%),
@@ -127,7 +127,7 @@ html.is-app .u2s-earn-name {
 html.is-app .u2s-earn-amt { font-family: var(--u2-display); font-size: 21px; line-height: 1; color: var(--u2s-coin); display: inline-block; transform: skewX(var(--u2-skew)); text-shadow: 0 2px 0 rgba(0, 0, 0, .5); }
 html.is-app .u2s-earn-go {
   position: relative; display: grid; place-items: center; min-width: 76px; height: 34px; padding: 0 12px; isolation: isolate;
-  font-family: var(--u2-display); font-size: 16px; line-height: 1; letter-spacing: .04em; color: var(--u2-text-2); white-space: nowrap;
+  font-family: var(--u2-label); font-size: 16px; line-height: 1; letter-spacing: .08em; color: var(--u2-text-2); white-space: nowrap;
 }
 html.is-app .u2s-earn-go::before { content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--u2-skew)); border-radius: 3px; border: 1.5px solid var(--u2-line-hi); background: rgba(0, 0, 0, .25); }
 html.is-app .u2s-earn.is-hot .u2s-earn-go { color: var(--u2-accent-ink); }
@@ -168,7 +168,7 @@ html.is-app .u2s-pass-claim b { font-weight: 400; display: inline-grid; place-it
 
 /* ═══ A LOOK: a tile, its preview on a floor lit in its rarity, two corners cut on the slant ═══ */
 html.is-app .u2s-tile {
-  --sh: polygon(var(--u2s-ch-s) 0, 100% 0, 100% calc(100% - var(--u2s-ch-s)), calc(100% - var(--u2s-ch-s)) 100%, 0 100%, 0 var(--u2s-ch-s));
+  --sh: inset(0 round 8px);
   --rim: var(--u2-line-hi);
   position: relative; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 0 0 10px; margin: 0;
   border: 0; background: none; color: #fff; text-align: left; cursor: pointer; isolation: isolate; -webkit-tap-highlight-color: transparent;
@@ -184,7 +184,7 @@ html.is-app .u2s-tile.r3 { --rim: color-mix(in srgb, #f2c94c 65%, var(--u2-line-
 html.is-app .u2s-tile.is-equipped { --rim: var(--u2-accent); }
 html.is-app .u2s-tile-stage {
   position: relative; display: grid; place-items: center; align-self: stretch; height: 92px; margin: 1.5px 1.5px 0; padding: 8px; overflow: hidden;
-  clip-path: polygon(var(--u2s-ch-s) 0, 100% 0, 100% 100%, 0 100%, 0 var(--u2s-ch-s));
+  clip-path: inset(0 round 8px);
   background:
     radial-gradient(62% 30% at 50% 94%, color-mix(in srgb, var(--rar) 48%, transparent), transparent 74%),
     linear-gradient(180deg, #0e172c 0%, #0b1222 100%);
@@ -231,7 +231,7 @@ html.is-app .u2s-grid .u2s-tile { min-height: 168px; }
 /* ═══ COIN PACKS: a row a pack, its stack on a gold-lit floor, the price on a navy key ═══ */
 html.is-app .u2s-packs { display: flex; flex-direction: column; gap: 12px; padding-top: 6px; }
 html.is-app .u2s-pack {
-  --sh: polygon(var(--u2s-ch) 0, calc(100% - var(--u2s-ch)) 0, 100% var(--u2s-ch), 100% calc(100% - var(--u2s-ch)), calc(100% - var(--u2s-ch)) 100%, var(--u2s-ch) 100%, 0 calc(100% - var(--u2s-ch)), 0 var(--u2s-ch));
+  --sh: inset(0 round 10px);
   position: relative; display: grid; grid-template-columns: 108px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; height: 88px; padding: 0 16px 0 0;
   border: 0; background: none; color: #fff; text-align: left; cursor: pointer; isolation: isolate; -webkit-tap-highlight-color: transparent; transition: transform var(--u2-press);
 }
@@ -243,7 +243,7 @@ html.is-app .u2s-pack.is-tagged .u2s-pack-frame { background: linear-gradient(90
 html.is-app .u2s-pack-frame::after { content: ''; inset: 1.5px; background: linear-gradient(90deg, #0d1529 0%, #080d1a 100%); }
 html.is-app .u2s-pack-art {
   position: relative; align-self: stretch; display: grid; place-items: center; margin: 1.5px 0 1.5px 1.5px; overflow: hidden;
-  clip-path: polygon(var(--u2s-ch) 0, 100% 0, 84% 100%, var(--u2s-ch) 100%, 0 calc(100% - var(--u2s-ch)), 0 var(--u2s-ch));
+  clip-path: inset(0 round 10px 0 0 10px);
   background: radial-gradient(60% 34% at 44% 84%, rgba(247, 207, 85, .5), transparent 72%), linear-gradient(180deg, #121a30, #0a1020);
 }
 html.is-app .u2s-pack-art img { width: calc(56px + var(--i) * 8px); height: auto; max-height: 78px; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .6)); }
@@ -291,7 +291,7 @@ html.is-app .u2s-pro:active { transform: scale(.985); }
 html.is-app .u2s-pro-crown { color: #f2c94c; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .5)); }
 html.is-app .u2s-pro-txt { display: grid; gap: 5px; min-width: 0; }
 html.is-app .u2s-pro-txt b {
-  font-family: var(--u2-display); font-weight: 400; font-size: 26px; line-height: 1; display: inline-block; transform: skewX(var(--u2-skew)); transform-origin: left bottom; justify-self: start;
+  font-family: var(--u2-label); letter-spacing: .08em; font-weight: 400; font-size: 26px; line-height: 1; display: inline-block; transform: skewX(var(--u2-skew)); transform-origin: left bottom; justify-self: start;
   background: var(--u2-gold); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .6));
 }
 html.is-app .u2s-pro-txt small { font-family: var(--u2-label); font-size: 15px; letter-spacing: .08em; color: var(--u2-text-2); }
@@ -303,7 +303,7 @@ html.is-app .u2s-drawer .u2-drawer-head h2 { max-width: 100%; overflow-wrap: any
 html.is-app .u2s-sheet { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
 html.is-app .u2s-sheet-stage {
   position: relative; display: grid; place-items: center; width: 100%; min-height: 200px; padding: 20px 16px 34px; overflow: hidden; isolation: isolate;
-  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+  clip-path: inset(0 round 10px);
   background:
     radial-gradient(52% 22% at 50% 86%, color-mix(in srgb, var(--rar) 58%, transparent), transparent 74%),
     radial-gradient(90% 80% at 50% 110%, color-mix(in srgb, var(--rar) 22%, transparent), transparent 70%),

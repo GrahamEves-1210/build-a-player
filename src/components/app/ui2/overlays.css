@@ -60,7 +60,7 @@ html.is-app .ll-body { font-family: var(--u2-body); font-weight: 500; font-size:
 html.is-app .ll-actions { gap: 12px; padding: 0 6px; }
 html.is-app .ll-actions .ag-btn.ag-cta, html.is-app .ll-actions > .ag-btn:first-child:not(.ag-btn--ghost) {   /* the one primary key */
   position: relative; isolation: isolate; height: 56px; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important;
-  color: var(--u2-on-accent) !important; font-family: var(--u2-display) !important; font-size: 24px !important; letter-spacing: .02em !important;
+  color: var(--u2-on-accent) !important; font-family: var(--u2-label) !important; font-size: 24px !important; letter-spacing: .08em !important;
   transform: skewX(var(--u2-skew));
 }
 html.is-app .ll-actions .ag-btn.ag-cta::before, html.is-app .ll-actions > .ag-btn:first-child:not(.ag-btn--ghost)::before {
@@ -76,7 +76,7 @@ html.is-app .ll-leave {   /* the way out: a slanted outline in the loss's red (t
 }
 html.is-app .ll-leave:not(:disabled):active { transform: skewX(var(--u2-skew)) scale(.97); }
 html.is-app .qc-leave { border-color: var(--u2-line-hi) !important; background: rgba(0, 0, 0, .25) !important; color: var(--u2-text-2) !important; }
-html.is-app .ll-actions > :is(.ag-btn--ghost, .ag-btn:not(:first-child)) { transform: skewX(var(--u2-skew)); border-radius: var(--u2-r) !important; font-family: var(--u2-display) !important; letter-spacing: .03em !important; }
+html.is-app .ll-actions > :is(.ag-btn--ghost, .ag-btn:not(:first-child)) { transform: skewX(var(--u2-skew)); border-radius: var(--u2-r) !important; font-family: var(--u2-label) !important; letter-spacing: .08em !important; }
 
 /* ═══ THE SIGN-IN SHEET (the drawer: .u2-drawer.u2-auth) ═══ */
 html.is-app .u2-drawer.u2-auth { height: auto; min-height: 0; max-height: calc(100% - var(--safe-top, 0px) - 18px); }

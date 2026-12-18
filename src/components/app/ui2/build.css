@@ -47,7 +47,7 @@ html.is-app .navbar.u2b-bar .nav-grades::before {
   content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--u2-skew)); border-radius: 3px;
   background: linear-gradient(180deg, #121a30, #070b16); box-shadow: inset 0 0 0 1.5px rgba(190, 210, 255, .28);
 }
-html.is-app .navbar.u2b-bar .nav-grades b { font-family: var(--u2-display); font-size: 17px; letter-spacing: .04em; color: var(--u2-accent-ink); transform: skewX(var(--u2-skew)); }
+html.is-app .navbar.u2b-bar .nav-grades b { font-family: var(--u2-label); font-size: 17px; letter-spacing: .08em; color: var(--u2-accent-ink); transform: skewX(var(--u2-skew)); }
 html.is-app .navbar.u2b-bar .nav-grades.is-off b { color: var(--u2-text-3); }
 html.is-app .navbar.u2b-bar .nav-grades:active { transform: scale(.95); }
 
@@ -105,6 +105,8 @@ html.is-app .game-layout.ag-drop .drop-sheet .spin-panel-body { padding: 10px 14
 html.is-app:has(.u2b-spin.u2-btn--secondary) .game-layout.ag-drop .drop-sheet { max-height: calc(100% - var(--app-bottom, 0px) - 10px) !important; }
 /* (and it always runs at least down to that key, so the nameplate is covered whole, never cut through its title) */
 html.is-app:has(.u2b-spin.u2-btn--secondary) .game-layout.ag-drop .drop-sheet.is-open { min-height: calc(100% - var(--app-bottom, 0px) - 84px) !important; }
+/* (the key now stands on the stage: while a drafted player waits the sheet covers the nameplate whole, never cuts through its title) */
+html.is-app.ovh-shell:has(.u2b-spin.u2-btn--secondary):has(.rcf-actions) .game-layout.ag-drop .drop-sheet.is-open { min-height: calc(100% - var(--app-bottom, 0px) + 16px) !important; max-height: calc(100% - var(--app-bottom, 0px) + 16px) !important; }
 /* the reels: two drums in slanted frames, the name on the line in heavy type, the line lit in the accent */
 html.is-app .game-layout.ag-drop .drop-sheet .reels-wrap:not(.rs-on) .reel-outer {
   background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; overflow: visible !important;
@@ -113,11 +115,11 @@ html.is-app .game-layout.ag-drop .drop-sheet .reels-wrap:not(.rs-on) .reel-windo
   border-radius: 0 !important; border: 0 !important;
   background: linear-gradient(180deg, #050810 0%, #0d1528 50%, #050810 100%) !important;
   box-shadow: inset 0 0 0 1.5px var(--u2-line-hi), inset 0 14px 18px -8px rgba(0, 0, 0, .9), inset 0 -14px 18px -8px rgba(0, 0, 0, .9) !important;
-  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  border-radius: 10px !important; overflow: hidden !important;
 }
 html.is-app .game-layout.ag-drop .drop-sheet .reels-wrap:not(.rs-on) .reel-label {
   display: inline-block; margin: 0 0 6px !important; padding: 3px 10px 2px !important; border: 0 !important; border-radius: 2px !important;
-  font-family: var(--u2-display) !important; font-size: 13px !important; letter-spacing: .06em !important; line-height: 1.1 !important;
+  font-family: var(--u2-label) !important; font-size: 13px !important; letter-spacing: .06em !important; line-height: 1.1 !important;
   color: var(--u2-on-accent) !important; background: linear-gradient(180deg, var(--u2-btn-hi), var(--u2-btn-lo)) !important;
   transform: skewX(var(--u2-skew)); box-shadow: 0 3px 8px rgba(0, 0, 0, .5) !important;
 }
@@ -159,10 +161,22 @@ html.is-app .game-layout.ag-drop .drop-sheet .spin-respin-split {
   gap: 10px !important; height: 44px !important; min-height: 44px !important; padding: 0 6px !important; background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; overflow: visible !important;
 }
 html.is-app .game-layout.ag-drop .drop-sheet .spin-respin-divider { display: none !important; }
+/* (owner 12-18: "respin team respin player arent aligned under their wheel"): the row takes the reels' own frame (the
+   wrap's 36px sides, the 8px between the drums), so each key is its drum's width, right under it; reset sits in the
+   right gutter beside them */
+html.is-app .game-layout.ag-drop .drop-sheet .spin-btn-wrap:has(.spin-respin-split) { position: relative; justify-content: center !important; }
+html.is-app .game-layout.ag-drop .drop-sheet .spin-btn-wrap > .spin-respin-split {
+  flex: 1 1 100% !important; width: 100% !important; max-width: none !important; box-sizing: border-box; padding: 0 36px !important; gap: 8px !important; margin: 0 !important;
+}
+html.is-app .game-layout.ag-drop .drop-sheet .spin-respin-split > .spin-respin-half { flex: 1 1 0 !important; min-width: 0 !important; width: auto !important; padding: 0 6px !important; }
+html.is-app .game-layout.ag-drop .drop-sheet .spin-btn-wrap:has(.spin-respin-split) > .spin-reset-circle {
+  position: absolute !important; left: auto !important; right: -1px !important; top: 4px !important; width: 33px !important; height: 36px !important; min-height: 36px !important; padding: 0 !important;
+}
+html.is-app .game-layout.ag-drop .drop-sheet .spin-btn-wrap:has(.spin-respin-split) > .spin-reset-circle svg { width: 18px; height: 18px; }
 html.is-app .game-layout.ag-drop .drop-sheet .spin-respin-half {
   position: relative; isolation: isolate; height: 44px !important; min-height: 44px !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important;
   display: inline-flex !important; align-items: center; justify-content: center; gap: 8px; overflow: visible !important;
-  font-family: var(--u2-display) !important; font-size: 16px !important; letter-spacing: .03em !important; color: #fff !important;
+  font-family: var(--u2-label) !important; font-size: 15px !important; letter-spacing: .06em !important; color: #fff !important; white-space: nowrap;
 }
 html.is-app .game-layout.ag-drop .drop-sheet .spin-respin-half::before {
   content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--u2-skew)); border-radius: var(--u2-r);
@@ -175,7 +189,7 @@ html.is-app .game-layout.ag-drop .drop-sheet .spin-respin-half.spin-respin-used 
 html.is-app .game-layout.ag-drop .drop-sheet .spin-respin-half.spin-respin-used::before { background: #0c1222; border-color: var(--u2-line); box-shadow: none; }
 html.is-app .game-layout.ag-drop .drop-sheet .spin-respin-half .spin-btn-badge {
   display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 2px !important; margin: 0 !important;
-  font-family: var(--u2-display); font-size: 13px; color: var(--u2-on-accent) !important; background: var(--u2-accent) !important; border: 0 !important;
+  font-family: var(--u2-label); letter-spacing: .08em; font-size: 13px; color: var(--u2-on-accent) !important; background: var(--u2-accent) !important; border: 0 !important;
 }
 html.is-app .game-layout.ag-drop .drop-sheet .spin-respin-half.spin-respin-used .spin-btn-badge { background: var(--u2-line-hi) !important; color: var(--u2-text-3) !important; }
 html.is-app .game-layout.ag-drop .drop-sheet .spin-respin-half.spin-respin-earn .spin-btn-badge { background: #1d1503 !important; color: #fbe28c !important; }
@@ -188,16 +202,16 @@ html.is-app .game-layout.ag-drop .drop-sheet .spin-reset-circle:disabled { opaci
 
 /* the drafted player: his plate in his team's colour, slid in on the slant with a pass of light */
 html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .qb-reveal-card.qb-reveal-card {
-  position: relative; overflow: hidden; gap: 12px !important; padding: 8px 14px 8px 10px !important; border: 0 !important; border-radius: 0 !important;
+  position: relative; overflow: hidden; gap: 12px !important; padding: 8px 14px 8px 10px !important; border: 0 !important;
   background: linear-gradient(100deg, color-mix(in srgb, var(--qb-color, #334) 62%, #0a1020) 0%, color-mix(in srgb, var(--qb-color, #334) 30%, #0a1020) 48%, #0a1020 100%) !important;
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--qb-color, #888) 55%, rgba(190, 210, 255, .3)), inset 0 2px 0 rgba(255, 255, 255, .14) !important;
-  clip-path: polygon(var(--u2-cut-s) 0, 100% 0, 100% calc(100% - var(--u2-cut-s)), calc(100% - var(--u2-cut-s)) 100%, 0 100%, 0 var(--u2-cut-s));
+  border-radius: 10px !important;
 }
 html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .qb-reveal-card::after {
   content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; pointer-events: none; transform: translateX(-120%) skewX(var(--u2-skew));
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .22), transparent);
 }
-@keyframes u2b-reveal-in { from { opacity: 0; transform: translateX(-28px) skewX(8deg); } to { opacity: 1; transform: none; } }
+@keyframes u2b-reveal-in { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
 @keyframes u2b-reveal-shine { from { transform: translateX(-120%) skewX(var(--u2-skew)); } to { transform: translateX(320%) skewX(var(--u2-skew)); } }
 html.is-app:not(.bap-reduce-motion) .game-layout.ag-drop .drop-sheet .spin-panel .qb-reveal-card { animation: u2b-reveal-in .34s var(--u2-ease) both !important; }
 html.is-app:not(.bap-reduce-motion) .game-layout.ag-drop .drop-sheet .spin-panel .qb-reveal-card::after { animation: u2b-reveal-shine .7s .18s ease-out both; }
@@ -263,7 +277,7 @@ html.is-app .game-layout.ag-drop > .field-center::after {
 html.is-app .game-layout.ag-drop .category-pills { gap: 6px !important; }
 html.is-app .game-layout.ag-drop .category-pills .cat-pill {
   position: relative; isolation: isolate; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important;
-  min-height: 38px; padding: 0 14px !important; font-family: var(--u2-display) !important; font-size: 17px !important; letter-spacing: .03em !important;
+  min-height: 38px; padding: 0 14px !important; font-family: var(--u2-label) !important; font-size: 17px !important; letter-spacing: .08em !important;
   color: var(--u2-text-3) !important; transform: skewX(var(--u2-skew));
 }
 html.is-app .game-layout.ag-drop .category-pills .cat-pill.active { color: #fff !important; }
@@ -297,16 +311,32 @@ html.is-app.ovh-shell .game-layout.ag-drop .ovh-bf-opts {
   background: rgba(6, 10, 20, .72) !important; color: #fff !important; font-family: var(--u2-label) !important; font-size: 13px !important; letter-spacing: .1em !important;
 }
 html.is-app.ovh-shell .game-layout.ag-drop .ovh-bf-opts.is-on { color: var(--u2-on-accent) !important; background: var(--u2-accent) !important; border-color: transparent !important; }
-/* the key: SPIN (BuildU2.jsx), SIMULATE once the build is complete; SHARE beside it on the slant */
+/* (owner 12-18: "spin button should be overtop the bottom space of the player there and a bit larger"): the key row
+   leaves the nameplate and stands over the foot of the stage, the empty floor under the figure, just above the
+   nameplate. The stage takes the row's room back (--drop-chrome less the row), and keeps a floor clear for it, so the
+   figure keeps its size and the key covers no part of him */
+html.is-app.ovh-shell:has(.game-layout.ag-drop .rcf-actions) {
+  --u2b-key-h: 64px;
+  --drop-chrome: calc(368px - 72px + env(safe-area-inset-top) + env(safe-area-inset-bottom));
+}
+html.is-app.ovh-shell .game-layout.ag-drop:has(.rcf-actions) > .field-center { padding-bottom: 56px !important; box-sizing: border-box; }
+html.is-app.ovh-shell .game-layout.ag-drop .rcf:has(> .rcf-actions) { position: relative; }
+html.is-app.ovh-shell .game-layout.ag-drop > .right-panel-wrap:has(.rcf-actions) { z-index: 2; contain: layout !important; }   /* (over the stage it stands on; paint containment would clip the key off) */
+html.is-app.ovh-shell .game-layout.ag-drop .rcf > .rcf-actions {
+  position: absolute; left: 14px; right: 14px; bottom: calc(100% + 10px); z-index: 6;
+}
+/* the reels' sheet stops above the key (it used to stop above the key under the nameplate) */
+html.is-app.ovh-shell:has(.rcf-actions):not(:has(.u2b-spin.u2-btn--secondary)) .game-layout.ag-drop .drop-sheet { max-height: calc(100% - var(--app-bottom, 0px) - 84px - 104px) !important; }
+/* the key: SPIN (BuildU2.jsx), SIMULATE once the build is complete; SHARE beside it */
 html.is-app .rcf-actions .u2b-act { flex: 1 1 auto; min-width: 0; display: flex; }
 html.is-app .rcf-actions .u2b-act > * { flex: 1 1 auto; }
 html.is-app .rcf-actions .u2b-spin, html.is-app .rcf-actions .rcf-cta.u2-btn {
-  width: 100%; height: 56px !important; min-height: 56px !important; margin: 0 6px !important; padding: 0 22px !important;
+  width: 100%; height: var(--u2b-key-h, 56px) !important; min-height: var(--u2b-key-h, 56px) !important; margin: 0 !important; padding: 0 22px !important;
   border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important;
 }
-html.is-app .rcf-actions .u2b-spin.u2-btn--primary, html.is-app .rcf-actions .rcf-cta.u2-btn { font-size: 32px !important; }
+html.is-app .rcf-actions .u2b-spin.u2-btn--primary, html.is-app .rcf-actions .rcf-cta.u2-btn { font-size: 38px !important; }
 html.is-app .rcf-actions .u2b-spin.u2-btn--secondary { font-size: 26px !important; color: #fff !important; }
-html.is-app .rcf-actions .rcf-cta.u2-btn { font-size: 26px !important; color: var(--u2-on-accent) !important; }
+html.is-app .rcf-actions .rcf-cta.u2-btn { font-size: 30px !important; color: var(--u2-on-accent) !important; }
 html.is-app .rcf-actions .u2b-spin.is-spinning { opacity: 1; }
 /* (the key's own plate and word never take the touch: the word is swapped as the state changes, and a touch held on a
    word that has gone read as a tap away from the sheet, which put the reels away) */
@@ -316,7 +346,7 @@ html.is-app .rcf-actions .u2b-spin.is-spinning .u2-btn-label { color: rgba(4, 20
 @keyframes u2b-key-swap { from { opacity: 0; transform: skewX(var(--u2-skew)) translateY(6px); } to { opacity: 1; transform: skewX(var(--u2-skew)); } }
 html.is-app:not(.bap-reduce-motion) .rcf-actions .u2b-spin .u2-btn-label { animation: u2b-key-swap .2s var(--u2-ease) both; }
 html.is-app.ovh-shell .game-layout.ag-drop .rcf-share {
-  position: relative; isolation: isolate; width: 56px !important; height: 56px !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; color: #fff !important; margin-right: 4px;
+  position: relative; isolation: isolate; width: var(--u2b-key-h, 56px) !important; height: var(--u2b-key-h, 56px) !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; color: #fff !important; margin-right: 0;
 }
 html.is-app.ovh-shell .game-layout.ag-drop .rcf-share::before {
   content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--u2-skew)); border-radius: var(--u2-r);
@@ -348,7 +378,7 @@ html.is-app .u2b-bc-core { position: relative; width: min(100%, 360px); display:
 /* the plate: chamfered, rimmed in the tier's colour, the OVR in metal */
 html.is-app .u2b-bc-plate {
   --cut: 18px; position: relative; display: grid; justify-items: center; align-content: center; width: 196px; height: 168px; isolation: isolate;
-  --shape: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+  --shape: inset(0 round 10px);
 }
 html.is-app .u2b-bc-rim, html.is-app .u2b-bc-face { position: absolute; clip-path: var(--shape); }
 html.is-app .u2b-bc-rim { inset: 0; z-index: -2; background: linear-gradient(180deg, color-mix(in srgb, var(--tier) 80%, #fff), var(--tier)); }
@@ -361,7 +391,7 @@ html.is-app .u2b-bc-num {
 html.is-app .u2b-bc-lbl { margin-top: -4px; font-family: var(--u2-label); font-size: 16px; letter-spacing: .3em; color: color-mix(in srgb, var(--tier) 60%, #fff); }
 html.is-app .u2b-bc-tier {   /* the tier, stamped on the plate's top edge */
   position: absolute; top: -15px; left: 50%; z-index: 2; padding: 5px 14px 4px; white-space: nowrap; font-style: normal;
-  font-family: var(--u2-display); font-size: 19px; letter-spacing: .06em; line-height: 1; color: #0b0d12;
+  font-family: var(--u2-label); font-size: 19px; letter-spacing: .06em; line-height: 1; color: #0b0d12;
   background: linear-gradient(180deg, color-mix(in srgb, var(--tier) 55%, #fff), var(--tier)); box-shadow: 0 6px 14px rgba(0, 0, 0, .6);
   transform: translateX(-50%) skewX(var(--u2-skew)); opacity: 0;
 }

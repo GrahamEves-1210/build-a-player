@@ -117,7 +117,7 @@ html.is-app .u2l-sec span { flex: none; font-family: var(--u2-label); font-size:
 html.is-app .u2l-pos { display: grid; }
 html.is-app .u2l-pos-row { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 66px; padding: 8px 0; border-bottom: 1px solid var(--u2-line); }
 html.is-app .u2l-pos-tag {
-  font-family: var(--u2-display); font-weight: 400; font-size: 36px; line-height: 1; letter-spacing: .01em; color: #fff;
+  font-family: var(--u2-label); font-weight: 400; font-size: 36px; line-height: 1; letter-spacing: .08em; color: #fff;
   transform: skewX(var(--u2-skew)); transform-origin: left bottom; text-shadow: 0 3px 0 rgba(0, 0, 0, .55); white-space: nowrap;
 }
 html.is-app .u2l-pos-tag:not(:only-child) { font-size: min(36px, 9vw); }
@@ -197,7 +197,7 @@ html.is-app .u2b-notice span { flex: 1 1 auto; }
 html.is-app .u2b-notice svg { flex: none; width: 18px; height: 18px; color: var(--u2-text-2); }
 html.is-app .u2b-modes { display: grid; gap: 8px; padding: 0 var(--u2-gut); }
 html.is-app .u2b-mode {
-  --cut: 11px; --shape: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  --cut: 11px; --shape: inset(0 round 10px);
   position: relative; isolation: isolate; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px;
   width: 100%; min-height: 62px; padding: 8px 16px 8px 18px; margin: 0; border: 0; background: none; color: #fff; text-align: left; cursor: pointer;
   -webkit-tap-highlight-color: transparent; transition: transform var(--u2-press);
@@ -213,7 +213,7 @@ html.is-app .u2b-mode-lit {   /* the picked game: the accent rim and a warm wash
 }
 html.is-app .u2b-mode.is-on .u2b-mode-rim { background: var(--u2-accent); }
 html.is-app .u2b-mode-tag {
-  min-width: 70px; font-family: var(--u2-display); font-weight: 400; font-size: 34px; line-height: 1; letter-spacing: .01em; white-space: nowrap;
+  min-width: 70px; font-family: var(--u2-label); font-weight: 400; font-size: 34px; line-height: 1; letter-spacing: .08em; white-space: nowrap;
   transform: skewX(var(--u2-skew)); transform-origin: left bottom; text-shadow: 0 3px 0 rgba(0, 0, 0, .55); color: var(--u2-text-2);
 }
 html.is-app .u2b-mode.is-on .u2b-mode-tag { color: #fff; }
@@ -233,7 +233,7 @@ html.is-app .u2b-code input {
   font-family: var(--u2-display); font-size: 17px; letter-spacing: .08em;
 }
 html.is-app .u2b-code input::placeholder { color: var(--u2-text-3); font-family: var(--u2-label); font-size: 15px; letter-spacing: .12em; }
-html.is-app .u2b-code-go { flex: none; padding: 0 14px; border: 0; border-left: 1.5px solid var(--u2-line-hi); background: var(--u2-panel-3); color: var(--u2-accent-ink); font-family: var(--u2-display); font-size: 17px; letter-spacing: .04em; }
+html.is-app .u2b-code-go { flex: none; padding: 0 14px; border: 0; border-left: 1.5px solid var(--u2-line-hi); background: var(--u2-panel-3); color: var(--u2-accent-ink); font-family: var(--u2-label); font-size: 17px; letter-spacing: .08em; }
 html.is-app .u2b-code-go:disabled { color: var(--u2-text-3); }
 html.is-app .u2b-code:focus-within { border-color: var(--u2-accent); }
 
@@ -278,11 +278,11 @@ html.is-app .btl-lobby :is(.btl-count b, .btl-count i, .btl-timer) { display: in
 html.is-app .btl-lobby .btl-team-name { font-family: var(--u2-display) !important; letter-spacing: .04em !important; }
 html.is-app .btl-lobby .btl-seat { border-radius: 4px !important; }
 html.is-app .btl-lobby .btl-seat.is-open:active { transform: scale(.98); }
-html.is-app .btl-lobby .btl-board-label { font-family: var(--u2-display) !important; letter-spacing: .04em !important; display: inline-block; transform: skewX(var(--u2-skew)); }
+html.is-app .btl-lobby .btl-board-label { font-family: var(--u2-label) !important; letter-spacing: .08em !important; display: inline-block; transform: skewX(var(--u2-skew)); }
 html.is-app .btl-lobby .btl-board-meta { font-family: var(--u2-label) !important; }
 html.is-app .btl-lobby .ag-btn {
   position: relative; isolation: isolate; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important;
-  transform: skewX(var(--u2-skew)); font-family: var(--u2-display) !important; letter-spacing: .03em !important; color: #fff !important; min-height: 50px;
+  transform: skewX(var(--u2-skew)); font-family: var(--u2-label) !important; letter-spacing: .08em !important; color: #fff !important; min-height: 50px;
 }
 html.is-app .btl-lobby .ag-btn::before {
   content: ''; position: absolute; inset: 0; z-index: -1; border-radius: var(--u2-r);

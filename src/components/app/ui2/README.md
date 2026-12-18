@@ -23,10 +23,11 @@ Check it with before/after website screenshots at 390x844 and 1280x800 and a pix
 
 ## Tokens (`ui2.css`)
 
-- **The slant:** `--u2-skew: -11deg` (and `--u2-unskew`). Every title, key, pill, tab, bar and rule leans by this one
-  angle. Lean the plate with `transform: skewX(var(--u2-skew))`. Text inside a leaning plate leans with it; that is
-  the italic. Anton has no italic, so never use `font-style: italic`. Icons that should stand upright inside a
-  slanted block get `.u2-upright`.
+- **Upright (owner 12-18: "this new slanted everything doesnt really fit", "lean more towards the website"):**
+  `--u2-skew` and `--u2-unskew` are `0deg`, so nothing leans; cards and keys are rounded (`--u2-r` 8px, cards 10px),
+  not chamfered. Type follows the website's choices: keys, tabs, tags and small labels in Bebas with tracking
+  (`--u2-label`, as `.bap-btn` / `.bap-seg`), titles, names and big numbers in upright Anton (`--u2-display`, as
+  `.bap-title` / `.bap-row-title`), sentences in Outfit. Don't bring the slant back without him asking.
 - **Type:** `--u2-display` (Anton: titles, numbers, keys), `--u2-label` (Bebas: small caps labels, tabs),
   `--u2-body` (Outfit: names, sentences). Sizes run from `--u2-t-hero` (50) through `--u2-t-1` to `--u2-t-6`.
   `--u2-t-6` is 13px, and nothing is ever smaller.

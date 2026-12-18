@@ -6,7 +6,7 @@ html.is-app .u2bp-top { flex: none; display: flex; justify-content: flex-end; ga
 html.is-app .u2bp-key {   /* the lobbies' close key (lobby.css .u2l-x): a slanted navy plate */
   position: relative; isolation: isolate; display: grid; place-items: center; width: 46px; height: 42px; padding: 0; margin: 0;
   border: 0; background: none; color: #fff; cursor: pointer;
-  font-family: var(--u2-display); font-size: 22px; line-height: 1; -webkit-tap-highlight-color: transparent; transition: transform var(--u2-press);
+  font-family: var(--u2-label); letter-spacing: .08em; font-size: 22px; line-height: 1; -webkit-tap-highlight-color: transparent; transition: transform var(--u2-press);
 }
 html.is-app .u2bp-key::before {
   content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--u2-skew)); border-radius: var(--u2-r);
@@ -63,7 +63,7 @@ html.is-app .u2bp-ends.is-soon b { color: #ff9a8a; }
 html.is-app .u2bp-boosts { display: flex; flex-wrap: wrap; gap: 8px 10px; margin: 14px var(--u2-gut) 0; padding-left: 4px; }
 html.is-app .u2bp-chip {
   position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; margin: 0; border: 0; background: none; isolation: isolate;
-  font-family: var(--u2-display); font-size: 14px; letter-spacing: .03em; line-height: 1; color: #fff; white-space: nowrap;
+  font-family: var(--u2-label); font-size: 14px; letter-spacing: .08em; line-height: 1; color: #fff; white-space: nowrap;
 }
 html.is-app .u2bp-chip::before { content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--u2-skew)); border-radius: 3px; background: var(--u2-panel-2); border: 1.5px solid var(--u2-line-hi); }
 html.is-app .u2bp-chip.is-gold { color: #f6d77a; }

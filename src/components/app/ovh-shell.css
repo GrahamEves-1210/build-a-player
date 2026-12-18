@@ -190,23 +190,23 @@ html.is-app .ovh-home-face { padding-bottom: calc(6px + var(--ovh-pad)); }
 /* ═══ The app's screens, one kit (owner 12-15, app only): titles leaning forward with a hard drop shadow, primary keys
    cut on the slant with a bevel, segmented tabs as slanted plates. The website keeps its own. ═══ */
 html.is-app .ag-screen-head .ag-h1, html.is-app .ag-screen .ag-h1, html.is-app .hub-title, html.is-app .dv2-title, html.is-app .s2-title {
-  transform: skewX(-8deg); transform-origin: left bottom; text-shadow: 0 3px 0 rgba(0, 0, 0, .55);
+  transform: none; transform-origin: left bottom; text-shadow: 0 3px 0 rgba(0, 0, 0, .55);   /* (upright: owner 12-18, "this new slanted everything doesnt really fit") */
 }
 html.is-app .ag-btn:not(.ag-btn--ghost):not(.ag-btn--quiet):not(.ag-btn--sm) {
-  border-radius: 0;
-  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  border-radius: var(--bap-r-btn, 12px);
+  clip-path: none;
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, .34), inset 0 -3px 0 rgba(0, 0, 0, .22);
-  font-style: italic;
+  font-style: normal;
 }
 html.is-app .ag-seg { gap: 6px; padding: 0 6px; overflow: visible; background: none; box-shadow: none; }
 html.is-app .ag-seg button {
-  border-left: 0; font-style: italic;
-  clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+  border-left: 0; font-style: normal;
+  clip-path: none; border-radius: 8px;
   background: linear-gradient(180deg, #323d52 0%, #222b3b 55%, #171e2b 100%);
   box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .26);
 }
 html.is-app .ag-seg button.is-on { background: none; }
-html.is-app .ag-seg .ag-seg-pill { clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%); background: linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot)); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .34); }
+html.is-app .ag-seg .ag-seg-pill { clip-path: none; border-radius: 8px; background: linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot)); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .34); }
 
 /* Home's plates: words in the same forward lean */
 html.is-app .apt-panel-txt b, html.is-app .apt-me-lvl, html.is-app .apl-pool b, html.is-app .apl-play b, html.is-app .apt-coins.coin-pill, html.is-app .apt-streak b { font-style: italic; }

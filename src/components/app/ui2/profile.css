@@ -14,7 +14,7 @@ html.is-app .prf-page.u2p {
 
 /* ═══ THE PLAYER CARD ═══ */
 html.is-app .u2p-card {
-  --sh: polygon(var(--u2p-ch) 0, calc(100% - var(--u2p-ch)) 0, 100% var(--u2p-ch), 100% calc(100% - var(--u2p-ch)), calc(100% - var(--u2p-ch)) 100%, var(--u2p-ch) 100%, 0 calc(100% - var(--u2p-ch)), 0 var(--u2p-ch));
+  --sh: inset(0 round 10px);
   position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 12px; padding: 14px 14px 14px;
   max-height: 340px; overflow: hidden; transition: max-height .28s var(--u2-ease), opacity .2s ease, padding .28s var(--u2-ease);
 }
@@ -80,7 +80,7 @@ html.is-app .u2p.pf2-fit .pf2-scroll { margin-top: 0; padding-top: 14px; gap: 16
 /* the cards strip at the top of the Showcase */
 html.is-app .u2p-cards .ag-cards-tile {
   --ch: 12px; margin: 0; border: 0; border-radius: 0; background: linear-gradient(180deg, #0f182e, #080d1a); box-shadow: inset 0 0 0 1.5px var(--u2-line-hi);
-  clip-path: polygon(var(--ch) 0, calc(100% - var(--ch)) 0, 100% var(--ch), 100% calc(100% - var(--ch)), calc(100% - var(--ch)) 100%, var(--ch) 100%, 0 calc(100% - var(--ch)), 0 var(--ch));
+  clip-path: inset(0 round 10px);
 }
 html.is-app .u2p-cards .ag-cards-top b { font-family: var(--u2-display); font-weight: 400; font-size: 21px; letter-spacing: .02em; display: inline-block; transform: skewX(var(--u2-skew)); color: #fff; }
 html.is-app .u2p-cards .ag-cards-n { font-family: var(--u2-display); transform: skewX(var(--u2-skew)); }
@@ -93,7 +93,7 @@ html.is-app.u2-hud-on .prf-page.u2p.pf2-fit { padding-top: calc(var(--safe-top, 
 html.is-app .u2p :is(.tc, .fr-section, .prf-actions, .prf-card) {
   --ch: 12px; border: 0 !important; border-radius: 0 !important; background: linear-gradient(180deg, #0e162b 0%, #080d1a 100%) !important;
   box-shadow: inset 0 0 0 1.5px var(--u2-line-hi) !important;
-  clip-path: polygon(var(--ch) 0, calc(100% - var(--ch)) 0, 100% var(--ch), 100% calc(100% - var(--ch)), calc(100% - var(--ch)) 100%, var(--ch) 100%, 0 calc(100% - var(--ch)), 0 var(--ch));
+  clip-path: inset(0 round 10px);
 }
 html.is-app .u2p :is(.tc-head, .fr-head) { justify-content: flex-start; gap: 12px; }
 html.is-app .u2p :is(.tc-head, .fr-head)::after { content: ''; flex: 1 1 auto; order: 1; height: 1px; background: linear-gradient(90deg, var(--u2-line-hi), var(--u2-line)); }
@@ -112,10 +112,10 @@ html.is-app .u2p .fr-count { font-family: var(--u2-display); transform: skewX(va
 html.is-app .u2p .fr-input { height: 46px; border-radius: 4px; border: 1.5px solid var(--u2-line-hi); background: rgba(0, 0, 0, .35); font-family: var(--u2-body); }
 html.is-app .u2p .fr-input:focus { border-color: var(--u2-accent); }
 html.is-app .u2p .ag-btn.fr-find {
-  min-height: 46px; padding: 0 20px; border: 0; border-radius: 4px; transform: skewX(var(--u2-skew)); font-family: var(--u2-display); font-size: 19px; letter-spacing: .03em;
+  min-height: 46px; padding: 0 20px; border: 0; border-radius: 4px; transform: skewX(var(--u2-skew)); font-family: var(--u2-label); font-size: 19px; letter-spacing: .08em;
   color: #fff; background: linear-gradient(180deg, var(--u2-navy-hi), var(--u2-navy-lo)); box-shadow: inset 0 0 0 1.5px var(--u2-navy-line), inset 0 2px 0 rgba(255, 255, 255, .2);
 }
-html.is-app .u2p .fr-pill { border-radius: 2px; transform: skewX(var(--u2-skew)); font-family: var(--u2-display); letter-spacing: .03em; }
+html.is-app .u2p .fr-pill { border-radius: 2px; transform: skewX(var(--u2-skew)); font-family: var(--u2-label); letter-spacing: .08em; }
 html.is-app .u2p .fr-row-name { font-family: var(--u2-body); font-weight: 700; font-size: 16px; }
 
 /* account: the username in Anton, the keys as slanted plates, Sign out in red ink */
@@ -156,7 +156,7 @@ html.is-app .u2ach-x:active { transform: scale(.92); }
 /* the plates: the summary, the claim-all bar and each group's list */
 html.is-app .u2ach :is(.ach-summary, .ach-claimall) {
   border: 0; border-radius: 0; background: linear-gradient(180deg, #0f182e 0%, #080d1a 100%); box-shadow: inset 0 0 0 1.5px var(--u2-line-hi);
-  clip-path: polygon(var(--u2a-ch) 0, calc(100% - var(--u2a-ch)) 0, 100% var(--u2a-ch), 100% calc(100% - var(--u2a-ch)), calc(100% - var(--u2a-ch)) 100%, var(--u2a-ch) 100%, 0 calc(100% - var(--u2a-ch)), 0 var(--u2a-ch));
+  clip-path: inset(0 round 10px);
 }
 html.is-app .u2ach .ach-summary { margin-bottom: 8px; padding: 14px 16px; }
 html.is-app .u2ach .ach-ring { background: conic-gradient(var(--u2-accent) calc(var(--p) * 1%), rgba(255, 255, 255, .08) 0); }
@@ -172,9 +172,9 @@ html.is-app .u2ach .ach-group-title::after { content: ''; flex: 1 1 auto; height
 html.is-app .u2ach .ach-group-title { transform: skewX(var(--u2-skew)); transform-origin: left center; }
 /* the rows: one plate a group, ruled inside */
 html.is-app .u2ach .ach-row { background: #0b1324; border-top-color: var(--u2-line); box-shadow: inset 1.5px 0 0 var(--u2-line-hi), inset -1.5px 0 0 var(--u2-line-hi); padding: 12px 14px; }
-html.is-app .u2ach .ach-group-title + .ach-row { border-radius: 0; box-shadow: inset 0 1.5px 0 var(--u2-line-hi), inset 1.5px 0 0 var(--u2-line-hi), inset -1.5px 0 0 var(--u2-line-hi); clip-path: polygon(var(--u2a-ch) 0, calc(100% - var(--u2a-ch)) 0, 100% var(--u2a-ch), 100% 100%, 0 100%, 0 var(--u2a-ch)); }
+html.is-app .u2ach .ach-group-title + .ach-row { border-radius: 0; box-shadow: inset 0 1.5px 0 var(--u2-line-hi), inset 1.5px 0 0 var(--u2-line-hi), inset -1.5px 0 0 var(--u2-line-hi); clip-path: inset(0 round 10px); }
 html.is-app .u2ach .ach-row:last-child { border-radius: 0; box-shadow: inset 0 -1.5px 0 var(--u2-line-hi), inset 1.5px 0 0 var(--u2-line-hi), inset -1.5px 0 0 var(--u2-line-hi); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--u2a-ch)), calc(100% - var(--u2a-ch)) 100%, var(--u2a-ch) 100%, 0 calc(100% - var(--u2a-ch))); }
-html.is-app .u2ach .ach-group-title + .ach-row:last-child { box-shadow: inset 0 0 0 1.5px var(--u2-line-hi); clip-path: polygon(var(--u2a-ch) 0, calc(100% - var(--u2a-ch)) 0, 100% var(--u2a-ch), 100% calc(100% - var(--u2a-ch)), calc(100% - var(--u2a-ch)) 100%, var(--u2a-ch) 100%, 0 calc(100% - var(--u2a-ch)), 0 var(--u2a-ch)); }
+html.is-app .u2ach .ach-group-title + .ach-row:last-child { box-shadow: inset 0 0 0 1.5px var(--u2-line-hi); clip-path: inset(0 round 10px); }
 html.is-app .u2ach .ach-row.is-claim { background: color-mix(in srgb, #e2b13c 9%, #0b1324); }
 html.is-app .u2ach .ach-row.is-done .ach-ico { color: var(--u2-accent-ink); }
 html.is-app .u2ach .ach-title { font-family: var(--u2-display); font-size: 18px; letter-spacing: .02em; transform: skewX(var(--u2-skew)); transform-origin: left bottom; }
@@ -198,7 +198,7 @@ html.is-app .u2p .ag-btn.fr-find:disabled { opacity: .55; color: #fff; backgroun
    (owner 12-16: the Builder Pass stays blue whatever the sport) */
 html.is-app .u2p .ps {
   --ch: 12px; margin: 0; border-radius: 0; background: linear-gradient(180deg, #0e162b 0%, #080d1a 100%); box-shadow: inset 0 0 0 1.5px var(--u2-line-hi);
-  clip-path: polygon(var(--ch) 0, calc(100% - var(--ch)) 0, 100% var(--ch), 100% calc(100% - var(--ch)), calc(100% - var(--ch)) 100%, var(--ch) 100%, 0 calc(100% - var(--ch)), 0 var(--ch));
+  clip-path: inset(0 round 10px);
 }
 html.is-app .u2p .ps-head { min-height: 44px; }
 html.is-app .u2p .ps-name { font-family: var(--u2-display); font-size: 30px; letter-spacing: .02em; display: inline-block; transform: skewX(var(--u2-skew)); transform-origin: left bottom; text-shadow: 0 2px 0 rgba(0, 0, 0, .55); }

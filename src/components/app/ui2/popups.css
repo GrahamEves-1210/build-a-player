@@ -24,7 +24,7 @@ html.is-app .tpm-overlay .tpm-card {
 html.is-app .tpm-overlay .tpm-card.tpm-card-pick { width: min(100%, 400px) !important; gap: 14px; }
 html.is-app .tpm-overlay .tpm-card::before, html.is-app .tpm-overlay .tpm-card::after {   /* rim, then face: two cut corners, top left and bottom right */
   content: ''; position: absolute; pointer-events: none;
-  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  clip-path: inset(0 round 10px);
 }
 html.is-app .tpm-overlay .tpm-card::before { inset: 0; z-index: -2; background: var(--u2-line-hi); transition: background .3s ease; }
 html.is-app .tpm-overlay .tpm-card::after { inset: 1.5px; z-index: -1; background: linear-gradient(180deg, #0d1427 0%, var(--u2-bg) 70%); }
@@ -55,7 +55,7 @@ html.is-app .tpm-overlay .tpm-mode-tabs {
 }
 html.is-app .tpm-overlay .tpm-tab {
   min-height: 46px; padding: 0 8px 3px; border-radius: 3px 3px 0 0 !important; transform: skewX(var(--u2-skew));
-  font-family: var(--u2-display) !important; font-size: 21px !important; letter-spacing: .03em !important; text-transform: uppercase; color: var(--u2-text-3);
+  font-family: var(--u2-label) !important; font-size: 21px !important; letter-spacing: .08em !important; text-transform: uppercase; color: var(--u2-text-3);
   background: none !important; box-shadow: none !important;
 }
 html.is-app .tpm-overlay .tpm-tab-active {
@@ -69,7 +69,7 @@ html.is-app .tpm-overlay .tpm-reels { width: calc(100% - 28px); align-self: cent
 html.is-app .tpm-overlay .reel-outer { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; overflow: visible !important; text-align: center; }
 html.is-app .tpm-overlay .reel-label {
   display: inline-block; margin: 0 0 8px !important; padding: 4px 12px 3px !important; border: 0 !important; border-radius: 2px !important;
-  font-family: var(--u2-display) !important; font-size: 15px !important; font-weight: 400 !important; letter-spacing: .08em !important; line-height: 1.1 !important;
+  font-family: var(--u2-label) !important; font-size: 15px !important; font-weight: 400 !important; letter-spacing: .08em !important; line-height: 1.1 !important;
   color: var(--u2-on-accent) !important; background: linear-gradient(180deg, var(--u2-btn-hi), var(--u2-btn-lo)) !important;
   transform: skewX(var(--u2-skew)); box-shadow: 0 3px 8px rgba(0, 0, 0, .5) !important;
 }
@@ -77,7 +77,7 @@ html.is-app .tpm-overlay .reel-window {
   border-radius: 0 !important; border: 0 !important;
   background: linear-gradient(180deg, #050810 0%, #0d1528 50%, #050810 100%) !important;
   box-shadow: inset 0 0 0 1.5px var(--u2-line-hi) !important;
-  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  clip-path: inset(0 round 10px);
 }
 html.is-app .tpm-overlay .reel-window::before { background: linear-gradient(to bottom, #050810 0%, transparent 100%) !important; }
 html.is-app .tpm-overlay .reel-window::after { background: linear-gradient(to top, #050810 0%, transparent 100%) !important; }
@@ -103,7 +103,7 @@ html.is-app .tpm-overlay .tpm-card .spin-btn {
   border: 1.5px solid color-mix(in srgb, var(--u2-btn-hi) 70%, #fff) !important; border-radius: var(--u2-r) !important; transform: skewX(var(--u2-skew));
   background: linear-gradient(180deg, var(--u2-btn-hi) 0%, var(--u2-btn-lo) 100%) !important;
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, .5), inset 0 -4px 0 rgba(0, 0, 0, .16), 0 0 26px var(--u2-glow), 0 12px 22px -6px rgba(0, 0, 0, .7) !important;
-  font-family: var(--u2-display) !important; font-weight: 400 !important; font-size: 38px !important; letter-spacing: .04em !important; line-height: 1 !important;
+  font-family: var(--u2-label) !important; font-weight: 400 !important; font-size: 38px !important; letter-spacing: .08em !important; line-height: 1 !important;
   color: var(--u2-on-accent) !important; text-shadow: 0 1px 0 rgba(255, 255, 255, .35);
 }
 html.is-app .tpm-overlay .tpm-card .spin-btn::after { display: none !important; }
@@ -138,7 +138,7 @@ html.is-app .tpm-overlay .tpm-team-logo { width: 38px; height: 38px; transform: 
 html.is-app .tpm-overlay .tpm-pick-none { font: 500 15px/1.4 var(--u2-body); color: var(--u2-text-3); }
 html.is-app .tpm-overlay .tpm-cancel {
   align-self: center; min-height: 44px; padding: 0 18px; border: 1.5px solid var(--u2-line-hi); border-radius: var(--u2-r); transform: skewX(var(--u2-skew));
-  background: rgba(0, 0, 0, .25); color: var(--u2-text-2); font-family: var(--u2-display); font-size: 18px; letter-spacing: .04em; text-transform: uppercase;
+  background: rgba(0, 0, 0, .25); color: var(--u2-text-2); font-family: var(--u2-label); font-size: 18px; letter-spacing: .08em; text-transform: uppercase;
 }
 
 /* ═══ OPTIONS AND THE OTHER OVHSHEETS: the drawer's notched top edge (the confirm sheets', the key moment's) ═══ */
@@ -180,7 +180,7 @@ html.is-app .ovh-sheet .ovh-bf-note { font: 500 14px/1.45 var(--u2-body); color:
 /* the Sandbox row in it: a chamfered plate, the switch the More sheet's slanted one */
 html.is-app .ovh-sheet .ag-sandbox-main {
   border: 0; border-radius: 0; padding: 14px 16px 14px 14px; isolation: isolate; position: relative; background: none;
-  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  clip-path: inset(0 round 10px);
   box-shadow: inset 0 0 0 1.5px var(--u2-line-hi); background: linear-gradient(90deg, #0a1224 0%, #0e1830 100%);
 }
 html.is-app .ovh-sheet .ag-sandbox.is-on .ag-sandbox-main { box-shadow: inset 0 0 0 1.5px rgba(242, 214, 117, .7); background: linear-gradient(90deg, #0a1224 0%, #2a2410 100%); }
@@ -188,7 +188,7 @@ html.is-app .ovh-sheet .ag-sandbox-title { font-family: var(--u2-display); font-
 html.is-app .ovh-sheet .ag-sandbox-title i { font-family: var(--u2-display); font-size: 13px; letter-spacing: .04em; border-radius: 2px; }
 html.is-app .ovh-sheet .ag-sandbox-sub { font: 500 14px/1.4 var(--u2-body); color: var(--u2-text-2); }
 html.is-app .ovh-sheet .ag-sandbox-starters { border-radius: var(--u2-r); border-color: var(--u2-line-hi); background: var(--u2-panel); }
-html.is-app .ovh-sheet .ag-sandbox-starters-lbl { font-family: var(--u2-display); font-size: 17px; letter-spacing: .03em; }
+html.is-app .ovh-sheet .ag-sandbox-starters-lbl { font-family: var(--u2-label); font-size: 17px; letter-spacing: .08em; }
 html.is-app .ovh-sheet .ag-switch {
   width: 54px; height: 28px; margin-right: 4px; border: 0; border-radius: 3px; transform: skewX(var(--u2-skew));
   background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1.5px var(--u2-line-hi);
@@ -213,7 +213,7 @@ html.is-app .share-modal {
 }
 html.is-app .share-modal::before, html.is-app .share-modal::after {
   content: ''; position: absolute; pointer-events: none;
-  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  clip-path: inset(0 round 10px);
 }
 html.is-app .share-modal::before { inset: 0; z-index: -2; background: var(--u2-line-hi); }
 html.is-app .share-modal::after { inset: 1.5px; z-index: -1; background: linear-gradient(180deg, #0d1427 0%, var(--u2-bg) 70%); }
@@ -240,7 +240,7 @@ html.is-app .share-modal .share-app-keys svg { width: 20px; height: 20px; margin
 /* (the SAVE on the picture: a slanted dark plate) */
 html.is-app .share-modal .share-card-download {
   min-height: 40px; padding: 0 14px; border: 1.5px solid var(--u2-line-hi) !important; border-radius: 2px !important; transform: skewX(var(--u2-skew));
-  background: rgba(4, 6, 12, .82) !important; font-family: var(--u2-display) !important; font-size: 16px !important; letter-spacing: .04em !important;
+  background: rgba(4, 6, 12, .82) !important; font-family: var(--u2-label) !important; font-size: 16px !important; letter-spacing: .08em !important;
 }
 
 /* ═══ SHARE SEASON (.ss-sheet): the notched drawer, the size switch the slanted tabs, SHARE the primary key ═══ */
@@ -269,7 +269,7 @@ html.is-app .ss-close::before {
 html.is-app .ss-seg { gap: 4px; height: 46px; padding: 0 6px; overflow: visible; border-radius: 0; background: none; box-shadow: none; border-bottom: 1px solid var(--u2-line); }
 html.is-app .ss-seg button {
   height: 46px; padding-bottom: 3px; border-radius: 3px 3px 0 0; transform: skewX(var(--u2-skew));
-  font-family: var(--u2-display); font-size: 20px; letter-spacing: .03em; color: var(--u2-text-3);
+  font-family: var(--u2-label); font-size: 20px; letter-spacing: .08em; color: var(--u2-text-3);
 }
 html.is-app .ss-seg button + button { border-left: 0; }
 html.is-app .ss-seg button.is-on {
@@ -284,7 +284,7 @@ html.is-app .ss-actions .ss-go.bap-btn--primary {
   height: 60px; border: 1.5px solid color-mix(in srgb, var(--u2-btn-hi) 70%, #fff); border-radius: var(--u2-r); transform: skewX(var(--u2-skew));
   background: linear-gradient(180deg, var(--u2-btn-hi) 0%, var(--u2-btn-lo) 100%);
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, .5), inset 0 -4px 0 rgba(0, 0, 0, .16), 0 0 26px var(--u2-glow), 0 12px 22px -6px rgba(0, 0, 0, .7);
-  font-family: var(--u2-display); font-weight: 400; font-size: 30px; letter-spacing: .03em; color: var(--u2-on-accent); text-shadow: 0 1px 0 rgba(255, 255, 255, .35);
+  font-family: var(--u2-label); font-weight: 400; font-size: 30px; letter-spacing: .08em; color: var(--u2-on-accent); text-shadow: 0 1px 0 rgba(255, 255, 255, .35);
 }
 html.is-app .ss-actions .ss-go.bap-btn--primary:not(:disabled):active { transform: skewX(var(--u2-skew)) translateY(2px) scale(.975); }
 html.is-app .ss-note { font: 600 14px/1.35 var(--u2-body); color: var(--u2-text-3); }

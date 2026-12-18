@@ -14,7 +14,7 @@ html.is-app .u2-tabs-t {
 }
 html.is-app .u2-tabs-w {
   display: inline-block; transform: skewX(var(--u2-skew)); white-space: nowrap;
-  font-family: var(--u2-display); font-size: 17px; line-height: 1; letter-spacing: .02em; text-transform: uppercase;
+  font-family: var(--u2-label); font-size: 17px; line-height: 1; letter-spacing: .08em; text-transform: uppercase;
 }
 html.is-app .u2-tabs-t.is-on { color: #fff; }
 html.is-app .u2-tabs-t.is-on .u2-tabs-w { text-shadow: 0 2px 0 rgba(0, 0, 0, .5); }
@@ -48,7 +48,7 @@ html.is-app .u2-chip-w {
   display: inline-flex; align-items: baseline; gap: 7px; white-space: nowrap; transform: skewX(var(--u2-skew));
   font-family: var(--u2-label); font-size: 17px; line-height: 1; letter-spacing: .08em; text-transform: uppercase;
 }
-html.is-app .u2-chip-w b { font-family: var(--u2-display); font-weight: 400; font-size: 14px; letter-spacing: .02em; color: var(--u2-text-3); }
+html.is-app .u2-chip-w b { font-family: var(--u2-label); font-weight: 400; font-size: 14px; letter-spacing: .08em; color: var(--u2-text-3); }
 html.is-app .u2-chip.is-on { color: #fff; }
 html.is-app .u2-chip.is-on::before { border-color: var(--u2-accent); background: color-mix(in srgb, var(--u2-accent) 14%, var(--u2-panel)); }
 html.is-app .u2-chip.is-on .u2-chip-w b { color: var(--u2-accent-ink); }
