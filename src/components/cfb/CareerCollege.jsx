@@ -24,6 +24,7 @@ import { TW_TYPES, TW_ATTR, dbBuildOf, collegeDefense, collegePoints, twoWayDefO
 import { forcedOf } from '../../lib/collegeMoments'
 import CollegeMoment, { useCollegeMoments } from './CollegeMoment'
 import { gameLine } from './CFBSimPage'
+const PORTAL_TOTAL = { 5: 20, 4: 14, 3: 9, 2: 5 }   // the schools a transfer hears from, by his stars
 import { cfbLogoDark } from './cfbShared'
 
 // ── Career: START IN COLLEGE ─────────────────────────────────────────────────
@@ -364,7 +365,10 @@ function CareerCollegeIn({ c, setCareer, onExit }) {
     const nextData = legacy ? data : seasonData(data, col.seasons.length)   // (next season's rosters: who he'd be up against)
     const stay = barAt(nextData, cur.school, c.pos, spotOf(c.pos, c.build))
     const stayStarts = legacy ? startsOver(stay, ovr2, 1) : !isUnder(nextCls) || cur.role !== 'backup' || !stay || ovr2 > (stay.ovr ?? 0)
-    const away = offersFor(nextData, { stars: starsFor(ovr2), ovr: ovr2, pos: c.pos, sub: spotOf(c.pos, c.build), seed: `${c.seed}-portal-${col.seasons.length}`, skip: [cur.school], n: 3 })
+    const away = offersFor(nextData, { stars: starsFor(ovr2), ovr: ovr2, pos: c.pos, sub: spotOf(c.pos, c.build), seed: `${c.seed}-portal-${col.seasons.length}`, skip: [cur.school], n: 5 })
+    // (owner 12-18, "why only 3 transfer options": a portal player hears from about half the schools a recruit at his
+    // level does; the best five on the board, the rest under it)
+    const awayMore = moreOffers(nextData, { stars: starsFor(ovr2), ovr: ovr2, pos: c.pos, sub: spotOf(c.pos, c.build), skip: [cur.school, ...away.map(o => o.short)], seed: `${c.seed}-portal-more-${col.seasons.length}` }).slice(0, Math.max(0, (PORTAL_TOTAL[starsFor(ovr2)] ?? 5) - away.length))
     return (
       <div className="ag-screen cfb-screen cfbr">
         <div className="ag-screen-head">
@@ -375,7 +379,7 @@ function CareerCollegeIn({ c, setCareer, onExit }) {
           <section>
             <h2 className="cfb-label">{classLabel(nextCls).toUpperCase()} YEAR</h2>
             <OfferBoard compete={!legacy && !isUnder(nextCls)} pos={c.pos} teamsBy={teamsBy} confOf={confOf} picked={moving}
-              offers={[{ short: cur.school, starts: stayStarts, bar: stay ? { name: stay.name, ovr: stay.ovr, year: stay.year } : null, stay: true }, ...away]}
+              offers={[{ short: cur.school, starts: stayStarts, bar: stay ? { name: stay.name, ovr: stay.ovr, year: stay.year } : null, stay: true }, ...away]} more={awayMore}
               onPick={short => { setMoving(short); sfx('tap') }} />
           </section>
           <CommitBar label={!moving ? 'PICK A SCHOOL' : moving === cur.school ? `STAY AT ${schoolOf(moving)}` : `TRANSFER TO ${schoolOf(moving)}`} on={!!moving} onGo={() => moving && begin(moving, dev)} />

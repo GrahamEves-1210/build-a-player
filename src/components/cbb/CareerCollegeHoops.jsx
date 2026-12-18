@@ -22,6 +22,7 @@ import { SPORT, hoopSpot } from '../../lib/career'
 import { HOOP_SPOT_NAME } from '../../lib/hoopSpot'
 import '../cfb/cfb.css'
 import './cbb.css'
+const PORTAL_TOTAL = { 5: 20, 4: 14, 3: 9, 2: 5 }   // the schools a transfer hears from, by his stars
 import { collegeArch } from '../../lib/collegeArch'
 
 // ── Career: START IN COLLEGE (basketball) ────────────────────────────────────
@@ -333,7 +334,10 @@ export default function CareerCollegeHoops({ c, setCareer, onExit }) {
     const nextData = legacy ? data : seasonData(data, col.seasons.length)   // (next season's rosters: who he'd be up against)
     const stay = barAt(nextData, cur.school, c.pos, spot)
     const stayStarts = legacy ? startsOver(stay, ovr2, 1) : !isUnder(nextCls) || cur.role !== 'bench' || !stay || ovr2 > (stay.ovr ?? 0)
-    const away = offersFor(nextData, { stars: starsFor(ovr2), ovr: ovr2, pos: c.pos, seed: `${c.seed}-portal-${col.seasons.length}`, skip: [cur.school], n: 3, spot })
+    const away = offersFor(nextData, { stars: starsFor(ovr2), ovr: ovr2, pos: c.pos, seed: `${c.seed}-portal-${col.seasons.length}`, skip: [cur.school], n: 5, spot })
+    // (owner 12-18, "why only 3 transfer options": a portal player hears from about half the schools a recruit at his
+    // level does; the best five on the board, the rest under it)
+    const awayMore = moreOffers(nextData, { stars: starsFor(ovr2), ovr: ovr2, pos: c.pos, spot: spot, skip: [cur.school, ...away.map(o => o.short)], seed: `${c.seed}-portal-more-${col.seasons.length}` }).slice(0, Math.max(0, (PORTAL_TOTAL[starsFor(ovr2)] ?? 5) - away.length))
     return (
       <div className="ag-screen cfb-screen cfbr">
         <div className="ag-screen-head">
@@ -344,7 +348,7 @@ export default function CareerCollegeHoops({ c, setCareer, onExit }) {
           <section>
             <h2 className="cfb-label">{classLabel(nextCls).toUpperCase()} YEAR</h2>
             <OfferBoard compete={!legacy && !isUnder(nextCls)} pos={c.pos} teamsBy={teamsBy} confOf={confOf} picked={moving}
-              offers={[{ short: cur.school, starts: stayStarts, bar: stay ? { name: stay.name, ovr: stay.ovr, year: stay.year } : null, stay: true }, ...away]}
+              offers={[{ short: cur.school, starts: stayStarts, bar: stay ? { name: stay.name, ovr: stay.ovr, year: stay.year } : null, stay: true }, ...away]} more={awayMore}
               onPick={short => { setMoving(short); sfx('tap') }} />
           </section>
           <CommitBar label={!moving ? 'PICK A SCHOOL' : moving === cur.school ? `STAY AT ${schoolOf(moving)}` : `TRANSFER TO ${schoolOf(moving)}`} on={!!moving} onGo={() => moving && begin(moving, dev)} />
