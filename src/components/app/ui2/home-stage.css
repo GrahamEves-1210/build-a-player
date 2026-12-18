@@ -14,11 +14,11 @@ html.is-app .u2-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; p
 html.is-app .u2-bg > i { position: absolute; inset: 0; display: block; }
 html.is-app .u2-bg-photo {
   inset: -12px !important; background: var(--bg) center 46% / auto 112% no-repeat;
-  filter: saturate(.75) brightness(.46) blur(1.5px);
+  filter: saturate(.75) brightness(.54) blur(1.5px);
 }
 html.is-app .u2-home--soccer .u2-bg-photo { filter: saturate(.9) brightness(.9) blur(1.5px); }
-html.is-app .u2-bg-warm { background: radial-gradient(70% 46% at -6% 40%, color-mix(in srgb, var(--u2-warm) 62%, transparent), transparent 72%); mix-blend-mode: screen; opacity: .62; }
-html.is-app .u2-bg-cool { background: radial-gradient(72% 48% at 106% 36%, rgba(61, 107, 255, .75), transparent 72%); mix-blend-mode: screen; opacity: .6; }
+html.is-app .u2-bg-warm { background: radial-gradient(70% 46% at -6% 40%, color-mix(in srgb, var(--u2-warm) 62%, transparent), transparent 72%); mix-blend-mode: screen; opacity: .8; }
+html.is-app .u2-bg-cool { background: radial-gradient(72% 48% at 106% 36%, rgba(61, 107, 255, .75), transparent 72%); mix-blend-mode: screen; opacity: .78; }
 html.is-app .u2-bg-spot { background: radial-gradient(42% 30% at 50% 58%, rgba(255, 255, 255, .12), transparent 70%); }
 html.is-app .u2-bg-fade { background: linear-gradient(180deg, rgba(4, 6, 12, .92) 0%, rgba(4, 6, 12, .35) 18%, rgba(4, 6, 12, 0) 34%, rgba(4, 6, 12, 0) 58%, rgba(4, 6, 12, .78) 80%, #04060c 96%); }
 
