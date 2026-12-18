@@ -87,7 +87,7 @@ html.is-app .u2m-signin { min-height: 44px; font-size: 21px; padding: 0 18px; }
 
 /* back to MORE from Pro, Help or Notifications */
 html.is-app .u2m-back {
-  position: relative; align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px 0 12px; margin: 0 0 2px 4px;
+  position: relative; align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 12px; margin: 0 0 2px 4px;
   border: 0; background: none; color: #fff; cursor: pointer; isolation: isolate; -webkit-tap-highlight-color: transparent;
 }
 html.is-app .u2m-back::before { content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--u2-skew)); border-radius: 3px; border: 1.5px solid var(--u2-line-hi); background: rgba(0, 0, 0, .25); }

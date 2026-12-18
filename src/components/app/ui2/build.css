@@ -207,7 +207,7 @@ html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .qb-reveal-year { font-
 html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .qb-reveal-pos {
   width: auto !important; min-width: 40px; height: 30px !important; padding: 0 9px; border: 0 !important; border-radius: 2px !important;
   display: inline-grid !important; place-items: center; font-family: var(--u2-display) !important; font-size: 16px !important; letter-spacing: .04em !important;
-  color: #fff !important; background: rgba(0, 0, 0, .45) !important; box-shadow: inset 0 0 0 1.5px var(--pos, rgba(255, 255, 255, .5)) !important; transform: skewX(var(--u2-skew));
+  color: #fff !important; background: rgba(0, 0, 0, .45) !important; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .5) !important; transform: skewX(var(--u2-skew));   /* (white, not the position's colour: one accent a screen) */
 }
 
 /* the traits on offer: slanted plates, the trait's name and its grade big in the grade's colour */
@@ -215,7 +215,7 @@ html.is-app .game-layout.ag-drop .drop-sheet .spin-panel-scroll { gap: 8px 9px !
 html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .attr-chip.attr-chip {
   position: relative; isolation: isolate; overflow: visible !important; min-height: 52px !important; padding: 7px 10px 6px 12px !important;
   border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important;
-  flex-direction: row !important; align-items: center !important; justify-content: space-between !important; gap: 6px !important;
+  flex-direction: row !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important;
 }
 html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .attr-chip::before {
   content: ''; position: absolute; inset: 0 !important; width: auto !important; height: auto !important; z-index: -1 !important; transform: skewX(var(--u2-skew)); border-radius: 3px;
@@ -270,6 +270,9 @@ html.is-app .game-layout.ag-drop .category-pills .cat-pill.active::before {
   background: linear-gradient(180deg, var(--u2-navy-hi), var(--u2-navy-lo)); box-shadow: inset 0 0 0 1.5px var(--u2-navy-line), inset 0 -3px 0 var(--u2-accent);
 }
 html.is-app .sil-wrap.is-full .category-pills .cat-pill.active::before { box-shadow: inset 0 0 0 1.5px var(--u2-navy-line); }
+/* the build complete: every trait is on the stage, so the three plates (all lit, none a key any more) step out of the way;
+   their room stays, so the player doesn't jump (polish 12-18) */
+html.is-app .game-layout.ag-drop .field-center:has(.sil-wrap.is-full) .category-pills .cat-pill { visibility: hidden; }
 
 /* ═══ THE NAMEPLATE: the OVR, the build's name and size; SPIN (then SIMULATE) under it ═══ */
 html.is-app.ovh-shell .game-layout.ag-drop .rcf {

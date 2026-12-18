@@ -78,7 +78,7 @@ export default function AuctionLobby({ au, sportKey, sportName, collegeKey, isCo
           <SlantTabs className="u2l-tabs" layout="u2l-au" label="Trait Auction" tabs={tabs} value={sec} onChange={setSec} />
           <div className="u2l-body">
             {sec === 'room' && <>
-              <SecHead title={positions.length > 1 ? 'DRAWN WHEN THE ROOM FILLS' : 'THE POSITION'} />
+              {positions.length > 1 && <SecHead title="DRAWN WHEN THE ROOM FILLS" />}
               <div className="u2l-pos" role="list">
                 {positions.map(o => {
                   const k = auctionKit(sportKey, o.pos)
@@ -108,7 +108,6 @@ export default function AuctionLobby({ au, sportKey, sportName, collegeKey, isCo
               </div>
             </>}
             {sec === 'how' && <>
-              <SecHead title="HOW IT WORKS" />
               <ul className="u2l-how">
                 {positions.length > 1 && <li>Everyone builds the same position, picked at random</li>}
                 <li>Everyone starts with <b>${BUDGET}</b> and 5 empty slots</li>

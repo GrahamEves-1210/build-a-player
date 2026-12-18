@@ -25,7 +25,7 @@ export default memo(function HudBar() {
         aria-label={name ? `${name}, level ${lvl}. Profile` : 'Guest. Profile and sign in'}>
         <span className="u2-hud-ring">{name ? <AvatarBadge self name={name} size={44} /> : <IconProfile size={26} />}</span>
         <span className="u2-hud-who">
-          <b className="u2-hud-name">{name ? <NameTag self name={name} plate={false} link={false} /> : 'Guest'}</b>
+          <b className={`u2-hud-name${name && name.length > 13 ? ' is-long' : ''}`}>{name ? <NameTag self name={name} plate={false} link={false} /> : 'Guest'}</b>
           <span className="u2-hud-lvl">
             <i>LV. {lvl}</i>
             <span className="u2-hud-xp" aria-hidden="true"><span style={{ width: `${pct * 100}%` }} /></span>

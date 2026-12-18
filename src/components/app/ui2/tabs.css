@@ -8,7 +8,7 @@ html.is-app .u2-tabs {
 }
 html.is-app .u2-tabs::-webkit-scrollbar { display: none; }
 html.is-app .u2-tabs-t {
-  position: relative; flex: 1 0 auto; display: grid; place-items: center; min-height: 42px; padding: 0 9px 3px; margin: 0;
+  position: relative; flex: 1 0 auto; display: grid; place-items: center; min-height: 44px; padding: 0 9px 3px; margin: 0;
   border: 0; background: none; color: var(--u2-text-3); cursor: pointer; isolation: isolate;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: color .15s ease;
 }

@@ -344,3 +344,45 @@ html.is-app .u2s-bought .u2s-bought-word { font-family: var(--u2-display); font-
 html.is-app .u2s-invite { display: grid; gap: 10px; }
 html.is-app.bap-reduce-motion :is(.u2s-deal, .u2s-tile, .u2s-pack, .u2s-pass, .u2s-pro) { transition: none; }
 html.is-app.bap-reduce-motion .u2s-sheet-stage.is-flash, html.is-app.bap-reduce-motion .u2s-sheet-buy.is-short { animation: none; }
+
+/* ═══ THE LOCKER (AppLocker.jsx AppLockerU2): the Shop's pieces, no HUD over it ═══ */
+html.is-app .ag-screen.u2lk { padding: calc(var(--safe-top, 0px) + 8px) 0 0; }
+html.is-app .u2lk-top { padding: 0; background: linear-gradient(180deg, rgba(4, 6, 12, 0) 0%, var(--u2-bg) 100%); }
+html.is-app .u2lk-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 var(--u2-gut) 10px 12px; }
+html.is-app .u2lk-x {   /* the close key: a slanted navy plate (the pass's and the lobbies') */
+  position: relative; isolation: isolate; display: grid; place-items: center; width: 48px; height: 44px; padding: 0; margin: 0;
+  border: 0; background: none; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform var(--u2-press);
+}
+html.is-app .u2lk-x::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--u2-skew)); border-radius: var(--u2-r);
+  background: linear-gradient(180deg, var(--u2-navy-hi), var(--u2-navy-lo)); border: 1.5px solid var(--u2-navy-line); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .2);
+}
+html.is-app .u2lk-x:active { transform: scale(.92); }
+/* the player's look on one plate: avatar and name, then the victory and its PLAY key */
+html.is-app .u2lk-me {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'av who who' 'av win play'; align-items: center; column-gap: 12px; row-gap: 6px;
+  margin: 0 var(--u2-gut) 12px; padding: 12px 14px 12px 14px;
+}
+html.is-app .u2lk-me > .avb { grid-area: av; }
+html.is-app .u2lk-who { grid-area: who; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
+html.is-app .u2lk-name { min-width: 0; overflow: hidden; white-space: nowrap; font-family: var(--u2-display); font-weight: 400; font-size: 22px; line-height: 1.1; }
+html.is-app .u2lk-name .ntag { display: inline-flex; max-width: 100%; font-size: 22px; }
+html.is-app .u2lk-name .ntag .nt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.is-app .u2lk-who small, html.is-app .u2lk-win small { flex: none; font-family: var(--u2-label); font-size: 14px; letter-spacing: .1em; line-height: 1; color: var(--u2-text-2); }
+html.is-app .u2lk-win { grid-area: win; display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+html.is-app .u2lk-win b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 15px/1.2 var(--u2-body); color: #fff; }
+html.is-app .u2lk-play { grid-area: play; min-height: 44px; }
+html.is-app .u2lk-play .u2-btn-label { display: inline-flex; align-items: center; gap: 6px; }
+html.is-app .u2lk .u2-chips { padding-bottom: 4px; }
+html.is-app .u2lk-body { padding: 14px var(--u2-gut) 0; }
+html.is-app .u2lk-body .u2s-tile-foot { padding-bottom: 0; }
+/* the last tile: back to the Shop's slot */
+html.is-app .u2lk-shop { --rim: var(--u2-line); --rar: transparent; }
+html.is-app .u2lk-shop .u2s-tile-stage { color: var(--u2s-coin); background: rgba(255, 255, 255, .02); }
+html.is-app .u2lk-shop .u2s-tile-rar { color: var(--u2-text-3); }
+
+/* 12-18 polish: a guest's free-coin rows carry a lock (the head says SIGN IN TO CLAIM once, not three keys saying it);
+   the drawer's deal shows the price it was */
+html.is-app .u2s-earn-go.is-lock { min-width: 48px; color: var(--u2-text-2); }
+html.is-app .u2s-earn-go.is-lock svg { width: 16px; height: 16px; }
+html.is-app .u2s-sheet-was { font-family: var(--u2-display); font-size: 20px; color: var(--u2-text-3); text-decoration-thickness: 2px; }

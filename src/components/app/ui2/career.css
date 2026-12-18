@@ -280,3 +280,79 @@ html.is-app .sk-page .col-vote-me, html.is-app .sk-page .col-board-row.is-me { b
 html.is-app .cfbd { border-radius: 0; background: linear-gradient(180deg, #0b1122, var(--u2-bg)); box-shadow: inset 0 2px 0 var(--u2-accent), 0 -10px 24px rgba(0, 0, 0, .55); }
 html.is-app .cfbd-head h2 { font-family: var(--u2-display); display: inline-block; transform: skewX(var(--u2-skew)); transform-origin: left bottom; }
 html.is-app .cfbd-slot { border-radius: 3px; }
+
+/* ═══ THE CHOICES (a new career's position, start and mini games; the hub's games switch): a row of slanted plates, the
+   picked one navy with the accent rule under it (the lit SlantTab), so the one block of green on the screen stays the
+   primary key; a choice's line under its word wraps inside its plate (polish 12-18) ═══ */
+html.is-app .ag-screen.cr .cr-pos { gap: 6px; padding: 0 3px; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+html.is-app .ag-screen.cr .cr-pos button {
+  position: relative; isolation: isolate; min-height: 44px; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important;
+  color: var(--u2-text-2); font-family: var(--u2-display); font-weight: 400; font-size: 17px; letter-spacing: .03em;
+}
+html.is-app .ag-screen.cr .cr-pos button::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--u2-skew)); border-radius: 3px;
+  background: linear-gradient(180deg, #111a30, #0a1020); box-shadow: inset 0 0 0 1.5px var(--u2-line-hi);
+}
+html.is-app .ag-screen.cr .cr-pos button.is-on, html.is-app .ag-screen.cr .cr-pos button[aria-checked="true"] { color: #fff; }
+html.is-app .ag-screen.cr .cr-pos button:is(.is-on, [aria-checked="true"])::before {
+  background: linear-gradient(180deg, var(--u2-navy-hi), var(--u2-navy-lo)); box-shadow: inset 0 0 0 1.5px var(--u2-accent), inset 0 -4px 0 var(--u2-accent), 0 6px 14px -8px rgba(0, 0, 0, .8);
+}
+html.is-app .ag-screen.cr .cr-pos button:disabled::before { background: #0a0f1c; box-shadow: inset 0 0 0 1.5px var(--u2-line); }
+html.is-app .ag-screen.cr .cr-pos.cr-games button { min-height: 52px; height: auto; padding: 9px 14px 10px; white-space: normal; display: grid; place-content: center; gap: 4px; }
+html.is-app .ag-screen.cr .cr-pos.cr-games button small {
+  display: block; font: 500 13px/1.15 var(--u2-body); letter-spacing: 0; white-space: normal; text-wrap: balance; color: var(--u2-text-3);
+}
+html.is-app .ag-screen.cr .cr-pos.cr-games button:is(.is-on, [aria-checked="true"]) small { color: var(--u2-text-2); }
+html.is-app .ag-screen.cr .cr-pos.cr-games button.cr-start { font-size: 17px; letter-spacing: .03em; }
+/* his name: the night's input, the accent on focus (not the website's gold) */
+html.is-app .cr .cr-name-in {
+  border: 1.5px solid var(--u2-line-hi); border-radius: 4px; background: var(--u2-panel); color: #fff; font-family: var(--u2-body); font-weight: 600;
+}
+html.is-app .cr .cr-name-in::placeholder { color: var(--u2-text-3); }
+html.is-app .cr .cr-name-in:focus { border-color: var(--u2-accent); }
+html.is-app .cr .cr-name-rand { border: 1.5px solid var(--u2-line-hi); border-radius: 4px; background: var(--u2-panel); color: #fff; }
+
+/* ═══ THE HUB ON A PHONE (.ovh-fit .cr-fit): the screen's "cr-fit" shares its name with the club-fit card
+   (app-game.css .cr-fit: 14px padding, a rim, rounded corners), which pulled the hub up under the clock and drew a box
+   round the whole screen. The screen keeps a screen's room and edges (polish 12-18) ═══ */
+html.is-app .ag-screen.cr-hub.cr-fit {
+  padding: calc(var(--safe-top, 0px) + 6px) 0 calc(var(--app-bottom, 0px) + 4px); border: 0; border-radius: 0; gap: 0;
+}
+/* the week's key sits in the foot bar over the dock already: the website's sticky lift (app-game.css .cr-advance, kept
+   clear of a page's bottom) pushed it 100px up, over the last game's card */
+html.is-app .ag-screen.cr-fit .ovh-foot .cr-advance { position: relative; bottom: auto; }
+
+/* ═══ A STOP ON THE PATH (the week's call, a moment: .sm-moment in the hub): the season sim's key moment in the kit, a
+   chamfered plate on a gold rim, the kicker over the title (they ran on one line), the calls in caps ═══ */
+html.is-app .cr .sm-moment { --ch: 12px; position: relative; isolation: isolate; border: 0; border-radius: 0; background: none; }
+html.is-app .cr .sm-moment::before, html.is-app .cr .sm-moment::after {
+  content: ''; position: absolute; pointer-events: none;
+  clip-path: polygon(var(--ch) 0, calc(100% - var(--ch)) 0, 100% var(--ch), 100% calc(100% - var(--ch)), calc(100% - var(--ch)) 100%, var(--ch) 100%, 0 calc(100% - var(--ch)), 0 var(--ch));
+}
+html.is-app .cr .sm-moment::before { inset: 0; z-index: -2; background: rgba(247, 207, 85, .55); }
+html.is-app .cr .sm-moment::after { inset: 1.5px; z-index: -1; background: linear-gradient(180deg, #0e1730 0%, #080d1a 100%); }
+html.is-app .cr:not(.cr-eralook) .sm-moment .ag-eyebrow { display: block; font-family: var(--u2-label); font-size: 15px; letter-spacing: .14em; color: #fbe28c; }
+html.is-app .cr:not(.cr-eralook) .sm-moment-title { display: block; width: fit-content; max-width: 100%; padding-right: .1em; }
+html.is-app .cr .sm-moment-body { font: 500 15px/1.45 var(--u2-body); color: var(--u2-text-2); }
+html.is-app .cr:not(.cr-eralook) .sm-option b { text-transform: uppercase; }
+
+/* ═══ THE RECRUIT'S CARD, the rest of it: one accent on the screen (the website's gold labels, rim and keys go to the
+   night's greys and white; the stars stay gold), the class a row of slanted plates like Career's choices, the offers'
+   long school names on two lines rather than cut short (polish 12-18) ═══ */
+html.is-app .cfbr .cfbr-name > span:first-child, html.is-app .cfbr .cfbr-cls-l { font-family: var(--u2-label); letter-spacing: .12em; color: var(--u2-text-2); }
+html.is-app .cfbr .cfbr-cls-l i { color: var(--u2-text-3); }
+html.is-app .cfbr .cfbr-name-in { border: 1.5px solid var(--u2-line-hi); background: var(--u2-panel); }
+html.is-app .cfbr .cfbr-name-in::placeholder { color: var(--u2-text-3); }
+html.is-app .cfbr .cfbr-name-in:focus { border-color: var(--u2-accent); outline: none; }
+html.is-app .cfbr .cfbr-name-pen { color: var(--u2-text-3); }
+html.is-app .cfbr .cfbr-name-rand { border: 1.5px solid var(--u2-line-hi); border-radius: 4px; background: var(--u2-panel); color: #fff; }
+html.is-app .cfbr .cfbr-cls { gap: 6px; padding: 0 3px; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+html.is-app .cfbr .cfbr-cls button {
+  min-height: 44px; border: 0; background: linear-gradient(180deg, #111a30, #0a1020); color: var(--u2-text-2);
+  box-shadow: inset 0 0 0 1.5px var(--u2-line-hi); font-size: 17px;
+}
+html.is-app .cfbr .cfbr-cls button.is-on {
+  background: linear-gradient(180deg, var(--u2-navy-hi), var(--u2-navy-lo)); color: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--u2-accent), inset 0 -4px 0 var(--u2-accent);
+}
+html.is-app .cfbr .cfbr-board-school b { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1; font-size: 19px; padding-right: 6px; }

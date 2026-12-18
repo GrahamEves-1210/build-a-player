@@ -279,7 +279,13 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
   // the tab's content scrolls in its own region; scrolled down, the card folds to its name row (back at the top it opens)
   const scrollRef = useRef(null)
   const [folded, setFolded] = useState(false)
-  const onSectionScroll = e => { const y = e.currentTarget.scrollTop; setFolded(f => (f ? y > 8 : y > 56)) }
+  // (it folds only when the tab would still scroll with the card gone: a short tab, Account, used to fold, grow its
+  // region past its content, snap back to the top and open again, so its last keys could never be reached; 12-18)
+  const onSectionScroll = e => {
+    const el = e.currentTarget, y = el.scrollTop
+    const card = el.closest('.prf-page')?.querySelector('.u2p-card')?.offsetHeight ?? 0
+    setFolded(f => (f ? y > 8 : y > 56 && el.scrollHeight - el.clientHeight > card + 24))
+  }
   useEffect(() => { setFolded(false) }, [pfTab])
   const plusRef = useRef(null)
   const [showPwForm, setShowPwForm] = useState(false)
@@ -1150,6 +1156,14 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
                       <IconBaseball size={22} />
                     </button>
                   )}
+                </div>
+              )}
+
+              {/* (the app: football with no seasons yet showed nothing under the switch; basketball's own empty card, 12-18) */}
+              {IS_APP && section === 'nfl' && !nflData && (
+                <div className={`prf-card prf-card-empty ${show ? 'prf-card-in' : ''}`}>
+                  <div className="prf-card-hd"><span className="prf-card-title">Career</span></div>
+                  <div className="prf-empty-msg">No football seasons yet.</div>
                 </div>
               )}
 

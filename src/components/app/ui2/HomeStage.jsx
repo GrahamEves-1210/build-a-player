@@ -66,19 +66,19 @@ function Setup({ setup }) {
   const { positions, position, onPick, pool, onPool, poolNames, long } = setup
   return (
     <div className="u2-setup">
-      <div className={`u2-chips${positions.length <= 2 ? ' u2-chips--2' : ''}`} style={{ '--cols': positions.length > 6 ? Math.ceil(positions.length / 2) : positions.length }} role="radiogroup" aria-label="Position">
+      <div className={`u2-qchips${positions.length <= 2 ? ' u2-qchips--2' : ''}`} style={{ '--cols': positions.length > 6 ? Math.ceil(positions.length / 2) : positions.length }} role="radiogroup" aria-label="Position">
         {positions.map(o => (
           <button type="button" key={o.pos} role="radio" aria-checked={o.pos === position} disabled={o.locked}
-            className={`u2-chip u2-press${o.pos === position ? ' is-on' : ''}${o.locked ? ' is-locked' : ''}`}
+            className={`u2-qchip u2-press${o.pos === position ? ' is-on' : ''}${o.locked ? ' is-locked' : ''}`}
             onClick={() => { sfx('tap'); haptic('light'); onPick(o.pos) }}>
             <b>{o.label}</b>{o.locked && <small>SOON</small>}
           </button>
         ))}
       </div>
-      <div className="u2-chips u2-chips--2" role="radiogroup" aria-label="Players">
+      <div className="u2-qchips u2-qchips--2" role="radiogroup" aria-label="Players">
         {[['classic', poolNames.classic], ['all-time', poolNames.alltime]].map(([id, name]) => (
           <button type="button" key={id} role="radio" aria-checked={pool === id}
-            className={`u2-chip u2-press${pool === id ? ' is-on' : ''}${id === 'all-time' ? ' is-gold' : ''}${long ? ' is-long' : ''}`}
+            className={`u2-qchip u2-press${pool === id ? ' is-on' : ''}${id === 'all-time' ? ' is-gold' : ''}${long ? ' is-long' : ''}`}
             onClick={() => { sfx('tap'); onPool(id) }}>
             <b>{name}</b>
           </button>

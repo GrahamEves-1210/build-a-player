@@ -20,6 +20,35 @@ html.is-app .simp-page.sk-page {
   color: var(--u2-text);
 }
 
+/* the bar over the season carries only the back key, so on a phone it folds away and the key stands at the head of the
+   team bar, the build bar's square back key: 64px back to the season under it (polish 12-18) */
+@media (max-width: 1023px) {
+  html.is-app.ovh-shell .navbar:not(.u2b-bar):has(~ .simp-page.sk-page) {
+    height: var(--safe-top, 0px) !important; min-height: 0 !important; padding: 0 !important; z-index: 3 !important;
+    background: none !important; border-bottom: 0 !important; box-shadow: none !important;
+  }
+  html.is-app.ovh-shell .navbar:not(.u2b-bar):has(~ .simp-page.sk-page) .nav-back {
+    position: fixed; left: var(--bap-gut, 16px); top: calc(var(--safe-top, 0px) + 12px); z-index: 2; width: 44px; height: 44px;
+    border: 1.5px solid rgba(190, 210, 255, .32); border-radius: 7px; background: rgba(6, 10, 20, .72); color: #fff;
+  }
+  html.is-app.ovh-shell .navbar:not(.u2b-bar):has(~ .simp-page.sk-page) .nav-back svg { width: 22px; height: 22px; }
+  html.is-app.ovh-shell .navbar:not(.u2b-bar) ~ .simp-page.sk-page { top: 0 !important; padding-top: var(--safe-top, 0px) !important; }
+  /* (the page's settle-in keeps no hold once it's run, so the page is no layer of its own: the award vote, the moment
+     and the other cards over it stand above the key, the key above the page) */
+  html.is-app.ovh-shell .navbar:not(.u2b-bar) ~ .simp-page.sk-page { animation-fill-mode: backwards; }
+  html.is-app.ovh-shell .navbar:not(.u2b-bar):has(.nav-back) ~ .simp-page.sk-page .sk-head-bar { padding-left: 58px; }
+  /* past the start, the team bar has its own back key (a stage back): that one stands there alone (the dock's HOME is
+     the way home), never two back keys side by side */
+  html.is-app.ovh-shell .navbar:not(.u2b-bar):has(~ .simp-page.sk-page .sk-head-back) .nav-back { display: none; }
+  html.is-app.ovh-shell .navbar:not(.u2b-bar):has(.nav-back) ~ .simp-page.sk-page .sk-head-bar:has(.sk-head-back) { padding-left: 0; }
+  /* the dock steps away while the season scrolls (AppTabBar's dock-away): the key's bar follows it down to the edge
+     instead of leaving a hole under it */
+  html.is-app.ovh-shell .sk-page .sk-actbar { transition: translate .22s ease; }
+  html.is-app.ovh-shell.dock-away .sk-page .sk-actbar { translate: 0 calc(var(--ovh-room-bottom, 0px) - var(--safe-bottom, 0px)); }
+  html.is-app.ovh-shell.dock-away .simp-page.sk-page { bottom: var(--safe-bottom, 0px) !important; }
+}
+html.is-app.bap-reduce-motion .sk-page .sk-actbar { transition: none; }
+
 /* ═══ THE TEAM BAR ═══ the logo, the place leaning big, the grades on slanted plates */
 html.is-app .sk-page .sk-head { gap: 10px; }
 html.is-app .sk-page .sk-head-logo { filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .5)); }
@@ -38,8 +67,10 @@ html.is-app .sk-page .sk-grade b {
   width: 32px; height: 24px; border-radius: 3px; transform: skewX(var(--u2-skew));
   font-family: var(--u2-display); font-size: 15px; color: #07120a; box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .45), 0 3px 0 rgba(0, 0, 0, .45);
 }
-html.is-app .sk-page .sk-head-back { width: 40px; height: 40px; border-radius: 4px; transform: skewX(var(--u2-skew)); background: linear-gradient(180deg, var(--u2-navy-hi), var(--u2-navy-lo)); border: 1.5px solid var(--u2-navy-line); color: #fff; }
-html.is-app .sk-page .sk-head-back svg { transform: skewX(var(--u2-unskew)); }
+/* (the build bar's square back key, the same one on every screen of the run) */
+html.is-app .sk-page .sk-head-back { flex: none; width: 44px; height: 44px; border-radius: 7px; background: rgba(6, 10, 20, .72); border: 1.5px solid rgba(190, 210, 255, .32); box-shadow: none; color: #fff; }
+html.is-app .sk-page .sk-head-back svg { width: 22px; height: 22px; }
+html.is-app .sk-page .sk-head-back:active { transform: scale(.9); }
 
 /* the season's track: a slanted bar a stage over its word; behind lit in the sport's colour, the one on in full */
 html.is-app .sk-page .sk-steps { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 5px; margin: 0; }
@@ -54,6 +85,9 @@ html.is-app .sk-page .sk-step-lbl {
   display: inline-block; transform: skewX(var(--u2-skew)); transform-origin: left bottom; padding-left: 2px;
   font-family: var(--u2-label); font-size: 14px; letter-spacing: .1em; color: var(--u2-text-3);
 }
+/* (a long stage, LEAGUE PHASE or PLAYER OF THE YEAR, takes a second line inside its own column rather than run into the
+   next one's word) */
+html.is-app .sk-page .sk-step-lbl { max-width: 100%; white-space: normal; line-height: 1.05; overflow-wrap: normal; }
 html.is-app .sk-page .sk-steps > li.is-done .sk-step-lbl { color: var(--u2-text-2); }
 html.is-app .sk-page .sk-steps > li.is-on .sk-step-lbl { font-family: var(--u2-display); font-size: 14px; letter-spacing: .04em; color: #fff; }
 
@@ -222,6 +256,52 @@ html.is-app .sk-page .sk-game-wl { font-family: var(--u2-display); font-size: 20
 html.is-app .sk-page .sk-game.is-w .sk-game-wl { color: var(--u2-accent-ink); }
 html.is-app .sk-page .sk-game.is-l .sk-game-wl { color: #ff6b74; }
 html.is-app .sk-page .sk-game-score { font-family: var(--u2-display); font-size: 20px; color: #fff; }
+
+/* ═══ THE GAME LOG (SimKit SeasonLog / GameDetail, owner 12-18): the newest game on top; a played game opens under its
+   row onto a framed plate (the score by quarter, his line, the scoring, the headlines); basketball folds by month ═══ */
+html.is-app .sk-page .sk-log-chev { width: 18px; height: 18px; margin-left: 4px; color: var(--u2-text-3); }
+html.is-app .sk-page .sk-log-chev svg { width: 16px; height: 16px; }
+html.is-app .sk-page :is(.sk-game, .sk-month).is-open { background: none; }
+html.is-app .sk-page :is(.sk-game, .sk-month).is-open .sk-log-chev { color: var(--u2-accent-ink); }
+html.is-app .sk-page button.sk-game:active, html.is-app .sk-page button.sk-month:not(:disabled):active { background: rgba(160, 185, 255, .06); }
+/* a month: its name leaning big, his averages under it, the record leaning at the end */
+html.is-app .sk-page .sk-month { min-height: 62px; padding-left: 4px; padding-right: 4px; }
+html.is-app .sk-page .sk-month-main { gap: 6px; }
+html.is-app .sk-page .sk-month-main b { font-family: var(--u2-display); font-size: 21px; letter-spacing: .01em; color: #fff; display: inline-block; align-self: flex-start; transform: skewX(var(--u2-skew)); transform-origin: left bottom; text-shadow: 0 2px 0 rgba(0, 0, 0, .5); }
+html.is-app .sk-page .sk-month-main small { font-family: var(--u2-label); font-size: 14px; letter-spacing: .08em; color: var(--u2-text-2); }
+html.is-app .sk-page .sk-month-rec { font-family: var(--u2-display); font-size: 21px; color: #fff; transform: skewX(var(--u2-skew)); }
+/* the game opened: a framed plate under its row (the stat block's cut corners) */
+html.is-app .sk-page .sk-gx { position: relative; isolation: isolate; margin: 2px 0 10px; padding: 4px 14px 16px; background: none; border-top: 0; }
+html.is-app .sk-page .sk-gx::before, html.is-app .sk-page .sk-gx::after { content: ''; position: absolute; pointer-events: none; clip-path: var(--sk-shape); }
+html.is-app .sk-page .sk-gx::before { inset: 0; z-index: -2; background: var(--u2-line-hi); }
+html.is-app .sk-page .sk-gx::after { inset: 1.5px; z-index: -1; background: linear-gradient(180deg, #0e1730 0%, #080d1a 100%); }
+html.is-app .sk-page .sk-gx-in { gap: 18px; }
+/* the score by quarter: a broadcast's line score */
+html.is-app .sk-page .sk-gx-ls-row { min-height: 38px; border-top-color: var(--u2-line); font-family: var(--u2-display); font-size: 17px; color: var(--u2-text-2); }
+html.is-app .sk-page .sk-gx-ls-row.is-head { min-height: 26px; font-family: var(--u2-label); font-size: 14px; letter-spacing: .1em; color: var(--u2-text-3); }
+html.is-app .sk-page .sk-gx-name { font: 700 15px/1.2 var(--u2-body); color: #fff; }
+html.is-app .sk-page .sk-gx-t { font-size: 21px; color: #fff; transform: skewX(var(--u2-skew)); }
+html.is-app .sk-page .sk-gx-ls-row.is-win .sk-gx-t { color: var(--u2-accent-ink); }
+html.is-app .sk-page .sk-gx-ls-row.is-lose :is(.sk-gx-name, .sk-gx-t, .sk-gx-team b) { color: var(--u2-text-3); }
+/* a section's head: a label with a hairline out to the edge (the screen's section heads, small) */
+html.is-app .sk-page .sk-gx-sec { gap: 10px; }
+html.is-app .sk-page .sk-gx-h { display: flex; align-items: center; gap: 10px; font-family: var(--u2-label); font-size: 14px; letter-spacing: .12em; color: var(--u2-text-3); }
+html.is-app .sk-page .sk-gx-h::after { content: ''; flex: 1; height: 1px; background: var(--u2-line); }
+/* his line: the numbers leaning big over their labels */
+html.is-app .sk-page .sk-gx-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 12px 8px; }
+html.is-app .sk-page .sk-gx-stat { gap: 6px; }
+html.is-app .sk-page .sk-gx-stat b { font-family: var(--u2-display); font-size: 26px; color: #fff; transform: skewX(var(--u2-skew)); transform-origin: left bottom; text-shadow: 0 2px 0 rgba(0, 0, 0, .5); }
+html.is-app .sk-page .sk-gx-stat small { font-family: var(--u2-label); font-size: 13px; letter-spacing: .05em; color: var(--u2-text-3); }
+/* the scoring: the time, the badge, the play, the score leaning */
+html.is-app .sk-page .sk-gx-plays > li { grid-template-columns: 62px 20px minmax(0, 1fr) auto; min-height: 40px; border-top-color: var(--u2-line); }
+html.is-app .sk-page .sk-gx-at { font-family: var(--u2-label); font-size: 14px; letter-spacing: .06em; color: var(--u2-text-3); }
+html.is-app .sk-page .sk-gx-what { font: 500 14px/1.3 var(--u2-body); color: var(--u2-text-2); }
+html.is-app .sk-page .sk-gx-plays > li.is-me .sk-gx-what { color: #fff; }
+html.is-app .sk-page .sk-gx-plays > li.is-his .sk-gx-what { font-weight: 700; }
+html.is-app .sk-page .sk-gx-score { font-family: var(--u2-display); font-size: 17px; color: #fff; transform: skewX(var(--u2-skew)); }
+/* the headlines it made */
+html.is-app .sk-page .sk-gx-notes { gap: 10px; padding-top: 12px; border-top-color: var(--u2-line); }
+html.is-app .sk-page .sk-gx-notes > li { font: 500 14px/1.4 var(--u2-body); color: var(--u2-text-2); }
 
 /* the leaders and the standings */
 html.is-app .sk-page .sk-lead-name { font: 700 16px/1.2 var(--u2-body); }
@@ -467,7 +547,11 @@ html.is-app .sk-page .bap-panel .bap-stat > b { font-family: var(--u2-display); 
 html.is-app .sk-page .bap-stat > small { font-family: var(--u2-label); letter-spacing: .12em; }
 
 /* the season's rewards on the report (AppSeason SeasonRewards) */
-html.is-app .sk-page .ag-rewards { border-radius: 0; background: var(--u2-panel); box-shadow: inset 0 0 0 1.5px var(--u2-line-hi); }
+/* (a framed plate with the screen's cut corners, as the result card over it) */
+html.is-app .sk-page .ag-rewards { position: relative; isolation: isolate; border: 0; border-radius: 0; background: none; box-shadow: none; }
+html.is-app .sk-page .ag-rewards::before, html.is-app .sk-page .ag-rewards::after { content: ''; position: absolute; pointer-events: none; clip-path: var(--sk-shape); }
+html.is-app .sk-page .ag-rewards::before { inset: 0; z-index: -2; background: var(--u2-line-hi); }
+html.is-app .sk-page .ag-rewards::after { inset: 1.5px; z-index: -1; background: linear-gradient(180deg, #0d1529 0%, #080d1a 100%); }
 html.is-app .sk-page .ag-rewards .ag-eyebrow { font-family: var(--u2-display); font-size: 17px; letter-spacing: .02em; color: #fff; display: inline-block; transform: skewX(var(--u2-skew)); transform-origin: left bottom; }
 
 /* ═══ GOAT STATUS ═══ the list's name in metal, the countdown's number huge, his place in gold */
@@ -560,11 +644,17 @@ html.is-app .mvp-overlay .mvp-stat-pill span:first-child { font-family: var(--u2
 html.is-app .mvp-overlay .mvp-winner-name { font-family: var(--u2-display); transform: skewX(var(--u2-skew)); }
 html.is-app .mvp-overlay .mvp-winner-tag { transform: skewX(var(--u2-skew)); border-radius: 2px; font-family: var(--u2-display); letter-spacing: .02em; }
 html.is-app .mvp-overlay .mvp-winner-tag--you { background: linear-gradient(180deg, var(--u2-btn-hi), var(--u2-btn-lo)); color: var(--u2-on-accent); border: 0; }
-html.is-app .mvp-overlay .mvp-season-stats { border-radius: 0; background: var(--u2-panel); box-shadow: inset 0 0 0 1.5px var(--u2-line-hi); border: 0; }
+html.is-app .mvp-overlay .mvp-season-stats { border-radius: 0; background: var(--u2-panel); box-shadow: inset 0 0 0 1.5px var(--u2-line-hi); border: 0; padding: 4px 14px 2px; }
 html.is-app .mvp-overlay .mvp-stat-row { border-color: var(--u2-line); }
 html.is-app .mvp-overlay .mvp-stat-label { font-family: var(--u2-label); font-size: 14px; letter-spacing: .1em; }
 html.is-app .mvp-overlay .mvp-stat-val { font-family: var(--u2-display); }
 html.is-app .mvp-overlay .mvp-continue { width: min(100%, 340px); margin: 18px auto 0; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+/* (sim-dialogs.css paints the website's flat gold key over it with !important: the app's key wins back here) */
+html.is-app .mvp-overlay .mvp-card .mvp-continue {
+  background: linear-gradient(180deg, var(--u2-btn-hi) 0%, var(--u2-btn-lo) 100%) !important; color: var(--u2-on-accent) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .5), inset 0 -4px 0 rgba(0, 0, 0, .16), 0 0 24px var(--u2-glow), 0 12px 22px -6px rgba(0, 0, 0, .7) !important;
+  border-radius: var(--u2-r) !important; font-family: var(--u2-display) !important; letter-spacing: .02em !important;
+}
 
 /* ═══ SHEETS (the season's share, the box score): the notched drawer's edge ═══ */
 html.is-app .sk-sheet {

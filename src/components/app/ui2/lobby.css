@@ -4,12 +4,16 @@
 /* ═══ THE SCREEN: one scroll (the stage, the record, the tabs, the tab's content), the primary key held over the dock ═══ */
 html.is-app .ag-screen.u2l {
   display: flex; flex-direction: column; overflow: hidden; padding: 0 0 calc(var(--app-bottom) + 2px);
-  background: var(--u2-bg); color: var(--u2-text);
+  background: var(--u2-bg); color: var(--u2-text); transition: padding-bottom .22s ease;
 }
+/* the dock slides away on a scroll down: the foot drops with it to the bottom of the screen */
+html.is-app.dock-away .ag-screen.u2l { padding-bottom: calc(var(--safe-bottom, 0px) + 6px); }
+html.is-app.bap-reduce-motion .ag-screen.u2l { transition: none; }
 html.is-app .u2l-scroll {
   flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
-  padding-bottom: 16px; display: flex; flex-direction: column; gap: 14px;
+  padding-bottom: 16px; display: flex; flex-direction: column; gap: 16px; scrollbar-width: none;
 }
+html.is-app .u2l-scroll::-webkit-scrollbar { display: none; }
 html.is-app .u2l-scroll > * { flex: none; }
 
 /* ═══ THE STAGE: the arena behind, the warm and cool lamps, the name in metal between two slanted rules ═══ */
@@ -45,7 +49,7 @@ html.is-app .u2l-line {
 }
 html.is-app .u2l-stage-foot { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
 html.is-app .u2l-on, html.is-app .u2l-rating {
-  position: relative; display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 12px; margin: 0; isolation: isolate;
+  position: relative; display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 12px; margin: 0; isolation: isolate;
   border: 0; background: none; color: #fff; font-family: var(--u2-label); font-size: 15px; letter-spacing: .1em; line-height: 1; white-space: nowrap;
 }
 html.is-app .u2l-on::before, html.is-app .u2l-rating::before {   /* the slanted plate */
@@ -56,13 +60,14 @@ html.is-app .u2l-on b { font-family: var(--u2-display); font-weight: 400; font-s
 html.is-app .u2l-on > i, html.is-app .u2l-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--u2-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--u2-accent) 22%, transparent); display: inline-block; }
 html.is-app .u2l-rating { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform var(--u2-press); }
 html.is-app .u2l-rating:active { transform: scale(.96); }
+html.is-app .u2l-rating::after { content: ''; position: absolute; inset: -4px -2px; }   /* (a 44px hit area round the plate) */
 html.is-app .u2l-rating small { font-size: 14px; color: var(--u2-text-3); }
 html.is-app .u2l-rating b { font-family: var(--u2-display); font-weight: 400; font-size: 20px; letter-spacing: .01em; color: var(--u2-accent-ink); }
 html.is-app .u2l-rating .ol-tier { font-size: 13px !important; }
 
 /* the close key: a slanted navy plate, top right, clear of the notch */
 html.is-app .u2l-x {
-  position: absolute; z-index: 3; top: calc(var(--safe-top, 0px) + 8px); right: var(--u2-gut); width: 46px; height: 42px; padding: 0; margin: 0;
+  position: absolute; z-index: 3; top: calc(var(--safe-top, 0px) + 8px); right: var(--u2-gut); width: 48px; height: 44px; padding: 0; margin: 0;
   display: grid; place-items: center; border: 0; background: none; color: #fff; cursor: pointer; isolation: isolate; -webkit-tap-highlight-color: transparent;
   transition: transform var(--u2-press);
 }
@@ -235,7 +240,21 @@ html.is-app .u2b-code:focus-within { border-color: var(--u2-accent); }
 /* the tabs' content: the hub's own pieces (ModeStats, THIS WEEK, recent games, live games, courts) set in the kit's type */
 html.is-app .u2b-body { gap: 16px; }
 html.is-app .u2b-empty { margin: 4px 0; font: 500 15px/1.4 var(--u2-body); color: var(--u2-text-3); }
-html.is-app .u2l .btl-record .ol-mode { border-radius: 12px; border: 1.5px solid var(--u2-line-hi); background: var(--u2-panel); }
+/* the record: the Trait Auction's ruled strip (no boxes inside a box): the figures, the per-game line, the last games */
+html.is-app .u2l .btl-record .ol-mode { gap: 10px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+html.is-app .u2l .btl-record .ol-mode-head { min-height: 24px; }
+html.is-app .u2l .btl-record :is(.ol-cells, .ol-line) {
+  gap: 0; margin: 0; padding: 12px 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+  border-top: 1px solid var(--u2-line-hi); border-bottom: 1px solid var(--u2-line);
+}
+html.is-app .u2l .btl-record .ol-line { border-top: 0; padding-top: 0; }
+html.is-app .u2l .btl-record :is(.ol-cell, .ol-line > span) { gap: 5px; padding: 0 2px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+html.is-app .u2l .btl-record :is(.ol-cell + .ol-cell, .ol-line > span + span) { border-left: 1px solid var(--u2-line); box-shadow: none; }
+html.is-app .u2l .btl-record .ol-cell b { font-size: 28px; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .5); }
+html.is-app .u2l .btl-record .ol-line b { font-family: var(--u2-display); font-size: 20px; display: inline-block; transform: skewX(var(--u2-skew)); }
+html.is-app .u2l .btl-record :is(.ol-cell small, .ol-line small) { font-family: var(--u2-label) !important; font-size: 14px !important; letter-spacing: .12em !important; color: var(--u2-text-3); }
+html.is-app .u2l .btl-record .ol-mode-foot { gap: 10px; min-height: 24px; }
+html.is-app .u2l .btl-record .ol-mode-foot > small { font-family: var(--u2-label); font-size: 14px !important; letter-spacing: .12em; color: var(--u2-text-3); }
 html.is-app .u2l .btl-sec-title, html.is-app .u2l .ol-mode-title b { font-family: var(--u2-display) !important; font-weight: 400; letter-spacing: .02em !important; font-size: 18px !important; display: inline-block; transform: skewX(var(--u2-skew)); transform-origin: left bottom; }
 html.is-app .u2l .ol-cell b { font-family: var(--u2-display); display: inline-block; transform: skewX(var(--u2-skew)); }
 html.is-app .u2l .ol-mode-foot small, html.is-app .u2l .ol-cell small, html.is-app .u2l .ol-line small { font-size: 13px !important; }

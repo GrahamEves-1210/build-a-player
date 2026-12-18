@@ -135,3 +135,78 @@ html.is-app .u2p :is(.cu-change, .prf-changepw-btn, .prf-changepw-cancel, .prf-s
 html.is-app .u2p .prf-email-hint, html.is-app .u2p .cu-note { font-family: var(--u2-body); font-size: 14px; color: var(--u2-text-2); }
 html.is-app .u2p .prf-actions .auth-input { border-radius: 4px; border: 1.5px solid var(--u2-line-hi); background: rgba(0, 0, 0, .35); }
 html.is-app .u2p .tc-link { color: var(--u2-accent-ink); }
+
+/* ═══ ACHIEVEMENTS (AppAchievements.jsx, the app's .u2ach): the Locker's frame, the lists as chamfered plates ═══ */
+html.is-app .ag-screen.u2ach {
+  background: radial-gradient(80% 30% at 0% 0%, color-mix(in srgb, var(--u2-warm) 12%, transparent), transparent 70%), var(--u2-bg);
+  color: var(--u2-text); --u2a-ch: 12px; scrollbar-width: none;
+}
+html.is-app .ag-screen.u2ach::-webkit-scrollbar { display: none; }
+html.is-app .u2ach > .ag-screen-head { align-items: center; border-bottom: 0 !important; background: linear-gradient(180deg, var(--u2-bg) 70%, rgba(4, 6, 12, 0)) !important; }
+html.is-app .u2ach .u2ach-title { margin: 0; font-size: 36px; line-height: 1; white-space: nowrap; }
+html.is-app .u2ach-x {   /* the Locker's close key */
+  position: relative; isolation: isolate; display: grid; place-items: center; width: 48px; height: 44px; padding: 0; margin: 0;
+  border: 0; background: none; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform var(--u2-press);
+}
+html.is-app .u2ach-x::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--u2-skew)); border-radius: var(--u2-r);
+  background: linear-gradient(180deg, var(--u2-navy-hi), var(--u2-navy-lo)); border: 1.5px solid var(--u2-navy-line); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .2);
+}
+html.is-app .u2ach-x:active { transform: scale(.92); }
+/* the plates: the summary, the claim-all bar and each group's list */
+html.is-app .u2ach :is(.ach-summary, .ach-claimall) {
+  border: 0; border-radius: 0; background: linear-gradient(180deg, #0f182e 0%, #080d1a 100%); box-shadow: inset 0 0 0 1.5px var(--u2-line-hi);
+  clip-path: polygon(var(--u2a-ch) 0, calc(100% - var(--u2a-ch)) 0, 100% var(--u2a-ch), 100% calc(100% - var(--u2a-ch)), calc(100% - var(--u2a-ch)) 100%, var(--u2a-ch) 100%, 0 calc(100% - var(--u2a-ch)), 0 var(--u2a-ch));
+}
+html.is-app .u2ach .ach-summary { margin-bottom: 8px; padding: 14px 16px; }
+html.is-app .u2ach .ach-ring { background: conic-gradient(var(--u2-accent) calc(var(--p) * 1%), rgba(255, 255, 255, .08) 0); }
+html.is-app .u2ach .ach-ring span { background: #0c1427; font-family: var(--u2-display); }
+html.is-app .u2ach .ach-summary b { font-family: var(--u2-display); font-size: 24px; letter-spacing: .02em; transform: skewX(var(--u2-skew)); transform-origin: left bottom; }
+html.is-app .u2ach .ach-summary small { font: 400 14px/1.4 var(--u2-body); color: var(--u2-text-2); }
+html.is-app .u2ach .ach-claimall { margin: 0 var(--bap-gut, 16px) 8px; width: auto; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #e2b13c 65%, var(--u2-line-hi)); }
+html.is-app .u2ach :is(.ach-claimall-go, .ach-claim) { border-radius: 3px; transform: skewX(var(--u2-skew)); font-family: var(--u2-display); font-size: 17px; letter-spacing: .04em; min-height: 44px; height: 44px; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .4); }
+/* a group's head: the name leaning, a hairline out to the right (the Shop's and the Profile's heads) */
+html.is-app .u2ach .ach-group { padding-bottom: 14px; }
+html.is-app .u2ach .ach-group-title { margin: 14px 0 10px; gap: 12px; font-family: var(--u2-display); font-size: 22px; letter-spacing: .02em; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .55); }
+html.is-app .u2ach .ach-group-title::after { content: ''; flex: 1 1 auto; height: 1px; background: linear-gradient(90deg, var(--u2-line-hi), var(--u2-line)); }
+html.is-app .u2ach .ach-group-title { transform: skewX(var(--u2-skew)); transform-origin: left center; }
+/* the rows: one plate a group, ruled inside */
+html.is-app .u2ach .ach-row { background: #0b1324; border-top-color: var(--u2-line); box-shadow: inset 1.5px 0 0 var(--u2-line-hi), inset -1.5px 0 0 var(--u2-line-hi); padding: 12px 14px; }
+html.is-app .u2ach .ach-group-title + .ach-row { border-radius: 0; box-shadow: inset 0 1.5px 0 var(--u2-line-hi), inset 1.5px 0 0 var(--u2-line-hi), inset -1.5px 0 0 var(--u2-line-hi); clip-path: polygon(var(--u2a-ch) 0, calc(100% - var(--u2a-ch)) 0, 100% var(--u2a-ch), 100% 100%, 0 100%, 0 var(--u2a-ch)); }
+html.is-app .u2ach .ach-row:last-child { border-radius: 0; box-shadow: inset 0 -1.5px 0 var(--u2-line-hi), inset 1.5px 0 0 var(--u2-line-hi), inset -1.5px 0 0 var(--u2-line-hi); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--u2a-ch)), calc(100% - var(--u2a-ch)) 100%, var(--u2a-ch) 100%, 0 calc(100% - var(--u2a-ch))); }
+html.is-app .u2ach .ach-group-title + .ach-row:last-child { box-shadow: inset 0 0 0 1.5px var(--u2-line-hi); clip-path: polygon(var(--u2a-ch) 0, calc(100% - var(--u2a-ch)) 0, 100% var(--u2a-ch), 100% calc(100% - var(--u2a-ch)), calc(100% - var(--u2a-ch)) 100%, var(--u2a-ch) 100%, 0 calc(100% - var(--u2a-ch)), 0 var(--u2a-ch)); }
+html.is-app .u2ach .ach-row.is-claim { background: color-mix(in srgb, #e2b13c 9%, #0b1324); }
+html.is-app .u2ach .ach-row.is-done .ach-ico { color: var(--u2-accent-ink); }
+html.is-app .u2ach .ach-title { font-family: var(--u2-display); font-size: 18px; letter-spacing: .02em; transform: skewX(var(--u2-skew)); transform-origin: left bottom; }
+html.is-app .u2ach .ach-desc { font: 400 14px/1.35 var(--u2-body); color: var(--u2-text-2); }
+html.is-app .u2ach .ach-bar { height: 6px; border-radius: 0; transform: skewX(var(--u2-skew)); background: rgba(0, 0, 0, .55); box-shadow: inset 0 0 0 1px rgba(190, 210, 255, .2); }
+html.is-app .u2ach .ach-bar span { background: var(--u2-accent); }
+html.is-app .u2ach .ach-reward { font-family: var(--u2-label); font-size: 15px; letter-spacing: .08em; color: var(--u2-text-2); }
+html.is-app .u2ach .ach-reward .gain { display: inline-flex; align-items: center; gap: 4px; }
+html.is-app .u2ach .ach-reward b { font-family: var(--u2-display); font-size: 16px; letter-spacing: .02em; color: #fff; }
+html.is-app .u2ach .u2ach-sep { display: inline-block; width: 8px; }
+html.is-app .u2ach .ach-done-tag { color: var(--u2-accent-ink); }
+html.is-app .u2ach .ach-signin { min-height: 44px; margin: -12px -8px -12px; padding: 12px 8px; color: var(--u2-accent-ink); }
+
+/* the career's empty card (football, basketball): the title in white, the line readable */
+html.is-app .u2p .prf-card-empty .prf-card-title { color: #fff !important; }
+html.is-app .u2p .prf-card-empty .prf-empty-msg { font: 400 15px/1.4 var(--u2-body); color: var(--u2-text-2); }
+/* friends: FIND keeps the kit's navy while it waits for a name (it went to the old blue when disabled) */
+html.is-app .u2p .ag-btn.fr-find:disabled { opacity: .55; color: #fff; background: linear-gradient(180deg, var(--u2-navy-hi), var(--u2-navy-lo)); }
+
+/* the Pass tab (PassStrip.jsx .ps): the sections' chamfered plate and leaning type; its colours stay the pass's blue
+   (owner 12-16: the Builder Pass stays blue whatever the sport) */
+html.is-app .u2p .ps {
+  --ch: 12px; margin: 0; border-radius: 0; background: linear-gradient(180deg, #0e162b 0%, #080d1a 100%); box-shadow: inset 0 0 0 1.5px var(--u2-line-hi);
+  clip-path: polygon(var(--ch) 0, calc(100% - var(--ch)) 0, 100% var(--ch), 100% calc(100% - var(--ch)), calc(100% - var(--ch)) 100%, var(--ch) 100%, 0 calc(100% - var(--ch)), 0 var(--ch));
+}
+html.is-app .u2p .ps-head { min-height: 44px; }
+html.is-app .u2p .ps-name { font-family: var(--u2-display); font-size: 30px; letter-spacing: .02em; display: inline-block; transform: skewX(var(--u2-skew)); transform-origin: left bottom; text-shadow: 0 2px 0 rgba(0, 0, 0, .55); }
+html.is-app .u2p .ps-season { font-family: var(--u2-label); font-size: 15px; letter-spacing: .1em; color: var(--u2-text-2); }
+html.is-app .u2p :is(.ps-days, .ps-sale) { border-radius: 2px; transform: skewX(var(--u2-skew)); font-family: var(--u2-display); letter-spacing: .03em; }
+html.is-app .u2p .ps .ps-sale { transform: translateX(-50%) skewX(var(--u2-skew)); }
+html.is-app .u2p .ps-level { font-family: var(--u2-display); transform: skewX(var(--u2-skew)); }
+html.is-app .u2p .ps-head-go { min-height: 44px; font-family: var(--u2-label); font-size: 16px; letter-spacing: .1em; }
+html.is-app .u2p .ps-num { font-family: var(--u2-display); transform: skewX(var(--u2-skew)); }
+html.is-app .u2p .ps-tile { border-radius: 6px; background: rgba(255, 255, 255, .03); }
+html.is-app .u2p .ps-tile-name { font-family: var(--u2-display); font-size: 13px; letter-spacing: .02em; text-transform: uppercase; }

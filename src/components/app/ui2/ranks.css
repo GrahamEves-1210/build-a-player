@@ -103,6 +103,7 @@ html.is-app .u2r-pro {
 html.is-app .u2r-val { display: grid; justify-items: end; gap: 3px; text-align: right; }
 html.is-app .u2r-val b { font-family: var(--u2-display); font-weight: 400; font-size: 21px; line-height: 1; color: var(--u2-accent-ink); display: inline-block; transform: skewX(var(--u2-skew)); white-space: nowrap; }
 html.is-app .u2r-val small { font-family: var(--u2-label); font-size: 14px; letter-spacing: .12em; line-height: 1; color: var(--u2-text-3); white-space: nowrap; }
+html.is-app .u2r-val .u2r-coins { order: 2; }   /* (the score first, the prize under it, as on the podium) */
 html.is-app .u2r-coins { display: inline-flex; align-items: center; gap: 4px; font-family: var(--u2-display); font-size: 15px; line-height: 1; color: #f6d77a; }
 html.is-app .u2r-list > .lb-list-ad:empty { display: none; }
 
@@ -140,11 +141,20 @@ html.is-app .u2r-row.is-sk .u2r-rank { opacity: .5; }
 
 /* ═══ the player's own line, pinned over the dock (the kit's PinnedCard) ═══ */
 /* (sticky's bottom counts from the scroller's padding: the padding above clears the dock and its lit tab) */
-html.is-app .u2-pinned.u2r-pin { bottom: 0; background: #0c1326; margin-top: 16px; gap: 12px; padding: 10px 12px 10px 12px; min-height: 72px; }
-html.is-app .u2-pinned.u2r-pin::after {   /* the floor under it (from behind its rounded corners) down to the dock, so rows never show between */
-  content: ''; position: absolute; z-index: -1; left: -20px; right: -20px; top: 50%; height: calc(var(--app-bottom) + 40px); background: var(--u2-bg); pointer-events: none;
+html.is-app .u2-pinned.u2r-pin {
+  bottom: 0; background: none; border-color: transparent; margin-top: 16px; gap: 12px; padding: 10px 12px 10px 12px; min-height: 72px;
+  transition: translate .22s ease;
 }
-html.is-app .u2r-pin .u2-btn { flex: none; margin-left: auto; margin-right: 4px; }
+html.is-app .u2-pinned.u2r-pin::before {   /* the card's face (over the floor, so the whole card shows) */
+  content: ''; position: absolute; z-index: -1; inset: -1.5px; border: 1.5px solid var(--u2-line-hi); border-radius: 14px; background: #0c1326; pointer-events: none;
+}
+html.is-app .u2-pinned.u2r-pin::after {   /* the floor under it (from behind its rounded corners) down to the dock, so rows never show between */
+  content: ''; position: absolute; z-index: -2; left: -20px; right: -20px; top: 50%; height: calc(var(--app-bottom) + 40px); background: var(--u2-bg); pointer-events: none;
+}
+/* the dock slides away on a scroll down: the line drops with it to the foot of the screen */
+html.is-app.dock-away .u2-pinned.u2r-pin { translate: 0 calc(var(--app-bottom) - var(--safe-bottom, 0px) - 8px); }
+html.is-app.bap-reduce-motion .u2-pinned.u2r-pin { transition: none; }
+html.is-app .u2r-pin .u2-btn { flex: none; margin-left: auto; margin-right: 4px; min-height: 44px; }
 html.is-app .u2r-pin-rank { flex: none; min-width: 40px; display: flex; align-items: baseline; justify-content: center; font-family: var(--u2-display); font-size: 24px; line-height: 1; color: var(--u2-accent-ink); transform: skewX(var(--u2-skew)); }
 html.is-app .u2r-pin-rank i { font-style: normal; font-size: .62em; color: var(--u2-text-3); margin-right: 1px; }
 html.is-app .u2r-pin-rank .gt-badge { width: 34px; height: 36px; transform: skewX(var(--u2-unskew)); }

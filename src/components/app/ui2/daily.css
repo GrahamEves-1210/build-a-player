@@ -38,7 +38,6 @@ html.is-app .u2d-streak-next {
 }
 html.is-app .u2d-streak-next:active { transform: scale(.985); }
 html.is-app .u2d-streak-next > span:first-child { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-html.is-app .u2d-streak-best { flex: none; color: var(--u2-text-3); }
 html.is-app .u2d-streak-next > svg { flex: none; width: 10px; height: 16px; color: var(--u2-text-3); }
 html.is-app .u2d-streak-next.is-ready { color: var(--u2-accent-ink); border-color: var(--u2-accent); }
 
@@ -81,8 +80,8 @@ html.is-app .u2-card.u2d-sal { width: calc(100% - var(--u2-gut) * 2); margin: 12
 html.is-app .u2d-sal .u2-card-art > img { height: 118%; bottom: -8%; }
 
 /* ═══ SECTIONS ═══ */
-html.is-app .u2d-sec { margin-top: 30px; }
-html.is-app .u2d-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 var(--u2-gut) 6px; }
+html.is-app .u2d-sec { margin-top: 32px; }
+html.is-app .u2d-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 var(--u2-gut) 8px; }
 html.is-app .u2d-head h2 {
   margin: 0; font-family: var(--u2-display); font-weight: 400; font-size: 25px; line-height: 1; letter-spacing: .01em; color: #fff;
   transform: skewX(var(--u2-skew)); transform-origin: left bottom; text-shadow: 0 3px 0 rgba(0, 0, 0, .55); white-space: nowrap;
@@ -164,14 +163,14 @@ html.is-app .u2d-freeze-txt { flex: 1 1 auto; min-width: 0; display: grid; gap: 
 html.is-app .u2d-freeze-txt b { font-family: var(--u2-display); font-weight: 400; font-size: 18px; line-height: 1; transform: skewX(var(--u2-skew)); transform-origin: left bottom; white-space: nowrap; }
 html.is-app .u2d-freeze-txt b i { font-style: normal; margin-left: 4px; color: var(--u2-accent-ink); }
 html.is-app .u2d-freeze-txt small { font-family: var(--u2-label); font-size: 14px; letter-spacing: .08em; line-height: 1.1; color: var(--u2-text-3); }
-html.is-app .u2d-freeze .u2-btn { flex: none; margin-right: 4px; }
+html.is-app .u2d-freeze .u2-btn { flex: none; margin-right: 4px; min-height: 44px; }
 html.is-app .u2d-price { display: inline-flex; align-items: center; gap: 5px; }
 
 /* ═══ THE WEEKLY CUP: the trophy, the prize ladder ═══ */
-html.is-app .u2d-cup { display: flex; align-items: center; gap: 14px; margin: 8px var(--u2-gut) 0; }
-html.is-app .u2d-cup-trophy { flex: none; display: grid; place-items: center; width: 64px; height: 64px; overflow: hidden; border-radius: 10px; background: radial-gradient(circle at 50% 35%, #1b2440, #0b1020 72%); box-shadow: inset 0 0 0 1.5px var(--u2-line-hi); }
+html.is-app .u2d-cup { display: flex; align-items: center; gap: 12px; margin: 8px var(--u2-gut) 0; }
+html.is-app .u2d-cup-trophy { flex: none; display: grid; place-items: center; width: 60px; height: 60px; overflow: hidden; border-radius: 10px; background: radial-gradient(circle at 50% 35%, #1b2440, #0b1020 72%); box-shadow: inset 0 0 0 1.5px var(--u2-line-hi); }
 html.is-app .u2d-prizes { flex: 1 1 auto; min-width: 0; display: flex; align-items: stretch; }
-html.is-app .u2d-prize { flex: 1 1 auto; min-width: 0; display: grid; align-content: center; gap: 4px; padding: 0 8px; }
+html.is-app .u2d-prize { flex: 1 1 auto; min-width: 0; display: grid; align-content: center; gap: 4px; padding: 0 clamp(4px, 1.6vw, 8px); }
 html.is-app .u2d-prize + .u2d-prize { border-left: 1px solid var(--u2-line-hi); transform-origin: center; }
 html.is-app .u2d-prize small { font-family: var(--u2-label); font-size: 13px; letter-spacing: .08em; line-height: 1; color: var(--u2-text-3); white-space: nowrap; }
 html.is-app .u2d-prize b { display: inline-flex; align-items: center; gap: 3px; font-family: var(--u2-display); font-weight: 400; font-size: 16px; line-height: 1; color: #fff; white-space: nowrap; }

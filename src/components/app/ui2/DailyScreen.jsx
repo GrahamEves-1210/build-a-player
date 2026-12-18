@@ -56,7 +56,6 @@ function StreakBand({ p, reset, onRewards }) {
         <span>{ready ? `${ready === 1 ? 'STREAK REWARD' : `${ready} STREAK REWARDS`} TO CLAIM`
           : next ? `DAY ${next.days} REWARD IN ${next.days - st.count} DAY${next.days - st.count === 1 ? '' : 'S'}`
           : 'EVERY REWARD CLAIMED'}</span>
-        <span className="u2d-streak-best">BEST {st.best}</span>
         <Chev dir="right" />
       </button>
     </section>

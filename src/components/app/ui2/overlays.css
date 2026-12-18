@@ -107,11 +107,11 @@ html.is-app .u2-auth .auth-input:focus { border-color: var(--u2-accent) !importa
 html.is-app .u2-auth .auth-bday { margin-bottom: 12px; }
 html.is-app .u2-auth .auth-bday-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 html.is-app .u2-auth .auth-forgot { display: block; margin: 12px auto 0; padding: 8px 10px; border: 0; background: none; font: 600 15px/1.2 var(--u2-body) !important; color: var(--u2-accent-ink) !important; }
-html.is-app .u2-auth .auth-forgot--inline { margin: 0; padding: 4px 0; font-size: 14px !important; }
+html.is-app .u2-auth .auth-forgot--inline { margin: -12px 0; padding: 12px 0 12px 12px; font-size: 14px !important; }   /* (a 44px target, laid out as a line) */
 html.is-app .u2-auth .auth-forgot-note { margin: 0 0 12px; font: 500 15px/1.45 var(--u2-body) !important; color: var(--u2-text-2) !important; }
 html.is-app .u2-auth .auth-error { padding: 10px 12px; border-radius: 10px; border: 1.5px solid rgba(255, 90, 90, .55); background: rgba(255, 70, 70, .1); color: #ffb0b0; font: 600 15px/1.35 var(--u2-body); }
 html.is-app .u2-auth .auth-submit {   /* SIGN IN: the sheet's one primary key, leaning, lit */
-  position: relative; isolation: isolate; width: 100%; height: 58px !important; min-height: 58px; margin: 8px 0 0; padding: 0 16px;
+  position: relative; isolation: isolate; width: calc(100% - 12px); height: 58px !important; min-height: 58px; margin: 8px 6px 0; padding: 0 16px;   /* (in from the sides by the lean, so its corners line up with the fields) */
   border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; transform: skewX(var(--u2-skew));
   color: var(--u2-on-accent) !important; font-family: var(--u2-display) !important; font-size: 27px !important; letter-spacing: .03em !important; text-transform: uppercase;
 }
@@ -123,8 +123,8 @@ html.is-app .u2-auth .auth-submit::before {
 html.is-app .u2-auth .auth-submit:not(:disabled):active { transform: skewX(var(--u2-skew)) translateY(2px) scale(.975); }
 html.is-app .u2-auth .auth-submit:disabled { opacity: .55; }
 html.is-app .u2-auth .auth-switch { margin: 18px 0 0; text-align: center; font: 500 15px/1.4 var(--u2-body); color: var(--u2-text-2); }
-html.is-app .u2-auth .auth-switch button { border: 0; background: none; padding: 6px 2px; font: inherit; font-weight: 700; color: var(--u2-accent-ink); cursor: pointer; }
-html.is-app .u2-auth .auth-settings { margin-top: 4px; color: var(--u2-text-3) !important; text-decoration: none; }
+html.is-app .u2-auth .auth-switch button { border: 0; background: none; min-height: 44px; padding: 0 4px; font: inherit; font-weight: 700; color: var(--u2-accent-ink); cursor: pointer; }
+html.is-app .u2-auth .auth-settings { min-height: 44px; margin-top: 0; color: var(--u2-text-3) !important; text-decoration: none; }
 html.is-app .u2-auth :is(.auth-forgot, .auth-switch button) { text-decoration: none !important; }
 /* (the Career number sheet's head names whose number it is: kept, as a slanted plate beside the close key) */
 html.is-app .cr-num-sheet .ll-head { position: static; display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
@@ -132,3 +132,7 @@ html.is-app .cr-num-sheet .ll-head .ag-eyebrow {
   display: inline-block; padding: 4px 10px 3px; transform: skewX(var(--u2-skew)); border-radius: 2px; border: 1.5px solid var(--u2-line-hi);
   font-family: var(--u2-label); font-size: 14px; letter-spacing: .12em; line-height: 1; color: var(--u2-text-2);
 }
+
+/* ═══ THE GOAT'S LINES (GoatSays: the tour on Home, the coach): SKIP, BACK and the next key reach 44px, laid out as before ═══ */
+html.is-app .gs-foot :is(.gs-skip, .gs-back) { min-height: 44px; margin: -6px -2px; padding: 0 2px; }
+html.is-app .gs-foot .gs-next { min-height: 44px; margin-top: -6px; margin-bottom: -6px; }

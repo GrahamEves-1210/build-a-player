@@ -190,7 +190,7 @@ function EarnRow({ art, title, amount, go, hot = false, done = false, busy = fal
       <span className="u2s-earn-art" aria-hidden="true">{art}</span>
       <b className="u2s-earn-name">{title}</b>
       <span className="u2s-earn-amt">{amount}</span>
-      <span className="u2s-earn-go">{busy ? <span className="bt-dots bt-dots--btn" aria-label="Working"><i /><i /><i /></span> : go}</span>
+      <span className={`u2s-earn-go${go === 'SIGN IN' ? ' is-lock' : ''}`}>{busy ? <span className="bt-dots bt-dots--btn" aria-label="Working"><i /><i /><i /></span> : go === 'SIGN IN' ? <IconLock size={16} aria-label="Sign in" /> : go}</span>
     </button>
   )
 }
@@ -210,7 +210,7 @@ function FreeCoins({ p, pro, onInvite }) {
   const note = video.note || discord.err
   return (
     <section className="u2s-free" aria-label="Free coins">
-      <Head title="FREE COINS" end={open ? (ready ? `${ready} READY` : `NEXT IN ${next}`) : null} />
+      <Head title="FREE COINS" end={open ? (ready ? `${ready} READY` : `NEXT IN ${next}`) : 'SIGN IN TO CLAIM'} />
       <div className="u2s-panel u2s-earns">
         <EarnRow art={<Coin big />} title="DAILY DROP" amount={`+${pro ? COINS.freePro : COINS.free}`} hot={open && p.freeReady} done={open && !p.freeReady}
           go={!open ? 'SIGN IN' : p.freeReady ? 'CLAIM' : next} onClick={claim} />
@@ -439,6 +439,7 @@ function ItemDrawer({ id, open, onClose, name, onNeedCoins }) {
                 <span ref={buyRef} className={`u2s-sheet-buy${short ? ' is-short' : ''}`}>
                   <SkewButton variant="primary" className="u2s-sheet-main" onClick={doBuy}>BUY <Coin big />{price.toLocaleString()}</SkewButton>
                 </span>
+                {price < item.price && <s className="u2s-sheet-was" aria-label={`Was ${item.price.toLocaleString()}`}>{item.price.toLocaleString()}</s>}
               </div>
               <p className="u2s-sheet-hint">{msg ? `${msg}.` : <>{name} has <b>{(p.coins ?? 0).toLocaleString()}</b> coins.</>}</p>
             </>
