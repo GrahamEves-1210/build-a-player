@@ -24,6 +24,7 @@ import './simKit.css'
 import '../app/ovh-sim.css'
 import { SlantTabs } from '../app/ui2/SlantTabs'
 import { IS_APP } from '../../lib/platform'
+import { rampSimAd, SIM_AD_ID } from '../../lib/ads'
 import { TierRing, SectionHead, Stat, StatStrip } from '../ui/Bap'
 import { NameTag } from '../app/NameTag'
 import { whenStill } from '../../lib/userScroll'
@@ -60,6 +61,27 @@ export function SimFrame({ sport = 'nfl', team = null, stage, children, classNam
       <div className="sk-wrap">{children}</div>
     </div>
   )
+}
+
+// The season's ad (owner 12-18): a 320x50 right under the team bar, the one thing on screen from the start to the report.
+// Website phones only (simKit.css hides it everywhere else, so it's never asked for there); never in the app or for an
+// ad-free player (off). Its 50px and Playwire's label are held from the start so nothing under it moves when it fills;
+// one that hasn't filled after a while (an ad blocker, no fill) gives its room back, and takes it again if one lands.
+export function SimAd({ off = false }) {
+  const ref = useRef(null)
+  const [empty, setEmpty] = useState(false)
+  useEffect(() => {
+    if (IS_APP || off) return undefined
+    const el = ref.current
+    const ask = setTimeout(rampSimAd, 300)   // (after the page change into /simulate, which clears the in-page units)
+    if (import.meta.env.DEV || !el) return () => clearTimeout(ask)
+    const check = () => setEmpty(!el.querySelector('iframe'))
+    let mo = null
+    const wait = setTimeout(() => { check(); mo = new MutationObserver(check); mo.observe(el, { childList: true, subtree: true }) }, 8000)
+    return () => { clearTimeout(ask); clearTimeout(wait); mo?.disconnect() }
+  }, [off])
+  if (IS_APP || off) return null
+  return <div className={cx('sim-ad-slot', import.meta.env.DEV && 'is-dev', empty && 'is-empty')}><div id={SIM_AD_ID} ref={ref} /></div>
 }
 
 // The team bar and where the season is: the logo, the city over the name, the team's grades right under the name as

@@ -11,7 +11,6 @@ import { UCL_CLUBS, SOCCER_ALL_CLUBS } from '../data/soccer-clubs'
 import { WC_NATIONS, WC_ALL_NATIONS } from '../data/soccer-nations'
 import * as SoccerSim from '../utils/soccerSimulation'
 import { SOCCER_POOL, SOCCER_SIZE_SLOT } from '../lib/soccerUi'
-import { rampAdd } from '../lib/ads'
 import { sfx } from '../lib/juice'
 import { NameTag } from './app/NameTag'
 import { RingCeremony, SeasonRewards } from './app/AppSeason'
@@ -19,7 +18,7 @@ import { TrophyArt, TrophyDefs } from './app/TrophyArt'
 import { useOnLeave, momentsOn, MomentsToggle, Pulse, useSeasonReveal, useStaged } from './simFlow'
 import { MatchCentre, readSpeed } from './SoccerMatchDay'
 import { wcTableAt, wcOtherGame, uclMatchdays, uclTableAt, uclRoundOf } from '../lib/soccerMatch'
-import { SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows as KitBuildRows, SectionHead, StatSheet, RecordHero, PulseFrame, Ticker, WeekStrip, GameList, EndCard, ResultHero, SheetShell, GoatScreen, GoatHead, GoatChecking, GoatTicker, GoatMiss, GoatBanner, Promo32 } from './sim/SimKit'
+import { SimFrame, SimHeader, SimAd, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows as KitBuildRows, SectionHead, StatSheet, RecordHero, PulseFrame, Ticker, WeekStrip, GameList, EndCard, ResultHero, SheetShell, GoatScreen, GoatHead, GoatChecking, GoatTicker, GoatMiss, GoatBanner, Promo32 } from './sim/SimKit'
 import { Bracket as ColBracket } from './sim/College'
 import './sim/soccer.css'
 import { clubWord } from '../lib/clubWord'
@@ -457,7 +456,6 @@ function ScreenSeason({ r, pool, info, onNext, onDone, userName, adsDisabled, se
   const sr = useSeasonReveal(total, { pace: isWc ? 850 : isUcl ? 700 : Math.round(5600 / Math.max(1, total)), instant: seen || !!dr })
   const rv = dr ? { n: dr.k, phase: dr.done ? 'done' : 'playing', done: dr.done } : sr
   useEffect(() => { if (rv.done) onDone?.() }, [rv.done]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (rv.done && !adsDisabled && window.innerWidth <= 768) rampAdd([{ type: 'standard_iab_cntr1', selectorId: 'ramp-cntr1-square' }]) }, [rv.done]) // eslint-disable-line react-hooks/exhaustive-deps
   // the season awards, tallied: the Golden Boot, then the Player of the Season, then the button
   const k = useStaged(rv.done, short ? [600] : [2700, 3050, 4100, 4700], seen)
   const shown = dr ? dr.games : games.slice(0, rv.n)
@@ -478,7 +476,6 @@ function ScreenSeason({ r, pool, info, onNext, onDone, userName, adsDisabled, se
           <Race list={gb.race.some(e => e.isPlayer) ? gb.race : [...gb.race, { isPlayer: true, team: r.team?.short, goals: gb.goals }]} userName={userName} pool="current" />
         </Section>
       )}
-      {!adsDisabled && rv.done && <div id="ramp-cntr1-square" className="simp-season-ad" />}
     </>} mainLabel="Season" tabs={IS_APP && rv.done ? [
       { key: 'table', label: 'Table', desk: 'main', node: isWc
         ? <Section title={`Group ${r.conference}`}><LeagueTable rows={r.standings} pool="alltime" compact /></Section>
@@ -1219,6 +1216,7 @@ export default function SoccerSimPage({ result, build, types, pool = 'current', 
           onBack={screen > 0 && !reopened ? () => setScreen(s => Math.max(0, s - 1)) : null}
           grades={[['ATT', teamGrade(team.att, pool)], ['DEF', teamGrade(team.def, pool)]]} />
       )}
+      <SimAd off={adsDisabled} />
       {screens[screen]}
       {/* (the site's footer and its partner offer only once it's all played: never under a match) */}
       {screen === LAST && <SiteFooter sport="soccer" />}

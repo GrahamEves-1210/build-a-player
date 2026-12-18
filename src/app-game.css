@@ -7429,7 +7429,7 @@ button.cr-team:active { transform: scale(.96); background: rgba(255,255,255,.12)
 .cr-team-back b { font-weight: 400; font-size: 17px; letter-spacing: 1px; }
 
 /* Playwire labels these units itself (Simulate Season's two, Home's): ours would be a second ADVERTISEMENT (owner 11-13) */
-:is([id^="ramp-cntr1"], [id^="ramp-season"]):not(#ramp-cntr1-spin-mob-1):not(#ramp-cntr1-spin-mob-2)::before { content: none !important; display: none !important; }   /* (every standard unit: Playwire labels them; only the spin's 320x50 keeps ours) */
+:is([id^="ramp-cntr1"], [id^="ramp-season"]):not(#ramp-cntr1-spin-mob-1):not(#ramp-cntr1-spin-mob-2):not(#ramp-cntr1-sim-mob)::before { content: none !important; display: none !important; }   /* (every standard unit: Playwire labels them; only the spin screen's and the season's 320x50s keep ours) */
 
 /* The trait chips as they were before the 11-13 redesign (owner, 11-14), with two things kept: desktop two across in each
    category, phones every chip the same size (each row as tall as the tallest chip) */

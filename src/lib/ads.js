@@ -260,6 +260,19 @@ export function rampSpinAd() {
   }))
 }
 
+// The season sim's 320x50 under the team bar (owner 12-18, components/sim/SimKit.jsx SimAd): phones on the website
+// only (the slot is hidden everywhere else, and a hidden slot is never asked for). Asked for once as the season opens
+// and kept on every stage to the report: the stages are one page, so nothing takes it down until he leaves (rampPage)
+// or a mini game opens (it comes back with the page's other in-page units when the game closes: rampAdd's inPage)
+export const SIM_AD_ID = 'ramp-cntr1-sim-mob'
+export function rampSimAd() {
+  if (inGame || IS_APP) return
+  if (document.documentElement.classList.contains('ads-hidden')) return
+  const el = document.getElementById(SIM_AD_ID)
+  if (!el || !el.offsetParent || el.childElementCount) return
+  rampAdd([{ type: SPIN_AD_TYPE, selectorId: SIM_AD_ID }])
+}
+
 // The bottom rail on its own, between page changes (a tab in the nav, a spin):
 // its slots removed, then requested again, closed or not. At most once every
 // RAIL_GAP_MS; never for ad-free players

@@ -673,3 +673,16 @@ html body .sk-ss-table tbody td { font-size: clamp(18px, 5.2vw, 26px) !important
 html body .sk-ss-table :is(th, td).is-pad { border-left-color: transparent; }
 /* the basketball figure's feet reach below its box (the art drawn at 1.1): the floor under its soles (owner 12-01) */
 .sk-stage:has(.simp-team-model--bucket) .sk-stage-floor { bottom: -8px; }
+
+/* The season's 320x50 under the team bar (SimKit SimAd, lib/ads.js rampSimAd): website phones only, like the spin
+   screen's. 60px held from the start (the 50px ad and Playwire's ADVERTISEMENT label over it) so nothing jumps when it
+   fills; one that never filled gives the room back (.is-empty) */
+.sim-ad-slot { display: none; }
+@media (max-width: 768px) {
+  html:not(.is-app):not(.ads-hidden) .sim-ad-slot { display: block; position: relative; width: 320px; max-width: 100%; min-height: 60px; margin: -4px auto -2px; flex: none; }
+  html:not(.is-app):not(.ads-hidden) .sim-ad-slot.is-empty { display: none; }
+  .sim-ad-slot > div { width: 320px; max-width: 100%; min-height: 50px; }
+  .sim-ad-slot.is-dev > div { border: 1.5px dashed rgba(255,255,255,.28); border-radius: 2px; background: rgba(255,255,255,.04); box-sizing: border-box; }
+}
+#ramp-cntr1-sim-mob:has(iframe)::before { margin: 0 0 1.5px; line-height: 1; }
+#ramp-cntr1-sim-mob > *, #ramp-cntr1-sim-mob iframe { margin-top: 0 !important; margin-bottom: 0 !important; }

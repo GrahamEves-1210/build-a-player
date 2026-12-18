@@ -49,12 +49,12 @@ import { RingCeremony, SeasonRewards } from './app/AppSeason'
 import { createDirector } from '../lib/seasonDirector'
 import { Pulse, RecordOverlay, useDirectedReveal, MomentsToggle } from './app/AppSeasonPlus'
 import { leaderBoard, nflAwardLeaderLines, trueWire } from '../lib/seasonFacts'
-import { rampAdd, useRailOn } from '../lib/ads'
+import { useRailOn } from '../lib/ads'
 import { savePos } from '../lib/seasonLive'
 import { SeasonShareSheet } from './app/SeasonShare'
 import { sfx } from '../lib/juice'
 import { buildBody } from './ReportCard'
-import { Promo32, SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, DepthList, RecordHero, PulseFrame, Ticker, PlayByPlay, MomentCard, MilestoneList, WeekStrip, GameList, StatSheet, sheetRows, rankTag, LeadersList, PlayoffPath, Between, EndCard, ResultHero, RankList, StoryList, AwardRows, SectionHead, StatStrip, GoatScreen, GoatHead, GoatChecking, GoatTicker, GoatMiss, GoatBanner } from './sim/SimKit'
+import { Promo32, SimFrame, SimHeader, SimAd, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, DepthList, RecordHero, PulseFrame, Ticker, PlayByPlay, MomentCard, MilestoneList, WeekStrip, GameList, StatSheet, sheetRows, rankTag, LeadersList, PlayoffPath, Between, EndCard, ResultHero, RankList, StoryList, AwardRows, SectionHead, StatStrip, GoatScreen, GoatHead, GoatChecking, GoatTicker, GoatMiss, GoatBanner } from './sim/SimKit'
 import GoatBadge from './app/GoatBadge'
 import { nflSeasonCard } from '../utils/seasonCard'
 import { useOnLeave } from './simFlow'
@@ -434,12 +434,6 @@ function ScreenSeason({ result, onNext, kind, adsDisabled = false, build = null,
   const allDone = director ? dr.done : revealed === games.length
   const final = director ? (dr.done ? result : null) : (allDone ? result : null)
 
-  // Simulate Season's in-page ads (owner 11-14): phones only, one under the game log here and one on the live sim page
-  useEffect(() => {
-    if (adsDisabled || window.innerWidth > 768) return
-    rampAdd([{ type: 'standard_iab_cntr1', selectorId: 'ramp-cntr1-season' }])
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
-
   useEffect(() => {
     if (director) return undefined
     let t
@@ -470,7 +464,6 @@ function ScreenSeason({ result, onNext, kind, adsDisabled = false, build = null,
       {!IS_APP && final && <NflSheet kind={kind} r={final} build={build} userName={userName} director={director} pool={pool} />}
       {!IS_APP && final && director && pool && <NflLeaders pos={leaderPos} pool={pool} seed={director.seed} name={userName} team={result.team} value={leaderValue(final, leaderPos)} award={seasonAward(final, kind)} />}
       {depth && <div className="sk-desk">{depth}</div>}
-      {!adsDisabled && <div id="ramp-cntr1-season" className="plf-banner-ad" style={{ minHeight: 0 }} />}
     </>} mainLabel="Season" tabs={IS_APP && [
       { key: 'sched', label: 'Schedule', desk: 'main', node: <GameList title="Schedule" count={`${shown.length}/${total}`} rows={scheduleRows(shown, total, kind)} /> },
       final && { key: 'stats', label: 'Stats', node: <NflSheet kind={kind} r={final} build={build} userName={userName} director={director} pool={pool} /> },
@@ -563,11 +556,6 @@ function ScreenPlayoffs({ result, onNext, onPreSuperBowl, adsDisabled = false, n
     return () => clearTimeout(t)
   }, [playoffs])
 
-  useEffect(() => {
-    if (adsDisabled || window.innerWidth > 768) return
-    rampAdd([{ type: 'standard_iab_cntr1', selectorId: 'ramp-cntr1-plf' }])
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
-
   const advanceToSB = () => {
     setGameIdx(i => i + 1)
     setStatus('playing')
@@ -639,7 +627,6 @@ function ScreenPlayoffs({ result, onNext, onPreSuperBowl, adsDisabled = false, n
       {!IS_APP && plays && status !== 'champion' && status !== 'eliminated' && <PlayByPlay rows={plays.rows} title={`Scoring plays, ${plays.label}`} empty={plays.phase === 'pre' ? 'Kickoff' : 'No score yet'} />}
       {!IS_APP && logRounds.length > 0 && <GameList title="Playoff run" rows={playoffRows(logRounds)} />}
       {/* the playoffs' ad stays put through every game, the between-games and the end (owner 11-14) */}
-      {!adsDisabled && <div id="ramp-cntr1-plf" className="plf-banner-ad" style={{ minHeight: 0 }} />}
     </>} mainLabel="Game" tabs={IS_APP && [
       plays && status !== 'champion' && status !== 'eliminated' && { key: 'plays', label: 'Scoring', node: <PlayByPlay rows={plays.rows} title={`Scoring plays, ${plays.label}`} empty={plays.phase === 'pre' ? 'Kickoff' : 'No score yet'} /> },
       logRounds.length > 0 && { key: 'run', label: 'Playoff run', node: <GameList title="Playoff run" rows={playoffRows(logRounds)} /> },
@@ -980,6 +967,7 @@ export default function SimPage({ result: baseResult, build, types = TYPES, onBa
           onBack={canBack ? () => setScreen(s => s - 1) : null}
           grades={[...(team.off != null ? [['OFF', offDefGrade(team.off)]] : []), ...(team.def != null ? [['DEF', offDefGrade(team.def)]] : [])]} />
       )}
+      <SimAd off={adsDisabled} />
       {screens[screen]}
       <SiteFooter sport="nfl" />
       {mvpResult && (

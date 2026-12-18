@@ -20,7 +20,7 @@ import { teamHint } from '../lib/teamHint'
 import { SeasonShareSheet } from './app/SeasonShare'
 import { buildBody } from './ReportCard'
 import { leaderBoard, trueWire } from '../lib/seasonFacts'
-import { Promo32, SimFrame, SimHeader, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, RecordHero, PulseFrame, Ticker, MomentCard, MilestoneList, WeekStrip, GameList, StatSheet, StatStrip, LeadersList, StandingsTable, AwardRows, ScoreBug, SpeedControl, SeriesPips, Between, EndCard, ResultHero, RankList, StoryList, SectionHead, SheetShell, GoatScreen, GoatHead, GoatChecking, GoatTicker, GoatMiss, GoatBanner } from './sim/SimKit'
+import { Promo32, SimFrame, SimHeader, SimAd, SimGrid, ActionBar, PrimaryButton, ShareSquare, Working, OvrPlate, FigureStage, BuildRows, RecordHero, PulseFrame, Ticker, MomentCard, MilestoneList, WeekStrip, GameList, StatSheet, StatStrip, LeadersList, StandingsTable, AwardRows, ScoreBug, SpeedControl, SeriesPips, Between, EndCard, ResultHero, RankList, StoryList, SectionHead, SheetShell, GoatScreen, GoatHead, GoatChecking, GoatTicker, GoatMiss, GoatBanner } from './sim/SimKit'
 import GoatBadge from './app/GoatBadge'
 import { bucketSeasonCard } from '../utils/seasonCard'
 import { bucketSeasonAwards, placeWord } from '../lib/bucketAwards'
@@ -32,7 +32,7 @@ import { RingCeremony, SeasonRewards } from './app/AppSeason'
 import { createDirector } from '../lib/seasonDirector'
 import { Pulse, RecordOverlay, useDirectedReveal, MomentsToggle } from './app/AppSeasonPlus'
 import { savePos } from '../lib/seasonLive'
-import { rampAdd, useRailOn, rampNoLeftRail } from '../lib/ads'
+import { useRailOn, rampNoLeftRail } from '../lib/ads'
 import { useCountUp as countUp } from '../lib/useCountUp'
 import { useOnLeave } from './simFlow'
 import { GoatMoment, useGoatWin } from './app/GoatTrophy'
@@ -829,11 +829,6 @@ function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime =
   const board = useMemo(() => (allDone && director && pool ? leaderBoard({ sport: 'bucket', pos: result.position, pool, seed: director.seed, you: { name: userName, team: team?.short, value: ppg }, league: isAllTime ? (result.position === 'big' ? NBA_BIG_PLAYERS : NBA_GUARD_PLAYERS) : null, lines: awards?.lines }) : null), [allDone, awards]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (!allDone || adsDisabled || window.innerWidth > 768) return
-    rampAdd([{ type: 'standard_iab_cntr1', selectorId: 'ramp-cntr1-square' }])
-  }, [allDone]) // eslint-disable-line
-
-  useEffect(() => {
     if (director) return undefined
     let t
     const loadTimer = setTimeout(() => {
@@ -877,7 +872,6 @@ function ScreenSeason({ result, awards, onNext, adsDisabled = false, isAllTime =
       {!IS_APP && allDone && <StatCard r={result} name={userName} board={board} />}
       {!IS_APP && allDone && awards && (awardsPhase === 0 ? <Working label="Tallying the votes" ms={2400} /> : <AwardRows title="Season awards" rows={awardRows} />)}
       {!IS_APP && allDone && board && <LeadersList name={userName} board={board} />}
-      {allDone && !adsDisabled && <div id="ramp-cntr1-square" className="simp-season-ad" />}
     </>} mainLabel="Season" tabs={IS_APP && [
       allDone && { key: 'stats', label: 'Stats', node: <StatCard r={result} name={userName} board={board} /> },
       allDone && awards && { key: 'awards', label: 'Awards', node: awardsPhase === 0 ? <Working label="Tallying the votes" ms={2400} /> : <AwardRows title="Season awards" rows={awardRows} /> },
@@ -1436,11 +1430,6 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
   const handleSkipRef = useRef(null)
   useEffect(() => { if (autoSkip) handleSkipRef.current?.() }, []) // eslint-disable-line
 
-  useEffect(() => {
-    if (!showStatsLog || adsDisabled || window.innerWidth > 768) return
-    rampAdd([{ type: 'standard_iab_cntr1', selectorId: 'ramp-cntr1-plf-log' }])
-  }, [showStatsLog]) // eslint-disable-line
-
   const conf = result.conference ?? 'east'
   const otherConf = conf === 'east' ? 'west' : 'east'
   const [confBracket, otherBracket] = useMemo(() => {
@@ -1844,7 +1833,6 @@ function ScreenPlayoffs({ result, onNext, autoSkip = false, isAllTime = false, a
       {(status === 'champion' || status === 'eliminated') && <ActionBar><PrimaryButton onClick={onNext}>GOAT status</PrimaryButton></ActionBar>}
       {!IS_APP && <section className="sk-sec"><SectionHead small>Bracket</SectionHead><MemoBracket {...bracketProps} /></section>}
       {!IS_APP && (status === 'champion' || status === 'eliminated' || showStatsLog) && <PlayoffStatsLog log={playoffGameLog} />}
-      {showStatsLog && !adsDisabled && status !== 'champion' && status !== 'eliminated' && <div id="ramp-cntr1-plf-log" className="plf-banner-ad" />}
     </>} mainLabel="Game" tabs={IS_APP && [
       { key: 'bracket', label: 'Bracket', node: <section className="sk-sec"><SectionHead small>Bracket</SectionHead><MemoBracket {...bracketProps} /></section> },
       playoffGameLog.length > 0 && { key: 'log', label: 'Game log', node: <PlayoffStatsLog log={playoffGameLog} />, deskShow: status === 'champion' || status === 'eliminated' || showStatsLog },
@@ -2219,6 +2207,7 @@ export default function BucketSimPage({ result: baseResult, build, types, positi
           grades={tr ? [['OFF', offDefGrade(tr.off)], ['DEF', offDefGrade(tr.def)]] : []}
           below={(stageKey === 'build' || stageKey === 'season') ? <TeamStarters teamShort={team.short} teamColor={team.color} isBig={myIsBig} iqPhoto={myIQPhoto} isAllTime={isAllTime} userName={userName} build={build} /> : null} />
       )}
+      <SimAd off={adsDisabled} />
       {screens[screen]}
       <SiteFooter sport="bucket" />
     </SimFrame>
