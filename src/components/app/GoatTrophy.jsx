@@ -9,7 +9,7 @@ import './goat-trophy.css'
 // The GOAT counter's trophy (owner 12-17): the brand goat's head cast in gold, no plinth (owner 12-18) (scripts/brand/goat-trophy.mjs).
 // One for every No. 1 all-time finish (lib/progress.js earnGoat). Not an achievement: a count, the head of the Profile
 // showcase, and the moment one is won (GoatMoment) in the season's GOAT status or the career.
-const SRC = { sm: '/brand/goat/goat-trophy-210.webp', md: '/brand/goat/goat-trophy-420.webp', lg: '/brand/goat/goat-trophy.webp' }
+const SRC = { sm: '/brand/goat/goat-trophy-210.webp?v=3', md: '/brand/goat/goat-trophy-420.webp?v=3', lg: '/brand/goat/goat-trophy.webp?v=3' }
 
 // A No. 1 all-time finish on a screen: counted as soon as the screen knows it (on), once per event key (lib/progress.js
 // earnGoat), and its moment shown once the screen reveals it (show). A GOAT already counted (a reload, the screen

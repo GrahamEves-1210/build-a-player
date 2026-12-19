@@ -26,7 +26,7 @@ import './onboarding.css'
 // A tap anywhere (or SKIP, Back, Escape) goes straight to the goat. Motion: transforms, opacity and clip only, every
 // piece a one-shot that settles (no loops). Reduce Motion: the shots cut in place, numbers show where they land, no wipe.
 
-const TROPHY = '/brand/goat/goat-trophy-420.webp'
+const TROPHY = '/brand/goat/goat-trophy-420.webp?v=3'
 const HEX = {
   arm: { src: '/brand/goat/hex-arm-blue.svg', w: 299, h: 308 },
   bolt: { src: '/brand/goat/hex-bolt-blue.svg', w: 184, h: 223 },

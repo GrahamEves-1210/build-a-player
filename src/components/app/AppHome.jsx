@@ -1318,9 +1318,9 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
     const catalog = [
       { id: 'quick', title: 'QUICK BUILD', sub: `${posWord} · ${poolName}`, run: () => start(pool), art: <span className="u2-faces">{heroFaces}</span> },
       hasFranchise && { id: 'franchise', title: 'FRANCHISE', sub: sportName, run: () => frRef.current?.(), art: <TeamRow /> },
-      isBucket && onNbaFranchise && { id: 'nbafr', title: 'FRANCHISE', sub: sportName, run: () => nbaRef.current?.(), art: img('/brand/goat/goat-trophy-210.webp', 'u2-goat') },
+      isBucket && onNbaFranchise && { id: 'nbafr', title: 'FRANCHISE', sub: sportName, run: () => nbaRef.current?.(), art: img('/brand/goat/goat-trophy-210.webp?v=3', 'u2-goat') },
       onCareer && !soon?.career && { id: 'career', title: 'CAREER', sub: sportName, line: career ? crLine : null, run: onCareer,
-        art: nfl ? img('/modes/fig-qb.webp', 'u2-fig') : img('/brand/goat/goat-trophy-210.webp', 'u2-goat') },
+        art: nfl ? img('/modes/fig-qb.webp', 'u2-fig') : img('/brand/goat/goat-trophy-210.webp?v=3', 'u2-goat') },
       onAuction && { id: 'auction', title: 'TRAIT AUCTION', sub: `${sportName} · ONLINE`, line: auHere ? `${auHere} playing` : null, run: onAuction, art: <GavelArt /> },
       nfl && hasCFB && { id: 'cfb', title: 'COLLEGE FOOTBALL', sub: 'ALL FBS SCHOOLS', run: () => cfbRef.current?.(),
         art: <span className="u2-logos">{CFB_CARD_SCHOOLS.slice(0, 2).map(s => <img key={s} src={`/logos/cfb/${s}.png`} alt="" loading="lazy" decoding="async" draggable={false} onError={e => { e.currentTarget.style.display = 'none' }} />)}</span> },

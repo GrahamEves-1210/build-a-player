@@ -154,7 +154,7 @@ export default function HomeStage({ sport, sports, onSport, catalog: modes, mode
   // (the clean look: owner 12-18, 'tournament is not a game mode': it's in the Trait Auction's lobby, not the list)
   const tourneyOn = useTourneyShown() && !!onTourney && !APP_CLEAN
   const catalog = !tourneyOn ? modes : modes.flatMap(m => (m.id !== 'auction' ? [m]
-    : [m, { id: 'tourney', title: 'TOURNAMENT', sub: `${sportName} · DAILY`, run: onTourney, art: <img className="u2-goat" src="/brand/goat/goat-trophy-210.webp" alt="" loading="lazy" decoding="async" draggable={false} /> }]))
+    : [m, { id: 'tourney', title: 'TOURNAMENT', sub: `${sportName} · DAILY`, run: onTourney, art: <img className="u2-goat" src="/brand/goat/goat-trophy-210.webp?v=3" alt="" loading="lazy" decoding="async" draggable={false} /> }]))
   const at = Math.max(0, catalog.findIndex(m => m.id === modeId))
   const mode = catalog[at] ?? catalog[0]
   const [drawer, setDrawer] = useState(false)
