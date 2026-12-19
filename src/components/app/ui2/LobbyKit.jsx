@@ -40,7 +40,7 @@ export function LobbyStage({ sport = 'nfl', title, line, art = null, floor = nul
         {line && <span className="u2l-line">{line}</span>}
         {!compact && (here > 0 || rating != null) && (
           <div className="u2l-stage-foot">
-            {here > 0 && <span className="u2l-on"><i aria-hidden="true" /><b>{fmtCount(here)}</b> PLAYING</span>}
+            {here > 0 && <span className="u2l-on"><b>{fmtCount(here)}</b> PLAYING</span>}
             {rating != null && (
               <button type="button" className="u2l-rating u2-press" onPointerDown={() => haptic('light')} onClick={() => { sfx('tap'); nav('online') }} aria-label={`Online rating ${rating}`}>
                 <small>RATING</small><TierChip rating={rating} size="sm" /><b>{rating}</b>
@@ -71,7 +71,8 @@ export const SecHead = ({ title, end = null }) => (
   <div className="u2l-sec"><b>{title}</b><i aria-hidden="true" />{end != null && <span>{end}</span>}</div>
 )
 
-export const LiveDot = () => <i className="u2l-dot" aria-hidden="true" />
+// (owner 12-19: the live dots next to "playing" / "searching" are gone: "AI slop")
+export const LiveDot = () => null
 
 export function LobbyFoot({ children, note = null }) {
   return (

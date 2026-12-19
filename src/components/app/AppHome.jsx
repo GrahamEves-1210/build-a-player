@@ -353,7 +353,8 @@ function ModeCard({ gold = false, ucl = false, title, line, faces, on, onClick }
 
 // a live mode's line: how many are in it right now, when any are
 // (dot false: the count in the game's green instead of a live dot; the Trait Auction's card, owner 12-04)
-const LiveLine = ({ n, line, dot = true }) => (n > 0 ? <small className={`ag-mc-live${dot ? '' : ' is-type'}`}>{dot ? <i aria-hidden="true" /> : null}{dot ? fmtCount(n) : <b>{fmtCount(n)}</b>} playing</small> : line ? <small>{line}</small> : null)
+// (owner 12-19: no live dot by the count, anywhere: "AI slop")
+const LiveLine = ({ n, line }) => (n > 0 ? <small className="ag-mc-live is-type"><b>{fmtCount(n)}</b> playing</small> : line ? <small>{line}</small> : null)
 
 // A mode's card: its colour, its name, where it stands, and its art (public/modes)
 function ModeArt({ kind, tone, small = false, title, line, live = 0, color, onClick, children, tag = null, tagCls = '', soon = false, dot = true }) {
