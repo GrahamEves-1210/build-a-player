@@ -2,6 +2,7 @@
 // position, the archetype as the title and the height / weight; SIMULATE with a square SHARE beside it.
 // ReportCard works out the numbers and hands them in; this only lays them out. Every sport and position
 // uses it: the sport's colours come through --btn-start / --btn-end / --btn-txt / --accent.
+import { APP_CLEAN } from '../lib/appClean'
 import './buildFooter.css'
 import './app/ovh-build.css'
 import { useEffect, useRef, useState, useSyncExternalStore, lazy, Suspense } from 'react'
@@ -120,7 +121,8 @@ export default function BuildFooter({ ovr, filled, total, arch, heightStr, weigh
           <div className="rcf-eyebrow">{posLong}</div>
           <div className={`rcf-title${arch ? '' : ' is-idle'}${String(title ?? '').length > 26 ? ' is-xlong' : String(title ?? '').length > 20 ? ' is-long' : ''}`}>{title}</div>
           <div className="rcf-stats">
-            {stats.map(([k, v]) => (
+            {/* (the clean look, app only: a size not known yet isn't shown as -- HT -- WT) */}
+            {stats.filter(([, v]) => !APP_CLEAN || v != null).map(([k, v]) => (
               <span key={k} className="rcf-stat rcf-stat--size"><b>{v ?? '--'}</b><small>{k}</small></span>
             ))}
           </div>
