@@ -508,8 +508,16 @@ const fakeFlash = x => (!x.hb && x.b == null && x.p !== 'k' && x.z != null && h0
   ? Math.max(4, Math.round(90 + h01(x.z, 612) * 5) - projOf(x)) : 0)
 // the extra the tape suggests (a real late bloomer's hb, or the one a false flash makes our scouts believe in)
 export const flashOf = x => x.hb || fakeFlash(x)
+// THE VISIT SETTLES MOST OF IT (owner 12-19, a player's report: "is 'worth a second look' worthless now? they have
+// terrible true grades when drafted"): with both looks at his tape and a top-30 visit, our people see through three
+// false flashes in four (seenThrough: the flag comes off and the report says so), so a man still flagged after all of
+// it is a real late bloomer about four times in five. League clubs' scouts don't get this (cpuValue reads flashOf).
+const SEE_THROUGH = 0.75
+export const seenThrough = x => !x.hb && !!fakeFlash(x) && filmDone(x) && !!x.kc && h01(x.z, 613) < SEE_THROUGH
+// what our own scouts believe the tape shows
+const ourFlash = x => (seenThrough(x) ? 0 : flashOf(x))
 // our people believe in him: a second look at his tape and a visit
-export const foundGem = x => !!flashOf(x) && filmDone(x) && !!x.kc
+export const foundGem = x => !!ourFlash(x) && filmDone(x) && !!x.kc
 const MEDIA = new Map()
 export function mediaOf(x) {
   if (x.b != null) return dec(x.a)
@@ -689,7 +697,7 @@ export function viewOf(F, x) {
   // (what we haven't seen ourselves we take from the consensus: the media's read as it stands now)
   const unseen = traits.filter(e => e.k === 0).length / T.length
   const lean = x.b != null ? 0 : (buzzOf(F, x) - mediaBase(x)) * unseen
-  const fl = flashOf(x), found = foundGem(x), flash = !!fl && !!(x.sv & 1)
+  const fl = ourFlash(x), found = foundGem(x), flash = !!fl && !!(x.sv & 1)
   const my = Math.round(clamp(55, 99, est + room + chE + lean + (found ? fl : 0)))
   // (the range: what we haven't pinned of his ratings and character, and how he'll develop, which nobody can pin)
   const band = x.b != null ? 0 : DEV_BAND
@@ -809,7 +817,8 @@ export function reportOf(F, x, v = viewOf(F, x)) {
     lines.push({ good: true, t: mid.t, text: say(x.p, mid.t, true).replace(/\.$/, '') + ', when he\'s at his best.' })
   }
   // the late bloomer: the tape shows more than his ratings; with a visit our people are sure of it
-  if (flashOf(x) && (x.sv & 1)) lines.unshift({ good: true, t: 'gem', text: v.sleeper ? 'Our area scout grades him as a future starter. Nobody else has him there.' : "Flashes on tape that the box score doesn't show. Worth a second look." })
+  if (seenThrough(x)) lines.unshift({ good: false, t: 'gem', text: 'The visit didn\'t back up the tape. Our people have him where his grades are.' })
+  else if (ourFlash(x) && (x.sv & 1)) lines.unshift({ good: true, t: 'gem', text: v.sleeper ? 'Our area scout grades him as a future starter. Nobody else has him there.' : "Flashes on tape that the box score doesn't show. Worth a second look." })
   const pool = CHAR_LINES[x.ch]
   return {
     lines,
