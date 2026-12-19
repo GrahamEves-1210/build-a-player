@@ -209,7 +209,7 @@ export default function GameDay({ F, row = null, pend = null, fin = false, owner
     <div className={`fk fk-root fg gd nb-gdl${fin ? ' is-final' : ''}`} style={fkVars(F.team)} role="dialog" aria-label="Game">
       <header className="gd-head">
         <div className="gd-weekrow">
-          <div className="gd-week" style={fkVars(F.team)}><b>{tag}</b><span>{fin ? 'FINAL' : <><i className="gd-live" />LIVE</>}</span></div>
+          <div className="gd-week" style={fkVars(F.team)}><b>{tag}</b><span>{fin ? 'FINAL' : 'LIVE'}</span></div>
           {!fin && row && <button type="button" className="nb-leave" onClick={() => { sfx('tap'); onDone() }}>Leave game</button>}
         </div>
         <div className="gd-barrow">

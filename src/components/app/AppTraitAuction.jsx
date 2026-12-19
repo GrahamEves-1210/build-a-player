@@ -184,7 +184,7 @@ export default function AppTraitAuction({ au, sport, onHome }) {
             {isCollege && <span className="au-varsity" aria-hidden="true">COLLEGE</span>}
             <h1 className="au-hub-title">Trait{' '}<br />Auction</h1>
             <div className="au-hub-foot">
-              {here > 0 && <span className="au-hub-on"><i aria-hidden="true" /><b>{fmtCount(here)}</b>PLAYING</span>}
+              {here > 0 && <span className="au-hub-on"><b>{fmtCount(here)}</b>PLAYING</span>}
               <button className="au-hub-rating" onClick={() => window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'online' }))}>
                 <small>ONLINE RATING</small><TierChip rating={rating} /><b>{rating}</b><IconArrow size={13} />
               </button>
@@ -213,12 +213,12 @@ export default function AppTraitAuction({ au, sport, onHome }) {
             </div>
             </>}
             {/* how many are in the sport's queue right now, as Blacktop's hub shows it over each mode (hidden at none) */}
-            <Foot>{nSearching && <span className="au-hub-n"><i aria-hidden="true" />{nSearching} SEARCHING</span>}
+            <Foot>{nSearching && <span className="au-hub-n">{nSearching} SEARCHING</span>}
             <button className="ag-btn au-hub-go" onClick={() => au.join(sportKey)}>FIND AN AUCTION <IconArrow size={18} /></button></Foot>
             {/* the college auction: its own queue and count, a step down from the main button, in the college accent */}
             {collegeKey && (
               <div className="au-hub-col">
-                {nCollege && <span className="au-hub-n"><i aria-hidden="true" />{nCollege} SEARCHING</span>}
+                {nCollege && <span className="au-hub-n">{nCollege} SEARCHING</span>}
                 <button className="ag-btn au-hub-college" onClick={joinCollege} disabled={joining}><span>COLLEGE AUCTION</span><IconArrow size={18} /></button>
               </div>
             )}

@@ -190,7 +190,7 @@ function BlacktopHubWeb({ onJoin2v2 = null, onJoin1v1 = null, onJoinKoth = null,
           </div>
           <h1 className="btl-title">Blacktop</h1>
           <div className="btl-stage-foot">
-            {onCourt > 0 && <span className="btl-onair"><i className="btl-dot ip-fx" aria-hidden="true" /><b>{fmtCount(onCourt)}</b>PLAYING</span>}
+            {onCourt > 0 && <span className="btl-onair"><b>{fmtCount(onCourt)}</b>PLAYING</span>}
             <button className="btl-rating" onClick={() => window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'online' }))}>
               <small>ONLINE RATING</small><TierChip rating={rating} /><b>{rating}</b><IconArrow size={13} />
             </button>
@@ -211,7 +211,7 @@ function BlacktopHubWeb({ onJoin2v2 = null, onJoin1v1 = null, onJoinKoth = null,
                   <b className="btl-mode-tag">{m.tag}</b>
                   <span className="btl-mode-txt">
                     <span className="btl-mode-line">{m.line}</span>
-                    {n ? <span className="btl-mode-n"><i className="btl-dot" aria-hidden="true" />{n} SEARCHING</span> : null}
+                    {n ? <span className="btl-mode-n">{n} SEARCHING</span> : null}
                   </span>
                 </button>
               )
@@ -281,7 +281,7 @@ export function LiveGames({ live, onWatch }) {
   const shown = all ? list : list.slice(0, SHOW_LIVE)
   return (
     <section className="btl-liveboard" role="list" aria-label="Live games">
-      <div className="btl-sec"><span className="btl-sec-title"><i className="btl-dot btl-dot--live ip-fx" aria-hidden="true" />LIVE NOW</span><b>{list.length}</b></div>
+      <div className="btl-sec"><span className="btl-sec-title">LIVE NOW</span><b>{list.length}</b></div>
       {shown.map(g => <LiveRow key={g.code} g={g} now={now} onWatch={onWatch} />)}
       {list.length > SHOW_LIVE && <button className="btl-more" onClick={() => { sfx('tap'); setAll(v => !v) }}>{all ? 'SHOW FEWER' : `${list.length - SHOW_LIVE} MORE LIVE`}</button>}
     </section>

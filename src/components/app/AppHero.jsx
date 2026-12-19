@@ -132,7 +132,7 @@ export const GhostBody = ({ figure, poolTitle, online, faces }) => (
     <span className="apx-cap">
       <span className="apx-cap-txt">
         <b>{poolTitle}</b>
-        <small>{online ? <><i className="apx-dot" aria-hidden="true" />{online.toLocaleString('en-US')} online</> : 'Tap to change'}</small>
+        <small>{online ? <>{online.toLocaleString('en-US')} online</> : 'Tap to change'}</small>
       </span>
       <span className="apx-faces" aria-hidden="true">{faces}</span>
     </span>

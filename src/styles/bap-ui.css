@@ -436,7 +436,7 @@ html.is-cfb:not(.ag-screen-open), .bap-sport--cfb {
 .bap-chip--w { background: var(--bap-win); color: var(--bap-on-win); }
 .bap-chip--l { background: var(--bap-loss); color: var(--bap-on-loss); }
 .bap-chip--live { background: none; padding-left: 0; padding-right: 0; }
-.bap-chip--live::before { content: ''; flex: none; width: 8px; height: 8px; margin-top: -2px; border-radius: 50%; background: var(--bap-live); }
+.bap-chip--live::before { content: none; }   /* (no live dot anywhere it isn't needed: owner 12-19) */
 .bap-pill {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none;
   height: 34px; padding: 0 14px; margin: 0;

@@ -180,7 +180,7 @@ export function LiveBoard({ label, away, home, phase, badge, badgeWin, status, p
         {side(away, false)}
         <div className="plf-score-mid">
           <span className="plf-at-sym">{sym ?? (home.neutral ? 'v' : '@')}</span>
-          {phase === 'live' ? <div className="plf-live-pill"><span className="plf-live-dot" />LIVE</div>
+          {phase === 'live' ? <div className="plf-live-pill">LIVE</div>
             : phase === 'post' ? <div className={`plf-result-badge ${badgeWin ? 'plf-rb-win' : 'plf-rb-loss'}`}>{badge}</div> : null}
         </div>
         {side(home, true)}

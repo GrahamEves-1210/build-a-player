@@ -246,7 +246,7 @@ export default function Gameday({ F, act, start, onDone, owner }) {
           <header className="gd-head" ref={headRef}>
             {/* (the week's bar: on top, where the broadcast puts it) */}
             <div className="gd-weekrow">
-              <div className="gd-week" style={fkVars(F.team)}><b>{kindTxt}</b><span>{fin ? 'FINAL' : <><i className="gd-live" />LIVE</>}</span></div>
+              <div className="gd-week" style={fkVars(F.team)}><b>{kindTxt}</b><span>{fin ? 'FINAL' : 'LIVE'}</span></div>
               <MomentsToggle className="gd-mom" label="KEY MOMENTS" on={momentsOnNow} onChange={setMoments} />
             </div>
             <div className="gd-barrow">
@@ -530,7 +530,7 @@ function MomentSheet({ label, kicker = null, onTap = null, children }) {
   return (
     <>
       <div className="gd-scrim" onClick={onTap ?? undefined} aria-hidden="true" />
-      <div className={`gd-msheet${onTap ? ' is-tap' : ''}`} role="dialog" aria-modal="false" aria-label={label} onClick={onTap ?? undefined}>{kicker && <span className="gd-msheet-k"><i className="gd-live" />{kicker}</span>}{children}</div>
+      <div className={`gd-msheet${onTap ? ' is-tap' : ''}`} role="dialog" aria-modal="false" aria-label={label} onClick={onTap ?? undefined}>{kicker && <span className="gd-msheet-k">{kicker}</span>}{children}</div>
     </>
   )
 }
