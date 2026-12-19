@@ -14,6 +14,8 @@
 
 /* Home's MORE WAYS TO PLAY rule becomes a straight run of the same garland */
 html.xm-on .ag-ways-label::after { height: 12px; background: var(--xm-rule) repeat-x 0 50% / 96px 12px; }
+/* and the rule under the modes, over BAP Pro (owner 12-19) */
+html.xm-on .ag-home .ag-promos::before { height: 12px; top: -5px; background: var(--xm-rule) repeat-x 0 50% / 96px 12px; }
 
 /* snow */
 .xm-snow { position: fixed; inset: 0; z-index: 1041; pointer-events: none; overflow: hidden; contain: strict; }
