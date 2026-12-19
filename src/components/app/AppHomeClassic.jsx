@@ -63,7 +63,7 @@ function Grid() {
 function Online() {
   const real = crowd(usePresence()?.total ?? 0)
   if (!real) return null
-  return <span className="cl-online"><i aria-hidden="true" />{fmtCount(real + 100)} online</span>
+  return <span className="cl-online">{fmtCount(real + 100)} online</span>   // (no live dot: owner 12-19)
 }
 
 // Players of the Day: the five with the most XP today (the board that pays at midnight ET)
