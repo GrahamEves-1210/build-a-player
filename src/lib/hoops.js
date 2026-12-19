@@ -112,6 +112,7 @@ function shotType(r, R, isArc, assisted) {
 }
 
 // how much the ratings decide a shot (simStreetball: the look's distance from an even one, Q_MID, times this)
+const JUMPER_CUT = .045
 const RATING_GAP = 1.5, Q_MID = .36 + 6 * .019 + 36 * .0022
 export const OFF_CALLS = ['drive', 'pullup', 'post', 'pass']
 export const DEF_CALLS = ['press', 'sag', 'help']
@@ -254,8 +255,10 @@ export function simStreetball({ teams, seed = 'x', goal = 21, winBy = 2, cap = 2
     // better didn't win as much as it should. RATING_GAP 1 is the old game)
     const q = Q_MID + (q0 + edge - contest + iq + handle - Q_MID) * RATING_GAP
     const lockPen = Math.max(0, (d.R.lock - 1) * .08)
-    const spArc = clamp((q + (cs ? csBonus(R) : 0) + dime - lockPen + arcRead * 1.6 + (off === 'pullup' ? callFor : 0)) * (R.big ? .58 : .65), .08, .6)
-    const spIn = clamp(q + (cs ? csBonus(R) : passes.length ? .07 : 0) + dime + (shot === 'dunk' ? .06 : 0) - lockPen * .75 + inRead + midRead + (off === 'drive' || off === 'post' || off === 'pullup' ? callFor : 0), .2, .95)
+    const spArc = clamp((q + (cs ? csBonus(R) : 0) + dime - lockPen + arcRead * 1.6 + (off === 'pullup' ? callFor : 0)) * (R.big ? .515 : .58), .08, .6)
+    // (owner 12-19: "jumpshots slightly, threes especially are too easy", then "seems a little soft": the three about
+    // 11% less often, guards .65 -> .58 and bigs .58 -> .515 of the look, and the mid-range jumper JUMPER_CUT off)
+    const spIn = clamp(q - (shot === 'mid' ? JUMPER_CUT : 0) + (cs ? csBonus(R) : passes.length ? .07 : 0) + dime + (shot === 'dunk' ? .06 : 0) - lockPen * .75 + inRead + midRead + (off === 'drive' || off === 'post' || off === 'pullup' ? callFor : 0), .2, .95)
     stats[shooter.id].fga++
     if (isArc) stats[shooter.id].tpa++
     const common = { handler: handler.id, passes, defId: d.id, entry, shot, cs, call: off, dcall: dfc }
