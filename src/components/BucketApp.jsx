@@ -2245,6 +2245,7 @@ export default function BucketApp() {
               onAuction={() => setPage('auction')}
               resume={(gameMode && gameMode !== 'salarycap' && (simResult || Object.values(build).some(Boolean) || savedSpinResult?.selectedQB)) ? { label: `${position === 'big' ? 'BIG' : 'GUARD'}, ${resumeKind}`, sub: simResult ? 'SEASON' : 'BUILD', onClick: () => window.dispatchEvent(new CustomEvent('bap:nav', { detail: 'play' })) } : null}
               footer={IS_APP ? null : <><SiteFooter sport="bucket" home /></>}
+              bandAttrs={BUCKET_SPLASH_ATTRS}   // (Classic Home draws the figure in its trait colours with the names on: AppHomeClassic.jsx)
               renderBucketFigure={(pos, ready, fast) => (
                 <>
                   <img src="/basketballsilhouette.png" className="splash-figure" alt="" draggable={false} style={{ position: 'absolute', inset: 0 }} />

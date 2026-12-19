@@ -1,70 +1,104 @@
 /* ═══ Classic Home's spin screen (lib/classicSpin.js) ══════════════════════════════════════════════════════
-   With Settings → Classic Home on, the build screen is the game's first one, as it was in June 2026 (commit
-   674cf31f): the near-black night with the mint accent, the spin panel down the left with its hatching, the
-   mint SPIN key, the blue dotted field with the red slot tags, the report on the right, and on a phone the
-   SPIN / BUILD bar at the bottom. Every rule here is under html.classic-spin, which is only on <html> while a
-   build page is up with Classic Home on: with it off nothing here can match.
-   The sport's mark colour stands in for the mint on basketball and soccer (CLAUDE.md: the sports' colours). */
+   With Settings → Classic Home on, the build screen is the one that went with that Home in early November 2026
+   (commit 68560375, owner 12-19): the near-black green with the mint-teal accent, the spin panel down the left with
+   its reels and the teal SPIN key, the stadium behind the player, the PHYSICAL / MENTAL / SKILL pills in their
+   colours, the report on the right, and on a phone the SPIN / BUILD bar at the bottom. The trait cards on the player
+   are today's (the blue lower-thirds, slot-card.css), not the old red tags. Every rule here is under
+   html.classic-spin, which is only on <html> while a build page is up with Classic Home on: with it off nothing here
+   can match. Basketball and soccer put their own colour in the mint's place (CLAUDE.md: the sports' colours). */
 
 html.classic-spin {
   --cs-a: #95D5B2;            /* the mint (football) */
   --cs-a-hi: #5EDBD8;
-  --cs-key-1: #5EDBD8;        /* the SPIN key's two ends */
+  --cs-a1: color-mix(in srgb, #5EDBD8 66%, #1fc98a);   /* the teal, leaned toward its green */
+  --cs-key-1: var(--cs-a1);   /* the SPIN key's two ends */
   --cs-key-2: #1fc98a;
-  --cs-key-ink: #0a2e2c;
-  --cs-bg: #090a0d;
-  --cs-raised: #0d1014;
-  --cs-line: rgba(149, 213, 178, .11);
-  --cs-line-hi: rgba(149, 213, 178, .22);
+  --cs-key-ink: #07120a;
+  --cs-bg: #070a09;
+  --cs-raised: #0a0f0c;
+  --cs-line: rgba(149, 213, 178, .12);
+  --cs-line-hi: rgba(149, 213, 178, .3);
   --cs-dim: #2D6A4F;
-  --cs-field: #306699;
-  --cs-tag: #e8192c;
+  --cs-field: #0b100e;
+  /* (the app look's own variables, lifted off <html> with it: the pieces of today's screen that still read them) */
+  --ag-display: 'BAP Anton', 'Anton', Impact, 'Arial Narrow Bold', sans-serif;
+  --ag-font: 'BAP Bebas', 'Bebas Neue', 'BAP Anton', Impact, sans-serif;
+  --ag-body: 'Outfit', system-ui, -apple-system, sans-serif;
+  --ag-a1: var(--cs-a1); --ag-a2: var(--cs-key-2); --ag-on: var(--cs-key-ink); --ag-accent: var(--cs-a);
+  --ag-gold: #D4AF37; --ag-gold-hi: #f2d675; --ag-red: #ef4444;
+  --ag-panel: rgba(12, 17, 15, .78); --ag-panel-2: rgba(20, 30, 25, .72);
+  --ag-line: var(--cs-line); --ag-line-hi: var(--cs-line-hi);
+  --ag-text: #EEF8F1; --ag-text-2: var(--cs-a); --ag-muted: rgba(216, 243, 220, .78);
   background: var(--cs-bg);
 }
 html.classic-spin.is-bucket {
-  --cs-a: #fdba74; --cs-a-hi: #fb923c; --cs-key-1: #fdba74; --cs-key-2: #f97316; --cs-key-ink: #2a1203;
-  --cs-line: rgba(253, 186, 116, .11); --cs-line-hi: rgba(253, 186, 116, .24); --cs-dim: #9a4a12;
+  --cs-a: #fdba74; --cs-a-hi: #fb923c; --cs-a1: color-mix(in srgb, #fdba74 66%, #ea580c); --cs-key-2: #ea580c; --cs-key-ink: #1c0a02;
+  --cs-line: rgba(251, 146, 60, .13); --cs-line-hi: rgba(251, 146, 60, .32); --cs-dim: #9a4a12; --cs-bg: #090605; --cs-raised: #0e0906;
 }
 html.classic-spin.is-soccer {
-  --cs-a: #A08CFF; --cs-a-hi: #b9a9ff; --cs-key-1: #b9a9ff; --cs-key-2: #7b64f2; --cs-key-ink: #140a4a;
-  --cs-line: rgba(160, 140, 255, .12); --cs-line-hi: rgba(160, 140, 255, .26); --cs-dim: #5a48b8;
+  --cs-a: #A08CFF; --cs-a-hi: #b9a9ff; --cs-a1: #8f7aff; --cs-key-2: #7b64f2; --cs-key-ink: #140a4a;
+  --cs-line: rgba(160, 140, 255, .12); --cs-line-hi: rgba(160, 140, 255, .28); --cs-dim: #5a48b8;
 }
 html.classic-spin body { background: var(--cs-bg); }
 
 /* the app's own bars stay off the classic screen: the navbar's back key and the SPIN / BUILD bar get you around */
 html.classic-spin :is(.ovh-tabbar, .u2-dock, .ag-dock, .ag-dock-floor) { display: none !important; }
 
-/* ── the bar: the wordmark, the position, the menu grid ── */
+/* ── the bar: the wordmark on the left, the position in the middle, sound and settings on the right ── */
 html.classic-spin .navbar.navbar {
-  height: 52px;
-  min-height: 52px;
-  background: var(--cs-bg);
+  height: 60px;
+  min-height: 60px;
+  background: linear-gradient(180deg, #0a0f0c, #070a09);
   border-bottom: 1px solid var(--cs-line);
-  box-shadow: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
 }
+html.classic-spin.is-bucket .navbar.navbar { background: linear-gradient(180deg, #0e0906, #090605); }
 html.classic-spin .navbar .logo-classic {
-  font-family: 'Anton', Impact, 'Arial Narrow Bold', sans-serif;
+  font-family: 'BAP Wordmark', 'BAP Anton', 'Anton', Impact, sans-serif;
+  font-weight: 900;
   font-size: 22px;
   line-height: 1;
-  letter-spacing: -.2px;
+  letter-spacing: -.3px;
   color: #fff;
   white-space: nowrap;
   text-transform: uppercase;
 }
 html.classic-spin .navbar .logo-classic em { font-style: normal; color: var(--cs-a); }
+html.classic-spin .navbar .logo-classic .hoop-u-svg { height: .82em; vertical-align: -.07em; }
 html.classic-spin .navbar .logo { background: none; border: 0; padding: 0; }
 html.classic-spin .navbar .nav-pos-trigger,
 html.classic-spin .navbar .tab-pill.nav-pos-trigger {
-  border-radius: 100px;
+  height: 37px;
+  border-radius: 10px;
   border: 1px solid var(--cs-line-hi);
-  background: rgba(149, 213, 178, .06);
-  color: #fff;
+  background: rgba(12, 17, 15, .78);
+  color: #EEF8F1;
+  font-family: 'BAP Bebas', 'Bebas Neue', Impact, sans-serif;
+  font-size: 18px;
+  letter-spacing: 2.5px;
+  box-shadow: none;
 }
-html.classic-spin .waffle-btn { color: var(--cs-a); }
+html.classic-spin .navbar .nav-pos-badge { background: var(--cs-a) !important; color: #0a0f0c; border-radius: 6px; }
+html.classic-spin .waffle-btn { color: var(--cs-a); border-radius: 12px; border: 1px solid var(--cs-line); background: rgba(12, 17, 15, .78); }
 html.classic-spin .waffle-btn svg :is(rect, circle, path) { fill: currentColor; }
+html.classic-spin .navbar .nav-right .ag-icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--cs-line);
+  background: rgba(12, 17, 15, .78);
+  color: #EEF8F1;
+  box-shadow: none;
+}
+html.classic-spin .navbar .nav-right .ag-icon-btn + .ag-icon-btn { margin-left: 8px; }
 
-/* the sign-in nudge sat over the grades switch on a phone (the menu grid has Sign In) */
-@media (max-width: 768px) { html.classic-spin .nav-signin-hint { display: none; } }
+/* the sign-in nudge sat over the grades switch on a phone (the settings sheet has Sign In) */
+@media (max-width: 768px) {
+  html.classic-spin .nav-signin-hint { display: none; }
+  html.classic-spin .navbar .logo-classic { font-size: 15px; }
+  html.classic-spin .navbar.navbar { height: 52px; min-height: 52px; }
+  html.classic-spin .navbar .nav-right .ag-icon-btn { width: 36px; height: 36px; }
+}
 
 /* the app: the bar clears the notch, its back key is a plain chevron */
 html.classic-spin--app .navbar.navbar {
@@ -90,73 +124,67 @@ html.classic-spin--app .navbar .nav-back {
 /* ── the spin panel ── */
 html.classic-spin .spin-panel {
   background: var(--cs-raised);
-  border: 1px solid var(--cs-line-hi);
+  border: 1px solid color-mix(in srgb, var(--cs-a) 22%, transparent);
   box-shadow: inset -2px 0 0 color-mix(in srgb, var(--cs-a) 55%, transparent);
-  isolation: isolate;
-}
-html.classic-spin .spin-panel::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(45deg, color-mix(in srgb, var(--cs-a) 20%, transparent) 1px, transparent 1px),
-    linear-gradient(-45deg, color-mix(in srgb, var(--cs-a) 20%, transparent) 1px, transparent 1px);
-  background-size: 22px 22px;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 60%, black 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, transparent 60%, black 100%);
 }
 
-/* the grades switch: the line of text it was ("Showing Grades") */
+/* the grades switch: the small outlined key (TURN OFF GRADES / TURN ON GRADES) */
 html.classic-spin .grade-toggle-btn.grade-toggle-btn {
-  background: none;
-  border: 0;
+  padding: 5px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--cs-a-hi);
+  background: color-mix(in srgb, var(--cs-a-hi) 14%, transparent);
+  color: #fff;
   box-shadow: none;
-  padding: 3px 8px;
   font-family: var(--font);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: .3px;
-  text-transform: none;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  text-transform: uppercase;
 }
-html.classic-spin .grade-toggle-btn.grade-toggle-on { color: var(--cs-a-hi); }
-html.classic-spin .grade-toggle-btn.grade-toggle-off { color: #f87171; }
+html.classic-spin .grade-toggle-btn.grade-toggle-off { border-color: rgba(248, 113, 113, .7); background: rgba(248, 113, 113, .12); }
 
-/* the reels: dark wells with a mint edge */
+/* the reels: dark wells with a teal edge, the TEAM / QB tags filled, the window lit */
 html.classic-spin .reel-outer {
-  background: rgba(255, 255, 255, .015);
-  border: 1px solid var(--cs-line-hi);
+  background: linear-gradient(180deg, rgba(18, 26, 22, .95), rgba(7, 10, 9, .95));
+  border: 1px solid color-mix(in srgb, var(--cs-a1) 42%, transparent);
   border-radius: 14px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .45);
 }
+html.classic-spin.is-bucket .reel-outer { background: linear-gradient(180deg, rgba(28, 18, 10, .95), rgba(10, 7, 5, .95)); }
 html.classic-spin .reel-label {
-  color: var(--cs-a);
-  border: 1px solid var(--cs-line-hi);
-  background: rgba(149, 213, 178, .06);
-  border-radius: 100px;
+  background: linear-gradient(135deg, var(--cs-a1) 0%, var(--cs-key-2) 100%);
+  color: var(--cs-key-ink);
+  border: 0;
+  border-radius: 3px;
+  font-family: 'BAP Bebas', 'Bebas Neue', Impact, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  box-shadow: none;
 }
 html.classic-spin .reel-selector {
-  border: 1px solid var(--cs-line-hi);
-  background: rgba(255, 255, 255, .04);
+  border: 1px solid var(--cs-a1);
+  background: color-mix(in srgb, var(--cs-a1) 9%, transparent);
   border-radius: 8px;
   box-shadow: none;
 }
 
-/* SPIN and the respins: the mint key, dark ink, the Impact cut */
+/* SPIN and the respins: the teal key, dark ink */
 html.classic-spin :is(.spin-btn, .spin-respin-half).spin-respin-half,
 html.classic-spin .spin-btn.spin-btn {
   border-radius: 14px;
-  border: 1.5px solid rgba(0, 0, 0, .18);
+  border: 0;
   background: linear-gradient(135deg, var(--cs-key-1) 0%, var(--cs-key-2) 100%);
   color: var(--cs-key-ink);
-  font-family: 'Anton', Impact, 'Arial Narrow Bold', sans-serif;
+  font-family: 'BAP Anton', 'Anton', Impact, 'Arial Narrow Bold', sans-serif;
   font-weight: 400;
-  letter-spacing: 2.5px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .2), inset 0 1px 0 rgba(255, 255, 255, .22);
+  letter-spacing: 6px;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, .45), inset 0 2px 0 rgba(255, 255, 255, .3);
   text-shadow: none;
 }
-html.classic-spin .spin-btn.spin-btn { min-height: 50px; font-size: 20px; }
-html.classic-spin .spin-respin-half.spin-respin-half { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 18px; letter-spacing: 1px; padding: 0 6px; white-space: nowrap; }
+html.classic-spin .spin-btn.spin-btn { min-height: 64px; font-size: 34px; }
+html.classic-spin .spin-respin-half.spin-respin-half { font-family: 'BAP Bebas', 'Bebas Neue', Impact, sans-serif; font-size: 18px; letter-spacing: 1px; padding: 0 6px; white-space: nowrap; }
 html.classic-spin .spin-respin-split { gap: 6px; }
 html.classic-spin :is(.spin-btn, .spin-respin-half) :is(.spin-btn-badge, .spin-respin-n, b, i) {
   background: rgba(0, 0, 0, .25);
@@ -168,29 +196,26 @@ html.classic-spin :is(.spin-btn, .spin-respin-half):disabled {
   color: color-mix(in srgb, var(--cs-a) 45%, transparent);
   box-shadow: none;
 }
-@media (hover: hover) {
-  html.classic-spin :is(.spin-btn, .spin-respin-half):hover:not(:disabled) {
-    filter: brightness(1.08);
-    box-shadow: 0 4px 20px color-mix(in srgb, var(--cs-key-1) 30%, transparent), 0 2px 8px rgba(0, 0, 0, .2), inset 0 1px 0 rgba(255, 255, 255, .24);
-  }
+@media (hover: hover) and (pointer: fine) {
+  html.classic-spin :is(.spin-btn, .spin-respin-half):hover:not(:disabled) { filter: brightness(1.08); }
 }
 html.classic-spin :is(.spin-btn, .spin-respin-half):active:not(:disabled) { transform: scale(.97); }
 
-/* the player who came up: the rounded card with his team's edge on the right */
+/* the player who came up: the card with his team's edge on the right */
 html.classic-spin .qb-reveal-card.qb-reveal-card {
-  background: rgba(255, 255, 255, .015);
-  border: 1px solid rgba(149, 213, 178, .09);
+  background: rgba(12, 17, 15, .78);
+  border: 1px solid var(--cs-line);
   border-right: 3px solid var(--qb-color, var(--cs-a));
-  border-radius: 8px;
+  border-radius: 10px;
   box-shadow: none;
 }
 html.classic-spin .qb-reveal-name { font-family: var(--font); font-size: 16px; font-weight: 700; letter-spacing: -.2px; color: #fff; text-transform: none; }
 
-/* the trait rows: the rounded chips, the grade in a filled circle */
+/* the trait rows: the chips with the grade in a filled circle */
 html.classic-spin .attr-category-lbl { color: var(--cs-dim); letter-spacing: 1.4px; font-weight: 700; }
-html.classic-spin .attr-category-line { background: rgba(149, 213, 178, .07); }
+html.classic-spin .attr-category-line { background: color-mix(in srgb, var(--cs-a) 7%, transparent); }
 html.classic-spin .attr-chip.attr-chip {
-  border-radius: 8px;
+  border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, .07);
   background: color-mix(in srgb, var(--chip-col, var(--cs-a)) 7%, rgba(255, 255, 255, .03));
   box-shadow: none;
@@ -198,69 +223,71 @@ html.classic-spin .attr-chip.attr-chip {
 html.classic-spin .attr-chip .chip-name { color: var(--chip-col); font-weight: 800; letter-spacing: 1.2px; }
 html.classic-spin .attr-chip .chip-val { border-radius: 50%; background: var(--chip-col, var(--cs-a)); color: #07120a; font-weight: 900; box-shadow: none; }
 
-/* ── the field: the blue board with the dots ── */
-html.classic-spin .field-center.field-center {
-  background-color: var(--cs-field) !important;   /* (over the stage colour Silhouette sets inline) */
-  background-image: radial-gradient(circle, rgba(255, 255, 255, .08) 1px, transparent 1px);
-  background-size: 18px 18px;
+/* ── the field: the stadium behind the player (the blueprint grid came later; a stage bought in the shop still shows) ── */
+html.classic-spin .field-center.field-center { background-color: var(--cs-field) !important; background-image: none; }
+html.classic-spin .field-center .stage-blueprint {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0);
+  z-index: -1;
+  background: url('/footballbackground-blur.webp') center / cover no-repeat;
+  -webkit-mask-image: none;
+  mask-image: none;
+  opacity: 1;
 }
-html.classic-spin .field-center .stage-blueprint { display: none; }
-/* HT / WT: the box in the field's top-left corner under the reset tab, June's WT box (it sat over the spin panel) */
+html.classic-spin.is-bucket .field-center .stage-blueprint { background-image: url('/bucketbackground.webp'); filter: blur(4px) brightness(1.4); }
+html.classic-spin.is-soccer .field-center .stage-blueprint { background-image: url('/soccerbackground.webp'); filter: blur(4px) brightness(.9); }
+html.classic-spin .field-center .stage-blueprint::before,
+html.classic-spin .field-center .stage-blueprint::after { display: none; }
+/* (the height wall with its ruler is the blueprint's; the HT / WT box carries the size here) */
+html.classic-spin .field-center .hw-wall,
+html.classic-spin .field-center [class*="hw-wall"] { display: none; }
+/* HT / WT: the box in the field's top-left corner beside the reset tab */
 @media (min-width: 769px) {
   /* (the pills stop being its anchor, so it hangs off the field itself) */
   html.classic-spin .field-center .category-pills { position: static; }
   html.classic-spin .field-center .category-pills > .cat-pill { position: relative; z-index: 15; }
   html.classic-spin .field-center .hw-tracker-pills.hw-tracker-pills {
     transform: none;
-    top: 124px;
-    left: 10px;
-    min-width: 150px;
+    top: 24px;
+    left: 74px;
+    min-width: 124px;
     z-index: 16;
-    background: rgba(13, 16, 20, .9);
+    background: rgba(8, 12, 18, .94);
+    border: 1px solid rgba(255, 255, 255, .12);
     border-radius: 8px;
   }
 }
+/* Sandbox: the small card in the field's top-right corner (its icon, the word and the switch) */
+html.classic-spin .sil-sandbox-outer--app .ag-sandbox--compact { width: auto; }
+html.classic-spin .sil-sandbox-outer--app .ag-sandbox-main { padding: 6px 10px 6px 8px; gap: 8px; border-width: 1px; border-color: var(--cs-line); background: rgba(12, 17, 15, .86); }
+html.classic-spin .sil-sandbox-outer--app .ag-sandbox-title { font-size: 15px; letter-spacing: 1.6px; }
+html.classic-spin .sil-sandbox-outer--app .ag-sandbox-icon { width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--cs-line); color: var(--cs-a); }
+/* PHYSICAL / MENTAL / SKILL: each in its colour, the open one filled */
 html.classic-spin .cat-pill.cat-pill {
-  border-radius: 8px;
-  background: rgba(0, 0, 0, .55);
-  border: 1px solid rgba(255, 255, 255, .22);
-  color: rgba(255, 255, 255, .52);
-  font-family: var(--font);
-  font-weight: 800;
-  letter-spacing: 2.5px;
+  border-radius: 10px;
+  background: rgba(251, 146, 60, .16);
+  border: 1px solid rgba(251, 146, 60, .45);
+  color: rgb(251, 146, 60);
+  font-family: 'BAP Bebas', 'Bebas Neue', Impact, sans-serif;
+  font-weight: 400;
+  font-size: 15px;
+  letter-spacing: 2px;
   box-shadow: none;
 }
-html.classic-spin .cat-pill.cat-pill.active { background: rgba(251, 146, 60, .32); color: #fff; box-shadow: inset 0 -2px 0 rgb(251, 146, 60); }
-html.classic-spin .cat-pill.cat-pill:nth-child(3).active { background: rgba(167, 139, 250, .32); box-shadow: inset 0 -2px 0 rgb(167, 139, 250); }
-html.classic-spin .cat-pill.cat-pill:nth-child(4).active { background: rgba(56, 189, 248, .32); box-shadow: inset 0 -2px 0 rgb(56, 189, 248); }
-
-/* the slots: the red tag over a pane of the board, white once a player is in it */
-html.classic-spin .sl-card .sla-label.sla-label {
-  box-sizing: border-box;
-  width: 100%;
-  text-align: center;
-  justify-content: center;
-  background: var(--cs-tag);
-  color: #fff;
-  border-radius: 5px 5px 0 0;
-  font-weight: 900;
-  letter-spacing: 1px;
-}
-html.classic-spin .sl-card .sla-plate.sla-plate {
-  background: rgba(255, 255, 255, .16);
-  border: 0;
-  border-radius: 0 0 5px 5px;
-  box-shadow: 0 2px 14px rgba(0, 0, 0, .35);
-}
-html.classic-spin .sl-card .sla-open { color: rgba(255, 255, 255, .7); }
-html.classic-spin .cz-lines-svg path:not(.cz-line-under) { stroke: var(--cs-tag); }
+html.classic-spin .cat-pill.cat-pill:nth-child(3) { background: rgba(167, 139, 250, .16); border-color: rgba(167, 139, 250, .45); color: rgb(167, 139, 250); }
+html.classic-spin .cat-pill.cat-pill:nth-child(4) { background: rgba(56, 189, 248, .16); border-color: rgba(56, 189, 248, .45); color: rgb(56, 189, 248); }
+html.classic-spin .cat-pill.cat-pill.active { background: rgba(251, 146, 60, .9); color: #07120a; }
+html.classic-spin .cat-pill.cat-pill:nth-child(3).active { background: rgba(167, 139, 250, .9); color: #07120a; }
+html.classic-spin .cat-pill.cat-pill:nth-child(4).active { background: rgba(56, 189, 248, .9); color: #07120a; }
 
 /* ── the report ── */
+html.classic-spin .right-panel-wrap { box-shadow: inset 2px 0 0 color-mix(in srgb, var(--cs-a) 55%, transparent); }
 html.classic-spin .right-panel-wrap,
 html.classic-spin .right-panel-wrap > * { background-color: var(--cs-raised); }
 html.classic-spin .rcf-cta.is-locked {
   border-radius: 10px;
-  background: rgba(149, 213, 178, .06);
+  background: color-mix(in srgb, var(--cs-a) 6%, transparent);
   border: 1px solid var(--cs-line);
   color: color-mix(in srgb, var(--cs-a) 55%, transparent);
 }
@@ -268,7 +295,7 @@ html.classic-spin .rcf-cta:not(.is-locked) {
   border-radius: 14px;
   background: linear-gradient(135deg, var(--cs-key-1) 0%, var(--cs-key-2) 100%);
   color: var(--cs-key-ink);
-  font-family: 'Anton', Impact, 'Arial Narrow Bold', sans-serif;
+  font-family: 'BAP Anton', 'Anton', Impact, 'Arial Narrow Bold', sans-serif;
   font-weight: 400;
   letter-spacing: 2.5px;
 }

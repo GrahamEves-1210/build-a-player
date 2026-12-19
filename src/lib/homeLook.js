@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-// Classic Home: the game's first Home and spin screen (June 2026, commit 674cf31f), beside today's so the two can be
+// Classic Home: the Home and spin screen of early November 2026 (commit 68560375), beside today's so the two can be
 // compared (components/app/AppHomeSwitch.jsx). Per device, saved in localStorage, and it
 // switches at once. ?home=classic or ?home=new in the address sets it too, then leaves
 // the address clean.

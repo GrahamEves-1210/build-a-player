@@ -261,7 +261,7 @@ export default function Navbar({ onReset, onAbout, onHome, onSignIn, onProfile, 
 
   // the website's bar (not the app's, not the classic look's, not a head-to-head's): Home's top with the wordmark in the
   // middle (owner 12-17). No position menu: the position is picked on Home
-  const classicUp = useClassicSpinUp()   // (Classic Home's spin screen: the first bar, the wordmark and the menu grid)
+  const classicUp = useClassicSpinUp()   // (Classic Home's spin screen: the bar as it was in early November, the wordmark on the left, the position in the middle; the menu grid, as the More sheet needs the app look)
   const hud = MORE_SHEET && !versusState && !classicUp
 
   const handleReset       = () => { onReset?.();       setOpen(false) }
@@ -295,7 +295,7 @@ export default function Navbar({ onReset, onAbout, onHome, onSignIn, onProfile, 
       ) : (
         <div className="logo" onClick={onHome} style={onHome ? { cursor: 'pointer' } : undefined}>
           {classicUp ? (
-            <div className="logo-classic">BUILD<em>-A-</em>{isBucket ? 'BUCKET' : 'PLAYER'}</div>
+            <div className="logo-classic">BUILD<em>-A-</em>{isBucket ? <>B<HoopU />CKET</> : 'PLAYER'}</div>
           ) : <div className="logo-text-stack">
             <img src="/bap-mark.webp" alt="Build-A-Player" className="logo-img-full" draggable={false} />
             <div className="logo-text-row">
