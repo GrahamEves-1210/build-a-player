@@ -189,6 +189,11 @@ export function createDirector({ sport, pos, build, team, simFn, base, seed = Ma
     career,                       // Career: (k, next game) => where the career stands, for the LIFE cards (lib/career.js lifeView)
   }
 
+  // (an era Career: the season's own games held to the day's ceilings from the start, the same as every re-draw is,
+  // so the first moment doesn't change his numbers on its own: owner 12-19, "points fall about 20 after the first key
+  // moment". A season picked back up from a save keeps its saved games: D.restore)
+  if (shape) shape(D.games, 0, [])
+
   const fixedRunMods = at => {
     // mods in force at game index `at`: cumulative + any window covering it
     let m = D.cum

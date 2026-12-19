@@ -1012,7 +1012,7 @@ function softCaps(K, pos, games) { squeeze(K, pos, games, () => true) }
 // [game key, his career total's key, the mark] by position; the marks: [from season, the most any man had then]
 // (the record holder's final total, the level that was there to chase). Basketball's by the year the season ended.
 const CAREER_CAPS = {
-  qb: [['passYds', 'passYds', 'passyds'], ['tds', 'tds', 'passtd'], ['rushYds', 'rushYds', 'qb-rush', 0.15]],
+  qb: [['passYds', 'passYds', 'passyds'], ['tds', 'tds', 'passtd'], ['rushYds', 'rushYds', 'qb-rush', true]],
   rb: [['rushYds', 'rushYds', 'rushyds'], ['rushTDs', 'tds', 'rbtd']],
   wr: [['recYds', 'recYds', 'recyds'], ['rec', 'recs', 'recs'], ['recTDs', 'tds', 'rectd']],
   te: [['recYds', 'recYds', 'te-recyds'], ['rec', 'recs', 'te-recs'], ['recTDs', 'tds', 'te-rectd']],
@@ -1031,19 +1031,22 @@ const CAREER_MARK = {
   fgm: [[1950, 335], [1983, 373], [1995, 383], [2000, 538], [2006, 565], [2018, 599]],   // (Blanda, Stenerud, Lowery, G. Anderson, M. Andersen, Vinatieri)
   'g-reb': [[1950, 7804], [2008, 8725]], 'b-ast': [[1950, 5660]],   // (a guard's boards: Robertson's, Kidd's, Westbrook's; a big man's assists: Abdul-Jabbar's)
 }
-const CAREER_AT = 0.9, CAREER_SLOPE = 0.33
+// (owner 12-19, a player's report: "60s stats drop sharply after 30 with no real ratings change; points fall about 20
+// after the first key moment". The old hold cut every game still to come to a third once he passed nine tenths of the
+// mark, and only on a re-draw, so a season fell off a cliff at its first moment.) Now it is one gentle factor a season,
+// set from his total before the season and the same for every game of it, opening games included: nothing below
+// CAREER_FROM of the mark, then easing, CAREER_EASE off for every share of the mark past it, never under CAREER_MIN.
+const CAREER_FROM = 0.85, CAREER_EASE = 0.8, CAREER_MIN = 0.6, CAREER_AT = 0.9   // (CAREER_AT: a kicker's, below)
 const careerMark = (id, y) => { const L = CAREER_MARK[id]; let v = null; for (const [yr, n] of L ?? []) if (yr <= y) v = n; return v }
+export const careerEase = (share, slope = 1) => (share <= CAREER_FROM ? 1 : Math.max(1 - (1 - CAREER_MIN) * slope, 1 - (share - CAREER_FROM) * CAREER_EASE * slope))
 function careerSqueeze(pos, games, open, before, y) {
-  // (a quarterback's running, past the mark, counts less again: the legs go before the arm)
-  for (const [gk, ck, id, slope = CAREER_SLOPE] of CAREER_CAPS[pos] ?? []) {
+  // (a quarterback's running eases twice as fast: the legs go before the arm)
+  for (const [gk, ck, id, legs] of CAREER_CAPS[pos] ?? []) {
     const mark = careerMark(id, y)
     if (!mark) continue
-    const live = games.map((g, i) => i).filter(i => games[i] && !games[i].sat && (games[i][gk] ?? 0) > 0)
-    const F = live.filter(i => !open(i)).reduce((s, i) => s + games[i][gk], 0), U = live.filter(open).reduce((s, i) => s + games[i][gk], 0)
-    const room = Math.max(0, mark * CAREER_AT - (before?.[ck] ?? 0) - F)
-    if (U <= room || U <= 0) continue
-    const k = (room + (U - room) * slope) / U
-    for (const i of live.filter(open)) {
+    const k = careerEase((before?.[ck] ?? 0) / mark, legs ? 2 : 1)
+    if (k >= 1) continue
+    for (const i of games.map((g, i) => i).filter(i => games[i] && !games[i].sat && (games[i][gk] ?? 0) > 0 && open(i))) {
       const g = games[i], v = g[gk] * k
       games[i] = { ...g, [gk]: gk === 'sacks' ? Math.round(v * 2) / 2 : Math.abs(g[gk]) >= 20 ? Math.round(v) : frac(`ccap|${gk}|${g.wk}|${g[gk]}|${g.opponent}`, v) }
     }
