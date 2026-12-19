@@ -48,7 +48,8 @@ export const spotOf = c => { const g = groupOf(c); return HOOP_SPOTS.includes(c?
 // his college build and overall: what the recruiting services grade (CareerCollegeHoops.jsx collegeBuild, no development)
 export function hsBuild(c) {
   const g = groupOf(c)
-  return Object.fromEntries(TYPES[g].map(t => { const ch = c.build?.[t]; return [t, ch ? { ...ch, val: clamp(0, 11, (ch.val ?? 0) + collegeGap(g, t)) } : ch] }))
+  // (raw: the grade before the top of the scale stops it, so the shooting can still tell an A jump shot from an S one)
+  return Object.fromEntries(TYPES[g].map(t => { const ch = c.build?.[t]; return [t, ch ? { ...ch, val: clamp(0, 11, (ch.val ?? 0) + collegeGap(g, t)), raw: (ch.val ?? 0) + collegeGap(g, t) } : ch] }))
 }
 export const hsOvr = c => collegeOVR(calcBucketOVR(hsBuild(c), TYPES[groupOf(c)], groupOf(c)))
 
@@ -90,10 +91,21 @@ export function hsLine(b, pos, spot, grow = 1, ovr = null) {
   const apg = soft((big ? 0.6 + (pm * 0.6 + iq * 0.3 + js * 0.1) * 0.28 + 0.1 * Math.max(0, pm - 7) ** 2 : Math.max(0.8, -1.2 + (pas * 0.55 + hnd * 0.2 + iq * 0.25) * 0.82)) * lv ** 1.5 * T.ast * grow, 7.5, 0.4)
   const spg = soft((big ? 0.3 + (id * 0.3 + spd * 0.4 + iq * 0.3) * 0.12 : 0.6 + (pd * 0.6 + spd * 0.25 + iq * 0.15) * 0.2) * lvR, 2.3, 0.4)
   const bpg = soft((big ? Math.max(0.3, -0.6 + (id * 0.55 + sz * 0.25 + bnc * 0.2) * 0.47) : Math.max(0.1, (sz * 0.5 + bnc * 0.3 + pd * 0.2) * 0.1 - 0.2)) * lvR * T.blk, 3.2, 0.4)
-  // (the shooting topped out: a big about 56% from the floor and 31% from three at the top, a real high school center's;
-  // the best shooting guard about 36% from three over a season)
-  const p2 = big ? Math.min(0.59, 0.46 + fin * 0.013 + sz * 0.004) : 0.42 + fin * 0.014 + iq * 0.003
-  const p3 = big ? (js <= 3 ? 0.2 : Math.min(0.35, 0.16 + js * 0.017)) : js <= 2 ? 0.22 : Math.min(0.39, 0.245 + js * 0.0125)
+  // THE SHOOTING (owner 12-19: "I shot 36.8% from 3 in HS with Kispert jumpshot?"): a high school three is 19'9", a
+  // foot and more shorter than the NBA's, and the man closing out is a high school kid, so a real shooter makes more of
+  // them than he ever will in the pros. Over a season, by the NBA jump shot (before the college gap): an S about 46%, an
+  // A+ (Kispert) about 44%, an A about 42%, a B about 36% (a good varsity shooter), a C about 31% (a varsity team's
+  // average), an F about 22% on a few a game. Read off the grade before the scale's top stops it (raw), so an A, an
+  // A+ and an S shooter each shoot like themselves. A big shoots his jump shot's threes about three points worse.
+  // Inside: a guard who finishes at the rim about 55-60% on his twos, a big's dunks and putbacks up to about 66% (a
+  // top high school center's 60-65% from the floor), the kids who can't finish in the low to mid 40s
+  const jr = Math.max(js, b?.jumpShot?.raw ?? js)
+  // (the set rates sit a point or two over the season's: the playoffs' better defenses and his cold nights take it back;
+  // his senior year a point better on every shot)
+  const yr = (grow - 1) * 0.25
+  const p2 = (big ? Math.min(0.66, 0.44 + fin * 0.016 + sz * 0.004) : 0.42 + fin * 0.014 + iq * 0.003) + yr
+  const p3g = (jr <= 5 ? 0.22 + Math.max(0, jr - 2) * 0.03 : Math.min(0.49, 0.31 + (jr - 5) * 0.02)) + yr
+  const p3 = big ? (js <= 3 ? 0.2 : p3g - 0.03) : p3g
   const s3 = big ? (js < 5 ? 0.02 : (js - 4) * (spot === 'PF' ? 0.06 : 0.045)) : js <= 2 ? 0.05 : 0.15 + js * 0.025
   const ft = clamp(0.42, 0.92, (big ? 0.48 + js * 0.022 : 0.52 + js * 0.025) + iq * 0.008)
   const ftRate = (big ? 0.35 : 0.25) + fin * 0.025
@@ -120,15 +132,22 @@ function nightLine(r, L, mg, f, form, heat = 1) {
     stl: tailOf(poisson(r, L.spg * mg * f), 6), blk: tailOf(poisson(r, L.bpg * mg), 7), tov: poisson(r, L.tov * mg), fgm: fgm2 + tpm, fga, tpm, tpa, ftm, fta,
   }
 }
-// his line fitted to the final (utils/cbbSimulation.js fitGameLine): points off as shots he didn't take, assists capped
+// his line fitted to the final (utils/cbbSimulation.js fitGameLine): points off as shots he didn't take, assists capped.
+// (owner 12-19) a shot he didn't take takes its misses with it, at the night's own rate: trimming only makes ran a
+// shooter's percentages down every time a big night met the final (a 46% shooter's season came out at 34%)
 function fitLine(g, fit) {
   let over = g.pts - fit.pts
+  const m3 = g.tpm ? (g.tpa - g.tpm) / g.tpm : 0, m2 = g.fgm > g.tpm ? (g.fga - g.tpa - (g.fgm - g.tpm)) / (g.fgm - g.tpm) : 0, m1 = g.ftm ? (g.fta - g.ftm) / g.ftm : 0
+  let d3 = 0, d2 = 0, d1 = 0   // (misses owed)
+  const three = () => { g.tpm--; g.tpa--; g.fgm--; g.fga--; g.pts -= 3; over -= 3; d3 += m3; while (d3 >= 1 && g.tpa > g.tpm) { g.tpa--; g.fga--; d3-- } }
+  const two = () => { g.fgm--; g.fga--; g.pts -= 2; over -= 2; d2 += m2; while (d2 >= 1 && g.fga - g.tpa > g.fgm - g.tpm) { g.fga--; d2-- } }
+  const one = () => { g.ftm--; g.fta--; g.pts--; over--; d1 += m1; while (d1 >= 1 && g.fta > g.ftm) { g.fta--; d1-- } }
   while (over > 0) {
-    if (over >= 3 && g.tpm > 0) { g.tpm--; g.tpa--; g.fgm--; g.fga--; g.pts -= 3; over -= 3 }
-    else if (over >= 2 && g.fgm > g.tpm) { g.fgm--; g.fga--; g.pts -= 2; over -= 2 }
-    else if (g.ftm > 0) { g.ftm--; g.fta--; g.pts--; over-- }
-    else if (g.fgm > g.tpm) { g.fgm--; g.fga--; g.pts -= 2; over -= 2 }
-    else if (g.tpm > 0) { g.tpm--; g.tpa--; g.fgm--; g.fga--; g.pts -= 3; over -= 3 }
+    if (over >= 3 && g.tpm > 0) three()
+    else if (over >= 2 && g.fgm > g.tpm) two()
+    else if (g.ftm > 0) one()
+    else if (g.fgm > g.tpm) two()
+    else if (g.tpm > 0) three()
     else break
   }
   g.ast = Math.min(g.ast, fit.ast)

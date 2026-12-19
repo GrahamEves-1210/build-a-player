@@ -113,7 +113,10 @@ function myRates(c, f) {
   const avg = types.reduce((s, t) => s + (cb[t]?.val ?? 5), 0) / types.length
   const attrs = Object.fromEntries(types.map(t => [t, cb[t]?.val ?? avg]))
   const u = { ...RATES[pos](nfrom(attrs), OVR_FN[pos](cb, types), subOf(c)) }
-  if (pos === 'qb') { u.ypa *= 0.9 * f ** 0.55; u.comp -= 0.05; u.intRate *= 1.9; u.passShare = clamp(0.2, 0.85, u.passShare + (f - 1) * 0.55); u.ypc *= f ** 0.5 }
+  // (owner 12-19, the stat audit: the best quarterbacks completed 73% with four picks a season; a real 5-star's high
+  // school year is about 65-69% and five or six picks, so the top of the accuracy scale comes in a little and every
+  // passer throws a few more into a high school secondary's hands)
+  if (pos === 'qb') { u.ypa *= 0.9 * f ** 0.55; u.comp -= 0.05 + Math.max(0, u.comp - 0.62) * 0.35; u.intRate = u.intRate * 1.9 + 0.003; u.passShare = clamp(0.2, 0.85, u.passShare + (f - 1) * 0.55); u.ypc *= f ** 0.5 }
   else if (pos === 'rb') { u.share = clamp(0.45, 0.78, u.share * HS_USE.rb * f ** 0.3); u.ypc *= f ** 0.45; u.tdShare = clamp(0.3, 0.95, u.tdShare * f ** 1.6 + 0.08) }
   else if (pos === 'wr' || pos === 'te') { u.share = clamp(0.2, pos === 'te' ? 0.3 : 0.38, u.share * HS_USE[pos] * f ** 0.45); u.ypr *= 1.08 * f ** 0.3; u.tdW *= 1.4 }
   else for (const k of Object.keys(DEF_HS)) u[k] = (u[k] ?? 0) * (DEF_POS[pos][k] ?? DEF_HS[k]) * f
@@ -229,7 +232,8 @@ function playSeason(c, k) {
   const mine0 = strength(`${key}-mine`, 1.5, 4.5)
   const mine = { so: mine0.so + lift.o, sd: mine0.sd + lift.d }
   const z = gauss(seeded(`${key}-form`)), f = clamp(0.86, 1.28, 1 + (z > 0 ? 0.13 : 0.08) * z)
-  const me = myRates(c, f)
+  // (his senior year a step up on his junior one: a year stronger and faster, owner 12-19)
+  const me = myRates(c, f * (k ? 1.04 : 1))
   // (a playoff team: a stronger side, drawn on its own)
   const strOf = (s, boost = 0) => strength(`${c.seed}-hs-${boost ? 'po' : 'str'}-${s.name}-${k}`, boost, boost ? 4.5 : 6.2)
   // the schedule: ten of his league's schools, home and away in turn; the playoffs from the rest of the state (a team

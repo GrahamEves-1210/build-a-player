@@ -135,7 +135,9 @@ const LIM = {
   ppg: { p99: 36, max: 40 }, apg: { p99: 10, max: 12 }, spg: { p99: 4, max: 5 },
   rpg: { PG: [8, 10], SG: [9, 10.5], SF: [11, 13], PF: [16, 18], C: [16, 18] },
   bpg: { PG: [1.5, 2.5], SG: [2, 3], SF: [3, 4], PF: [5, 6], C: [5, 6] },
-  fg: { p99: 66, max: 70 }, tp: { p99: 45, max: 50 },
+  // (owner 12-19: real shooters shoot like it, an S jump shot about 46% from three over a season, a top center 60-65%
+  // from the floor; the tails a few points past that)
+  fg: { p99: 69, max: 73 }, tp: { p99: 52, max: 57 },
   pts: 55, reb: 26, ast: 17, blk: 12, stl: 10, g40: { p99: 5, max: 8 },
 }
 const pool = (spot, key) => keys.filter(k => k.trim().startsWith(spot + ' ') || k.startsWith(spot.padEnd(2) + ' ')).flatMap(k => rows.get(k).tails[key])
