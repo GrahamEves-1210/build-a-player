@@ -34,9 +34,6 @@ import { spectrumColor } from '../../lib/gradeColors'
 import './ovh-modes.css'
 import { Foot, FootSlot, useFootSlot } from './ovh-modes/Foot'
 import SubSeg from './ovh-modes/SubSeg'
-import { IS_APP } from '../../lib/platform'
-// the app's lobby (UI2, phase 3C: ui2/BlacktopLobby.jsx), its own chunk, loaded only in the app
-const BlacktopLobby = IS_APP ? lazy(() => import('./ui2/BlacktopLobby')) : null
 // Blacktop's chat is off (owner 12-01: "remove chat from blacktop, no one uses it"); the worker still carries it
 const CHAT_ON = false
 
@@ -150,7 +147,6 @@ const HUB_MODES = [
 ]
 const HUB_MODE_KEY = 'bap_bt_mode'   // the game picked last time (this browser only; an old '3', 3v3, opens 1v1)
 export function BlacktopHubView(props) {
-  if (IS_APP) return <Suspense fallback={<div className="ag-screen u2l" />}><BlacktopLobby {...props} /></Suspense>
   return <BlacktopHubWeb {...props} />
 }
 function BlacktopHubWeb({ onJoin2v2 = null, onJoin1v1 = null, onJoinKoth = null, onPickup, onFriend, onJoinCode, onBack, notice = null, onNotice = null, onPractice = null, onWatch = null, rating = 800, live = {}, onCourt = 0, waiting = null }) {

@@ -1,5 +1,4 @@
 import { useProgress, claimAch, achStats, rewardText } from '../../lib/progress'
-import { IS_APP } from '../../lib/platform'
 import { XpIco } from './GainIcons'
 import { ACHIEVEMENTS, ACH_GROUPS } from '../../lib/achievements'
 import { itemById } from '../../lib/cosmetics'
@@ -7,8 +6,6 @@ import { sfx, haptic, claimFx } from '../../lib/juice'
 import { GLYPHS } from './NameTag'
 import { IconClose, IconCheck } from './icons'
 import { CoinPill } from './AppShop'
-import { MetalTitle } from './ui2/kit'
-import './ui2/profile.css'
 
 // Achievements (app): every goal, its progress, and the reward waiting to be
 // claimed (XP, coins, and a few cosmetics you can't buy).
@@ -43,15 +40,15 @@ export default function AppAchievements({ onClose }) {
     return (st[b.metric] ?? 0) / b.goal - (st[a.metric] ?? 0) / a.goal
   })
   return (
-    <div className={`ag-screen ovh-sticky${IS_APP ? ' u2ach' : ''}`}>
+    <div className="ag-screen ovh-sticky">
       <div className="ag-screen-head">
         <div>
-          {!IS_APP && <span className="ag-eyebrow">LIFETIME GOALS</span>}   {/* (the app: no label over the title) */}
-          {IS_APP ? <MetalTitle as="h1" className="u2ach-title">Achievements</MetalTitle> : <h1 className="ag-h1">Achievements</h1>}
+          <span className="ag-eyebrow">LIFETIME GOALS</span>
+          <h1 className="ag-h1">Achievements</h1>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <CoinPill />
-          <button className={IS_APP ? 'u2ach-x' : 'ag-round-btn'} onClick={onClose} aria-label="Close"><IconClose size={IS_APP ? 18 : 16} /></button>
+          <button className="ag-round-btn" onClick={onClose} aria-label="Close"><IconClose size={16} /></button>
         </div>
       </div>
       <div className="ach-summary ag-pop">
@@ -87,7 +84,7 @@ export default function AppAchievements({ onClose }) {
                 </span>
                 {unlocked && !claimed
                   ? <button className="ach-claim" onClick={e => claim(a, e.currentTarget)}>CLAIM</button>
-                  : <span className="ach-reward">{claimed ? <span className="ach-done-tag">CLAIMED</span> : <span>{now.toLocaleString()}/{a.goal.toLocaleString()}</span>}{p.signedIn ? <span className="gain"><XpIco /> <b>+{a.xp}</b>{a.coins ? <>{IS_APP ? <i className="u2ach-sep" aria-hidden="true" /> : ', '}<span className="coin-ico coin-ico--sm" /> <b>+{a.coins}</b></> : null}</span> : <button className="ach-signin" onClick={signIn}>SIGN IN</button>}</span>}
+                  : <span className="ach-reward">{claimed ? <span className="ach-done-tag">CLAIMED</span> : <span>{now.toLocaleString()}/{a.goal.toLocaleString()}</span>}{p.signedIn ? <span className="gain"><XpIco /> <b>+{a.xp}</b>{a.coins ? <>{', '}<span className="coin-ico coin-ico--sm" /> <b>+{a.coins}</b></> : null}</span> : <button className="ach-signin" onClick={signIn}>SIGN IN</button>}</span>}
               </div>
             )
           })}

@@ -1,15 +1,13 @@
-import { IS_APP } from './platform'
-
 // The website's text logo is the owner's new BUILD A PLAYER lettering (12-16: "use this new text on localhost for text
 // logos"), cut from his art into public/brand/wordmark/. One switch: false puts the old picture back everywhere
 // (public/wordmark/nfl-m.webp and the typed wordmark on the share cards); `import.meta.env.DEV && !IS_APP` would keep
 // it to the dev server.
-//   - the website only: the phone app keeps the wordmark it has (IS_APP)
+//   - the website and the app (owner 12-19: the app matches the website; it kept its old wordmark until then)
 //   - football and wherever the name stands by itself. Basketball's BUILD-A-BUCKET and soccer's grey -A- keep their own
 //     pictures, and baseball (which has none of its own) keeps the one it had: the new art has no lettering for them
 //     (components/Wordmark.jsx, app-game.css .wmi--new)
 //   - the pictorial mark (bap-mark.webp, the icons) is not this
-export const NEW_WORDMARK = !IS_APP
+export const NEW_WORDMARK = true
 
 // The pictures (w x h: the frame of the cuts they replaced, so every slot draws them at the size it did). Since 12-17 the
 // lettering is the icon designer's own (owner: "I'd use his wordmark, it's a little cleaner"), drawn from his vector

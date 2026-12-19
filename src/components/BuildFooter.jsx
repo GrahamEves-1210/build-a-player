@@ -2,17 +2,14 @@
 // position, the archetype as the title and the height / weight; SIMULATE with a square SHARE beside it.
 // ReportCard works out the numbers and hands them in; this only lays them out. Every sport and position
 // uses it: the sport's colours come through --btn-start / --btn-end / --btn-txt / --accent.
-import { APP_CLEAN } from '../lib/appClean'
 import './buildFooter.css'
 import './app/ovh-build.css'
-import { useEffect, useRef, useState, useSyncExternalStore, lazy, Suspense } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { easeOut } from '../lib/useCountUp'
 import OvhSheet from './app/ovh/Sheet'
 import { IconSliders } from './app/icons'
 import { IS_APP } from '../lib/platform'
 import { useClassicHome } from '../lib/homeLook'   // Classic Home: the classic spin screen keeps the website's footer (lib/classicSpin.js)
-// the app: SPIN under the nameplate, the build screen's one primary key in the thumb zone (UI2 phase 3A, ui2/BuildU2.jsx)
-const SpinKey = IS_APP ? lazy(() => import('./app/ui2/BuildU2').then(m => ({ default: m.SpinKey }))) : null
 
 // the app on a phone: the sandbox card and the fan line go in the OPTIONS sheet (app overhaul, owner 12-02)
 const PHONE_Q = '(max-width: 768px)'
@@ -98,7 +95,6 @@ function ShareIcon() {
 export default function BuildFooter({ ovr, filled, total, arch, heightStr, weightLbs, hands, posLong, ctaLabel, onSimulate, onShare, solo = false, optsOn = false, sheetNote = null, children }) {
   const complete = filled === total
   const classic = useClassicHome()
-  const app = IS_APP && !classic   // (the app's own footer pieces; the classic spin screen has the website's)
   const phoneApp = usePhoneApp() && !classic
   const [opts, setOpts] = useState(false)
   const inSheet = phoneApp && !!children
@@ -110,6 +106,13 @@ export default function BuildFooter({ ovr, filled, total, arch, heightStr, weigh
     ['WT', weightLbs],
     ...(hands !== undefined && hands !== null ? [['B/T', hands]] : []),
   ]
+  // the app on a phone: OPTIONS (the sheet with what the website shows under the nameplate), a key like SHARE beside the
+  // button (on the plate when there is no button)
+  const optsKey = (
+    <button type="button" className={`rcf-share ovh-bf-opts${optsOn ? ' is-on' : ''}`} onClick={() => setOpts(true)} aria-label={optsOn ? 'Options: Sandbox is on' : 'Options: Sandbox and Starters Only'}>
+      <IconSliders size={18} /><span>{optsOn ? 'Sandbox' : 'Options'}</span>
+    </button>
+  )
   return (
     <div className={`rcf${solo ? ' is-solo' : ''}${complete ? ' is-complete' : ''}`}>
       <div className="rcf-plate">
@@ -124,29 +127,22 @@ export default function BuildFooter({ ovr, filled, total, arch, heightStr, weigh
           <div className="rcf-eyebrow">{posLong}</div>
           <div className={`rcf-title${arch ? '' : ' is-idle'}${String(title ?? '').length > 26 ? ' is-xlong' : String(title ?? '').length > 20 ? ' is-long' : ''}`}>{title}</div>
           <div className="rcf-stats">
-            {/* (the clean look, app only: a size not known yet isn't shown as -- HT -- WT) */}
-            {stats.filter(([, v]) => !APP_CLEAN || classic || v != null).map(([k, v]) => (
+            {stats.map(([k, v]) => (
               <span key={k} className="rcf-stat rcf-stat--size"><b>{v ?? '--'}</b><small>{k}</small></span>
             ))}
           </div>
         </div>
-        {inSheet && (
-          <button type="button" className={`ovh-bf-opts${optsOn ? ' is-on' : ''}`} onClick={() => setOpts(true)} aria-label={optsOn ? 'Options: Sandbox is on' : 'Options: Sandbox and Starters Only'}>
-            <IconSliders size={22} /><span>{optsOn ? 'SANDBOX' : 'OPTIONS'}</span>
-          </button>
-        )}
+        {inSheet && solo && optsKey}
       </div>
       {!solo && (
         <div className="rcf-actions">
-          {(cta => (SpinKey && app && !complete ? <Suspense fallback={cta}><SpinKey fallback={cta} /></Suspense> : cta))(
-            <button type="button" className={`rcf-cta${complete ? '' : ' is-locked'}${app && complete ? ' u2-btn u2-btn--primary u2-fx' : ''}`} onClick={complete ? onSimulate : undefined} disabled={!complete}>
-              {app && complete && <span className="u2-btn-face" aria-hidden="true" />}
-              {app && complete ? <span className="u2-btn-label">{ctaLabel}</span> : complete ? ctaLabel : <>{left} {left === 1 ? 'slot' : 'slots'} remaining</>}
-            </button>
-          )}
+          <button type="button" className={`rcf-cta${complete ? '' : ' is-locked'}`} onClick={complete ? onSimulate : undefined} disabled={!complete}>
+            {complete ? ctaLabel : <>{left} {left === 1 ? 'slot' : 'slots'} remaining</>}
+          </button>
           {complete && (
             <button type="button" className="rcf-share" onClick={onShare} aria-label="Share Build"><ShareIcon /><span>Share</span></button>
           )}
+          {inSheet && optsKey}
         </div>
       )}
       {inSheet ? (

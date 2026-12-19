@@ -275,7 +275,7 @@ export default function ProfilePage({ user, build, simResult, types = TYPES, isR
   const setPfTab = t => { setPfTabRaw(t); try { sessionStorage.setItem('bap_pf_tab', t) } catch {} }
   const V2 = IS_APP || APP_LOOK
   const part = k => !V2 || pfTab === k   // the website's old look shows every part, in order
-  const APP_FIT = IS_APP && V2   // (app overhaul 12-02: the phone app only; the website keeps its page scroll)
+  const APP_FIT = false   // (owner 12-19: the app scrolls like the website, the card and tabs with it; was IS_APP && V2)
   // the tab's content scrolls in its own region; scrolled down, the card folds to its name row (back at the top it opens)
   const scrollRef = useRef(null)
   const [folded, setFolded] = useState(false)

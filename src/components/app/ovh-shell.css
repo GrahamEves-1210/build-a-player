@@ -116,97 +116,9 @@ html.is-app .ovh-root-x { display: none !important; }
   html.is-app .ag-screen.ovh-sticky > .ag-screen-head .ag-h1 { font-size: clamp(24px, 7.2vw, var(--bap-d-1, 36px)); }
 }
 
-/* ── The bar (owner 12-15, app only; built to his reference): a dark bar whose top edge is highest at the screen's
-   two edges and runs down toward the middle in two straight slopes each side, a bright line along that edge; the side
-   tabs' icons pale and monochrome standing on it, dark slanted seams between them; HOME a tall hexagon (flat top,
-   pointed sides) standing in the dip, two thin bright rims round a dark face, the icon and HOME in italic on it.
-   Our colours: the line and the rims in the brand green's light tint, the face a deep green-teal. ── */
-html.is-app { --ovh-bar-bg: #0b0d12; --bar-line: #a9f0cf; --bar-dip: 26px; }
-html.is-app.ovh-shell.ovh-shell.ovh-shell { --ag-dock-h: 80px; }
-html.is-app .ovh-tabbar {
-  --top: polygon(0 0, 22% 19px, 38.5% var(--bar-dip), 61.5% var(--bar-dip), 78% 19px, 100% 0, 100% 100%, 0 100%);
-  grid-template-columns: 1fr 1fr 1.85fr 1fr 1fr; column-gap: 0;
-  padding: 0 0 var(--ovh-pad); overflow: visible; isolation: isolate;
-  background: none; border-top: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
-}
-html.is-app .ovh-tabbar::before {   /* the bar */
-  content: ''; position: absolute; inset: 0; z-index: -2; clip-path: var(--top);
-  background: linear-gradient(180deg, #4a4f5a 0%, #2a2e36 14%, #16191f 42%, #090b0f 100%);
-}
-html.is-app .ovh-tabbar::after {    /* the bright line along its top edge */
-  content: ''; position: absolute; inset: 0; z-index: -1;
-  clip-path: polygon(0 0, 22% 19px, 38.5% var(--bar-dip), 61.5% var(--bar-dip), 78% 19px, 100% 0, 100% 2.5px, 78% 21.5px, 61.5% calc(var(--bar-dip) + 2.5px), 38.5% calc(var(--bar-dip) + 2.5px), 22% 21.5px, 0 2.5px);
-  background: var(--bar-line);
-}
-html.is-app .ovh-tab { padding: 0; color: #d8efe4; }
-html.is-app .ovh-tab-lit { display: none; }
-html.is-app .ovh-tab-body { position: relative; display: grid; place-items: center; width: 100%; height: 100%; padding-top: 18px; }
-html.is-app .ovh-tab-body .ovh-tab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-html.is-app .ovh-tab-body .ovh-tab-icon { width: 44px; height: 42px; filter: drop-shadow(0 2px 0 #0b2a24) drop-shadow(0 3px 2px rgba(0, 0, 0, .6)); }
-html.is-app .ovh-tab:not(.ovh-tab--home).is-on { color: var(--fb-green); }
-html.is-app .ovh-tab:not(.ovh-tab--home):not(.is-on) .ovh-tab-icon { opacity: .86; }
-html.is-app .ovh-tab:active .ovh-tab-body { transform: translateY(1px); }
-/* the dark slanted seams: between the outer and inner side tabs */
-html.is-app .ovh-tab:nth-child(1)::after, html.is-app .ovh-tab:nth-child(4)::after {
-  content: ''; position: absolute; right: 0; top: 24px; bottom: 6px; width: 3px;
-  background: linear-gradient(90deg, rgba(0, 0, 0, .75), rgba(255, 255, 255, .08)); transform: skewX(-24deg);
-}
-html.is-app .ovh-tab:nth-child(4)::after { transform: skewX(24deg); }
-html.is-app .ovh-tab-badge, html.is-app .ovh-tab-tag {
-  top: -4px; left: auto; right: -8px; min-width: 22px; height: 22px; border-radius: 11px; font-size: 13px;
-  box-shadow: 0 0 0 2px #fff, 0 2px 3px rgba(0, 0, 0, .6);
-}
-
-/* HOME: the hexagon in the dip, rim / dark gap / rim / face */
-html.is-app .ovh-tab--home { z-index: 2; align-self: stretch; height: 100%; margin: 0; padding: 5px 0 0; }
-html.is-app .ovh-home-plate {
-  --hex: polygon(13% 0, 87% 0, 100% 36%, 89% 100%, 11% 100%, 0 36%);
-  position: relative; display: block; width: 100%; height: 100%;
-  clip-path: var(--hex); background: #7d8796;   /* the outer rim (green when Home is the page) */
-}
-html.is-app .ovh-home-plate::before { content: ''; position: absolute; inset: 2px 2px 0; clip-path: var(--hex); background: #05080b; }
-html.is-app .ovh-home-plate::after { content: ''; position: absolute; inset: 5px 5px 0; clip-path: var(--hex); background: #7d8796; }
-html.is-app .ovh-home-face {
-  position: absolute; inset: 7px 7px 0; z-index: 1; clip-path: var(--hex);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding-bottom: 6px;
-  background: radial-gradient(90% 75% at 50% 30%, #2b3a4c 0%, #172231 50%, #0a0f17 100%); color: #e1ecf5;
-}
-html.is-app .ovh-home-face::before {   /* the bright strip across the face's top */
-  content: ''; position: absolute; left: 18%; right: 18%; top: 4px; height: 2px; background: rgba(255, 255, 255, .45);
-}
-html.is-app .ovh-tab--home .ovh-tab-icon { position: relative; width: auto; height: auto; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .6)); }
-html.is-app .ovh-tab--home .ovh-tab-label { font-size: 16px; letter-spacing: 1px; color: #fff; font-style: italic; text-shadow: 0 2px 0 rgba(0, 0, 0, .7); }
-html.is-app .ovh-tab--home.is-on .ovh-home-plate, html.is-app .ovh-tab--home.is-on .ovh-home-plate::after { background: var(--bar-line); }
-html.is-app .ovh-tab--home.is-on .ovh-home-face { background: radial-gradient(90% 75% at 50% 30%, #1f5c4c 0%, #10302b 50%, #08161a 100%); color: #d6fbe9; }
-html.is-app .ovh-tab--home.is-on .ovh-home-face::before { background: rgba(169, 240, 207, .7); }
-html.is-app .ovh-tab--home:active .ovh-home-face { transform: translateY(1px); }
-/* the hexagon runs off the bottom of the screen: it stood on the row above the home indicator's safe area, so on an
-   iPhone its rims and face stopped on a hard line with a blank band under them (and 4px short on a phone with no
-   inset). It keeps its shoulders where they were (27px down) and its icon and HOME at the same height */
-html.is-app .ovh-tab--home { height: calc(100% + var(--ovh-pad)); margin-bottom: calc(-1 * var(--ovh-pad)); }
-html.is-app .ovh-home-plate { --hex: polygon(13% 0, 87% 0, 100% 27px, 89% 100%, 11% 100%, 0 27px); }
-html.is-app .ovh-home-face { padding-bottom: calc(6px + var(--ovh-pad)); }
-
 /* ═══ The app's screens, one kit (owner 12-15, app only): titles leaning forward with a hard drop shadow, primary keys
    cut on the slant with a bevel, segmented tabs as slanted plates. The website keeps its own. ═══ */
-html.is-app .ag-screen-head .ag-h1, html.is-app .ag-screen .ag-h1, html.is-app .hub-title, html.is-app .dv2-title, html.is-app .s2-title {
-  transform: none; transform-origin: left bottom; text-shadow: 0 3px 0 rgba(0, 0, 0, .55);   /* (upright: owner 12-18, "this new slanted everything doesnt really fit") */
-}
-html.is-app .ag-btn:not(.ag-btn--ghost):not(.ag-btn--quiet):not(.ag-btn--sm) {
-  border-radius: var(--bap-r-btn, 12px);
-  clip-path: none;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .34), inset 0 -3px 0 rgba(0, 0, 0, .22);
-  font-style: normal;
-}
-html.is-app .ag-seg { gap: 6px; padding: 0 6px; overflow: visible; background: none; box-shadow: none; }
-html.is-app .ag-seg button {
-  border-left: 0; font-style: normal;
-  clip-path: none; border-radius: 8px;
-  background: linear-gradient(180deg, #323d52 0%, #222b3b 55%, #171e2b 100%);
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .26);
-}
-html.is-app .ag-seg button.is-on { background: none; }
-html.is-app .ag-seg .ag-seg-pill { clip-path: none; border-radius: 8px; background: linear-gradient(180deg, var(--fb-btn-top), var(--fb-btn-bot)); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .34); }
+/* (the screens' titles: the website's own, owner 12-19) */
 
 /* Home's plates: words in the same forward lean */
 html.is-app .apt-panel-txt b, html.is-app .apt-me-lvl, html.is-app .apl-pool b, html.is-app .apl-play b, html.is-app .apt-coins.coin-pill, html.is-app .apt-streak b { font-style: italic; }

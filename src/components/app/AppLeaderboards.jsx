@@ -255,10 +255,10 @@ function RecordRow({ b, opts, wait, onOpen, style }) {
 const RanksScreen = IS_APP ? lazy(() => import('./ui2/RanksScreen')) : null
 
 // The website's Ranks, as it was before the app overhaul (the overhaul is the phone app's only)
-function AppLeaderboardsWeb({ sport, adsDisabled = false }) {
+export function AppLeaderboardsWeb({ sport, adsDisabled = false, startTab, startPick }) {
   const p = useProgress()
   const uid = p.user?.id ?? null
-  const [tab, setTab] = useState('online')
+  const [tab, setTab] = useState(startTab ?? 'online')
   const [friendsPick, setFriendsPick] = useFriendsOnly()
   const friendsOn = friendsPick && !!uid   // (signing out with Friends on must not leave empty boards)
   const [friendIds, setFriendIds] = useState(() => (friendIdsOf.uid === uid ? friendIdsOf.ids : null))
@@ -286,7 +286,7 @@ function AppLeaderboardsWeb({ sport, adsDisabled = false }) {
   // (baseball: batter or pitcher, its own pick; it starts on the one being played)
   const [baseballPos, setBaseballPos] = useState(() => { try { return localStorage.getItem('baseballPosition') === 'pit' ? 'pit' : 'bat' } catch { return 'bat' } })
   const position = boardSport === 'bucket' ? null : boardSport === 'baseball' ? baseballPos : footballPos
-  const [pick, setPick] = useState({ online: 'rating', today: 'daily' })
+  const [pick, setPick] = useState(() => ({ online: 'rating', today: 'daily', ...(startTab && startPick ? { [startTab]: startPick } : {}) }))   // (the app opens a board from Daily: ui2/RanksScreen)
   const [btMode, setBtMode] = useState('bt')
   const [sxMode, setSxMode] = useState('sx')   // SIXTY FEET's own choice (baseball): wins, this week, HR, K
   const [open, setOpen] = useState(null)   // a record's full board

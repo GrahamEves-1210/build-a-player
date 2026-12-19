@@ -149,7 +149,7 @@ function BoardRows({ p, board, total = false }) {
   // (a Daily score to one decimal, 97.4: the board's tie-breaker; the Weekly Cup's total stays whole)
   const val = r => (total ? r.total : dailyScore(r))
   // (the app says what the 2/7 counts: days played this week)
-  const days = r => (total ? <small className="ag-cup-days">{r.days}/7{IS_APP ? ' DAYS' : ''}</small> : null)
+  const days = r => (total ? <small className="ag-cup-days">{r.days}/7</small> : null)
   return (
     <>
       {board?.rows.slice(0, 10).map((r, i) => (
@@ -223,7 +223,7 @@ function Standings({ p, board }) {
   const [which, setWhich] = useState('today')
   return (
     <section className="dv2-boards" aria-label="Standings">
-      {!IS_APP && <header className="dv2-head"><h2>LEADERBOARDS</h2></header>}
+      <header className="dv2-head"><h2>LEADERBOARDS</h2></header>
       <div className="dv2-panel">
         <div className="dv2-seg" role="tablist" aria-label="Board">
           {[['today', 'DAILY CHALLENGE'], ['cup', 'WEEKLY CUP']].map(([id, label]) => (
@@ -270,7 +270,7 @@ function Missions({ p }) {
 const DailyScreen = IS_APP ? lazy(() => import('./ui2/DailyScreen')) : null
 
 // The website's Daily, as it was before the app overhaul (the overhaul is the phone app's only)
-function AppDailyWeb({ sport, onClose }) {
+export function AppDailyWeb({ sport, onClose }) {
   const p = useProgress()
   const reset = useCountdown()
   const isBucket = sport === 'bucket'

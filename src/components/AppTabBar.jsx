@@ -8,7 +8,7 @@ import AppToasts, { LevelUp } from './app/AppToasts'
 import { useProgress, getProgress, STREAK_REWARDS, missionDef, cardsOpen } from '../lib/progress'
 import { whatsNewSeen, markWhatsNewSeen, WHATS_NEW } from '../lib/whatsNew'
 import { REVIEW_ON, initReviewAsk, majorReviewDue, firstReviewDue, markShown } from '../lib/reviewAsk'
-import { IconBag, IconProfile, IconCalendar, IconPodium, IconBagLine, IconProfileLine, IconCalendarLine, IconPodiumLine, IconHome } from './app/icons'
+import { IconBag, IconProfile, IconCalendar, IconPodium, IconBagLine, IconProfileLine, IconCalendarLine, IconPodiumLine, IconHome, IconPlay } from './app/icons'
 import { slideIn, haptic } from '../lib/juice'
 import './app/dock-motion.css'
 import { startPresence } from '../lib/presence'
@@ -18,9 +18,9 @@ import { routeScreen, screenAtLoad, parsePath } from '../lib/routes'
 import './app/ovh-shell.css'
 import XmasLayer from './app/XmasLayer'
 // the app's UI2 (owner 12-17): its dock tab and the top HUD on the five tabs (components/app/ui2, README.md)
-import DockTab from './app/ui2/Dock'
+import DockTab, { GlyphModes, GlyphModesLine } from './app/ui2/Dock'
+import { useHomeView, setHomeView } from './app/ui2/homeView'
 const HudBar = IS_APP ? lazy(() => import('./app/ui2/HudBar')) : null
-import { useClassicHome } from '../lib/homeLook'
 
 const AppDaily = lazy(() => import('./app/AppDaily'))
 const AppCards = lazy(() => import('./app/AppCards'))
@@ -142,7 +142,7 @@ function HudClass({ on, solid }) {
 
 export default function AppTabBar() {
   const [state, setState]       = useState(() => window.__bapPage ?? { page: 'splash', sport: 'nfl' })
-  const classicHomeOn = useClassicHome()
+  const homeV = useHomeView()   // the app's Home: 'play' (the game) or 'modes' (every mode), the dock's PLAY and MODES
   const [menuOpen, setMenuOpen] = useState(false)   // false | true (More) | 'pro' (More → BAP Pro)
   const [player, setPlayer]     = useState(null)    // { id, username }: their profile sheet
   const [shopTab, setShopTab]   = useState('featured')
@@ -242,7 +242,10 @@ export default function AppTabBar() {
   // (Website: the bottom ad rail is measured into --web-rail by lib/railWatch.js, started in main.jsx: the dock,
   // screens and sheets sit above it)
   // Website: the app-look pages (home, profile) take the app's page styling
-  useEffect(() => { if (!IS_APP) document.documentElement.classList.toggle('ag-page', WEB_DOCK_ON.has(state.page)) }, [state.page])
+  // (the app too, owner 12-19: "the app ui style diverges from the website". The app is the website, wrapped: it wears
+  // the website's own look, html.app-look, and ag-page on the same pages; its own differences are the html.is-app rules)
+  useEffect(() => { document.documentElement.classList.toggle('ag-page', WEB_DOCK_ON.has(state.page)) }, [state.page])
+  useEffect(() => { if (!IS_APP) return undefined; const r = document.documentElement; r.classList.add('app-look'); return () => r.classList.remove('app-look') }, [])
   // the native shell (app/ovh-shell.css): the tab bar's height for everything that keeps clear of it; ovh-nodock when
   // the bar is away (a head-to-head match), so a screen's own bottom bar drops to the edge
   const dockAway = HIDE_ON.has(state.page) || screen === 'review' || (!IS_APP && !screen && !WEB_DOCK_ON.has(state.page))   // (no tab bar on the review screen: owner 12-15)
@@ -258,7 +261,9 @@ export default function AppTabBar() {
   if (!IS_APP && !APP_LOOK) return null
   const hidden = HIDE_ON.has(state.page) || screen === 'review' || (!IS_APP && !screen && !WEB_DOCK_ON.has(state.page))
   // (the sign-in sheet is the profile's door for a guest: PROFILE stays lit under it, not the page behind; polish 12-02)
-  const active = (screen && backRef.current) || screen || pendingTab || (IS_APP && authOpen ? 'profile' : state.page in TAB_FOR_PAGE ? TAB_FOR_PAGE[state.page] : 'play')
+  const active0 = (screen && backRef.current) || screen || pendingTab || (IS_APP && authOpen ? 'profile' : state.page in TAB_FOR_PAGE ? TAB_FOR_PAGE[state.page] : 'play')
+  // (the app: Home's MODES face lights MODES)
+  const active = IS_APP && active0 === 'play' && homeV === 'modes' ? 'modes' : active0
   // Home itself, with nothing over it: only then does the Home button sit dimmed
   const atHome = state.page === 'splash' && !screen && !menuOpen && !authOpen && !player
   activeRef.current = active
@@ -286,13 +291,14 @@ export default function AppTabBar() {
   // the app's top HUD (UI2): on the five tabs, with nothing over them (html.u2-hud-on: their screens start under it;
   // u2-hud-solid: a night band behind it where the page scrolls under, everywhere but Home's stage)
   // (Classic Home has its own top on Home: the player, coins and the menu, AppHomeClassic.jsx)
-  const hudOn = IS_APP && menuPage && !authOpen && !player && !(classicHomeOn && state.page === 'splash' && !screen)
-  const hudSolid = hudOn && !!(screen || state.page !== 'splash')
+  // (Home is the website's Home in the app, owner 12-19: its own top row, the website's, stands in for the HUD there)
+  const hudOn = IS_APP && menuPage && !authOpen && !player && !(state.page === 'splash' && !screen && homeV !== 'modes')
+  const hudSolid = hudOn
 
   return (
     <>
       <XmasLayer on={menuPage} replay={`${state.sport}-${screen ?? state.page}`} />
-      {hudOn && <Suspense fallback={null}><HudBar /></Suspense>}
+      {hudOn && <Suspense fallback={null}><HudBar badge={claimable} /></Suspense>}
       <HudClass on={hudOn} solid={hudSolid} />
       {/* one screen swapped for another (Daily ↔ Shop): a solid floor under the incoming one while it slides in, so the
           page underneath never shows through its fade (owner 12-01: it flashed another screen) */}
@@ -318,15 +324,28 @@ export default function AppTabBar() {
       {!hidden && !IS_APP && <div className="ag-dock-floor" aria-hidden="true" />}
       {!hidden && (
         <nav className={IS_APP ? `ovh-tabbar u2-dock ovh-tabbar--${state.sport}` : `ag-dock ag-dock--${state.sport}`} aria-label="Main">
-          {/* the login streak's day on Daily (a reward to claim outranks it) */}
-          <Tab label="SHOP" Icon={IconBag} Line={IconBagLine} active={active === 'shop'} onClick={open('shop')} badge={shopBadge} />
-          <Tab label="DAILY" Icon={IconCalendar} Line={IconCalendarLine} active={active === 'daily'} onClick={open('daily')} badge={badge} tag={progress.streak?.count > 1 ? progress.streak.count : null} tagKind="streak" />
-          {/* HOME: raised in the middle, lit green when it's the page */}
-          <Tab label="HOME" home Icon={IconHome} Line={IconHome} active={active === 'play'} onClick={() => { if (!atHome) go('home')() }} />
-          <Tab label="RANKS" Icon={IconPodium} Line={IconPodiumLine} active={active === 'leaderboard'} onClick={state.page === 'leaderboard' && !screen ? undefined : go('leaderboard')} />
-          {/* unclaimed achievements and completed sets show here and on the profile's own buttons */}
-          <Tab label="PROFILE" Icon={IconProfile} Line={IconProfileLine} active={['profile', 'locker', 'cards', 'achievements'].includes(active)} badge={claimable}
-            onClick={state.page === 'profile' && !screen ? undefined : go('profile')} />
+          {IS_APP ? (
+            <>
+              {/* the app (owner 12-19): the game in the middle as PLAY, the modes beside it; Profile is the HUD's avatar */}
+              <Tab label="SHOP" Icon={IconBag} Line={IconBagLine} active={active === 'shop'} onClick={open('shop')} badge={shopBadge} />
+              <Tab label="DAILY" Icon={IconCalendar} Line={IconCalendarLine} active={active === 'daily'} onClick={open('daily')} badge={badge} tag={progress.streak?.count > 1 ? progress.streak.count : null} tagKind="streak" />
+              <Tab label="PLAY" home Icon={IconPlay} Line={IconPlay} active={active === 'play'} onClick={() => { setHomeView('play'); if (!atHome) go('home')() }} />
+              <Tab label="MODES" Icon={GlyphModes} Line={GlyphModesLine} active={active === 'modes'} onClick={() => { setHomeView('modes'); if (!atHome) go('home')() }} />
+              <Tab label="RANKS" Icon={IconPodium} Line={IconPodiumLine} active={active === 'leaderboard'} onClick={state.page === 'leaderboard' && !screen ? undefined : go('leaderboard')} />
+            </>
+          ) : (
+            <>
+            {/* the login streak's day on Daily (a reward to claim outranks it) */}
+            <Tab label="SHOP" Icon={IconBag} Line={IconBagLine} active={active === 'shop'} onClick={open('shop')} badge={shopBadge} />
+            <Tab label="DAILY" Icon={IconCalendar} Line={IconCalendarLine} active={active === 'daily'} onClick={open('daily')} badge={badge} tag={progress.streak?.count > 1 ? progress.streak.count : null} tagKind="streak" />
+            {/* HOME: raised in the middle, lit green when it's the page */}
+            <Tab label="HOME" home Icon={IconHome} Line={IconHome} active={active === 'play'} onClick={() => { if (!atHome) go('home')() }} />
+            <Tab label="RANKS" Icon={IconPodium} Line={IconPodiumLine} active={active === 'leaderboard'} onClick={state.page === 'leaderboard' && !screen ? undefined : go('leaderboard')} />
+            {/* unclaimed achievements and completed sets show here and on the profile's own buttons */}
+            <Tab label="PROFILE" Icon={IconProfile} Line={IconProfileLine} active={['profile', 'locker', 'cards', 'achievements'].includes(active)} badge={claimable}
+              onClick={state.page === 'profile' && !screen ? undefined : go('profile')} />
+            </>
+          )}
         </nav>
       )}
       {/* the More sheet slides back out when it closes */}

@@ -14,7 +14,6 @@ import { valToGrade, HEADSHOT_BASE } from '../utils/simulation'
 import { getUsername } from '../lib/discord'
 import './app/ovh-cap.css'
 import { IconClose } from './app/icons'
-import { IS_APP } from '../lib/platform'
 
 // ═════════════════════════════════════════════════════════════════════════════
 // SALARY CAP (soccer): the parallel of BucketSalaryCap.jsx. A daily board of five columns ×
@@ -667,10 +666,7 @@ export default function SoccerSalaryCap({ onConfirm, onBack, user, initialDateSt
   return (
     <div className="sc-screen sc-screen--soccer">
       <div className="sc-header">
-        {/* (the app, UI2 phase 3C: the board's name, the sport and the day under it) */}
-        {IS_APP
-          ? <div className="sc-title-block"><div className="sc-title">SALARY CAP</div><div className="sc-title-mode">SOCCER · {mode === 'infinite' ? 'INFINITE' : `DAILY, ${activeDate.label.toUpperCase()}`}</div></div>
-          : <div className="sc-title">BUILD<span style={{ color: '#a855f7' }}>-A-</span>PLAYER <span style={{ color: '#a855f7' }}>SALARY</span></div>}
+        <div className="sc-title">BUILD<span style={{ color: '#a855f7' }}>-A-</span>PLAYER <span style={{ color: '#a855f7' }}>SALARY</span></div>
         <div className="sc-footer-icons">
           {(effectiveShufflesLeft > 0 || effectiveScoutsLeft > 0) && (mode === 'infinite' || !alreadyPlayed) && (
             <div className="sc-power-wrap">

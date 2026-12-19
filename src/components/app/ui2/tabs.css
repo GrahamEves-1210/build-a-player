@@ -1,31 +1,30 @@
 /* UI2 phase 2: section tabs and chips (SlantTabs.jsx). App only (html.is-app). */
 
-/* ═══ SLANT TABS: leaning Anton words; the lit one on a slanted navy plate, the sport's rule under it ═══ */
+/* ═══ SECTION TABS (SlantTabs.jsx): the website's underline tabs (the Shop's .s2-tabs, owner 12-19): Bebas 19px
+   tracked .11em, grey words 22px apart, the lit one white with a 3px cobalt bar under it that glides tab to tab ═══ */
 html.is-app .u2-tabs {
-  position: relative; display: flex; align-items: stretch; gap: 0; padding: 4px 12px 0; margin: 0;
+  position: relative; display: flex; align-items: stretch; gap: 22px; padding: 4px 16px 0; margin: 0;
   overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch;
-  border-bottom: 1px solid var(--u2-line);
+  border-bottom: 1px solid var(--bap-hair, rgba(255, 255, 255, .10));
 }
 html.is-app .u2-tabs::-webkit-scrollbar { display: none; }
 html.is-app .u2-tabs-t {
-  position: relative; flex: 1 0 auto; display: grid; place-items: center; min-height: 44px; padding: 0 9px 3px; margin: 0;
-  border: 0; background: none; color: var(--u2-text-3); cursor: pointer; isolation: isolate;
+  position: relative; flex: 0 0 auto; display: block; min-height: 44px; padding: 8px 0 11px; margin: 0;
+  border: 0; background: none; color: rgba(208, 218, 240, .72); cursor: pointer;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: color .15s ease;
 }
 html.is-app .u2-tabs-w {
-  display: inline-block; transform: skewX(var(--u2-skew)); white-space: nowrap;
-  font-family: var(--u2-label); font-size: 17px; line-height: 1; letter-spacing: .08em; text-transform: uppercase;
+  display: inline-block; white-space: nowrap; transform: none;
+  font-family: var(--bap-label); font-size: 19px; line-height: 1; letter-spacing: .11em; text-transform: uppercase;
 }
 html.is-app .u2-tabs-t.is-on { color: #fff; }
-html.is-app .u2-tabs-t.is-on .u2-tabs-w { text-shadow: 0 2px 0 rgba(0, 0, 0, .5); }
 html.is-app .u2-tabs-t.is-gold { color: color-mix(in srgb, var(--u2-gold-ring) 78%, transparent); }
 html.is-app .u2-tabs-t.is-gold.is-on { color: #fbe28c; }
-html.is-app .u2-tabs-lit {   /* the plate: navy steel leaning, its top lit, the sport's rule along its foot */
-  position: absolute; left: 2px; right: 2px; top: 3px; bottom: 0; z-index: -1; transform: skewX(var(--u2-skew)); border-radius: 3px 3px 0 0;
-  background: linear-gradient(180deg, var(--u2-navy-hi) 0%, var(--u2-navy-lo) 100%);
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .22), inset 0 -3px 0 var(--u2-accent);
+html.is-app .u2-tabs-lit {   /* the bar under the lit tab */
+  position: absolute; left: 0; right: 0; top: auto; bottom: 0; height: 3px; z-index: 0; transform: none;
+  border-radius: 2px 2px 0 0; background: var(--bap-blue, #0057c4); box-shadow: none;
 }
-html.is-app .u2-tabs-t:active .u2-tabs-w { transform: skewX(var(--u2-skew)) scale(.95); }
+html.is-app .u2-tabs-t:active .u2-tabs-w { transform: scale(.95); }
 html.is-app .u2-tabs-pip {
   position: absolute; top: 0; right: 0; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: grid; place-items: center;
   font: 800 12px/1 var(--u2-body); font-style: normal; color: #fff; background: #ef4444; box-shadow: 0 0 0 2px var(--u2-bg);

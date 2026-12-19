@@ -95,7 +95,7 @@ function Cell({ r, tier, track, reached, claimed, locked, name, onClaim, flash }
 const PassScreen = IS_APP ? lazy(() => import('./ui2/PassScreen')) : null
 
 // The website's version, as it was before the app overhaul (the overhaul is the phone app's only)
-function AppPassWeb({ onClose }) {
+export function AppPassWeb({ onClose }) {
   const p = useProgress()
   const bp = p.bp
   const sells = useSells()

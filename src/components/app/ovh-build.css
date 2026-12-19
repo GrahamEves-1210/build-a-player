@@ -32,46 +32,19 @@
   /* the build's long list, the report/comp switch, reset and the fan line: off the screen (the OPTIONS sheet has the line) */
   html.is-app.ovh-shell .game-layout.ag-drop .panel-right > :is(.build-slots, .panel-footer, .bap-disclaimer, .rc-comp-switch, .rc-comp) { display: none !important; }
 
-  /* the nameplate, compact: the ring, the title and size on one row, SIMULATE under it */
-  html.is-app.ovh-shell .game-layout.ag-drop .rcf {
-    padding: 10px 14px 16px !important; gap: 10px !important; margin: 0 !important;
-    border-top: 1px solid rgba(255, 255, 255, .08); border-radius: 0 !important;
-    background: rgba(9, 12, 11, .96) !important;
-  }
-  html.is-app.ovh-shell .game-layout.ag-drop .rcf { --rcf-ring: 62px !important; }
-  html.is-app.ovh-shell .game-layout.ag-drop .rcf-plate { grid-template-columns: auto minmax(0, 1fr) auto !important; column-gap: 12px !important; padding: 0 !important; align-items: center !important; min-height: 0 !important; }
-  html.is-app.ovh-shell .game-layout.ag-drop .rcf-ovr { margin-right: 0 !important; }
-  html.is-app.ovh-shell .game-layout.ag-drop .rcf-ovr-num { font-size: 28px !important; }
-  html.is-app.ovh-shell .game-layout.ag-drop .rcf-ovr::after { right: -7px !important; }
-  html.is-app.ovh-shell .game-layout.ag-drop .rcf-ovr-lbl { font-size: 11px !important; letter-spacing: 1.4px !important; }
-  html.is-app.ovh-shell .game-layout.ag-drop .rcf-id { padding-left: 4px !important; gap: 2px !important; flex: 1 1 auto; min-width: 0; }
-  html.is-app.ovh-shell .game-layout.ag-drop .rcf-eyebrow { font-size: 13px !important; }
-  html.is-app.ovh-shell .game-layout.ag-drop .rcf-title { font-size: 24px !important; line-height: 1.05 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  /* a long archetype steps down to fit beside OPTIONS (TRANSCENDENT POST SCO…, MIDDLE-OF-THE-ORDER SL…) */
-  html.is-app.ovh-shell .game-layout.ag-drop .rcf-title.is-long { font-size: 19px !important; letter-spacing: .2px; }
-  html.is-app.ovh-shell .game-layout.ag-drop .rcf-title.is-xlong { font-size: 16px !important; letter-spacing: 0; }
-  html.is-app.ovh-shell .game-layout.ag-drop .rcf-stats { gap: 12px !important; margin-top: 2px !important; flex-wrap: nowrap !important; white-space: nowrap; }
-  html.is-app.ovh-shell .game-layout.ag-drop .rcf-stat b { font-size: 20px !important; }
-  html.is-app.ovh-shell .game-layout.ag-drop .rcf-stat small { font-size: 13px !important; }
-  html.is-app.ovh-shell .game-layout.ag-drop .rcf-actions { gap: 8px !important; margin: 0 !important; }
-  html.is-app.ovh-shell .game-layout.ag-drop :is(.rcf-cta, .rcf-share) { height: 52px !important; min-height: 0 !important; }
-  html.is-app.ovh-shell .game-layout.ag-drop .rcf-cta { font-size: 24px !important; }
-  html.is-app.ovh-shell .game-layout.ag-drop .rcf-share { width: 56px !important; }
-  html.is-app.ovh-shell .game-layout.ag-drop .rcf-share span { display: none; }
+  /* the nameplate: the website's (BuildFooter.jsx, buildFooter.css), its sizes kept (owner 12-19); it
+     sits on the dock with no margin */
+  html.is-app.ovh-shell .game-layout.ag-drop .rcf { margin: 0 !important; }
 }
 
-/* OPTIONS: the key on the nameplate's right that opens the sheet (Sandbox, Starters Only, the fan line) */
+/* OPTIONS: the key beside SIMULATE / N SLOTS REMAINING that opens the sheet (Sandbox, Starters Only, the fan line), in the
+   website's SHARE key's look (.rcf-share, buildFooter.css); with Sandbox on its word turns the Sandbox gold */
 .ovh-bf-opts { display: none; }
 @media (max-width: 768px) {
-  html.is-app.ovh-shell .ovh-bf-opts {
-    position: relative; flex: none; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-    width: 58px; height: 58px; border-radius: 14px; border: 1.5px solid rgba(255, 255, 255, .12); background: #121a16; color: rgba(226, 236, 231, .8);
-    font-family: var(--ag-font); font-size: 13px; letter-spacing: 1.2px; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent;
-    transition: transform .12s ease;
-  }
-  html.is-app.ovh-shell .ovh-bf-opts:active { transform: scale(.94); }
-  html.is-app.ovh-shell .ovh-bf-opts svg { width: 22px; height: 22px; }
-  html.is-app.ovh-shell .ovh-bf-opts.is-on { color: var(--fb-on, #06140c); background: var(--fb-green); border-color: transparent; }
+  html.is-app.ovh-shell .ovh-bf-opts { display: flex; }
+  html.is-app.ovh-shell .rcf-plate > .ovh-bf-opts { width: 64px; }
+  html.is-app.ovh-shell .rcf-plate:has(> .ovh-bf-opts) { grid-template-columns: auto minmax(0, 1fr) auto !important; }
+  html.is-app.ovh-shell .ovh-bf-opts.is-on { color: #f2d675; border-color: rgba(242, 214, 117, .6); }
   /* the sandbox card lives in the sheet now */
   html.is-app.ovh-shell .game-layout.ag-drop .rcf > :is(.ag-sandbox, .ag-sandbox-wrap, .rc-sandbox-outer, .ag-sandbox-outer) { display: none !important; }
 }

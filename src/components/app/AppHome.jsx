@@ -44,7 +44,7 @@ import './pool-dim.css'
 import './calm-cards.css'
 // PLAY in the Build-A-Player lettering, cut from the wordmark, in black on a silver key like the letters' own face
 // (owner 12-16; scripts/brand/play-word.mjs, play-word.css). Where the new
-// wordmark shows (NEW_WORDMARK: the website); the app keeps its typed PLAY, as it keeps its own wordmark
+// wordmark shows (NEW_WORDMARK: the website and the app)
 // More Ways to Play as calmer cards (owner 12-16, a try): each card its art, its name and its one line; the extras inside
 // them (Career's RINGS / MVPS / HOF banners, the Auction card's tournament panel, the 2M Drill's scoreboard bug) are
 // left to the modes' own screens. app/calm-cards.css; false puts them back
@@ -57,6 +57,7 @@ const PlayWord = () => NEW_WORDMARK
 import AppHero from './AppHero'
 import { BonusBall, DropButton, PassRing, PotdButton, HomeSheet, markSeen, modeSeen, PassPanel, DailyPanel } from './ovh-home-delight'
 import HomeStage from './ui2/HomeStage'   // the app's Home (UI2, owner 12-17)
+import { useHomeView } from './ui2/homeView'   // the app's Home: the game (PLAY) or the modes (MODES), from the dock
 import './ovh-home.css'
 import './potd.css'   // Players of the Day's race bars, the viewer's line under the cut, the payout clock
 import './home-modes.css'   // MORE WAYS TO PLAY's grid and the Trait Auction's card (the tournament inside it)
@@ -760,11 +761,17 @@ let homeScroll = 0, homeScrollAt = 0   // (per game root: a sport switch opens t
 // SOCCER_MODES). `faces`: soccer's strikers on its two pool cards ({ current, alltime }, headshot ids)
 // 2 Minute Drill on Home (owner 11-30: hidden for now, Depth Chart back in its spot; /2-minute-drill still opens it)
 const DRILL_LIVE = true
+// The app's Home is the website's Home (owner 12-19: "the app ui style diverges from the website in so many meaningless
+// ways"): the long page, the same pieces in the same order. Only the app's own differences stay: its HUD and dock in
+// place of the site's top row, no ads, no web-only offers. false brings back the UI2 stage (HomeStage)
+const APP_WEB_HOME = true
 
 export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalDrive = null, onVersus, onBlacktop, blacktop, onSquad, squad = null, onAuction, onCareer, career = null, onSixty = null, resume = null, user, renderBucketFigure, footer = null, soon = null, faces = null, onCFB = null, onCBB = null, onFranchise = null, onNbaFranchise = null }) {
   const howtoFlash = useHowtoFlash(user)   // HOW TO PLAY flashes once for a new, signed-out visitor
   const prog = useProgress()
   const compact = useCompact()
+  const homeV = useHomeView()
+  const appModes = IS_APP && APP_WEB_HOME && homeV === 'modes'   // (the app's MODES tab: Home shows every mode as its card)
   const belowFold = useBelowFold()
   const [sheet, setSheet] = useState(null)   // the phone hub's sheets: 'modes' | 'potd'
   // the app's Home (v2, owner 12-15): the mode PLAY starts, remembered a sport at a time, and its full-screen picker
@@ -798,6 +805,9 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
       el.removeEventListener('scroll', save)
     }
   }, [])
+  // (the app: PLAY and MODES are two faces of one scroller; each opens at its top)
+  const viewWas = useRef(homeV)
+  useLayoutEffect(() => { if (viewWas.current === homeV) return; viewWas.current = homeV; if (homeRef.current) homeRef.current.scrollTop = 0 }, [homeV])
   const here = usePresence()?.areas ?? {}   // how many are in each online mode right now
   const auHere = here.auction ?? 0
   const cs = prog.stats?.compete
@@ -807,7 +817,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   const isBucket = sport === 'bucket'
   // the goat lockup (components/GoatLockup.jsx): the website's Home in every sport (owner 12-16: "should be used on all
   // of them"). Build-A-Bucket stays where search reads it: /bucket's title, h1, description and the lockup's alt text
-  const goatLock = NEW_WORDMARK && !IS_APP
+  const goatLock = NEW_WORDMARK && (!IS_APP || APP_WEB_HOME)   // (the app: the website's lockup on Home, owner 12-19)
   // soccer: the striker (GK shows, locked, until it's built); the basketball figure stands in for now
   const isSoccer = sport === 'soccer'
   // baseball: a batter or a pitcher, on the basketball figure for now (lib/baseballUi.js BASEBALL_SILHOUETTE)
@@ -1061,6 +1071,58 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
     </section>
   )
   const modes = useMemo(() => modesFor((id, fn) => fn), [sp, sport, isBucket, isSoccer, isBaseball, soon, career, crLine, auLine, btLine, btLive, sqLine, here.blacktop, auHere, onCareer, onBlacktop, onAuction, onSquad, onSixty, onDepthChart, onFinalDrive, hasCFB, hasCBB, hasFranchise, !!onNbaFranchise, !!squad])   // eslint-disable-line react-hooks/exhaustive-deps
+  // The app's MODES tab (owner 12-19): every mode as its website card, grouped by how it's played. The same cards and
+  // taps as More Ways to Play; the Trait Auction's card keeps the daily tournament in it
+  const modesApp = IS_APP && APP_WEB_HOME && (() => {
+    const group = (label, top, rest) => (top || rest.some(Boolean)) && (
+      <section className="ag-ways u4-modes-group" aria-label={label} key={label}>
+        <h2 className="ag-ways-label">{label}</h2>
+        {top && <div className="ag-cards ag-cards--au">{top}</div>}
+        {rest.some(Boolean) && restRow(rest)}
+      </section>
+    )
+    const careerCard = onCareer && (
+      <ModeArt kind="career" tone="career" title="CAREER" tag={sport === 'nfl' || sport === 'bucket' ? (HS_LIVE ? 'NOW WITH ERAS & HS' : 'NOW WITH ERAS') : null} tagCls={sport === 'nfl' || sport === 'bucket' ? 'ag-mc-tag--eras' : ''} line={crLine} color={career?.fit?.color} onClick={onCareer} soon={!!soon?.career}>
+        <Rafters career={career} sport={isSoccer || isBaseball ? sport : undefined} />
+        {!isBucket && !isSoccer && !isBaseball && (career?.build
+          ? <Suspense fallback={null}><CareerFigure c={career} /></Suspense>
+          : <Art src="fig-qb" cls="ag-art--hero" />)}
+      </ModeArt>
+    )
+    const nfl = !isBucket && !isSoccer && !isBaseball
+    return (
+      <>
+        {group('ONLINE', auctionCard(false), [
+          isBucket && onBlacktop && (
+            <ModeArt key="bt" small kind="blacktop" tone="blacktop" title="BLACKTOP" dot={false} tag="UPDATED" line={btLine} live={btLive ? 0 : here.blacktop} onClick={() => { markSeen('blacktop'); onBlacktop() }}>
+              <img className="ag-mc-court" src="/courts/thumbs/ct-blacktop.webp" alt="" loading="lazy" decoding="async" draggable={false} />
+              <span className="ag-paint" aria-hidden="true"><b>1V1</b><b>2V2</b><b>KOTH</b></span>
+            </ModeArt>
+          ),
+          isBaseball && onSixty && <ModeArt key="sixty" small kind="blacktop" tone="sixty" title="SIXTY FEET" dot={false} line="Online 1v1 duel" onClick={onSixty}><SixtyArt /></ModeArt>,
+        ])}
+        {group('SEASONS', careerCard, [
+          nfl && hasCFB && <CFBCard key="cfb" small onClick={() => cfbRef.current?.()} />,
+          isBucket && hasCBB && <CBBCard key="cbb" small onClick={() => cbbRef.current?.()} />,
+          nfl && hasFranchise && <FranchiseCard key="fr" wide onClick={() => frRef.current?.()} />,
+          isBucket && onNbaFranchise && <NbaFranchiseCard key="nbafr" onClick={() => nbaRef.current?.()} />,
+          onSquad && !(nfl && hasFranchise) && !isBucket && (
+            <ModeArt key="squad" small kind="squad" tone="squad" title="SQUAD BUILDER" line={sqLine} onClick={onSquad} soon={!!soon?.squad}>
+              {isSoccer ? <Formation /> : isBaseball ? <Diamond /> : <TeamRow />}
+            </ModeArt>
+          ),
+        ])}
+        {group('DAILY', null, [
+          isSoccer || isBaseball
+            ? <ModeArt key="salary" small kind="quick" tone="salary" title="SALARY CAP" line="Daily grid" onClick={() => startRef.current('salarycap')} soon={!!soon?.salary}>{isSoccer ? <Fees /> : <BaseballFees />}</ModeArt>
+            : <Fragment key="salary">{salaryCard(true)}</Fragment>,
+          nfl && (onFinalDrive && DRILL_LIVE
+            ? <ModeArt key="drive" small kind="quick" tone="drive" title="THE 2M DRILL" tag="UPDATED" line="Today's drive" onClick={() => { markSeen('drive'); markSeen('drive-upd'); onFinalDrive() }}><DriveArt /></ModeArt>
+            : onDepthChart && <ModeArt key="depth" small kind="quick" tone="depth" title="DEPTH CHART" line="Mini game" onClick={onDepthChart}><DepthArt /></ModeArt>),
+        ])}
+      </>
+    )
+  })()
 
   // the app: the hero is a featured card that swipes between the build, Players of the Day and the missions (AppHero)
   const online = useOnline()
@@ -1082,7 +1144,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   )
   const heroFaces = (pool === 'all-time' ? facesGreat : facesNow)?.slice(0, 3).map(f => <img key={f.id} src={f.team ? teamHint(hsUrl(f.id), f.team) : hsUrl(f.id)} alt="" width="96" height="70" decoding="async" draggable={false} />)
   const heroPool = isSoccer ? SOCCER_POOL[pool === 'all-time' ? 'alltime' : 'current'].label : `${pool === 'all-time' ? 'ALL-TIME' : 'CURRENT'} ${(PLURAL[position] ?? '').toUpperCase()}`   // (soccer's pool names are long enough alone)
-  const stageEl = (extra = null) => IS_APP && compact ? (
+  const stageEl = (extra = null) => IS_APP && compact && !APP_WEB_HOME ? (
     <AppHero sport={sport} title={posWord} figure={figureEl} faces={heroFaces} poolTitle={heroPool} online={online} gold={pool === 'all-time'}
       onSetup={() => setSheet('setup')} onPotd={() => setSheet('potd')} onDaily={() => nav('daily')} />
   ) : (
@@ -1096,11 +1158,11 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
           <div className="ag-stage-beam" />
           <span key={posWord} className="ag-stage-word" style={{ '--len': posWord.length }} aria-hidden="true">{posWord}</span>
           {/* the app: the position on a slanted title banner in the hero's corner (owner 12-15) */}
-          {IS_APP && <span key={`b-${posWord}`} className="apx-banner"><b>{posWord}</b></span>}
+          {IS_APP && !APP_WEB_HOME && <span key={`b-${posWord}`} className="apx-banner"><b>{posWord}</b></span>}
           <OnlineNow />
           {/* the website doesn't open the tutorial by itself (cleared browser data
               would bring it back every visit): it's here when someone wants it */}
-          {!IS_APP && <button className={`ag-howto${howtoFlash}`} onClick={() => { sfx('tap'); startTutorial() }}><svg className="ag-howto-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="M9.4 9.3a2.7 2.7 0 1 1 3.9 2.4c-.8.4-1.3 1-1.3 1.9v.6" /><circle cx="12" cy="17.2" r=".4" /></svg>How to play</button>}
+          {(!IS_APP || APP_WEB_HOME) && <button className={`ag-howto${howtoFlash}`} onClick={() => { sfx('tap'); startTutorial() }}><svg className="ag-howto-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" /><path d="M9.4 9.3a2.7 2.7 0 1 1 3.9 2.4c-.8.4-1.3 1-1.3 1.9v.6" /><circle cx="12" cy="17.2" r=".4" /></svg>How to play</button>}
           {(() => {
             const ghost = (
           <div className={`ag-figure ag-figure--${isBucket || isSoccer || isBaseball ? 'nba' : position}`} key={position} style={{ '--from': `${dir.current * 14}px` }}>
@@ -1115,7 +1177,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
           </div>
             )
             // the website: the full model in a mix of real players' colours (StageModel); the ghost until it loads
-            return !IS_APP && !isBaseball
+            return (!IS_APP || APP_WEB_HOME) && !isBaseball
               ? stageFig === 'ghost' && (isSoccer || isBucket || isNfl)
                 ? <Suspense fallback={null}><StageGhost key={`${sport}-${position}`} pos={isSoccer ? 'st' : position} /></Suspense>
                 : <Suspense fallback={ghost}><StageModel key={`${sport}-${modelPos}-${stageFig}`} sport={sport} pos={isSoccer ? 'st' : modelPos} empty={stageFig === 'base'} leaving={modelPos !== position} fallback={ghost} /></Suspense>
@@ -1244,7 +1306,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   // the position, Players of the Day, the missions), CONTINUE when something is under way, then the MODE plate and PLAY.
   // The mode plate opens the picker: the sports, Quick Build with its position and players, then every other mode as
   // its card. A pick there selects the mode; PLAY opens it exactly as its card does.
-  if (IS_APP) {
+  if (IS_APP && !APP_WEB_HOME) {
     // ── The app: UI2's stage (owner 12-17, components/app/ui2/HomeStage.jsx) ──────────────────────────────────
     // The same modes as before, in the same order, each opening exactly as its card did; the stage pages through
     // them, PLAY opens the one showing, MODE opens the drawer of all of them (Quick Build's position and players
@@ -1307,7 +1369,7 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
   // ── Phones: the hub (app overhaul, owner 12-02) ─────────────────────────────
   // One screen above the dock: the HUD, the sports, the stage (its corner buttons: the Daily drop, the Builder Pass,
   // the day's top five), the pool, PLAY and the modes on a rail that swipes. Every mode is also in ALL MODES (a sheet).
-  if (compact) {
+  if (compact && !APP_WEB_HOME) {
     const go = (id, fn) => () => { markSeen(id); fn?.() }
     // the rail: the same modes in the same order as MORE WAYS TO PLAY (the All modes sheet and the website's Home)
     const railCareer = onCareer && (
@@ -1453,6 +1515,17 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
     )
   }
 
+  // the app's MODES tab: the sport, then every mode as its card (the HUD over it, the dock's MODES lit)
+  if (appModes) return (
+    <div className={`ag-home ag-home--${sport} u4-modes`} ref={homeRef}>
+      <div className="ag-home-inner">
+        <div className="ag-screen-head u4-modes-head"><h1 className="ag-h1">MODES</h1></div>
+        <div className="ag-sport-wrap"><SportOnce sport={sport} /></div>
+        {modesApp}
+      </div>
+      <Disclaimer sport={isBaseball ? 'baseball' : isSoccer ? 'soccer' : isBucket ? 'bucket' : 'nfl'} />
+    </div>
+  )
   return (
     <div className={`ag-home ag-home--${sport}`} ref={homeRef}>
       <div className="ag-home-inner">
@@ -1483,7 +1556,8 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
 
         {startEl}
 
-        {modes}
+        {/* (the app: Home is the game; the modes are the dock's MODES tab, owner 12-19) */}
+        {!(IS_APP && APP_WEB_HOME) && modes}
 
         {/* website: an ad under the mode cards, above the Builder Pass: the full width, no margins of its own (collapses when there's none) */}
         {!IS_APP && (
@@ -1493,9 +1567,9 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
           </div>
         )}
 
-        {belowFold && <PromosOnce />}
+        {belowFold && !(IS_APP && APP_WEB_HOME) && <PromosOnce />}
 
-        {belowFold && <BoardOnce />}
+        {belowFold && !(IS_APP && APP_WEB_HOME) && <BoardOnce />}
 
         {/* (owner 12-19: on a computer the partner offer sits here, under Players of the Day; a phone keeps it in the footer) */}
         {belowFold && !IS_APP && <PartnerBanner sport={sport} spot="home-board" cls="pp-wrap--board" />}

@@ -13,103 +13,59 @@
    ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
 
 html.u3.is-app {
-  /* ── type: lighter. Anton was everywhere (titles, keys, numbers); Bebas carries them now ── */
+  /* ── type: --u3-title is the website's label face (Bebas, as .bap-btn / .bap-seg) ── */
   --u3-title: 'BAP Bebas', 'Bebas Neue', Impact, sans-serif;
-  --u2-display: var(--u3-title);
-  --ag-display: var(--u3-title);
-  --bap-display: var(--u3-title);
+  /* (owner 12-19: the display face is the website's Anton again; titles, ranks and values match the site) */
 
-  /* ── the night ── */
-  --u2-bg: #07090e;
-  --u2-bg-2: #0b0e14;
-  --u2-panel: #10141c;
-  --u2-panel-2: #161b25;
+  /* ── the night, the lines, the text, the corners: the website's own (styles/bap-ui.css), owner 12-19 ── */
+  --u2-bg: var(--bap-bg, #010205);
+  --u2-bg-2: #0b0f0d;
+  --u2-panel: #0e1311;
+  --u2-panel-2: #151b19;
   --u2-panel-3: #1d2330;
-  --u2-line: rgba(255, 255, 255, .08);
-  --u2-line-hi: rgba(255, 255, 255, .16);
-  --u2-text: #ffffff;
-  --u2-text-2: rgba(255, 255, 255, .72);
-  --u2-text-3: rgba(255, 255, 255, .5);
+  --u2-line: var(--bap-hair, rgba(255, 255, 255, .10));
+  --u2-line-hi: var(--bap-rule, rgba(255, 255, 255, .14));
+  --u2-text: var(--bap-text-1, #ffffff);
+  --u2-text-2: var(--bap-text-2, rgba(255, 255, 255, .78));
+  --u2-text-3: var(--bap-text-3, rgba(255, 255, 255, .58));
 
-  /* ── the secondary key: a plain panel, not navy steel ── */
-  --u2-navy-hi: #1d2330;
-  --u2-navy-lo: #1d2330;
-  --u2-navy-line: rgba(255, 255, 255, .14);
+  /* ── the secondary key: the website's (a faint white face, its rule) ── */
+  --u2-navy-hi: #151b19;
+  --u2-navy-lo: #151b19;
+  --u2-navy-line: var(--bap-rule, rgba(255, 255, 255, .14));
   --u2-cool: #2f6fe0;
 
-  /* ── the accent: cobalt, flat ── */
-  --u2-accent-ink: #5b9dff;
-  --u2-btn-hi: #0a63d6;
-  --u2-btn-lo: #0057c4;
+  /* ── the accent: the website's cobalt, flat ── */
+  --u2-accent-ink: var(--bap-blue-ink, #3b8cf5);
+  --u2-btn-hi: var(--bap-blue, #0057c4);
+  --u2-btn-lo: var(--bap-blue, #0057c4);
   --u2-glow: transparent;
-  /* ── the website's top light (owner 12-18: "more rounded borders and toplights like the web"): a faint light down the
-     top half of a panel or key, a 1px lit top edge; the primary key gets the website's --bap-key ── */
+  /* ── the website's top light: a faint light down the top half of a panel or key, a 1px lit top edge; the primary
+     key's is the website's --bap-key ── */
   --u3-top: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0) 50%);
   --u3-lit: inset 0 1px 0 rgba(255, 255, 255, .2);
-  --u3-key: inset 0 1px 0 rgba(255, 255, 255, .35), 0 2px 0 rgba(0, 0, 0, .35);
-  --u3-r: 16px;        /* panels and keys */
-  --u3-r-s: 12px;      /* chips, small keys */
-  --u2-r: 14px;
+  --u3-key: var(--bap-key, inset 0 1px 0 rgba(255, 255, 255, .35), 0 2px 0 rgba(0, 0, 0, .35));
+  --u3-r: var(--bap-r-2, 10px);        /* panels and cards */
+  --u3-r-s: var(--bap-r-btn, 12px);    /* keys, chips */
+  --u2-r: var(--bap-r-2, 10px);
   --u2-metal: linear-gradient(#fff, #fff);   /* (plain white: titles clip their text to it) */
 }
 
-/* ═══ KEYS: flat fills, no bevel, no glow ═══ */
-html.u3.is-app .u2-btn { font-family: var(--u3-title); letter-spacing: .06em; }
-html.u3.is-app .u2-btn--primary .u2-btn-face { background: var(--u2-accent); border: 0; box-shadow: 0 8px 20px -8px rgba(0, 87, 196, .7); }
-html.u3.is-app .u2-btn--primary .u2-btn-label { text-shadow: none; }
+/* ═══ KEYS: the website's .bap-btn (styles/bap-ui.css, owner 12-19): Bebas tracked 2px, 12px corners; the primary the
+   cobalt with the website's key edge, the secondary a faint white face on a 1px rule, the ghost the accent's word ═══ */
+html.u3.is-app .u2-btn { font-family: var(--bap-label); letter-spacing: 2px; min-height: 52px; padding: 0 18px; }
+html.u3.is-app .u2-btn--primary { font-size: var(--bap-l-1, 25px); letter-spacing: 2.6px; }
+html.u3.is-app .u2-btn--secondary { font-size: var(--bap-l-3, 19px); }
+html.u3.is-app .u2-btn--sm { min-height: 40px; padding: 0 14px; font-size: var(--bap-l-4, 16px); letter-spacing: 1.8px; }
+html.u3.is-app .u2-btn-face { border-radius: var(--bap-r-btn, 12px); }
+html.u3.is-app .u2-btn--sm .u2-btn-face { border-radius: 10px; }
+html.u3.is-app .u2-btn--primary .u2-btn-face { background: var(--bap-btn-fill, #0057c4); border: 0; box-shadow: var(--bap-key); }
+html.u3.is-app .u2-btn--primary .u2-btn-label, html.u3.is-app .u2-btn--secondary .u2-btn-label { text-shadow: none; }
 html.u3.is-app:not(.bap-reduce-motion) .u2-btn--primary.u2-fx .u2-btn-face { animation: none; }
-html.u3.is-app .u2-btn--secondary .u2-btn-face { background: var(--u2-panel-3); border: 1px solid var(--u2-line-hi); box-shadow: none; }
-html.u3.is-app .u2-btn--secondary .u2-btn-label { text-shadow: none; }
-html.u3.is-app .u2-btn--ghost .u2-btn-face { border-width: 1px; background: transparent; }
+html.u3.is-app .u2-btn--secondary .u2-btn-face { background: var(--bap-fill, rgba(255, 255, 255, .05)); border: 1px solid rgba(255, 255, 255, .16); box-shadow: none; }
+html.u3.is-app .u2-btn--ghost .u2-btn-face { border-color: transparent; background: none; }
 html.u3.is-app .u2-tag { background: var(--u2-accent); box-shadow: none; border-radius: 4px; }
 html.u3.is-app .u2-metal { background: none; color: #fff; -webkit-background-clip: border-box; background-clip: border-box; filter: none; text-shadow: 0 2px 12px rgba(0, 0, 0, .5); }
-
-/* ═══ THE HUD: one quiet row. The avatar plain, the name in Outfit, the level as text with a hairline bar; the coins a
-   flat pill; the gear an icon with no box ═══ */
-html.u3.is-app { --u2-hud-h: 58px; }
-html.u3.is-app .u2-hud { padding: var(--safe-top, 0px) 10px 0 16px; gap: 6px; }
-html.u3.is-app.u2-hud-solid .u2-hud { background: var(--u2-bg); box-shadow: 0 1px 0 var(--u2-line); }
-html.u3.is-app .u2-hud-ring { width: 40px; height: 40px; background: var(--u2-panel-2); color: var(--u2-text-2); box-shadow: none; }
-html.u3.is-app .u2-hud-ring .avb { --avs: 40px; width: 40px !important; height: 40px !important; }
-html.u3.is-app .u2-hud-who { gap: 3px; }
-html.u3.is-app .u2-hud-name, html.u3.is-app .u2-hud-name .ntag { font: 600 15px/1.15 var(--u2-body); text-shadow: none; }
-html.u3.is-app .u2-hud-lvl { gap: 8px; }
-html.u3.is-app .u2-hud-lvl i { font: 500 13px/1 var(--u2-body); letter-spacing: 0; color: var(--u2-text-3); text-shadow: none; }
-html.u3.is-app .u2-hud-xp { width: 56px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .12); box-shadow: none; }
-html.u3.is-app .u2-hud-xp > span { background: var(--u2-accent-ink); box-shadow: none; border-radius: 2px; }
-
-html.u3.is-app .u2-hud-coins { margin-left: 0; }
-html.u3.is-app .coin-pill.u2-coin {
-  height: 36px; min-width: 0; padding: 0 14px 0 8px; gap: 7px; border-radius: 999px;
-  font: 600 15px/1 var(--u2-body); letter-spacing: 0; color: #fff; background: var(--u2-panel-2); box-shadow: inset 0 0 0 1px var(--u2-line);
-}
-html.u3.is-app .coin-pill.u2-coin::before { display: none; }
-html.u3.is-app .coin-pill.u2-coin::after { display: none; }
-html.u3.is-app .coin-pill.u2-coin .coin-ico { position: static; width: 22px; height: 22px; margin: 0; font-size: 8px; box-shadow: none; }
-html.u3.is-app .coin-pill.u2-coin.coin-pill--signin { font: 600 14px/1 var(--u2-body); padding: 0 14px; color: #fff; background: var(--u2-accent); box-shadow: none; }
-html.u3.is-app .coin-pill.u2-coin.coin-pill--signin .coin-ico { display: none; }
-html.u3.is-app .u2-hud-menu { width: 40px; height: 40px; border: 0; background: none; box-shadow: none; color: var(--u2-text-2); }
-html.u3.is-app .u2-hud-menu svg { width: 22px; height: 22px; }
-
-/* ═══ THE DOCK: flat. A solid bar with a hairline on top; the tabs' icons and words in grey; the lit tab white with a
-   short cobalt bar over its icon. No raised plate, no sport-coloured rule ═══ */
-html.u3.is-app.ovh-shell.ovh-shell.ovh-shell.u2-dock-on { --ag-dock-h: 56px; --app-bottom: calc(var(--ag-dock-h) + var(--ag-dock-gap) + 8px); }
-html.u3.is-app .ovh-tabbar.u2-dock { background: #0b0e14; box-shadow: 0 -1px 0 var(--u2-line); padding: 0 6px var(--ovh-pad); }
-html.u3.is-app .ovh-tabbar.u2-dock::before { display: none; }
-html.u3.is-app .u2-tab, html.u3.is-app .u2-tab.is-on { gap: 4px; padding: 9px 0 0; color: rgba(255, 255, 255, .46); }
-html.u3.is-app .u2-tab.is-on { color: #fff; }
-html.u3.is-app .u2-tab-lit { display: none; }
-html.u3.is-app .u2-tab.is-on::after {
-  content: ''; position: absolute; top: 0; left: 50%; width: 28px; height: 3px; margin-left: -14px; border-radius: 0 0 3px 3px;
-  background: var(--u2-accent-ink);
-}
-html.u3.is-app .u2-tab-ico, html.u3.is-app .u2-tab.is-on .u2-tab-ico { width: 26px; height: 24px; }
-html.u3.is-app .u2-tab-ico svg, html.u3.is-app .u2-tab.is-on .u2-tab-ico svg { width: 23px; height: 23px; }
-html.u3.is-app .u2-tab-lbl, html.u3.is-app .u2-tab.is-on .u2-tab-lbl { font: 500 13px/1 var(--u2-body); letter-spacing: .01em; padding: 0; text-transform: none; }
-html.u3.is-app .u2-tab.is-on .u2-tab-lbl { font-weight: 600; }
-html.u3.is-app .u2-tab-badge { box-shadow: 0 0 0 2px #0b0e14; }
-html.u3.is-app .u2-tab.is-on .u2-tab-badge { box-shadow: 0 0 0 2px #0b0e14; }
-html.u3.is-app.dock-away .ovh-tabbar.u2-dock { translate: 0 calc(100% + 8px); }
 
 /* ═══ HOME: the sports along the top, the figure, then the mode, the position and PLAY at the thumb ═══ */
 html.u3.is-app .u3-home { bottom: calc(var(--ag-dock-h, 56px) + var(--ovh-pad, 0px)); padding-bottom: 14px; }
@@ -183,7 +139,6 @@ html.u3.is-app .u2-qchip::before { background: var(--u2-panel-2); border: 1px so
 html.u3.is-app .u2-qchip b { font-family: var(--u3-title); }
 html.u3.is-app .u2-qchip.is-on::before { background: var(--u2-accent); border-color: transparent; box-shadow: none; }
 html.u3.is-app .u2-qchip.is-gold.is-on::before { background: #e5b53a; border-color: transparent; }
-html.u3.is-app .u2-tab.is-on, html.u3.is-app.is-soccer .u2-tab.is-on { color: #fff; }
 
 /* the sheet: a plain rounded top, a small grey handle, the title in white (the sport's name in its colour stays) */
 html.u3.is-app .u2-drawer { padding-top: 22px; filter: drop-shadow(0 -8px 24px rgba(0, 0, 0, .6)); }
@@ -215,15 +170,10 @@ html.u3.is-app .u2-card-art .ag-drive { left: 18%; right: 30px; }
 html.u3.is-app .u2-card-art .ag-drive-bug { gap: 5px; padding: 0 6px; font-size: 13px; }
 
 /* ═══ ROUNDER, WITH THE WEBSITE'S TOP LIGHT (owner 12-18) ═══ */
-html.u3.is-app .u2-btn--primary .u2-btn-face { border-radius: var(--u3-r); background-color: var(--u2-accent); background-image: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, 0) 55%); box-shadow: var(--u3-key); }
-html.u3.is-app .u2-btn--secondary .u2-btn-face { border-radius: var(--u3-r); background-image: var(--u3-top); box-shadow: var(--u3-lit); }
 html.u3.is-app .u3-play .u2-btn-face { border-radius: var(--u3-r); }
 html.u3.is-app .u3-pick { border-radius: var(--u3-r); background-image: var(--u3-top); box-shadow: inset 0 0 0 1px var(--u2-line-hi), var(--u3-lit); }
 html.u3.is-app .u3-mode-k { background-image: var(--u3-top); box-shadow: inset 0 0 0 1px var(--u2-line), var(--u3-lit); }
 html.u3.is-app .u3-resume { border-radius: var(--u3-r); background-image: var(--u3-top); box-shadow: var(--u3-lit); }
-html.u3.is-app .coin-pill.u2-coin { background-image: var(--u3-top); box-shadow: inset 0 0 0 1px var(--u2-line-hi), var(--u3-lit); }
-html.u3.is-app .coin-pill.u2-coin.coin-pill--signin { background-image: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, 0) 55%); box-shadow: var(--u3-key); }
-html.u3.is-app .u2-hud-menu { border: 1px solid var(--u2-line-hi); border-radius: var(--u3-r-s); background-color: var(--u2-panel-2); background-image: var(--u3-top); box-shadow: var(--u3-lit); color: #fff; }
 html.u3.is-app .u2-card { --cc-shape: inset(0 round var(--u3-r)); }
 html.u3.is-app .u2-card-body { background-color: var(--u2-panel); background-image: var(--u3-top); }
 html.u3.is-app .u2-card-rim { background: var(--u2-line-hi); }
@@ -232,7 +182,6 @@ html.u3.is-app .u2-qchip::before { border-radius: var(--u3-r-s); background-imag
 html.u3.is-app .u2-qchip.is-on::before { background-image: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, 0) 55%); box-shadow: var(--u3-key); }
 html.u3.is-app .u2-drawer::before, html.u3.is-app .u2-drawer::after { clip-path: inset(0 round 24px 24px 0 0); }
 html.u3.is-app .u3-pos.is-still > span:first-child { font: 400 17px/1 var(--u3-title); letter-spacing: .08em; text-transform: uppercase; color: var(--u2-text-3); }
-html.u3.is-app .u2-tab.is-on, html.u3.is-app .u2-tab.is-on:first-child { --ag-ink: var(--u2-accent-ink); }
 /* (owner 12-18: the basketball figure's outstretched hands were cut off at the hero box's sides: the basketball
    figure stands shorter in a box nearly the screen's width, so the T-pose's arm span fits with room; football and
    soccer as before) */

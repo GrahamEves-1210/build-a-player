@@ -23,21 +23,6 @@ html.u3.is-app {
 @keyframes u3-in-x { from { transform: translate3d(calc(var(--ag-in-x, 0px) * .75), 0, 0); } }
 @keyframes u3-in-o { from { opacity: 0; } }
 
-/* ═══ THE DOCK ═══
-   The bar over the lit tab is one element (Dock.jsx .u3-tab-bar, motion layoutId) that glides to the tab tapped on a
-   spring; clean.css's ::after bar stood still and jumped. The icon dips under the finger (80ms) and comes back on the
-   ease (180ms); the lit tab's filled icon lands in 240ms; the colour of the words follows in 160ms. */
-html.u3.is-app .u2-tab.is-on::after { content: none; }
-html.u3.is-app .u3-tab-bar {
-  position: absolute; top: 0; left: 50%; width: 28px; height: 3px; margin-left: -14px; border-radius: 0 0 3px 3px;
-  background: var(--u2-accent-ink); pointer-events: none;
-}
-html.u3.is-app .u2-tab { transition: color .16s ease-out; }
-html.u3.is-app .u2-tab-ico { transition: transform var(--u3-press-out) var(--u3-ease); }
-html.u3.is-app .u2-tab:active .u2-tab-ico { transform: scale(.86); transition-duration: var(--u3-press-in); }
-html.u3.is-app:not(.bap-reduce-motion) .u2-tab.is-on .u2-tab-ico svg { animation: u3-tab-land .24s var(--u3-ease) backwards; }
-@keyframes u3-tab-land { from { transform: scale(.8); opacity: .5; } }
-
 /* ═══ A TAB'S SCREEN ═══
    It comes in from the side its tab is on (juice.js slideIn: --ag-in-x), 24px over 280ms, while its opacity is up (ease-out) in
    110ms: the screen is solid before it settles, so the page under it never shows through as a double image (the old
@@ -87,10 +72,6 @@ html.u3.is-app.is-android .u2-drawer { filter: none; }
 
 /* ═══ THE COINS ═══ a gain: the pill ticks up 6% and settles (360ms, no bounce: the old 14% overshoot was a toy's), the
    digits roll in 600ms. A spend's figure drops off as before. */
-html.u3.is-app:not(.bap-reduce-motion) .coin-pill.u2-coin.is-bump { animation: u3-coin-tick .36s var(--u3-ease); }
-@keyframes u3-coin-tick { 30% { transform: scale(1.06); } }
-html.u3.is-app .coin-pill.u2-coin .rn-col { transition-duration: .6s; transition-timing-function: var(--u3-ease); }
-html.u3.is-app.bap-reduce-motion .coin-pill.u2-coin.is-bump { animation: none; }
 
 /* the stack's lines changing with the mode or the position (HomeStage U3Line): the new one fades up 4px in 200ms, as the
    mode's name lands (its delay set inline when the drawer was the one going away) */

@@ -1,452 +1,148 @@
 /* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
-   UI2 PHASE 3A: THE BUILD SCREEN (owner 12-17). The app's spin / draft screen in the kit's language: the bar as the
-   HUD (back key, the position and its players, the grades switch), the slots a rail of slanted plates, the reels an
-   event (they drop in, spin under a light, land with a thunk), the drafted player on a plate in his team's colour,
-   the figure lit on a stage, the nameplate under him and SPIN in the thumb zone (BuildU2.jsx SpinKey), then the
-   build-complete moment. Every rule is under html.is-app (the website's build screen is untouched); the reel skins
-   from the shop (.reels-wrap.rs-on) keep their own look.
+   THE BUILD SCREEN IN THE APP (owner 12-19: "the app ui style diverges from the website in so many meaningless ways").
+   The app's build screen is the website's: the slot rail with SPIN, the category pills, the blueprint stage with its
+   trait cards, the nameplate with N SLOTS REMAINING / SIMULATE, the spin sheet, all from the website's own CSS. The
+   only app pieces are the navigation: the bar's back key (there is no browser back) in front of the website's
+   wordmark, with the website's GRADES pill at the right, and the one-screen frame over the dock (../ovh-build.css).
+   Every rule is under html.is-app.
    ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
 
-/* ═══ THE BAR: back key, title, grades (Navbar.jsx / CFBNav / CBBNav .u2b-bar) ═══ */
-html.is-app .navbar.u2b-bar {
-  background: linear-gradient(180deg, var(--u2-bg) 0%, #070b16 100%) !important;
-  border-bottom: 1px solid var(--u2-line) !important; box-shadow: none !important;
+/* the bar (Navbar.jsx / CFBNav / CBBNav .u2b-bar): the back key, then the website's wordmark where the website has it */
+html.is-app .navbar.u2b-bar .u2b-title { display: none; }
+html.is-app .navbar.u2b-bar > .logo {
+  display: flex !important; position: absolute; left: 46px; top: var(--safe-top, 0px); bottom: 0; z-index: 2;
+  align-items: center; width: auto; margin: 0; -webkit-tap-highlight-color: transparent;
 }
-html.is-app .navbar.u2b-bar .nav-back {
-  left: 12px !important; top: calc(var(--safe-top, 0px) + 7px) !important; width: 40px !important; height: 40px !important;
-  border: 1.5px solid rgba(190, 210, 255, .32) !important; border-radius: 7px !important; background: rgba(6, 10, 20, .72) !important;
-  color: #fff !important;
-}
-html.is-app .navbar.u2b-bar .nav-back svg { width: 22px; height: 22px; }
-html.is-app .u2b-title {
-  position: absolute; left: 64px; right: 124px; top: var(--safe-top, 0px); bottom: 0; z-index: 2;
-  display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 3px; min-width: 0; pointer-events: none;
-}
-html.is-app .u2b-title b {
-  display: block; max-width: 100%; font-family: var(--u2-display); font-weight: 400; font-size: 22px; line-height: 1; letter-spacing: .02em;
-  text-transform: uppercase; color: #fff; white-space: nowrap; transform: skewX(var(--u2-skew)); transform-origin: left bottom;
-  text-shadow: 0 2px 0 rgba(0, 0, 0, .6);
-}
-html.is-app .u2b-title.is-long b { font-size: 19px; }
-html.is-app .u2b-title small {
-  display: block; font-family: var(--u2-label); font-size: 14px; line-height: 1; letter-spacing: .16em; text-transform: uppercase;
-  color: var(--u2-accent-ink); transform: skewX(var(--u2-skew)); transform-origin: left bottom;
-}
-@media (max-width: 370px) { html.is-app .u2b-title b { font-size: 19px; } html.is-app .u2b-title.is-long b { font-size: 17px; } html.is-app .u2b-title { right: 112px; } }
-/* (a tablet shows the position menu there; the title steps aside for it) */
-@media (min-width: 768px) { html.is-app .u2b-title { display: none; } }
-
-/* the grades switch: a slanted plate, the word and its state, the state in the accent when the grades show */
+html.is-app .navbar.u2b-bar > .logo .logo-img-full { display: none; }
+html.is-app .navbar.u2b-bar > .logo .logo-text.logo-text--small { font-size: 20.5px; }   /* (the website's phone bar, nav-hud.css) */
+/* the website's GRADES pill (nav-hud.css), standing alone at the right where the website's sound and settings keys are */
 html.is-app .navbar.u2b-bar .nav-grades {
-  position: absolute; right: 14px; top: calc(var(--safe-top, 0px) + 9px); z-index: 3; margin: 0;
-  display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border: 0 !important; border-radius: 0; background: none !important;
-  font-family: var(--u2-label); font-size: 15px; letter-spacing: .12em; color: var(--u2-text-2); isolation: isolate;
-  -webkit-tap-highlight-color: transparent; transition: transform var(--u2-press);
-}
-html.is-app .navbar.u2b-bar .nav-grades::before {
-  content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--u2-skew)); border-radius: 3px;
-  background: linear-gradient(180deg, #121a30, #070b16); box-shadow: inset 0 0 0 1.5px rgba(190, 210, 255, .28);
-}
-html.is-app .navbar.u2b-bar .nav-grades b { font-family: var(--u2-label); font-size: 17px; letter-spacing: .08em; color: var(--u2-accent-ink); transform: skewX(var(--u2-skew)); }
-html.is-app .navbar.u2b-bar .nav-grades.is-off b { color: var(--u2-text-3); }
-html.is-app .navbar.u2b-bar .nav-grades:active { transform: scale(.95); }
-
-/* ═══ THE SLOT RAIL (DropBar): one slanted plate a slot, the grade landing on it in its colour ═══ */
-html.is-app .game-page-scroll > .drop-bar {
-  gap: 0 !important; padding: 8px 12px 16px !important;
-  background: linear-gradient(180deg, #070b16 0%, var(--u2-bg) 100%) !important; border-bottom: 1px solid var(--u2-line) !important;
-  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
-}
-html.is-app .drop-bar .drop-bar-spin, html.is-app .drop-bar .drop-bar-done { display: none !important; }
-html.is-app .drop-bar .drop-slots { gap: 5px !important; padding: 0 3px; }
-html.is-app .drop-bar .drop-slots .ag-slot {
-  position: relative; isolation: isolate; display: grid !important; place-items: center; align-content: center; gap: 3px;
-  height: 48px; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; border-radius: 0 !important;
-}
-html.is-app .drop-bar .drop-slots .ag-slot::before {   /* the plate */
-  content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--u2-skew)); border-radius: 3px;
-  background: linear-gradient(180deg, #111a30, #0a1020); box-shadow: inset 0 0 0 1.5px var(--u2-line-hi);
-}
-html.is-app .drop-bar .drop-slots .ag-slot-lbl { font-family: var(--u2-label) !important; font-size: 13px !important; letter-spacing: .06em !important; line-height: 1 !important; color: var(--u2-text-3) !important; }
-html.is-app .drop-bar .drop-slots .ag-slot-val {
-  min-height: 0 !important; font-family: var(--u2-display) !important; font-size: 19px !important; line-height: 1 !important; color: var(--g, #fff) !important;
-  transform: skewX(var(--u2-skew)); text-shadow: 0 2px 0 rgba(0, 0, 0, .7);
-}
-html.is-app .drop-bar .drop-slots .ag-slot:not(.is-filled) .ag-slot-val { display: none; }
-html.is-app .drop-bar .drop-slots .ag-slot.is-filled::before {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--g) 30%, #0d1528), color-mix(in srgb, var(--g) 14%, #070b16));
-  box-shadow: inset 0 0 0 1.5px var(--g), inset 0 2px 0 rgba(255, 255, 255, .16);
-}
-html.is-app .drop-bar .drop-slots .ag-slot.is-filled .ag-slot-lbl { color: #fff !important; }
-html.is-app .drop-bar .drop-slots .ag-slot.is-blind .ag-slot-lbl { color: #fff !important; }
-/* a grade lands: the plate kicks up and flashes once */
-@keyframes u2b-slot-land { 0% { transform: translateY(-6px) scale(1.22); filter: brightness(2.1); } 55% { transform: translateY(1px) scale(.97); filter: brightness(1.2); } 100% { transform: none; filter: none; } }
-html.is-app:not(.bap-reduce-motion) .drop-bar .drop-slots .ag-slot.is-fresh { animation: u2b-slot-land .5s var(--u2-ease) both !important; }
-/* the handle under it: pull the reels down */
-html.is-app .drop-bar .drop-bar-grab { bottom: 4px !important; width: 40px !important; height: 4px !important; margin-left: -20px !important; border-radius: 2px !important; background: rgba(226, 234, 255, .45) !important; }
-
-/* ═══ THE SPIN SHEET: a night panel dropped from the rail, a flat accent edge, the handle a tab on it ═══ */
-html.is-app .game-layout.ag-drop .drop-sheet {
-  border-radius: 0 !important; border: 0 !important; border-bottom: 2px solid var(--u2-accent) !important;
-  background: linear-gradient(180deg, #0a1020 0%, var(--u2-bg) 70%) !important;
-  box-shadow: 0 16px 24px -14px rgba(0, 0, 0, .9) !important;
-  /* (it stops short of the SPIN key under the nameplate: the key is never under it) */
-  max-height: calc(100% - var(--app-bottom, 0px) - 84px) !important;
-}
-html.is-app .game-layout.ag-drop .drop-sheet-grip { background: none !important; padding: 10px 0 0 !important; }
-html.is-app .game-layout.ag-drop .drop-sheet-grip span {
-  width: 64px !important; height: 14px !important; border-radius: 0 !important; background: var(--u2-accent) !important;
-  clip-path: polygon(0 100%, 14px 0, calc(100% - 14px) 0, 100% 100%);
-}
-html.is-app .game-layout.ag-drop .drop-sheet .spin-panel-body { padding: 10px 14px 0 !important; }
-
-/* while a drafted player waits, the key under it only says so (PICK A TRAIT): the sheet may run down over it, so every
-   trait on offer shows without scrolling on the small phones */
-html.is-app:has(.u2b-spin.u2-btn--secondary) .game-layout.ag-drop .drop-sheet { max-height: calc(100% - var(--app-bottom, 0px) - 10px) !important; }
-/* (and it always runs at least down to that key, so the nameplate is covered whole, never cut through its title) */
-html.is-app:has(.u2b-spin.u2-btn--secondary) .game-layout.ag-drop .drop-sheet.is-open { min-height: calc(100% - var(--app-bottom, 0px) - 84px) !important; }
-/* (the key now stands on the stage: while a drafted player waits the sheet covers the nameplate whole, never cuts through its title) */
-html.is-app.ovh-shell:has(.u2b-spin.u2-btn--secondary):has(.rcf-actions) .game-layout.ag-drop .drop-sheet.is-open { min-height: calc(100% - var(--app-bottom, 0px) + 16px) !important; max-height: calc(100% - var(--app-bottom, 0px) + 16px) !important; }
-/* the reels: two drums in slanted frames, the name on the line in heavy type, the line lit in the accent */
-html.is-app .game-layout.ag-drop .drop-sheet .reels-wrap:not(.rs-on) .reel-outer {
-  background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; overflow: visible !important;
-}
-html.is-app .game-layout.ag-drop .drop-sheet .reels-wrap:not(.rs-on) .reel-window {
-  border-radius: 0 !important; border: 0 !important;
-  background: linear-gradient(180deg, #050810 0%, #0d1528 50%, #050810 100%) !important;
-  box-shadow: inset 0 0 0 1.5px var(--u2-line-hi), inset 0 14px 18px -8px rgba(0, 0, 0, .9), inset 0 -14px 18px -8px rgba(0, 0, 0, .9) !important;
-  border-radius: 10px !important; overflow: hidden !important;
-}
-html.is-app .game-layout.ag-drop .drop-sheet .reels-wrap:not(.rs-on) .reel-label {
-  display: inline-block; margin: 0 0 6px !important; padding: 3px 10px 2px !important; border: 0 !important; border-radius: 2px !important;
-  font-family: var(--u2-label) !important; font-size: 13px !important; letter-spacing: .06em !important; line-height: 1.1 !important;
-  color: var(--u2-on-accent) !important; background: linear-gradient(180deg, var(--u2-btn-hi), var(--u2-btn-lo)) !important;
-  transform: skewX(var(--u2-skew)); box-shadow: 0 3px 8px rgba(0, 0, 0, .5) !important;
-}
-html.is-app .game-layout.ag-drop .drop-sheet .reels-wrap:not(.rs-on) .reel-selector {
-  border-left: 0 !important; border-right: 0 !important; border-radius: 0 !important;
-  border-top: 1.5px solid var(--u2-accent) !important; border-bottom: 1.5px solid var(--u2-accent) !important;
-  background: color-mix(in srgb, var(--u2-accent) 10%, transparent) !important; box-shadow: none !important;
-}
-html.is-app .game-layout.ag-drop .drop-sheet .reels-wrap:not(.rs-on) :is(.reel-tri-l, .reel-tri-r) { filter: none !important; }
-html.is-app .game-layout.ag-drop .drop-sheet .reels-wrap:not(.rs-on) .reel-tri-l { border-left-color: var(--u2-accent) !important; }
-html.is-app .game-layout.ag-drop .drop-sheet .reels-wrap:not(.rs-on) .reel-tri-r { border-right-color: var(--u2-accent) !important; }
-html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .reel-primary {
-  font-family: var(--u2-display) !important; font-size: 18px !important; font-weight: 400 !important; letter-spacing: .02em !important;
-  text-transform: uppercase !important; line-height: 1.05 !important; transform: skewX(var(--u2-skew));
-}
-html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .reel-secondary {
-  font-family: var(--u2-body) !important; font-size: 13px !important; font-weight: 600 !important; line-height: 1.1 !important; letter-spacing: 0 !important;
-}
-/* (the place and first name under each reel's name in the app's cobalt ink, not the sport's green: owner 12-18) */
-html.is-app .game-layout.ag-drop .drop-sheet .reels-wrap:not(.rs-on) .reel-secondary { color: var(--u2-accent-ink) !important; }
-/* the spin is an event: while the drums turn, a band of light runs down each window and the line burns brighter */
-@keyframes u2b-reel-run { from { transform: translateY(-120%) skewY(-8deg); } to { transform: translateY(260%) skewY(-8deg); } }
-html.is-app .game-layout.ag-drop .drop-sheet .reels-wrap:not(.rs-on) .reel-window::after {
-  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 40%; z-index: 3; pointer-events: none; opacity: 0;
-  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--u2-accent) 18%, transparent) 45%, rgba(255, 255, 255, .10) 50%, transparent);
-}
-html.is-app:not(.bap-reduce-motion) .game-layout.ag-drop .drop-sheet .reels-wrap:not(.rs-on) .reel-spinning .reel-window::after { opacity: 1; animation: u2b-reel-run .5s linear infinite; }
-html.is-app .game-layout.ag-drop .drop-sheet .reels-wrap:not(.rs-on) .reel-spinning .reel-selector { background: color-mix(in srgb, var(--u2-accent) 20%, transparent) !important; }
-/* it lands: the frame's rim flashes the accent once */
-@keyframes u2b-reel-land { 0% { box-shadow: inset 0 0 0 2.5px var(--u2-accent), inset 0 0 26px color-mix(in srgb, var(--u2-accent) 40%, transparent); } 100% { box-shadow: inset 0 0 0 1.5px var(--u2-line-hi), inset 0 14px 18px -8px rgba(0, 0, 0, .9), inset 0 -14px 18px -8px rgba(0, 0, 0, .9); } }
-html.is-app:not(.bap-reduce-motion) .game-layout.ag-drop .drop-sheet .reels-wrap:not(.rs-on) .reel-locked .reel-window { animation: u2b-reel-land .55s ease-out; }
-
-/* SPIN is the key under the nameplate (BuildU2.jsx SpinKey): the panel's own stays, pressed from there */
-html.is-app:has(.u2b-spin) .game-layout.ag-drop .drop-sheet .spin-btn { display: none !important; }
-html.is-app .game-layout.ag-drop .drop-sheet .spin-btn-wrap { justify-content: flex-end !important; gap: 10px !important; }
-html.is-app:has(.u2b-spin) .game-layout.ag-drop .drop-sheet .spin-btn-wrap:not(:has(.spin-respin-split)) { margin-top: -4px !important; }
-/* the respins: two navy keys on the slant, the count on a small plate */
-html.is-app .game-layout.ag-drop .drop-sheet .spin-respin-split {
-  gap: 10px !important; height: 44px !important; min-height: 44px !important; padding: 0 6px !important; background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; overflow: visible !important;
-}
-html.is-app .game-layout.ag-drop .drop-sheet .spin-respin-divider { display: none !important; }
-/* (owner 12-18: "respin team respin player arent aligned under their wheel"): the row takes the reels' own frame (the
-   wrap's 36px sides, the 8px between the drums), so each key is its drum's width, right under it; reset sits in the
-   right gutter beside them */
-html.is-app .game-layout.ag-drop .drop-sheet .spin-btn-wrap:has(.spin-respin-split) { position: relative; justify-content: center !important; }
-html.is-app .game-layout.ag-drop .drop-sheet .spin-btn-wrap > .spin-respin-split {
-  flex: 1 1 100% !important; width: 100% !important; max-width: none !important; box-sizing: border-box; padding: 0 36px !important; gap: 8px !important; margin: 0 !important;
-}
-html.is-app .game-layout.ag-drop .drop-sheet .spin-respin-split > .spin-respin-half { flex: 1 1 0 !important; min-width: 0 !important; width: auto !important; padding: 0 6px !important; }
-html.is-app .game-layout.ag-drop .drop-sheet .spin-btn-wrap:has(.spin-respin-split) > .spin-reset-circle {
-  position: absolute !important; left: auto !important; right: -1px !important; top: 4px !important; width: 33px !important; height: 36px !important; min-height: 36px !important; padding: 0 !important;
-}
-html.is-app .game-layout.ag-drop .drop-sheet .spin-btn-wrap:has(.spin-respin-split) > .spin-reset-circle svg { width: 18px; height: 18px; }
-html.is-app .game-layout.ag-drop .drop-sheet .spin-respin-half {
-  position: relative; isolation: isolate; height: 44px !important; min-height: 44px !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important;
-  display: inline-flex !important; align-items: center; justify-content: center; gap: 8px; overflow: visible !important;
-  font-family: var(--u2-label) !important; font-size: 15px !important; letter-spacing: .06em !important; color: #fff !important; white-space: nowrap;
-}
-html.is-app .game-layout.ag-drop .drop-sheet .spin-respin-half::before {
-  content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--u2-skew)); border-radius: var(--u2-r);
-  background: linear-gradient(180deg, var(--u2-navy-hi), var(--u2-navy-lo)); border: 1.5px solid var(--u2-navy-line);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .2), 0 8px 16px -8px rgba(0, 0, 0, .8);
-}
-html.is-app .game-layout.ag-drop .drop-sheet .spin-respin-half.spin-respin-earn::before { background: linear-gradient(180deg, #fbe28c, #e0a91c); border-color: #fff3c4; }
-html.is-app .game-layout.ag-drop .drop-sheet .spin-respin-half.spin-respin-earn { color: #1d1503 !important; }
-html.is-app .game-layout.ag-drop .drop-sheet .spin-respin-half.spin-respin-used { color: var(--u2-text-3) !important; opacity: .7; }
-html.is-app .game-layout.ag-drop .drop-sheet .spin-respin-half.spin-respin-used::before { background: #0c1222; border-color: var(--u2-line); box-shadow: none; }
-html.is-app .game-layout.ag-drop .drop-sheet .spin-respin-half .spin-btn-badge {
-  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 2px !important; margin: 0 !important;
-  font-family: var(--u2-label); letter-spacing: .08em; font-size: 13px; color: var(--u2-on-accent) !important; background: var(--u2-accent) !important; border: 0 !important;
-}
-html.is-app .game-layout.ag-drop .drop-sheet .spin-respin-half.spin-respin-used .spin-btn-badge { background: var(--u2-line-hi) !important; color: var(--u2-text-3) !important; }
-html.is-app .game-layout.ag-drop .drop-sheet .spin-respin-half.spin-respin-earn .spin-btn-badge { background: #1d1503 !important; color: #fbe28c !important; }
-/* reset: the HUD's square key, the loop in it */
-html.is-app .game-layout.ag-drop .drop-sheet .spin-reset-circle {
-  width: 44px !important; height: 44px !important; min-height: 44px !important; flex: none; border-radius: 7px !important;
-  border: 1.5px solid rgba(190, 210, 255, .32) !important; background: rgba(6, 10, 20, .72) !important; color: #fff !important; box-shadow: none !important;
-}
-html.is-app .game-layout.ag-drop .drop-sheet .spin-reset-circle:disabled { opacity: .4; }
-
-/* the drafted player: his plate in his team's colour, slid in on the slant with a pass of light */
-html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .qb-reveal-card.qb-reveal-card {
-  position: relative; overflow: hidden; gap: 12px !important; padding: 8px 14px 8px 10px !important; border: 0 !important;
-  background: linear-gradient(100deg, color-mix(in srgb, var(--qb-color, #334) 62%, #0a1020) 0%, color-mix(in srgb, var(--qb-color, #334) 30%, #0a1020) 48%, #0a1020 100%) !important;
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--qb-color, #888) 55%, rgba(190, 210, 255, .3)), inset 0 2px 0 rgba(255, 255, 255, .14) !important;
-  border-radius: 10px !important;
-}
-html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .qb-reveal-card::after {
-  content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; pointer-events: none; transform: translateX(-120%) skewX(var(--u2-skew));
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .22), transparent);
-}
-@keyframes u2b-reveal-in { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
-@keyframes u2b-reveal-shine { from { transform: translateX(-120%) skewX(var(--u2-skew)); } to { transform: translateX(320%) skewX(var(--u2-skew)); } }
-html.is-app:not(.bap-reduce-motion) .game-layout.ag-drop .drop-sheet .spin-panel .qb-reveal-card { animation: u2b-reveal-in .34s var(--u2-ease) both !important; }
-html.is-app:not(.bap-reduce-motion) .game-layout.ag-drop .drop-sheet .spin-panel .qb-reveal-card::after { animation: u2b-reveal-shine .7s .18s ease-out both; }
-html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .qb-reveal-name {
-  font-family: var(--u2-display) !important; font-size: 23px !important; font-weight: 400 !important; letter-spacing: .01em !important; text-transform: uppercase !important;
-  line-height: 1.02 !important; color: #fff !important; transform: skewX(var(--u2-skew)); transform-origin: left bottom; text-shadow: 0 2px 0 rgba(0, 0, 0, .55);
-}
-html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .qb-reveal-year { font-family: var(--u2-label) !important; font-size: 14px !important; letter-spacing: .1em !important; color: var(--u2-text-2) !important; margin-top: 3px; }
-html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .qb-reveal-pos {
-  width: auto !important; min-width: 40px; height: 30px !important; padding: 0 9px; border: 0 !important; border-radius: 2px !important;
-  display: inline-grid !important; place-items: center; font-family: var(--u2-display) !important; font-size: 16px !important; letter-spacing: .04em !important;
-  color: #fff !important; background: rgba(0, 0, 0, .45) !important; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .5) !important; transform: skewX(var(--u2-skew));   /* (white, not the position's colour: one accent a screen) */
+  position: absolute; right: 12px; top: calc(var(--safe-top, 0px) + 8px); z-index: 3; margin: 0; height: 38px; border-radius: 19px;
 }
 
-/* the traits on offer: slanted plates, the trait's name and its grade big in the grade's colour */
-html.is-app .game-layout.ag-drop .drop-sheet .spin-panel-scroll { gap: 8px 9px !important; padding: 10px 4px 2px !important; }
-html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .attr-chip.attr-chip {
-  position: relative; isolation: isolate; overflow: visible !important; min-height: 52px !important; padding: 7px 10px 6px 12px !important;
-  border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important;
-  flex-direction: row !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important;
-}
-html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .attr-chip::before {
-  content: ''; position: absolute; inset: 0 !important; width: auto !important; height: auto !important; z-index: -1 !important; transform: skewX(var(--u2-skew)); border-radius: 3px;
-  background: linear-gradient(180deg, #16203a, #0c1324); box-shadow: inset 0 0 0 1.5px var(--u2-line-hi), inset 0 2px 0 rgba(255, 255, 255, .08), 0 8px 14px -8px rgba(0, 0, 0, .8);
-}
-html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .attr-chip .chip-name,
-html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .attr-chip .chip-name.is-long {
-  text-align: left !important; width: 100%;
-  font-family: var(--u2-label) !important; font-size: 14px !important; font-weight: 400 !important; letter-spacing: .05em !important; line-height: 1.05 !important;
-  color: #fff !important; white-space: normal !important; overflow-wrap: normal !important; word-break: normal !important;
-}
-html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .attr-chip .chip-name.is-xlong { font-size: 13px !important; letter-spacing: .02em !important; }
-html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .attr-chip .chip-text { flex: 1 1 auto !important; width: auto !important; min-width: 0; text-align: left; align-items: flex-start !important; }
-html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .attr-chip .chip-val {
-  flex: none; width: auto !important; height: auto !important; min-width: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; padding: 0 2px 0 0 !important; display: block !important; font-family: var(--u2-display) !important; font-size: 22px !important; font-weight: 400 !important; line-height: 1 !important;
-  color: var(--chip-col, #fff) !important; transform: skewX(var(--u2-skew)); text-shadow: 0 2px 0 rgba(0, 0, 0, .7);
-}
-html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .attr-chip:active::before { box-shadow: inset 0 0 0 2px var(--u2-accent); }
-@keyframes u2b-chip-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-html.is-app:not(.bap-reduce-motion) .game-layout.ag-drop .drop-sheet .spin-panel .attr-chip { animation: u2b-chip-in .28s var(--u2-ease) both !important; }
-html.is-app .game-layout.ag-drop .drop-sheet .attr-category-section:nth-child(2) .attr-chip { animation-delay: .06s !important; }
-html.is-app .game-layout.ag-drop .drop-sheet .attr-category-section:nth-child(3) .attr-chip { animation-delay: .12s !important; }
-html.is-app .game-layout.ag-drop .drop-sheet .attr-category-section:nth-child(4) .attr-chip { animation-delay: .18s !important; }
-/* PICK A TRAIT pressed with the sheet open: the traits flash once */
-@keyframes u2b-nudge { 30% { box-shadow: inset 0 0 0 2px var(--u2-accent), 0 0 18px var(--u2-glow); } }
-html.is-app .game-layout.ag-drop .drop-sheet .spin-panel-scroll.u2b-nudge .attr-chip::before { animation: u2b-nudge .7s ease-out; }
-/* (the line over an empty panel: the SPIN key says it) */
-html.is-app:has(.u2b-spin) .game-layout.ag-drop .drop-sheet .spin-hint-text[style*="40px"] { display: none !important; }
-html.is-app .game-layout.ag-drop .drop-sheet .spin-hint-text { font-family: var(--u2-label) !important; font-size: 15px !important; letter-spacing: .1em; color: var(--u2-text-2) !important; }
-html.is-app .game-layout.ag-drop .drop-sheet .spin-grades-off { border-radius: 3px !important; }
+/* the SPIN row as the website lays it out: SPIN (or the two respins) at its own width in the middle, reset pinned to the
+   right edge. app-game.css's html.is-app rules (~line 869: a row, reset in the flow, the respins stretched) undone here */
+html.is-app .spin-btn-wrap { flex-direction: column !important; justify-content: normal !important; }
+html.is-app .spin-btn-wrap .spin-reset-circle { position: absolute !important; top: 50% !important; right: 0 !important; left: auto !important; transform: translateY(-50%); flex: 0 1 auto; min-width: 0; }
+html.is-app .spin-btn-wrap .spin-respin-split { flex: 0 1 auto; width: auto !important; align-self: center !important; min-width: auto; }
+html.is-app .spin-btn-wrap .spin-respin-half { min-width: auto; }
 
-/* ═══ THE STAGE: the player lit warm from one side and cool from the other, his floor glowing under him ═══ */
-html.is-app .game-layout.ag-drop > .field-center { isolation: isolate; }
-html.is-app .game-layout.ag-drop > .field-center::after {
-  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(60% 9% at 50% 93%, color-mix(in srgb, var(--u2-accent) 34%, transparent) 0%, transparent 100%),
-    radial-gradient(48% 38% at 0% 0%, color-mix(in srgb, var(--u2-warm) 20%, transparent) 0%, transparent 100%),
-    radial-gradient(48% 38% at 100% 0%, rgba(61, 107, 255, .2) 0%, transparent 100%),
-    radial-gradient(120% 70% at 50% 45%, transparent 55%, rgba(2, 4, 10, .7) 100%);
+/* ═══ THE WEBSITE'S OWN SPIN-SCREEN RULES THAT SKIP THE APP ═══════════════════════════════════════════════════════
+   app-game.css and top-light.css write these as html.app-look:not(.is-app), so the app never got them: the sheet's
+   tighter rows on a phone, the reels' height and their labels in the corner, the drafted player's card joined to the
+   traits under it, the trait chips' size and colour. Copied here as they are, in the same order, under html.is-app:not(.u2-web) (the same weight as html.app-look:not(.is-app), so
+   they win where the website's win; .u2-web is never set)
+   (keep them in step with app-game.css when the website's change). */
+@media (min-width: 769px) {
+  html.is-app:not(.u2-web) :is(.ag-btn, .spin-btn, .sim-btn, .simp-cta)::after { animation: none !important; display: none !important; }
 }
-/* the categories: big leaning words, the lit one on a slanted navy plate with the accent rule under it (SlantTabs) */
-html.is-app .game-layout.ag-drop .category-pills { gap: 6px !important; }
-html.is-app .game-layout.ag-drop .category-pills .cat-pill {
-  position: relative; isolation: isolate; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important;
-  min-height: 38px; padding: 0 14px !important; font-family: var(--u2-label) !important; font-size: 17px !important; letter-spacing: .08em !important;
-  color: var(--u2-text-3) !important; transform: skewX(var(--u2-skew));
+@media (min-width: 769px) {
+  html.is-app:not(.u2-web) .attr-chip { min-height: 44px; padding-top: 4px; padding-bottom: 4px; }
+  html.is-app:not(.u2-web) .chip-name { font-size: 18px !important; letter-spacing: 1.6px !important; }
+  html.is-app:not(.u2-web) .attr-chip .chip-photo { width: 34px; height: 34px; }
+  html.is-app:not(.u2-web) .attr-chip .chip-val { width: 34px !important; height: 34px !important; min-width: 34px !important; font-size: 16px !important; border-radius: 9px !important; }
 }
-html.is-app .game-layout.ag-drop .category-pills .cat-pill.active { color: #fff !important; }
-html.is-app .game-layout.ag-drop .category-pills .cat-pill.active::before {
-  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 2px;
-  background: linear-gradient(180deg, var(--u2-navy-hi), var(--u2-navy-lo)); box-shadow: inset 0 0 0 1.5px var(--u2-navy-line), inset 0 -3px 0 var(--u2-accent);
+html.is-app:not(.u2-web) .spin-respin-half { font-size: 15px !important; letter-spacing: 1px !important; white-space: nowrap; padding: 0 6px !important; }
+@media (max-width: 400px) {
+  html.is-app:not(.u2-web) .spin-respin-half { font-size: 13px !important; }
 }
-html.is-app .sil-wrap.is-full .category-pills .cat-pill.active::before { box-shadow: inset 0 0 0 1.5px var(--u2-navy-line); }
-/* the build complete: every trait is on the stage, so the three plates (all lit, none a key any more) step out of the way;
-   their room stays, so the player doesn't jump (polish 12-18) */
-html.is-app .game-layout.ag-drop .field-center:has(.sil-wrap.is-full) .category-pills .cat-pill { visibility: hidden; }
-
-/* ═══ THE NAMEPLATE: the OVR, the build's name and size; SPIN (then SIMULATE) under it ═══ */
-html.is-app.ovh-shell .game-layout.ag-drop .rcf {
-  background: linear-gradient(180deg, #0a1020 0%, var(--u2-bg) 100%) !important; border-top: 1px solid var(--u2-line-hi) !important;
+@media (max-width: 768px) {
+  html.is-app:not(.u2-web) .game-layout.mobile-build .panel-right { padding-bottom: 20px !important; }
 }
-/* (the bar over the screen says the position now: no eyebrow over the title) */
-html.is-app:has(.u2b-bar) .game-layout.ag-drop .rcf-eyebrow { display: none !important; }
-html.is-app.ovh-shell .game-layout.ag-drop .rcf-title {
-  font-family: var(--u2-display) !important; font-weight: 400 !important; letter-spacing: .01em !important; text-transform: uppercase;
-  transform: skewX(var(--u2-skew)); transform-origin: left bottom; padding-right: 4px;
+html.is-app:not(.u2-web) :is(.ag-milestone.is-reached, .ag-mission-claim, .ag-set-gift, .ag-bk.is-live, .ag-live-dot,
+  .bt-hud-clock, .bt-spot-plus, .ol-link i, .bt-live-dot, .cr-trait.can-up, .au-grade-back, .drop-bar-spin.is-pick, .v1g-hud-go) { animation: none !important; }
+html.is-app:not(.u2-web) .reels-wrap.rs-on .reel-outer { animation: none !important; }
+@media (max-width: 768px) {
+  html.is-app:not(.u2-web) .game-layout.ag-drop .spin-panel-body { padding-top: 0 !important; gap: 5px !important; }
+  html.is-app:not(.u2-web) .game-layout.ag-drop .spin-panel-static { padding-top: 0 !important; gap: 4px !important; }
+  html.is-app:not(.u2-web) .game-layout.ag-drop .reel-window { height: 142.5px !important; }
+  html.is-app:not(.u2-web) .game-layout.ag-drop .reel-track { margin-top: -38.75px; }
+  html.is-app:not(.u2-web) .game-layout.ag-drop .reel-selector { top: 49.25px !important; }
+  html.is-app:not(.u2-web) .game-layout.ag-drop .reel-tri { top: 72.35px !important; }
+  html.is-app:not(.u2-web) .game-layout.ag-drop .reel-label { margin: 2px auto 0 !important; }
+  html.is-app:not(.u2-web) .game-layout.ag-drop .qb-reveal-card { padding: 4.5px 10px !important; }
+  html.is-app:not(.u2-web) .game-layout.ag-drop .spin-btn-wrap { gap: 6px !important; }
+  html.is-app:not(.u2-web) .game-layout.ag-drop .spin-btn { min-height: 45px !important; height: 45px !important; }
+  html.is-app:not(.u2-web) .game-layout.ag-drop :is(.spin-respin-half, .spin-reset-circle) { min-height: 45px !important; height: 45px !important; }
+  html.is-app:not(.u2-web) .game-layout.ag-drop .spin-panel-scroll { gap: 4px !important; }
+  html.is-app:not(.u2-web) .game-layout.ag-drop .attr-chip { min-height: 34px !important; padding: 2px 8px !important; }
+  html.is-app:not(.u2-web) .game-layout.ag-drop .spin-hint-text { margin: 1px 0 !important; }
+  html.is-app:not(.u2-web) .drop-sheet-grip { padding: 2px 0 3px !important; }
+  html.is-app:not(.u2-web) .game-layout.ag-drop :is(.reels-wrap, .qb-reveal-card) { zoom: .92; }
+  html.is-app:not(.u2-web) .drop-bar { padding: 5px 10px 7px; }
+  html.is-app:not(.u2-web) .drop-bar-spin { height: 41px; }
+  html.is-app:not(.u2-web) .drop-slots .ag-slot { padding: 2px 0 1px; }
+  html.is-app:not(.u2-web) .game-layout.ag-drop .spin-respin-player { padding-left: 8px !important; }
+  html.is-app:not(.u2-web) .game-layout.ag-drop .spin-respin-player .spin-btn-badge { position: relative; left: -2px; }
+  html.is-app:not(.u2-web) .game-layout.ag-drop .spin-btn-badge { width: 18px !important; height: 18px !important; font-size: 11px !important; }
 }
-html.is-app.ovh-shell .game-layout.ag-drop .rcf-title.is-idle { color: var(--u2-text-2) !important; }
-html.is-app.ovh-shell .game-layout.ag-drop .rcf-stat b { font-family: var(--u2-display) !important; font-weight: 400 !important; transform: skewX(var(--u2-skew)); display: inline-block; }
-html.is-app.ovh-shell .game-layout.ag-drop .rcf-stat small { font-family: var(--u2-label) !important; letter-spacing: .12em !important; color: var(--u2-text-3) !important; }
-html.is-app.ovh-shell .game-layout.ag-drop .rcf-ovr-num { font-family: var(--u2-display) !important; font-weight: 400 !important; }
-html.is-app.ovh-shell .game-layout.ag-drop .rcf-ovr-lbl { font-family: var(--u2-label) !important; font-size: 13px !important; letter-spacing: .14em !important; }
-/* OPTIONS: the HUD's square key */
-html.is-app.ovh-shell .game-layout.ag-drop .ovh-bf-opts {
-  width: 56px !important; height: 56px !important; border-radius: 7px !important; border: 1.5px solid rgba(190, 210, 255, .32) !important;
-  background: rgba(6, 10, 20, .72) !important; color: #fff !important; font-family: var(--u2-label) !important; font-size: 13px !important; letter-spacing: .1em !important;
+@media (min-width: 769px) {
+  html.is-app:not(.u2-web) .game-layout:not(.ag-drop) .reel-window { height: 220px !important; }
+  html.is-app:not(.u2-web) .game-layout:not(.ag-drop) .reel-track { margin-top: 0; }
+  html.is-app:not(.u2-web) .game-layout:not(.ag-drop) .reel-selector { top: 88px !important; }
+  html.is-app:not(.u2-web) .game-layout:not(.ag-drop) .reel-tri { top: 111px !important; }
+  html.is-app:not(.u2-web) .game-layout:not(.ag-drop) .spin-panel .qb-reveal-card { padding-top: 5px !important; padding-bottom: 5px !important; }
+  html.is-app:not(.u2-web) .game-layout:not(.ag-drop) .spin-panel :is(.qb-reveal-hero, .qb-reveal-hero > *) { width: 54px !important; height: 54px !important; }
 }
-html.is-app.ovh-shell .game-layout.ag-drop .ovh-bf-opts.is-on { color: var(--u2-on-accent) !important; background: var(--u2-accent) !important; border-color: transparent !important; }
-/* (owner 12-18: "spin button should be overtop the bottom space of the player there and a bit larger"): the key row
-   leaves the nameplate and stands over the foot of the stage, the empty floor under the figure, just above the
-   nameplate. The stage takes the row's room back (--drop-chrome less the row), and keeps a floor clear for it, so the
-   figure keeps its size and the key covers no part of him */
-html.is-app.ovh-shell:has(.game-layout.ag-drop .rcf-actions) {
-  --u2b-key-h: 64px;
-  --drop-chrome: calc(368px - 72px + env(safe-area-inset-top) + env(safe-area-inset-bottom));
+html.is-app:not(.u2-web) .spin-panel .reel-outer { position: relative; }
+html.is-app:not(.u2-web) .spin-panel .reel-outer > .reel-label { position: absolute !important; top: 5px; left: 8px; transform: none; z-index: 4; margin: 0 !important; pointer-events: none; }
+html.is-app:not(.u2-web) .spin-panel .qb-reveal-card.qb-reveal-card { border: 0 !important; box-shadow: inset 0 0 0 2px rgba(0,0,0,.5) !important; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%); }
+html.is-app:not(.u2-web) .spin-panel .qb-reveal-hero .qb-avatar { background: #000 !important; }
+html.is-app:not(.u2-web) .spin-panel .reels-wrap > .reel-tri { z-index: 6; }
+html.is-app:not(.u2-web) .spin-panel .qb-reveal-card.qb-reveal-card { background: color-mix(in srgb, var(--qb-bg, var(--qb-color, #444)) 72%, #000) !important; }
+@media (min-width: 769px) {
+  html.is-app:not(.u2-web) .game-layout:not(.ag-drop) .spin-panel .reels-row { gap: 5px !important; padding: 0 1.5px; box-sizing: border-box; }
+  html.is-app:not(.u2-web) .game-layout:not(.ag-drop) .spin-panel .reels-wrap > .reel-tri-l { left: -10px !important; }
+  html.is-app:not(.u2-web) .game-layout:not(.ag-drop) .spin-panel .reels-wrap > .reel-tri-r { right: -10px !important; }
 }
-html.is-app.ovh-shell .game-layout.ag-drop:has(.rcf-actions) > .field-center { padding-bottom: 56px !important; box-sizing: border-box; }
-html.is-app.ovh-shell .game-layout.ag-drop .rcf:has(> .rcf-actions) { position: relative; }
-html.is-app.ovh-shell .game-layout.ag-drop > .right-panel-wrap:has(.rcf-actions) { z-index: 2; contain: layout !important; }   /* (over the stage it stands on; paint containment would clip the key off) */
-html.is-app.ovh-shell .game-layout.ag-drop .rcf > .rcf-actions {
-  position: absolute; left: 14px; right: 14px; bottom: calc(100% + 10px); z-index: 6;
+html.is-app:not(.u2-web) .spin-panel .reel-window { box-shadow: inset 0 18px 18px -6px rgba(0,0,0,.85), inset 0 -18px 18px -6px rgba(0,0,0,.85) !important; }
+@media (max-width: 768px) {
+  html.is-app:not(.u2-web) .game-layout.ag-drop .reels-wrap { padding-top: 1px !important; }
 }
-/* the reels' sheet stops above the key (it used to stop above the key under the nameplate) */
-html.is-app.ovh-shell:has(.rcf-actions):not(:has(.u2b-spin.u2-btn--secondary)) .game-layout.ag-drop .drop-sheet { max-height: calc(100% - var(--app-bottom, 0px) - 84px - 104px) !important; }
-/* the key: SPIN (BuildU2.jsx), SIMULATE once the build is complete; SHARE beside it */
-html.is-app .rcf-actions .u2b-act { flex: 1 1 auto; min-width: 0; display: flex; }
-html.is-app .rcf-actions .u2b-act > * { flex: 1 1 auto; }
-html.is-app .rcf-actions .u2b-spin, html.is-app .rcf-actions .rcf-cta.u2-btn {
-  width: 100%; height: var(--u2b-key-h, 56px) !important; min-height: var(--u2b-key-h, 56px) !important; margin: 0 !important; padding: 0 22px !important;
-  border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important;
+html.is-app:not(.u2-web) .spin-panel-body.has-card .qb-reveal-card.qb-reveal-card { border-radius: 12px 12px 0 0 !important; margin-bottom: 0 !important; box-shadow: none !important; border: 2px solid var(--qb-color2, var(--qb-color, #555)) !important; border-bottom: 0 !important; }
+html.is-app:not(.u2-web) .spin-panel-body.has-card .spin-panel-scroll { margin: var(--card-join, -1px) 11px 0 !important; padding: 8px 8px 10px !important; border-radius: 0 0 12px 12px; background: color-mix(in srgb, var(--qb-bg, var(--qb-color, #444)) 72%, #000); box-shadow: none; border: 2px solid var(--qb-color2, var(--qb-color, #555)); border-top: 0; }
+@media (max-width: 768px) {
+  html.is-app:not(.u2-web) .spin-panel-body.has-card { --card-join: -6px; }
 }
-html.is-app .rcf-actions .u2b-spin.u2-btn--primary, html.is-app .rcf-actions .rcf-cta.u2-btn { font-size: 38px !important; }
-html.is-app .rcf-actions .u2b-spin.u2-btn--secondary { font-size: 26px !important; color: #fff !important; }
-html.is-app .rcf-actions .rcf-cta.u2-btn { font-size: 30px !important; color: var(--u2-on-accent) !important; }
-html.is-app .rcf-actions .u2b-spin.is-spinning { opacity: 1; }
-/* (the key's own plate and word never take the touch: the word is swapped as the state changes, and a touch held on a
-   word that has gone read as a tap away from the sheet, which put the reels away) */
-html.is-app .u2b-spin > * { pointer-events: none; }
-html.is-app .rcf-actions .u2b-spin.is-spinning .u2-btn-face { filter: saturate(.35) brightness(.7); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .25) !important; }
-html.is-app .rcf-actions .u2b-spin.is-spinning .u2-btn-label { color: rgba(4, 20, 11, .6); }
-@keyframes u2b-key-swap { from { opacity: 0; transform: skewX(var(--u2-skew)) translateY(6px); } to { opacity: 1; transform: skewX(var(--u2-skew)); } }
-html.is-app:not(.bap-reduce-motion) .rcf-actions .u2b-spin .u2-btn-label { animation: u2b-key-swap .2s var(--u2-ease) both; }
-html.is-app.ovh-shell .game-layout.ag-drop .rcf-share {
-  position: relative; isolation: isolate; width: var(--u2b-key-h, 56px) !important; height: var(--u2b-key-h, 56px) !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; color: #fff !important; margin-right: 0;
+html.is-app:not(.u2-web) .spin-panel-body.has-card .spin-panel-scroll { flex: 0 1 auto !important; height: auto !important; min-height: 0 !important; max-height: none !important; align-self: stretch; }
+html.is-app:not(.u2-web) .spin-panel .attr-category-lbl { color: #fff !important; }
+html.is-app:not(.u2-web) .spin-panel .attr-category-line { background: #fff !important; opacity: 1 !important; }
+@media (max-width: 768px) {
+  html.is-app:not(.u2-web) .spin-panel-body.has-card .spin-panel-scroll { padding-top: 4px !important; }
 }
-html.is-app.ovh-shell .game-layout.ag-drop .rcf-share::before {
-  content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--u2-skew)); border-radius: var(--u2-r);
-  background: linear-gradient(180deg, var(--u2-navy-hi), var(--u2-navy-lo)); border: 1.5px solid var(--u2-navy-line); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .2);
+@media (max-width: 768px) {
+  html.is-app:not(.u2-web) .spin-panel-body.has-card .spin-panel-scroll { padding-bottom: 5px !important; }
 }
-
-/* ═══ BUILD COMPLETE (BuildU2.jsx BuildCompleteU2) ═══ */
-html.is-app .u2b-bc {
-  position: fixed; inset: 0; z-index: 1250; display: grid; place-items: center; padding: calc(var(--safe-top, 0px) + 20px) 20px calc(var(--safe-bottom, 0px) + 20px);
-  background: radial-gradient(80% 50% at 50% 30%, color-mix(in srgb, var(--tier) 20%, rgba(4, 6, 12, .9)), rgba(2, 4, 10, .97) 80%);
-  cursor: pointer; overflow: hidden; -webkit-tap-highlight-color: transparent;
+@media (max-width: 768px) {
+  html.is-app:not(.u2-web) .spin-panel .qb-reveal-hero { position: relative; top: 1px; }
 }
-@keyframes u2b-fade { from { opacity: 0; } }
-html.is-app:not(.bap-reduce-motion) .u2b-bc { animation: u2b-fade .2s ease both; }
-html.is-app .u2b-bc-light {   /* the tier's light from above, the plate standing in it */
-  position: absolute; left: 50%; top: -10%; width: 140%; height: 70%; transform: translateX(-50%); pointer-events: none;
-  background: conic-gradient(from 180deg at 50% 0%, transparent 160deg, color-mix(in srgb, var(--tier) 26%, transparent) 172deg, color-mix(in srgb, var(--tier) 34%, transparent) 180deg, color-mix(in srgb, var(--tier) 26%, transparent) 188deg, transparent 200deg);
-  opacity: .9;
+@media (max-width: 768px) {
+  html.is-app:not(.u2-web) .game-layout.ag-drop .spin-panel-body.has-card .qb-reveal-card.qb-reveal-card { padding-top: 3px !important; padding-bottom: 3px !important; margin-top: -2px !important; }
+  html.is-app:not(.u2-web) .game-layout.ag-drop .spin-panel-body.has-card .spin-panel-scroll { padding-top: 3px !important; padding-bottom: 3px !important; row-gap: 3px !important; }
 }
-html.is-app .u2b-bc-sweep {   /* a slanted band of light crosses once as the tier stamps on */
-  position: absolute; top: -20%; bottom: -20%; left: 0; width: 34%; pointer-events: none; opacity: 0;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--tier) 30%, rgba(255, 255, 255, .25)), transparent);
-  transform: translateX(-120%) skewX(var(--u2-skew));
+@media (max-width: 768px) {
+  html.is-app:not(.u2-web) .game-layout.ag-drop .spin-panel .qb-reveal-hero, html.is-app:not(.u2-web) .game-layout.ag-drop .spin-panel .qb-reveal-hero > *, html.is-app:not(.u2-web) .game-layout.ag-drop .spin-panel .qb-reveal-hero .qb-avatar { width: 43px !important; height: 43px !important; min-width: 43px !important; }
 }
-@keyframes u2b-sweep { 0% { opacity: 1; transform: translateX(-120%) skewX(var(--u2-skew)); } 100% { opacity: 1; transform: translateX(420%) skewX(var(--u2-skew)); } }
-html.is-app:not(.bap-reduce-motion) .u2b-bc.is-landed .u2b-bc-sweep { animation: u2b-sweep .8s ease-out both; }
-html.is-app .u2b-bc-core { position: relative; width: min(100%, 360px); display: grid; justify-items: center; gap: 14px; }
-
-/* the plate: chamfered, rimmed in the tier's colour, the OVR in metal */
-html.is-app .u2b-bc-plate {
-  --cut: 18px; position: relative; display: grid; justify-items: center; align-content: center; width: 196px; height: 168px; isolation: isolate;
-  --shape: inset(0 round 10px);
+html.is-app:not(.u2-web) .spin-panel .qb-reveal-card.qb-reveal-card, html.is-app:not(.u2-web) .spin-panel-body.has-card .spin-panel-scroll { background: linear-gradient(90deg, color-mix(in srgb, var(--qb-color, #444) 72%, #000) 0%, color-mix(in srgb, var(--qb-color, #444) 55%, #15191b) 35%, #15191b 100%) !important; }
+@media (max-width: 768px) {
+  html.is-app:not(.u2-web) .game-layout.ag-drop .drop-bar::after { content: ''; position: absolute; left: 30%; right: 30%; top: 100%; height: 16px; }
 }
-html.is-app .u2b-bc-rim, html.is-app .u2b-bc-face { position: absolute; clip-path: var(--shape); }
-html.is-app .u2b-bc-rim { inset: 0; z-index: -2; background: linear-gradient(180deg, color-mix(in srgb, var(--tier) 80%, #fff), var(--tier)); }
-html.is-app .u2b-bc-face { inset: 2.5px; z-index: -1; background: radial-gradient(90% 80% at 50% 0%, color-mix(in srgb, var(--tier) 30%, #0d1528), #070b16 75%); }
-html.is-app .u2b-bc-num {
-  font-family: var(--u2-display); font-weight: 400; font-size: 108px; line-height: .95; letter-spacing: 0; font-variant-numeric: tabular-nums;
-  background: var(--u2-metal); -webkit-background-clip: text; background-clip: text; color: transparent; transform: skewX(var(--u2-skew));
-  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .7));
+@media (max-width: 768px) {
+  html.is-app:not(.u2-web) .game-layout.ag-drop .drop-clip { position: sticky !important; top: var(--drop-stick, 60px) !important; left: auto !important; right: auto !important; bottom: auto !important; width: 100%; height: calc(100svh - var(--drop-top, 110px)) !important; margin-bottom: calc(-1 * (100svh - var(--drop-top, 110px))) !important; flex: none; align-self: stretch; }
 }
-html.is-app .u2b-bc-lbl { margin-top: -4px; font-family: var(--u2-label); font-size: 16px; letter-spacing: .3em; color: color-mix(in srgb, var(--tier) 60%, #fff); }
-html.is-app .u2b-bc-tier {   /* the tier, stamped on the plate's top edge */
-  position: absolute; top: -15px; left: 50%; z-index: 2; padding: 5px 14px 4px; white-space: nowrap; font-style: normal;
-  font-family: var(--u2-label); font-size: 19px; letter-spacing: .06em; line-height: 1; color: #0b0d12;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--tier) 55%, #fff), var(--tier)); box-shadow: 0 6px 14px rgba(0, 0, 0, .6);
-  transform: translateX(-50%) skewX(var(--u2-skew)); opacity: 0;
+@media (min-width: 769px) {
+  html.is-app:not(.u2-web) .game-layout:not(.ag-drop) .spin-panel .qb-reveal-card.qb-reveal-card { background: color-mix(in srgb, var(--qb-color, #444) 72%, #000) !important; }
+  html.is-app:not(.u2-web) .game-layout:not(.ag-drop) .spin-panel-body.has-card .spin-panel-scroll { background: linear-gradient(180deg, color-mix(in srgb, var(--qb-color, #444) 72%, #000) 0%, #15191b 70%) !important; }
 }
-@keyframes u2b-stamp { 0% { opacity: 0; transform: translateX(-50%) skewX(var(--u2-skew)) scale(2.2); } 60% { opacity: 1; transform: translateX(-50%) skewX(var(--u2-skew)) scale(.92); } 100% { opacity: 1; transform: translateX(-50%) skewX(var(--u2-skew)) scale(1); } }
-html.is-app .u2b-bc.is-landed .u2b-bc-tier { opacity: 1; }
-html.is-app:not(.bap-reduce-motion) .u2b-bc.is-landed .u2b-bc-tier { animation: u2b-stamp .38s cubic-bezier(.3, 1.4, .5, 1) both; }
-@keyframes u2b-slam { 0% { opacity: 0; transform: scale(1.35); filter: blur(6px); } 70% { opacity: 1; transform: scale(.97); filter: none; } 100% { transform: none; } }
-html.is-app:not(.bap-reduce-motion) .u2b-bc-plate { animation: u2b-slam .34s cubic-bezier(.3, 1.2, .5, 1) both; }
-@keyframes u2b-shake { 20% { transform: translate(-3px, 2px); } 40% { transform: translate(3px, -2px); } 60% { transform: translate(-2px, 1px); } 80% { transform: translate(1px, 0); } }
-html.is-app:not(.bap-reduce-motion) .u2b-bc.is-landed .u2b-bc-core { animation: u2b-shake .26s linear; }
-
-/* the build's name, leaning, sized to its length */
-html.is-app .u2b-bc-name {
-  max-width: 100%; font-family: var(--u2-display); font-weight: 400; font-size: 34px; line-height: 1.02; letter-spacing: .01em; text-transform: uppercase; text-align: center;
-  color: #fff; transform: skewX(var(--u2-skew)); text-shadow: 0 3px 0 rgba(0, 0, 0, .6);
+html.is-app:not(.u2-web) .game-layout.ag-drop .spin-panel-scroll { grid-auto-rows: 44px; }
+html.is-app:not(.u2-web) .game-layout.ag-drop .attr-chip { height: 100% !important; min-height: 0 !important; overflow: hidden; }
+@media (min-width: 700px) and (max-width: 1024px) and (min-height: 431px) and (max-height: 540px) {
+  html.is-app:not(.u2-web) .game-layout.ag-drop .spin-panel-body.has-card { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; align-items: start; }
+  html.is-app:not(.u2-web) .game-layout.ag-drop .spin-panel-body.has-card > .spin-panel-static { grid-column: 1; grid-row: 1; min-width: 0; }
+  html.is-app:not(.u2-web) .game-layout.ag-drop .spin-panel-body.has-card > .spin-panel-scroll { grid-column: 2; grid-row: 1; align-self: start; height: auto !important; min-width: 0; margin-top: 14px !important; padding-top: 0 !important; }
+  html.is-app:not(.u2-web) .game-layout.ag-drop .spin-panel-body.has-card > :not(.spin-panel-static):not(.spin-panel-scroll) { grid-column: 1 / -1; }
+  html.is-app:not(.u2-web) .game-layout.ag-drop .spin-panel-body.has-card .reels-wrap { zoom: .72; }
+  html.is-app:not(.u2-web) .game-layout.ag-drop .spin-panel-body.has-card .attr-chip { min-height: 0 !important; }
 }
-html.is-app .u2b-bc-name.is-long { font-size: 28px; }
-html.is-app .u2b-bc-name.is-xlong { font-size: 23px; }
-
-/* the grades: two to a row, the trait's name and its letter in the grade's colour, landing one by one */
-html.is-app .u2b-bc-grades { width: 100%; margin: 2px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
-html.is-app .u2b-bc-grades.is-odd li:last-child { grid-column: 1 / -1; width: calc(50% - 7px); justify-self: center; }
-html.is-app .u2b-bc-grades li {
-  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; height: 34px; padding: 0 12px 0 10px; isolation: isolate;
-}
-html.is-app .u2b-bc-grades li::before {
-  content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--u2-skew)); border-radius: 2px;
-  background: linear-gradient(90deg, rgba(10, 16, 32, .92), color-mix(in srgb, var(--g) 18%, rgba(10, 16, 32, .92)));
-  box-shadow: inset 0 0 0 1px var(--u2-line);
-}
-html.is-app .u2b-bc-grades li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px/1 var(--u2-body); color: var(--u2-text-2); }
-html.is-app .u2b-bc-grades li b { flex: none; font-family: var(--u2-display); font-weight: 400; font-size: 20px; line-height: 1; color: var(--g); transform: skewX(var(--u2-skew)); text-shadow: 0 2px 0 rgba(0, 0, 0, .6); }
-@keyframes u2b-grade-in { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
-html.is-app:not(.bap-reduce-motion) .u2b-bc-grades li { animation: u2b-grade-in .26s var(--u2-ease) both; animation-delay: calc(.26s + var(--i) * .08s); }
-html.is-app .u2b-bc-tap { margin-top: 4px; font-family: var(--u2-label); font-size: 14px; letter-spacing: .2em; color: var(--u2-text-3); opacity: 0; transition: opacity .3s ease .6s; }
-html.is-app .u2b-bc.is-landed .u2b-bc-tap { opacity: 1; }
-@media (max-height: 700px) {
-  html.is-app .u2b-bc-plate { width: 170px; height: 140px; }
-  html.is-app .u2b-bc-num { font-size: 88px; }
-  html.is-app .u2b-bc-core { gap: 10px; }
-  html.is-app .u2b-bc-grades li { height: 30px; }
-}
-
-/* ═══ SMALL PHONES: the sheet's traits tighter (after the rules they change) ═══ */
-@media (max-height: 800px) {
-  html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .attr-chip.attr-chip { min-height: 46px !important; }
-  html.is-app .game-layout.ag-drop .drop-sheet .spin-panel-scroll { gap: 7px 8px !important; padding-top: 8px !important; }
-  html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .qb-reveal-card.qb-reveal-card { padding-top: 5px !important; padding-bottom: 5px !important; }
-  html.is-app .game-layout.ag-drop .drop-sheet .spin-panel-static { gap: 7px !important; }
-}
-@media (max-width: 370px) {
-  html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .attr-chip.attr-chip { padding: 6px 6px 5px 9px !important; gap: 3px !important; }
-  html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .attr-chip .chip-name,
-  html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .attr-chip .chip-name.is-long { font-size: 13px !important; letter-spacing: 0 !important; }
-  html.is-app .game-layout.ag-drop .drop-sheet .spin-panel .attr-chip .chip-val { font-size: 19px !important; padding: 0 !important; }
-  html.is-app .game-layout.ag-drop .drop-sheet .spin-respin-split { gap: 8px !important; padding: 0 4px !important; }
-  html.is-app .game-layout.ag-drop .drop-sheet .spin-respin-half { font-size: 14px !important; gap: 6px; }
-}
+html:is(.is-app, .app-look):not(.x) .spin-panel .attr-chip .chip-val, html.is-app:not(.u2-web):not(.x) .spin-panel .attr-chip .chip-val { background: var(--chip-col) !important; color: #07120a !important; border-radius: 50% !important; display: grid !important; place-items: center !important; font-family: 'Outfit', system-ui, sans-serif !important; font-weight: 800 !important; letter-spacing: -0.3px !important; padding: 0 !important; }
+html.is-app:not(.u2-web) .attr-chip.attr-chip, html.is-app:not(.u2-web) .game-layout.ag-drop .attr-chip.attr-chip { background: #1b2433 !important; }

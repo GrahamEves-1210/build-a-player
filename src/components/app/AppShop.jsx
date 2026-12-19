@@ -265,7 +265,7 @@ function Boosts({ p, onNeedCoins }) {
               <b>{r.name}</b>
               <small>{r.desc}</small>
               {leftMs(r.k) > 0 && <em className="is-on">ON, {fmtLeft(leftMs(r.k))} left</em>}
-              {IS_APP ? (p.signedIn && r.have > 0 && <em>Holding {holding(r)}</em>) : (p.signedIn && !(leftMs(r.k) > 0 && !r.have) && <em>{r.have > 0 ? `Holding ${holding(r)}` : 'None yet'}</em>)}
+              {p.signedIn && !(leftMs(r.k) > 0 && !r.have) && <em>{r.have > 0 ? `Holding ${holding(r)}` : 'None yet'}</em>}
             </span>
             {TIMED[r.k] && r.have > 0
               ? <button className="s2-key s2-key--accent" onClick={() => useIt(r.k)}>{leftMs(r.k) > 0 ? (r.k === 'rush' ? '+3 HRS' : '+1 HR') : 'USE'}</button>
@@ -455,7 +455,7 @@ function ItemSheet({ id, onClose, name, onNeedCoins }) {
 }
 
 // The website's shop, as it was before the app overhaul (the overhaul is the phone app's only)
-function AppShopWeb({ onClose, tab: initialTab = 'featured' }) {
+export function AppShopWeb({ onClose, tab: initialTab = 'featured' }) {
   useEffect(() => { warmVictory() }, [])   // victory sounds ready for previews
   const p = useProgress()
   // shop:vault opens Featured scrolled down to the Pro Vault (once the screen has slid in)

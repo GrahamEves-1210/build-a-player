@@ -138,7 +138,8 @@ export function ProView({ onVault }) {
 }
 
 
-function AppMenuWeb({ sport, onClose, initialView = 'menu' }) {
+// appSettings: the app's own settings rows (haptics, notifications), at the foot of Settings; the website has none
+export function AppMenuWeb({ sport, onClose, initialView = 'menu', appSettings = null }) {
   const [view, setViewNow] = useState(initialView)       // 'menu' | 'pro' | 'help' | 'alerts'
   const [dir, setDir] = useState(1)
   const setView = v => { setDir(v === 'menu' ? -1 : 1); setViewNow(v) }
@@ -242,6 +243,7 @@ function AppMenuWeb({ sport, onClose, initialView = 'menu' }) {
               <Toggle label="Retro mini games" on={retro} onFlip={flipRetro} />
               <Toggle label="Simple jerseys" on={simple} onFlip={flipSimple} />
               {CLASSIC_HOME_SWITCH && <Toggle label="Classic Home" on={oldHome} onFlip={v => { setClassicHome(v); setOldHome(v) }} />}
+              {appSettings && appSettings({ setView, go })}
             </div>
             <div className="mm-quiet">
               <button onClick={goOut(() => window.open('https://discord.gg/zdZBu2VjUD', '_blank'))}>Discord</button>

@@ -245,20 +245,16 @@ export function ShareModal({ ovr, arch, build, types, onClose, isBucket = false,
 
 
         {/* the app: one primary key, SHARE (the phone's own share sheet: X, Messages, Save Image...), and COPY LINK beside
-            it, in the app's keys (ui2.css), instead of the website's grid of tiles */}
+            it, in the website's keys (.bap-btn), instead of the website's grid of tiles */}
         {IS_APP ? (
           <div className="share-app-keys">
-            <button type="button" className="u2-btn u2-btn--primary" onClick={handleNativeShare}>
-              <span className="u2-btn-face" aria-hidden="true" />
-              <span className="u2-btn-label">
+            <button type="button" className="bap-btn bap-btn--primary bap-btn--lg" onClick={handleNativeShare}>
+              <span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V3" /><path d="m7 8 5-5 5 5" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>
                 SHARE
               </span>
             </button>
-            <button type="button" className="u2-btn u2-btn--secondary" onClick={handleCopy}>
-              <span className="u2-btn-face" aria-hidden="true" />
-              <span className="u2-btn-label">{copied ? 'COPIED' : 'COPY LINK'}</span>
-            </button>
+            <button type="button" className="bap-btn bap-btn--lg" onClick={handleCopy}>{copied ? 'COPIED' : 'COPY LINK'}</button>
           </div>
         ) : (
         <div className="share-icons-grid">
