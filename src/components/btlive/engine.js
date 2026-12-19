@@ -1591,7 +1591,13 @@ export function createEngine({ setup, els, on, net = null }) {
     els.base.style.transform = `translate(${ox}px, ${oy}px)`; els.knob.style.transform = `translate(${ox + dx}px, ${oy + dy}px)`
     els.base.classList.toggle('is-on', on); els.knob.classList.toggle('is-on', on)
   }
+  // a thumb whose lift never came (iOS: the home-bar swipe, a banner or Control Center takes the touch and sends no
+  // pointerup or pointercancel): the stick stayed held the way it last pointed, so he ran there every play and no new
+  // touch could take the stick for the rest of the game (a player, 12-19). A new touch takes it over when that old one
+  // can't still be down: it's the only finger on the glass (isPrimary), or the pad no longer holds the old one
+  const stickGone = () => { if (stick.id == null) return; stick.id = null; H.mx = H.my = 0; G.reset(); rest() }
   const padDown = e => {
+    if (stick.id != null && e.pointerId !== stick.id && (e.isPrimary || !els.pad.hasPointerCapture?.(stick.id))) stickGone()
     if (stick.id != null || e.target.closest?.('.btlv-btn, .btlv-ds')) return
     const r = els.pad.getBoundingClientRect()                       // read once a touch, not on every move
     if (e.clientX - r.left > r.width * 0.56) return
@@ -1679,10 +1685,12 @@ export function createEngine({ setup, els, on, net = null }) {
   for (const key of ['a', 'b']) {
     const el = els.btn[key]
     // (on a phone the second button is STEAL on defense)
-    const d = e => { e.preventDefault(); el.setPointerCapture?.(e.pointerId); if (key === 'b' && ONE && onDef()) { stealKey(); el.classList.add('is-down'); clearTimeout(el._ht); el._ht = setTimeout(() => el.classList.remove('is-down'), 140); return } press(key, true) }
+    // (a press that never came up, its lift lost the same way: let go first, so the button works again)
+    const d = e => { e.preventDefault(); if (H[key] && e.isPrimary) press(key, false); el.setPointerCapture?.(e.pointerId); if (key === 'b' && ONE && onDef()) { stealKey(); el.classList.add('is-down'); clearTimeout(el._ht); el._ht = setTimeout(() => el.classList.remove('is-down'), 140); return } press(key, true) }
     const u = e => { e.preventDefault(); press(key, false) }
-    el.addEventListener('pointerdown', d); el.addEventListener('pointerup', u); el.addEventListener('pointercancel', u)
-    btnHandlers.push([el, d, u])
+    const lost = () => press(key, false)
+    el.addEventListener('pointerdown', d); el.addEventListener('pointerup', u); el.addEventListener('pointercancel', u); el.addEventListener('lostpointercapture', lost)
+    btnHandlers.push([el, d, u, lost])
   }
   // ── the right stick (the arrow keys are the same stick) ─────────────────────────────────────────
   // With the ball a flick is a dribble move: the stick pushed past half way from where the thumb landed; still out and
@@ -1749,7 +1757,9 @@ export function createEngine({ setup, els, on, net = null }) {
     els.dk.style.transform = `translate(${(dx / DS.sc).toFixed(1)}px, ${(dy / DS.sc).toFixed(1)}px)`
     dribbleAt(dx / DS.r, dy / DS.r)
   }
+  const dsGone = () => { if (DS.id == null) return; DS.id = null; els.dk.style.transform = ''; els.ds.classList.remove('is-on'); dribbleAt(0, 0) }
   const dsDown = e => {
+    if (DS.id != null && e.pointerId !== DS.id && (e.isPrimary || !els.ds.hasPointerCapture?.(DS.id))) dsGone()
     if (DS.id != null) return
     e.preventDefault(); e.stopPropagation()
     const r = els.ds.getBoundingClientRect()                        // (it's scaled with the buttons on a phone on its side)
@@ -1765,7 +1775,7 @@ export function createEngine({ setup, els, on, net = null }) {
   }
   const dsUp = e => {
     if (e.pointerId !== DS.id) return
-    DS.id = null; els.dk.style.transform = ''; els.ds.classList.remove('is-on'); dribbleAt(0, 0)
+    dsGone()
   }
   // the keyboard: WASD moves, SPACE shoots, E passes (calls for it off the ball) and is STEAL on defense. The dribble
   // moves: a WASD key tapped twice (with the other keys held: the way he goes) and SHIFT the spin; or, on a second
@@ -1839,13 +1849,18 @@ export function createEngine({ setup, els, on, net = null }) {
     else if (ARROW[kk]) { if (!arrows.delete(kk)) return; if (!DS.kt) { tapped.clear(); arrowVec(arrows) } }
     else if (KEY[kk]) press(KEY[kk], false)
   }
-  const blur = () => { keys.clear(); readKeys(); arrows.clear(); tapped.clear(); TP.reset(); dribbleAt(0, 0); for (const key of ['a', 'b']) press(key, false) }
-  const vis = () => { paused = !online && (document.hidden || pausedBy); last = performance.now() }
+  // (the page put away or out of focus: every thumb and key is let go, the sticks too)
+  const blur = () => { stickGone(); dsGone(); keys.clear(); readKeys(); arrows.clear(); tapped.clear(); TP.reset(); dribbleAt(0, 0); for (const key of ['a', 'b']) press(key, false) }
+  const vis = () => { if (document.hidden) blur(); paused = !online && (document.hidden || pausedBy); last = performance.now() }
   let pausedBy = false
 
   const RAW = typeof window !== 'undefined' && 'onpointerrawupdate' in window
   els.pad.addEventListener('pointerdown', padDown); els.pad.addEventListener('pointermove', padMove)
   els.pad.addEventListener('pointerup', padUp); els.pad.addEventListener('pointercancel', padUp)
+  // (the touch taken from the page without a lift: the capture goes with it. After an ordinary lift padUp has already let go)
+  const padLost = e => { if (e.pointerId === stick.id) stickGone() }
+  const dsLost = e => { if (e.pointerId === DS.id) dsGone() }
+  els.pad.addEventListener('lostpointercapture', padLost); els.ds?.addEventListener('lostpointercapture', dsLost)
   if (RAW) els.pad.addEventListener('pointerrawupdate', padMove)
   if (els.ds) { els.ds.addEventListener('pointerdown', dsDown); els.ds.addEventListener('pointermove', dsMove); els.ds.addEventListener('pointerup', dsUp); els.ds.addEventListener('pointercancel', dsUp); if (RAW) els.ds.addEventListener('pointerrawupdate', dsMove) }
   window.addEventListener('keydown', keyDown); window.addEventListener('keyup', keyUp); window.addEventListener('blur', blur)
@@ -1935,12 +1950,13 @@ export function createEngine({ setup, els, on, net = null }) {
       dead = true; cancelAnimationFrame(raf); ro.disconnect()
       els.pad.removeEventListener('pointerdown', padDown); els.pad.removeEventListener('pointermove', padMove)
       els.pad.removeEventListener('pointerup', padUp); els.pad.removeEventListener('pointercancel', padUp); els.pad.removeEventListener('pointerrawupdate', padMove)
+      els.pad.removeEventListener('lostpointercapture', padLost); els.ds?.removeEventListener('lostpointercapture', dsLost)
       if (els.ds) { els.ds.removeEventListener('pointerdown', dsDown); els.ds.removeEventListener('pointermove', dsMove); els.ds.removeEventListener('pointerup', dsUp); els.ds.removeEventListener('pointercancel', dsUp); els.ds.removeEventListener('pointerrawupdate', dsMove) }
       clearTimeout(DS.kt); clearTimeout(DS.ht); clearTimeout(DS.kh)
       window.removeEventListener('keydown', keyDown); window.removeEventListener('keyup', keyUp); window.removeEventListener('blur', blur)
       document.removeEventListener('visibilitychange', vis)
       document.fonts?.removeEventListener?.('loadingdone', fontsIn)
-      for (const [el, d, u] of btnHandlers) { el.removeEventListener('pointerdown', d); el.removeEventListener('pointerup', u); el.removeEventListener('pointercancel', u) }
+      for (const [el, d, u, lost] of btnHandlers) { el.removeEventListener('pointerdown', d); el.removeEventListener('pointerup', u); el.removeEventListener('pointercancel', u); el.removeEventListener('lostpointercapture', lost) }
     },
   }
   return api
