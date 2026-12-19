@@ -246,3 +246,37 @@ html.u3.is-app .tpm-overlay .tpm-team-logo { transform: none; }
 html.u3.is-app .tpm-overlay .tpm-cancel { transform: none; border-width: 1px; border-radius: var(--u3-r-s); }
 /* (basketball's figure: its unspun parts the same slate ghost as football's) */
 html.u3.is-app .game-layout.ag-drop .sil-wrap--app-bkt .qb3d-dim:not(.qb3d-dim--off) { opacity: 1; filter: brightness(0) invert(1) brightness(.17) sepia(.3) hue-rotate(180deg); }
+
+/* ═══ THE SEASON SIM'S TOP (sim.css .sk-head): a plain back arrow, the team in Bebas, the grades on small rounded tiles,
+   the steps as thin bars with their words in Outfit, Key moments a quiet switch ═══ */
+html.u3.is-app.ovh-shell .navbar:not(.u2b-bar):has(~ .simp-page.sk-page) .nav-back { left: 6px; border: 0; border-radius: 12px; background: none; }
+html.u3.is-app.ovh-shell .navbar:not(.u2b-bar):has(.nav-back) ~ .simp-page.sk-page .sk-head-bar { padding-left: 42px; }
+html.u3.is-app .sk-page .sk-head-back { border: 0; background: none; border-radius: 12px; }
+html.u3.is-app .sk-page .sk-head-logo { filter: none; }
+html.u3.is-app .sk-page .sk-head-name { font-family: var(--u3-title); font-size: 30px; letter-spacing: .04em; transform: none; text-shadow: none; padding-top: 2px; }
+html.u3.is-app .sk-page .sk-head-name.is-long { font-size: 26px; }
+html.u3.is-app .sk-page .sk-head-id .bap-eyebrow { font: 500 13px/1 var(--u2-body); letter-spacing: 0; text-transform: none; }
+html.u3.is-app .sk-page .sk-head-tag { transform: none; border-radius: 6px; font-family: var(--u3-title); }
+html.u3.is-app .sk-page .sk-grade small { font: 500 13px/1 var(--u2-body); letter-spacing: .02em; }
+html.u3.is-app .sk-page .sk-grade b { transform: none; border-radius: 7px; height: 24px; font-family: var(--u3-title); font-size: 17px; padding-top: 2px; box-shadow: var(--u3-lit); }
+html.u3.is-app .sk-page .sk-steps > li::before { height: 3px; border-radius: 2px; transform: none; background: rgba(255, 255, 255, .1); }
+html.u3.is-app .sk-page .sk-steps > li.is-done::before { background: color-mix(in srgb, var(--u2-accent-ink) 45%, transparent); }
+html.u3.is-app .sk-page .sk-steps > li.is-on::before { background: var(--u2-accent-ink); box-shadow: none; }
+html.u3.is-app .sk-page .sk-step-lbl, html.u3.is-app .sk-page .sk-steps > li.is-on .sk-step-lbl {
+  transform: none; padding-left: 0; font: 500 13px/1.1 var(--u2-body); letter-spacing: 0; text-transform: none;
+}
+html.u3.is-app .sk-page .sk-steps > li.is-on .sk-step-lbl { font-weight: 600; color: #fff; }
+html.u3.is-app .sk-page .sk-optrow b { font-family: var(--u3-title); font-size: 20px; letter-spacing: .04em; transform: none; }
+html.u3.is-app .sts-moments.sk-moments {
+  transform: none; border: 1px solid var(--u2-line-hi); border-radius: 999px; background: var(--u2-panel-2) var(--u3-top); box-shadow: var(--u3-lit);
+  font: 500 13px/1 var(--u2-body); letter-spacing: .02em; padding: 0 14px 0 6px;
+}
+html.u3.is-app .sts-moments.sk-moments .sts-moments-knob { border-radius: 50%; box-shadow: none; background: var(--u2-accent); }
+html.u3.is-app .sts-moments.sk-moments.is-off .sts-moments-knob { background: rgba(255, 255, 255, .3); }
+html.u3.is-app .sts-moments.sk-moments:not(.is-off) { border-color: var(--u2-accent-ink); }
+/* the sim's tabs (SlantTabs in .sk-tabs): words, the lit one white with a cobalt bar under it, as the profile's */
+html.u3.is-app .sk-tabs .u2-tabs-t { color: rgba(255, 255, 255, .48); }
+html.u3.is-app .sk-tabs .u2-tabs-w { font: 400 18px/1 var(--u3-title); letter-spacing: .06em; transform: none; }
+html.u3.is-app .sk-tabs .u2-tabs-t.is-on { color: #fff; }
+html.u3.is-app .sk-tabs .u2-tabs-t.is-on .u2-tabs-w { text-shadow: none; }
+html.u3.is-app .sk-tabs .u2-tabs-lit { top: auto; left: 16px; right: 16px; height: 3px; transform: none; border-radius: 2px; background: var(--u2-accent-ink); box-shadow: none; }
