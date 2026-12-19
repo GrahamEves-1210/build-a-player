@@ -3684,6 +3684,9 @@ html:is(.is-app, .app-look) .vl1-modes { margin-top: 4px; }
 .bt-spot .bt-avb, .bt-hud-p .bt-avb, .bt-sq .bt-avb, .bt-squad-p .bt-avb { box-shadow: 0 0 0 2px rgba(0,0,0,.35); }
 .bt-mvp .ntag, .bt-box-name .ntag, .bt-hud-p-name .ntag, .bt-sq-txt .ntag, .cp-row-name .ntag, .cp-seat-name .ntag { font: inherit; }
 .ag-board-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+/* (room round the avatar: the cell hides its overflow for the name's ellipsis, and that cut the avatar's ring and
+   edge flat on top, bottom and left; owner 12-19 "circle pfp crops poorly") */
+.ag-board-name { padding: 4px; margin: -4px; }
 .ag-board-name .ntag { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lb-ntag { font: inherit; max-width: 100%; }
 .lb-ntag.np { padding: .08em .55em .04em; line-height: 1.1; }
