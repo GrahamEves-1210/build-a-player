@@ -172,12 +172,12 @@ html.u3.is-app .u2-tab-lbl, html.u3.is-app .u2-tab.is-on .u2-tab-lbl { font: 400
 html.u3.is-app .u3-poster:not(.is-big) .u3-scene-subj { width: 46%; }
 html.u3.is-app .u3-poster:not(.is-big) .u3-scene-subj .ag-gavel { height: 56%; right: 6%; top: 12%; }
 html.u3.is-app .u3-poster:not(.is-big) .u3-scene-subj .ag-team { left: 0; right: 4%; }
-html.u3.is-app .u3-poster:not(.is-big) .u3-scene-subj .ag-drive { left: 0; right: 6%; }
+html.u3.is-app .u3-poster:not(.is-big) .u3-scene-subj .ag-drive { left: 12%; right: 5%; }
 html.u3.is-app .u3-poster:not(.is-big) .u3-scene-subj .u2-logos img { width: 50px; height: 50px; }
 /* the pass at 360: the name on one line, the goat a little smaller */
 html.u3.is-app .u3s-pass .u2s-pass-name { white-space: nowrap; }
 @media (max-width: 380px) {
-  html.u3.is-app .u3s-goat { height: 100px; }
-  html.u3.is-app .u3s-pass .u2s-pass-mid { padding-right: 70px; }
+  html.u3.is-app .u3s-goat { height: 92px; right: 0; }
+  html.u3.is-app .u3s-pass .u2s-pass-mid { padding-right: 84px; }
   html.u3.is-app .u3s-pass .u2s-pass-name { font-size: 26px; }
 }
