@@ -977,8 +977,10 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
         const r = wrap.querySelector(`.cz-type-${z.type} .sla-plate`)?.getBoundingClientRect()
         const c = wrap.querySelector(`.cz-type-${z.type}`)?.getBoundingClientRect() ?? r
         const X = v => +((v - wr.left) / wr.width * 100).toFixed(2), Y = v => +((v - wr.top) / wr.height * 100).toFixed(2)
-        // [inner edge x, middle y, and the card's left, right, top (its label included) and bottom]
-        if (r?.width) m[z.type] = [X(z.side === 'left' ? r.right : r.left), Y(r.top + r.height / 2), X(r.left), X(r.right), Y(c.top), Y(c.bottom)]
+        // [the line's end on the inner edge, middle y, and the card's left, right, top (its label included), bottom, and
+        //  the line's end under a dot above the card: the plate's own top, so a line always runs into its card as
+        //  football's do (owner 12-19: Passing and Handles stopped in mid-air at the label's height, off to its side)]
+        if (r?.width) m[z.type] = [X(z.side === 'left' ? r.right - 1 : r.left + 1), Y(r.top + r.height / 2), X(r.left), X(r.right), Y(c.top), Y(c.bottom), Y(r.top + 1)]
       })
       setAnch(a => (JSON.stringify(a) === JSON.stringify(m) ? a : m))
     }
@@ -1371,7 +1373,7 @@ function SilhouetteFigure({ baseballPos = null, build: buildIn, activeDrag, onDr
             const topX = a && Math.min(a[3] - 1.5, Math.max(a[2] + 1.5, p.dotX))
             const clear = a && !Object.entries(anch).some(([k, o]) => k !== zone.type && o[5] <= a[4] && o[5] > p.dotY && topX > o[2] && topX < o[3])
             const over = a && clear && (zone.side === 'left' ? p.dotX < a[0] : p.dotX > a[0]) && p.dotY < a[4]
-            const from = !a ? [p.lineX, p.cardY] : over ? [topX, a[4]] : [a[0], a[1]]
+            const from = !a ? [p.lineX, p.cardY] : over ? [topX, a[6]] : [a[0], a[1]]
             const d = p.d ? p.d : `M ${from[0]} ${from[1]} L ${p.dotX} ${p.dotY}`
             return (
               <g key={zone.type} style={{ opacity: hidden ? 0 : 1, transition: 'opacity .22s' }}>

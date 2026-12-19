@@ -95,17 +95,26 @@ function setFill(html, id, fill, opacity = '') {
   )
 }
 
+// Skin under the armholes (owner 12-19: "weird folds around shoulder chest where it meets jersey"): the art has no torso
+// under the jersey, so between the arm and the armhole trim the figure's dark base showed as slivers that read as folds.
+// A band of each arm's skin traced round the jersey's top half, drawn under the jersey and arms, closes them (the
+// figure's silhouette mask keeps it inside the body)
+function armpitSkin(html, left, right) {
+  const m = html.match(/id="jersey"[^>]*?\sd="([^"]*)"/)
+  if (!m) return html
+  const band = (c, x, w, k) => `<clipPath id="bk-pit-${k}"><rect x="${x}" y="0" width="${w}" height="240"/></clipPath><path d="${m[1]}" fill="${c}" stroke="${c}" stroke-width="44" stroke-linejoin="round" style="opacity:0.82" clip-path="url(#bk-pit-${k})"/>`
+  return html.replace(/(<path[^>]*id="jersey")/, `${band(left, 0, 424, 'l')}${band(right, 523, 413, 'r')}$1`)
+}
+
 // Exported for share card canvas rendering
 export function getBucketSVGMarkup(build, nickOf = null) {
   const tc  = (s) => kitColor(build?.[s], 1)
   const tc2 = (s) => kitColor(build?.[s], 2)
   const sk  = (s) => build?.[s]?.skinColor  || DEFAULT_SKIN
   const has = (s) => !!build?.[s]
-  // the shorts' trim and side panels match the jersey (the clutch chip's team), as a real uniform does; the speed
-  // chip's team still has the belt logo
-  // (the shorts in the jersey's kit, its trim down the sides: owner 12-01)
-  const sc  = (s) => (build?.['clutch'] ? kitOfChip(build['clutch']).collar : tc(s))
-  const shortsBody = build?.['clutch'] ? kitOfChip(build['clutch']).body : 'rgba(255,255,255,0.95)'
+  // the shorts are the speed chip's own team, body and trim, separate from the jersey (owner 12-19, replacing 12-01)
+  const sc  = (s) => (build?.['speed'] ? kitOfChip(build['speed']).collar : tc(s))
+  const shortsBody = build?.['speed'] ? kitOfChip(build['speed']).body : 'rgba(255,255,255,0.95)'
 
   let svg = PROCESSED_SVG
 
@@ -152,6 +161,7 @@ export function getBucketSVGMarkup(build, nickOf = null) {
     const rightArmSkin = warmSkin(sk(has('finishing') ? 'finishing' : 'size'), -40)
     svg = setFill(svg, 'left arm',  leftArmSkin,  '0.82')
     svg = setFill(svg, 'right arm', rightArmSkin, '0.82')
+    svg = armpitSkin(svg, leftArmSkin, rightArmSkin)
   }
 
   if (has('jumpShot')) {
@@ -189,11 +199,9 @@ export default function BucketFigureOverlay({ build, logoDir = null, nickOf = nu
   const tc2 = (s) => kitColor(build?.[s], 2)
   const sk  = (s) => build?.[s]?.skinColor  || DEFAULT_SKIN
   const has = (s) => !!build?.[s]
-  // the shorts' trim and side panels match the jersey (the clutch chip's team), as a real uniform does; the speed
-  // chip's team still has the belt logo
-  // (the shorts in the jersey's kit, its trim down the sides: owner 12-01)
-  const sc  = (s) => (build?.['clutch'] ? kitOfChip(build['clutch']).collar : tc(s))
-  const shortsBody = build?.['clutch'] ? kitOfChip(build['clutch']).body : 'rgba(255,255,255,0.95)'
+  // the shorts are the speed chip's own team, body and trim, separate from the jersey (owner 12-19, replacing 12-01)
+  const sc  = (s) => (build?.['speed'] ? kitOfChip(build['speed']).collar : tc(s))
+  const shortsBody = build?.['speed'] ? kitOfChip(build['speed']).body : 'rgba(255,255,255,0.95)'
 
   let svg = PROCESSED_SVG
 
@@ -247,6 +255,7 @@ export default function BucketFigureOverlay({ build, logoDir = null, nickOf = nu
     const rightArmSkin = warmSkin(sk(has('finishing') ? 'finishing' : 'size'), -40)
     svg = setFill(svg, 'left arm',  leftArmSkin,  '0.82')
     svg = setFill(svg, 'right arm', rightArmSkin, '0.82')
+    svg = armpitSkin(svg, leftArmSkin, rightArmSkin)
 
     const leftArmM  = svg.match(/id="left arm"([^/]*)\/?>/)
     const rightArmM = svg.match(/id="right arm"([^/]*)\/?>/)
@@ -301,7 +310,7 @@ export default function BucketFigureOverlay({ build, logoDir = null, nickOf = nu
   // ── KIT STYLE TRIAL: the figure's own trim goes white; BucketKitLayer draws the trial trim + lettering
   const kit = kitStyleProp !== undefined ? kitStyleProp : kitStyleFromUrl()
   if (kit) svg = clearBaseTrim(svg, has('clutch'), has('speed'))
-  else if (has('speed')) svg = addStroke(svg, 'shorts', build?.['clutch'] ? kitOfChip(build['clutch']).body : '#f2f2f2')
+  else if (has('speed')) svg = addStroke(svg, 'shorts', build?.['speed'] ? kitOfChip(build['speed']).body : '#f2f2f2')
 
   const hlChip   = build?.['clutch']
   const teamNick = hlChip ? (nickOf?.(hlChip) ?? TEAM_NICKNAME[hlChip.team] ?? hlChip.jerseyWord ?? hlChip.team) : null
