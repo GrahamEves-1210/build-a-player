@@ -9,6 +9,7 @@ import { IconCheck, IconProfile } from '../icons'
 import GoatBadge from '../GoatBadge'
 import { useBoard, goPlay, PLAY, cupLeft, gapText, TIER_COLOR } from '../AppLeaderboards'
 import { LabeledSelect, DrawerSheet, SkewButton, Chev } from './kit'
+import { APP_CLEAN } from '../../../lib/appClean'
 import './ranks.css'
 
 // The app's Ranks (UI2, owner 12-17; his reference: labelled selects over a 2-1-3 podium, ringed rows, the player's own
@@ -85,7 +86,7 @@ function Podium({ rows, me, unit, prizes, tierSub }) {
       {order.map(i => {
         const r = rows[i]
         const under = prizes && r.coins ? <span className="u2r-pod-coins"><span className="coin-ico coin-ico--sm" />{r.coins.toLocaleString()}</span>
-          : tierSub && r.sub ? <span className="u2r-pod-tier" style={{ color: TIER_COLOR[r.sub] }}>{r.sub.toUpperCase()}</span>
+          : tierSub && r.sub ? <span className="u2r-pod-tier" style={{ color: TIER_COLOR[r.sub] }}>{APP_CLEAN ? r.sub : r.sub.toUpperCase()}</span>
           : null
         return (
           <div key={r.uid ?? `${r.name}-${i}`} className={`u2-pod u2-pod--${i + 1}${r.uid && r.uid === me ? ' is-me' : ''}`}>
@@ -116,7 +117,7 @@ function Row({ r, i, me, tierSub, prizes, line }) {
       <span className="u2r-val">
         {prizes && r.coins ? <span className="u2r-coins"><span className="coin-ico coin-ico--sm" />{r.coins.toLocaleString()}</span> : null}
         <b>{r.display}</b>
-        {!line && r.sub && (!prizes || !r.coins) && <small style={tierSub ? { color: TIER_COLOR[r.sub] } : undefined}>{tierSub ? r.sub.toUpperCase() : r.sub}</small>}
+        {!line && r.sub && (!prizes || !r.coins) && <small style={tierSub ? { color: TIER_COLOR[r.sub] } : undefined}>{tierSub && !APP_CLEAN ? r.sub.toUpperCase() : r.sub}</small>}
       </span>
     </div>
   )
@@ -144,7 +145,7 @@ function Standing({ boardId, board, unit, p, sport, boardSport }) {
   if (!p.signedIn) return (
     <div className="u2-pinned u2r-pin">
       <Face guest size={48} />
-      <span className="u2r-pin-who"><b className="u2r-pin-name">Guest</b><small>NOT RANKED</small></span>
+      <span className="u2r-pin-who"><b className="u2r-pin-name">Guest</b><small>{APP_CLEAN ? 'Not ranked' : 'NOT RANKED'}</small></span>
       <SkewButton size="sm" onClick={() => { sfx('tap'); signIn() }}>SIGN IN TO RANK</SkewButton>
     </div>
   )
@@ -159,7 +160,7 @@ function Standing({ boardId, board, unit, p, sport, boardSport }) {
   if (!mine) return (
     <div className="u2-pinned u2r-pin">
       <Face self name={name} size={48} />
-      <span className="u2r-pin-who"><b className="u2r-pin-name"><NameTag name={name} self /></b><small>NOT RANKED</small></span>
+      <span className="u2r-pin-who"><b className="u2r-pin-name"><NameTag name={name} self /></b><small>{APP_CLEAN ? 'Not ranked' : 'NOT RANKED'}</small></span>
       {play && <SkewButton size="sm" onClick={() => { sfx('tap'); goPlay(play[1], sport, boardSport) }}>{play[0]}</SkewButton>}
     </div>
   )
@@ -176,7 +177,7 @@ function Standing({ boardId, board, unit, p, sport, boardSport }) {
       <Face self name={name} size={48} />
       <span className="u2r-pin-who">
         <b className="u2r-pin-name"><NameTag name={name} self /></b>
-        {chase && <small>{tier && <em style={{ color: TIER_COLOR[tier] }}>{tier.toUpperCase()}, </em>}{chase}</small>}
+        {chase && <small>{tier && <em style={{ color: TIER_COLOR[tier] }}>{APP_CLEAN ? tier : tier.toUpperCase()}, </em>}{chase}</small>}
       </span>
       <span className="u2r-pin-val"><b>{mine.display}</b><small>{unit}</small></span>
     </div>
@@ -297,7 +298,7 @@ export default function RanksScreen({ sport, adsDisabled = false }) {
   if (overview && positions.length > 0) {
     extra.push(['POSITION', positionLabel(boardSport, position), () => sel('Position', position, positions.map(x => ({ id: x, label: positionLabel(boardSport, x) })), v => { (boardSport === 'baseball' ? setBaseballPos : setPosition)(v); top() })])
   }
-  if (uid) extra.push(['PLAYERS', friendsOn ? 'FRIENDS' : 'EVERYONE', () => sel('Players', friendsOn ? 'f' : 'e', [{ id: 'e', label: 'Everyone' }, { id: 'f', label: 'Friends' }], v => { setFriendsPick(v === 'f'); top() })])
+  if (uid) extra.push(['PLAYERS', APP_CLEAN ? (friendsOn ? 'Friends' : 'Everyone') : friendsOn ? 'FRIENDS' : 'EVERYONE', () => sel('Players', friendsOn ? 'f' : 'e', [{ id: 'e', label: 'Everyone' }, { id: 'f', label: 'Friends' }], v => { setFriendsPick(v === 'f'); top() })])
 
   const openTitle = open ? (boardSport === 'soccer' ? ['SOCCER', open.group] : boardSport === 'baseball' ? [positionLabel('baseball', position), open.group] : [open.group === 'MODES' ? null : position ?? 'BASKETBALL', open.group === 'ALL-TIME' ? 'ALL-TIME' : null]).filter(Boolean).join(', ') : ''
   const line = !prizes && !tierSub && !!board?.rows?.some(r => r.sub && r.sub.length > 12)

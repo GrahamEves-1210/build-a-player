@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useProgress, claimFreeCoins, msToReset, walletOpen, COINS } from '../../../lib/progress'
 import { TIERS } from '../../../lib/pass'
 import { sfx, haptic, claimFx } from '../../../lib/juice'
-import { EASE_OUT } from '../../../lib/motion'
+import { EASE_OUT, SPRING_LAYOUT } from '../../../lib/motion'
 import { useTourneyShown } from '../TourneyEvent'
 import { IconGift, IconCaret } from '../icons'
 import { SkewButton, MetalTitle, EdgeBadge, ChamferCard, DrawerSheet, GlyphLock } from './kit'
@@ -129,9 +129,29 @@ function Setup({ setup, era = true }) {
 const tcase = t => String(t ?? '').toLowerCase().replace(/(^|[\s·(/-])([a-z])/g, (m, a, b) => a + b.toUpperCase())
 const AT_POSITION = { quick: true, salary: false }
 
+// ── the clean Home's motion (clean-motion.css) ──
+// How this Home came on screen, for its entrance: 'boot' (the app's first: the launch screen covers it, nothing moves),
+// 'sport' (a sport switch: the old game's Home went with html.ag-sport-leaving still on; the scene slides in from the
+// new sport's side, --u3-dir), 'tab' (back from Ranks or Profile: the page slides in from the side its tab is on, as
+// every other tab's screen does, --ag-in-x). Read once per mount; the module keeps the last sport between game roots.
+let u3Shown = false, u3Sport = null
+// the mode's name rolling to the next (one up and out, the next up from under it); hold: the drawer is going away
+// over it, so the change waits until the stack is uncovered and is seen landing
+const U3_TITLE = {
+  from: { opacity: 0, y: 10 },
+  in: hold => ({ opacity: 1, y: 0, transition: { duration: 0.22, ease: EASE_OUT, delay: hold + 0.04 } }),
+  out: hold => ({ opacity: 0, y: -6, transition: { duration: 0.12, ease: [0.4, 0, 1, 1], delay: hold } }),
+}
+// the position line under it: a new line fades up as the name lands (its hold read once, when it mounts)
+function U3Line({ hold, children }) {
+  const [d] = useState(hold)
+  return <span className="u3-line" style={d ? { animationDelay: `${d + 0.04}s` } : undefined}>{children}</span>
+}
+
 export default function HomeStage({ sport, sports, onSport, catalog: modes, modeId, onChoose, figure, setup, resume = null, onTourney, legal = null, sportName, rootRef = null }) {
   // the daily tournament is a mode: its row sits under Trait Auction's while it's on (it opens the auction, where it's held)
-  const tourneyOn = useTourneyShown() && !!onTourney
+  // (the clean look: owner 12-18, 'tournament is not a game mode': it's in the Trait Auction's lobby, not the list)
+  const tourneyOn = useTourneyShown() && !!onTourney && !APP_CLEAN
   const catalog = !tourneyOn ? modes : modes.flatMap(m => (m.id !== 'auction' ? [m]
     : [m, { id: 'tourney', title: 'TOURNAMENT', sub: `${sportName} · DAILY`, run: onTourney, art: <img className="u2-goat" src="/brand/goat/goat-trophy-210.webp" alt="" loading="lazy" decoding="async" draggable={false} /> }]))
   const at = Math.max(0, catalog.findIndex(m => m.id === modeId))
@@ -146,6 +166,17 @@ export default function HomeStage({ sport, sports, onSport, catalog: modes, mode
   const len = Math.max(8, String(mode.title).length)
   const titleSize = `min(var(--u2-t-hero), ${(620 / len / 3.9).toFixed(2)}vw)`
   const drawerBody = useRef(null)
+  // (the clean look's motion: see U3_TITLE above)
+  const [u3In] = useState(() => {
+    if (!APP_CLEAN) return null
+    const via = !u3Shown ? 'boot' : document.documentElement.classList.contains('ag-sport-leaving') ? 'sport' : 'tab'
+    const i = sports.findIndex(s => s.id === sport), j = sports.findIndex(s => s.id === u3Sport)
+    return { via, dir: via === 'sport' && j >= 0 ? Math.sign(i - j) || 1 : 0 }
+  })
+  useEffect(() => { if (APP_CLEAN) { u3Shown = true; u3Sport = sport } }, [sport])
+  const drawerWas = useRef(false)
+  useEffect(() => { drawerWas.current = drawer || picker })
+  const u3Hold = APP_CLEAN && drawerWas.current && !drawer && !picker ? 0.08 : 0
 
   const drawers = (
     <>
@@ -172,7 +203,7 @@ export default function HomeStage({ sport, sports, onSport, catalog: modes, mode
   if (APP_CLEAN) {
     const open3 = sports.filter(s => !(s.soon && !s.open) || s.id === sport)
     return (
-      <div className={`u2-home u3-home u2-home--${sport} ag-home ag-home--${sport}${resume ? ' has-resume' : ''}`} ref={rootRef}>
+      <div className={`u2-home u3-home u3-in--${u3In.via} u2-home--${sport} ag-home ag-home--${sport}${resume ? ' has-resume' : ''}`} ref={rootRef} style={{ '--u3-dir': u3In.dir }}>
         <div className="u2-bg" aria-hidden="true" style={{ '--bg': `url('${BACKDROP[sport] ?? BACKDROP.nfl}')` }}>
           <i className="u2-bg-photo" /><i className="u2-bg-fade" />
         </div>
@@ -181,6 +212,7 @@ export default function HomeStage({ sport, sports, onSport, catalog: modes, mode
             <button type="button" key={s.id} className={`u3-sp u2-sport--${s.id}${s.id === sport ? ' is-on' : ''}`} aria-current={s.id === sport ? 'true' : undefined}
               onClick={() => { if (s.id === sport) return; sfx('swap'); haptic('light'); onSport(s.id) }}>
               {s.Icon ? <s.Icon size={16} /> : null}<b>{s.label}</b>
+              {s.id === sport && <motion.i layoutId="u3-sp-bar" className="u3-sp-bar" transition={SPRING_LAYOUT} aria-hidden="true" />}
             </button>
           ))}
         </nav>
@@ -197,17 +229,16 @@ export default function HomeStage({ sport, sports, onSport, catalog: modes, mode
         <div className="u3-go">
           <div className="u3-pick">
             <button type="button" className="u3-mode u2-press" onClick={open} aria-label={`${mode.title}. Change the mode`}>
-              <AnimatePresence initial={false} mode="popLayout">
-                <motion.b key={mode.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.2, ease: EASE_OUT } }}
-                  exit={{ opacity: 0, transition: { duration: 0.1 } }}>{mode.title}</motion.b>
+              <AnimatePresence initial={false} mode="popLayout" custom={u3Hold}>
+                <motion.b key={mode.id} custom={u3Hold} variants={U3_TITLE} initial="from" animate="in" exit="out">{mode.title}</motion.b>
               </AnimatePresence>
               <span className="u3-mode-k">Modes<IconCaret dir="down" size={11} /></span>
             </button>
             {atPos ? (
               <button type="button" className="u3-pos u2-press" onClick={openPicker} aria-label={`${mode.sub}. Change the position${AT_POSITION[mode.id] ? ' and players' : ''}`}>
-                <span>{tcase(mode.sub)}</span><span className="u3-pos-k">Change</span>
+                <U3Line key={mode.sub} hold={u3Hold}>{tcase(mode.sub)}</U3Line><span className="u3-pos-k">Change</span>
               </button>
-            ) : <span className="u3-pos is-still"><span>{mode.line || mode.sub}</span></span>}
+            ) : <span className="u3-pos is-still"><U3Line key={mode.line || mode.sub} hold={u3Hold}>{mode.line || mode.sub}</U3Line></span>}
           </div>
           <SkewButton variant="primary" className="u3-play" onClick={() => { sfx('tap'); mode.run?.() }} aria-label={`Play ${mode.title}`}>PLAY</SkewButton>
         </div>

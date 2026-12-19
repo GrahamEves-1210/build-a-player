@@ -2,6 +2,7 @@ import { motion } from 'motion/react'
 import { SPRING_LAYOUT } from '../../../lib/motion'
 import { haptic } from '../../../lib/juice'
 import { IconHome } from '../icons'
+import { APP_CLEAN } from '../../../lib/appClean'
 import './hud.css'
 import './overlays.css'   // (phase 3C: the toasts and the confirm sheets on the kit; every rule is html.is-app's)
 import './modes.css'      // (phase 3C: Salary Cap, the auction room, the tournament, Practice; html.is-app's too)
@@ -25,7 +26,11 @@ export default function DockTab({ label, Icon, Line, active, onClick, badge, tag
   return (
     <button type="button" className={`u2-tab${active ? ' is-on' : ''}${home ? ' u2-tab--home' : ''}`} aria-current={active ? 'page' : undefined} aria-label={label}
       onPointerDown={() => haptic('light')} onClick={onClick}>
-      {active && <motion.span layoutId="u2-tab-lit" className="u2-tab-lit" transition={SPRING_LAYOUT} aria-hidden="true"><LitPlate /></motion.span>}
+      {/* the clean look (clean-motion.css): a short cobalt bar over the lit tab, one element gliding tab to tab on a
+          critically damped spring (no overshoot on the chrome); the old plate's layer isn't drawn at all */}
+      {active && (APP_CLEAN
+        ? <motion.i layoutId="u3-tab-bar" className="u3-tab-bar" transition={SPRING_LAYOUT} aria-hidden="true" />
+        : <motion.span layoutId="u2-tab-lit" className="u2-tab-lit" transition={SPRING_LAYOUT} aria-hidden="true"><LitPlate /></motion.span>)}
       <span className="u2-tab-ico">
         <Glyph size={27} />
         {badge ? <i className="u2-tab-badge">{badge > 9 ? '9+' : badge}</i> : tag != null ? <i className={`u2-tab-badge${tagKind ? ` is-${tagKind}` : ''}`}>{tag}</i> : null}

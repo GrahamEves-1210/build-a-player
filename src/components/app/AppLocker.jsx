@@ -13,6 +13,7 @@ import { IS_APP } from '../../lib/platform'
 import { MetalTitle, SkewButton } from './ui2/kit'
 import { SlantChips } from './ui2/SlantTabs'
 import './ui2/shop.css'
+import { APP_CLEAN } from '../../lib/appClean'
 
 // The Locker (app): everything you own, in one place, one tap to wear it.
 // Your look up top (avatar, name color + effect, nameplate), your victory
@@ -45,7 +46,7 @@ function AppLockerU2({ onClose }) {
   const cur = p.equip?.[sl.id] ?? DEFAULTS[sl.id]
   const hasNone = DEFAULTS[sl.id] === null
   const wide = ['plate', 'court', 'nameFx', 'nameColor', 'stage'].includes(sl.id)
-  const foot = on => <span className="u2s-tile-foot"><span className={`u2s-own${on ? ' is-on' : ''}`}>{on ? 'EQUIPPED' : 'EQUIP'}</span></span>
+  const foot = on => <span className="u2s-tile-foot"><span className={`u2s-own${on ? ' is-on' : ''}`}>{APP_CLEAN ? (on ? 'Equipped' : 'Equip') : on ? 'EQUIPPED' : 'EQUIP'}</span></span>
   return (
     <div className="ag-screen hub-fit u2s u2lk">
       <header className="hub-top u2lk-top">
@@ -57,10 +58,10 @@ function AppLockerU2({ onClose }) {
           <AvatarBadge self name={name} size={52} />
           <span className="u2lk-who">
             <b className="u2lk-name"><NameTag self name={name} /></b>
-            <small>{ownedN} OWNED</small>
+            <small>{ownedN} {APP_CLEAN ? 'owned' : 'OWNED'}</small>
           </span>
           <span className="u2lk-win">
-            <small>VICTORY</small>
+            <small>{APP_CLEAN ? 'Victory' : 'VICTORY'}</small>
             <b>{itemById(v.fx)?.name ?? 'Confetti'}</b>
           </span>
           <SkewButton variant="ghost" size="sm" className="u2lk-play" onClick={() => previewVictory(v.fx, v.sound)} aria-label={`Play the victory: ${itemById(v.fx)?.name ?? 'Confetti'}, ${itemById(v.sound)?.name ?? 'Air Horn'}`}>
@@ -68,7 +69,7 @@ function AppLockerU2({ onClose }) {
           </SkewButton>
         </div>
         <SlantChips label="Slots" value={slot} onChange={id => { setSlot(id); bodyRef.current?.scrollTo({ top: 0 }) }}
-          tabs={slots.map(s => ({ id: s.id, label: s.label.toUpperCase(), count: ITEMS.filter(i => i.slot === s.id && owns(i.id) && !i.free).length }))} />
+          tabs={slots.map(s => ({ id: s.id, label: APP_CLEAN ? s.label : s.label.toUpperCase(), count: ITEMS.filter(i => i.slot === s.id && owns(i.id) && !i.free).length }))} />
       </header>
 
       <div className="hub-scroll u2lk-body" ref={bodyRef}>

@@ -42,7 +42,15 @@ html.u3.is-app {
   --u2-btn-hi: #0a63d6;
   --u2-btn-lo: #0057c4;
   --u2-glow: transparent;
-  --u2-metal: none;
+  /* ── the website's top light (owner 12-18: "more rounded borders and toplights like the web"): a faint light down the
+     top half of a panel or key, a 1px lit top edge; the primary key gets the website's --bap-key ── */
+  --u3-top: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0) 50%);
+  --u3-lit: inset 0 1px 0 rgba(255, 255, 255, .2);
+  --u3-key: inset 0 1px 0 rgba(255, 255, 255, .35), 0 2px 0 rgba(0, 0, 0, .35);
+  --u3-r: 16px;        /* panels and keys */
+  --u3-r-s: 12px;      /* chips, small keys */
+  --u2-r: 14px;
+  --u2-metal: linear-gradient(#fff, #fff);   /* (plain white: titles clip their text to it) */
 }
 
 /* ═══ KEYS: flat fills, no bevel, no glow ═══ */
@@ -203,3 +211,25 @@ html.u3.is-app .u2-card-go { width: 14px; color: var(--u2-text-3); filter: none;
 html.u3.is-app .u2-card.is-on { --cc-line: var(--u2-accent-ink); }
 html.u3.is-app .u2-card.is-on .u2-card-body { inset: 2px; background: color-mix(in srgb, var(--u2-accent) 14%, var(--u2-panel)); }
 html.u3.is-app .u2-card.is-on .u2-card-art::after { background: linear-gradient(90deg, color-mix(in srgb, var(--u2-accent) 14%, var(--u2-panel)) 0%, transparent 50%); }
+html.u3.is-app .u2-card-art .ag-drive { left: 18%; right: 30px; }
+html.u3.is-app .u2-card-art .ag-drive-bug { gap: 5px; padding: 0 6px; font-size: 13px; }
+
+/* ═══ ROUNDER, WITH THE WEBSITE'S TOP LIGHT (owner 12-18) ═══ */
+html.u3.is-app .u2-btn--primary .u2-btn-face { border-radius: var(--u3-r); background-color: var(--u2-accent); background-image: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, 0) 55%); box-shadow: var(--u3-key); }
+html.u3.is-app .u2-btn--secondary .u2-btn-face { border-radius: var(--u3-r); background-image: var(--u3-top); box-shadow: var(--u3-lit); }
+html.u3.is-app .u3-play .u2-btn-face { border-radius: var(--u3-r); }
+html.u3.is-app .u3-pick { border-radius: var(--u3-r); background-image: var(--u3-top); box-shadow: inset 0 0 0 1px var(--u2-line-hi), var(--u3-lit); }
+html.u3.is-app .u3-mode-k { background-image: var(--u3-top); box-shadow: inset 0 0 0 1px var(--u2-line), var(--u3-lit); }
+html.u3.is-app .u3-resume { border-radius: var(--u3-r); background-image: var(--u3-top); box-shadow: var(--u3-lit); }
+html.u3.is-app .coin-pill.u2-coin { background-image: var(--u3-top); box-shadow: inset 0 0 0 1px var(--u2-line-hi), var(--u3-lit); }
+html.u3.is-app .coin-pill.u2-coin.coin-pill--signin { background-image: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, 0) 55%); box-shadow: var(--u3-key); }
+html.u3.is-app .u2-hud-menu { border: 1px solid var(--u2-line-hi); border-radius: var(--u3-r-s); background-color: var(--u2-panel-2); background-image: var(--u3-top); box-shadow: var(--u3-lit); color: #fff; }
+html.u3.is-app .u2-card { --cc-shape: inset(0 round var(--u3-r)); }
+html.u3.is-app .u2-card-body { background-color: var(--u2-panel); background-image: var(--u3-top); }
+html.u3.is-app .u2-card-rim { background: var(--u2-line-hi); }
+html.u3.is-app .u2-card.is-on .u2-card-rim { background: var(--u2-accent-ink); }
+html.u3.is-app .u2-qchip::before { border-radius: var(--u3-r-s); background-image: var(--u3-top); box-shadow: var(--u3-lit); }
+html.u3.is-app .u2-qchip.is-on::before { background-image: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, 0) 55%); box-shadow: var(--u3-key); }
+html.u3.is-app .u2-drawer::before, html.u3.is-app .u2-drawer::after { clip-path: inset(0 round 24px 24px 0 0); }
+html.u3.is-app .u3-pos.is-still > span:first-child { font: 400 17px/1 var(--u3-title); letter-spacing: .08em; text-transform: uppercase; color: var(--u2-text-3); }
+html.u3.is-app .u2-tab.is-on, html.u3.is-app .u2-tab.is-on:first-child { --ag-ink: var(--u2-accent-ink); }

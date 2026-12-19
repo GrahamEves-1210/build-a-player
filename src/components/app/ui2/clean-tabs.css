@@ -1,0 +1,454 @@
+/* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+   THE CLEAN LOOK: DAILY, RANKS, PROFILE, THE MORE SHEET AND THE SIGN-IN SHEET (owner 12-18: "crowded, no emphasis,
+   color is bad", "font weight is too high"). App only, under html.u3.is-app (see clean.css). Loaded after clean.css.
+
+   Each screen: one big thing per section, the rest as plain lists on hairlines. Titles and numbers in Bebas with no
+   lean, no drop shadow; names and lines in Outfit at 400–600. The cobalt marks what's tappable or what's the player's;
+   gold is only the coins. No metal blocks, no inner lights, no slanted plates.
+   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+
+/* ── shared: no lean anywhere on these screens ── */
+html.u3.is-app :is(.u2d, .u2r, .u2p, .u2m, .u2-auth, .u2ach) { --u2-skew: 0deg; --u2-unskew: 0deg; }
+
+/* a small label: Outfit, quiet, normal tracking */
+html.u3.is-app :is(.u2d-head span, .u2r-head, .u2r-group, .u2r-pick-head, .u2m-head span) {
+  font-family: var(--u2-body); font-weight: 500; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; color: var(--u2-text-3);
+}
+
+/* ═══════════════════════════════════════════════ DAILY ═══════════════════════════════════════════════════════ */
+html.u3.is-app .ag-screen.u2d { background: var(--u2-bg); }
+html.u3.is-app .u2d-scroll { padding-top: 10px; padding-bottom: calc(var(--app-bottom, 90px) + 12px); }
+
+/* the streak: the number big, the week as seven small marks, the next reward a quiet line */
+html.u3.is-app .u2d-streak { gap: 16px; }
+html.u3.is-app .u2d-streak-top { gap: 12px; align-items: center; }
+html.u3.is-app .u2d-flame { width: 34px; height: 40px; }
+html.u3.is-app .u2d-flame.is-lit { color: #ff9a3c; filter: none; }
+html.u3.is-app .u2d-flame svg { width: 30px; height: 30px; }
+html.u3.is-app .u2d-streak-n { gap: 10px; align-items: baseline; }
+html.u3.is-app .u2d-streak-n b { font: 400 52px/.9 var(--u3-title); text-shadow: none; letter-spacing: .01em; }
+html.u3.is-app .u2d-streak-n small { font: 400 22px/1 var(--u3-title); letter-spacing: .05em; color: var(--u2-text-2); }
+html.u3.is-app .u2d-streak-side { gap: 5px; }
+html.u3.is-app .u2d-streak-side small { font: 500 13px/1 var(--u2-body); letter-spacing: 0; text-transform: none; color: var(--u2-text-3); }
+html.u3.is-app .u2d-streak-side small::first-letter { text-transform: uppercase; }
+html.u3.is-app .u2d-streak-side b { font: 600 15px/1 var(--u2-body); color: #fff; letter-spacing: 0; text-transform: lowercase; }
+
+html.u3.is-app .u2d-week { gap: 8px; }
+html.u3.is-app .u2d-day { gap: 7px; }
+html.u3.is-app .u2d-day-plate { height: 34px; border-radius: 10px; border: 0; background: var(--u2-panel-2); color: #fff; }
+html.u3.is-app .u2d-day.is-on .u2d-day-plate { background: var(--u2-accent); border: 0; box-shadow: none; color: #fff; }
+html.u3.is-app .u2d-day.is-on .u2d-day-plate svg { width: 15px; height: 15px; }
+html.u3.is-app .u2d-day.is-today:not(.is-on) .u2d-day-plate { box-shadow: inset 0 0 0 1.5px var(--u2-line-hi); }
+html.u3.is-app .u2d-day small { font: 500 13px/1 var(--u2-body); letter-spacing: 0; text-transform: lowercase; color: var(--u2-text-3); }
+html.u3.is-app .u2d-day small::first-letter { text-transform: uppercase; }
+html.u3.is-app .u2d-day.is-today small { color: #fff; font-weight: 600; }
+
+html.u3.is-app .u2d-streak-next {
+  min-height: 48px; padding: 0 14px 0 16px; border: 0; border-radius: 12px; background: var(--u2-panel);
+  font: 500 15px/1 var(--u2-body); letter-spacing: 0; color: var(--u2-text-2);
+}
+html.u3.is-app .u2d-streak-next > span:first-child { text-transform: lowercase; }
+html.u3.is-app .u2d-streak-next > span:first-child::first-letter { text-transform: uppercase; }
+html.u3.is-app .u2d-streak-next.is-ready { color: #fff; background: color-mix(in srgb, var(--u2-accent) 22%, var(--u2-panel)); border: 0; }
+html.u3.is-app .u2d-streak-next.is-ready > svg { color: var(--u2-accent-ink); }
+
+/* the Daily Challenge: the screen's one big panel. The arena faded to night, a hairline rim, PLAY full width */
+html.u3.is-app .u2d-chal { margin-top: 22px; --shape: inset(0 round 16px); }
+html.u3.is-app .u2d-chal-rim { background: var(--u2-line-hi); }
+html.u3.is-app .u2d-chal-art { inset: 1px; filter: saturate(.6); }
+html.u3.is-app .u2d-chal-art::after { background: linear-gradient(180deg, rgba(7, 9, 14, .35) 0%, rgba(7, 9, 14, .78) 48%, rgba(7, 9, 14, .96) 100%); }
+html.u3.is-app .u2d-chal-body { gap: 6px; padding: 22px 18px 18px; justify-items: stretch; }
+html.u3.is-app .u2d-chal-body > .u2-card-rule { display: none; }
+html.u3.is-app .u2d-chal-title { font: 400 34px/1 var(--u3-title); letter-spacing: .03em; text-shadow: none; }
+html.u3.is-app .u2d-chal-pos { margin-top: 2px; gap: 4px 10px; align-items: baseline; }
+html.u3.is-app .u2d-chal-pos b { display: inline-flex; align-items: baseline; gap: 8px; font: 400 24px/1 var(--u3-title); letter-spacing: .05em; color: #fff; }
+html.u3.is-app .u2d-chal-pos b i { font: 500 15px/1 var(--u2-body); font-style: normal; letter-spacing: 0; color: var(--u2-text-2); }
+html.u3.is-app .u2d-chal-pos small { font: 600 13px/1 var(--u2-body); letter-spacing: .04em; color: var(--u2-sport-ink, var(--u2-accent-ink)); }
+html.u3.is-app .u2d-chal-rule { display: none; }
+html.u3.is-app .u2d-chal .u2d-chal-go { width: 100%; min-width: 0; min-height: 56px; margin-top: 14px; font-size: 30px; letter-spacing: .12em; }
+html.u3.is-app .u2d-chal .u2d-chal-go .u2-btn-face { border-radius: 12px; }
+html.u3.is-app .u2d-chal-done { gap: 22px; margin-top: 12px; }
+html.u3.is-app .u2d-chal-score b { font: 400 44px/1 var(--u3-title); color: #fff; }
+html.u3.is-app .u2d-chal-rank b { font: 400 32px/1 var(--u3-title); color: var(--u2-text-2); }
+html.u3.is-app :is(.u2d-chal-score, .u2d-chal-rank) small { font: 500 13px/1 var(--u2-body); letter-spacing: .02em; color: var(--u2-text-3); }
+html.u3.is-app .u2d-chal-note, html.u3.is-app .u2d-chal-why button { font: 600 14px/1.3 var(--u2-body); letter-spacing: 0; color: var(--u2-accent-ink); text-align: left; }
+html.u3.is-app .u2d-chal-why { font: 400 14px/1.35 var(--u2-body); }
+
+/* Salary Cap: the mode card, a step smaller (it's the second thing) */
+html.u3.is-app .u2-card.u2d-sal { height: 76px; margin-top: 10px; }
+html.u3.is-app .u2d-sal .u2-card-name b { font-size: 24px; }
+
+/* sections: the title in Bebas, a quiet count at the right, more air between them */
+html.u3.is-app .u2d-sec { margin-top: 36px; }
+html.u3.is-app .u2d-head { margin-bottom: 6px; align-items: baseline; }
+html.u3.is-app .u2d-head h2 { font: 400 24px/1 var(--u3-title); letter-spacing: .05em; text-shadow: none; }
+
+/* missions: plain rows, the task in Outfit, a thin bar, the count at the right */
+html.u3.is-app .u2d-missions { border-top: 0; }
+html.u3.is-app .u2d-mis { min-height: 64px; gap: 18px; padding: 12px var(--u2-gut); }
+html.u3.is-app .u2d-mis:last-child { border-bottom: 0; }
+html.u3.is-app .u2d-mis-txt { gap: 10px; }
+html.u3.is-app .u2d-mis-txt b { font: 500 16px/1.25 var(--u2-body); }
+html.u3.is-app .u2d-bar { height: 4px; margin: 0; border-radius: 2px; background: rgba(255, 255, 255, .1); box-shadow: none; }
+html.u3.is-app .u2d-bar > span { background: var(--u2-accent-ink); box-shadow: none; border-radius: 2px; }
+html.u3.is-app .u2d-mis.is-claimed .u2d-bar > span { background: rgba(255, 255, 255, .22); }
+html.u3.is-app .u2d-mis-state b { font: 500 15px/1 var(--u2-body); color: var(--u2-text-2); font-variant-numeric: tabular-nums; }
+html.u3.is-app .u2d-mis-state small { font: 500 13px/1 var(--u2-body); }
+
+/* a claim key: a flat cobalt pill */
+html.u3.is-app .u2d-claim { min-height: 38px; padding: 0 16px; margin: 0; font: 400 17px/1 var(--u3-title); letter-spacing: .08em; color: #fff; }
+html.u3.is-app .u2d-claim::before { border: 0; border-radius: 999px; background: var(--u2-accent); box-shadow: none; }
+html.u3.is-app .u2d-claim--sm { min-height: 32px; padding: 0 14px; font-size: 15px; }
+
+/* the streak's rewards: flat tiles on a thin road */
+html.u3.is-app .u2d-road { padding: 10px 4px 2px; }
+html.u3.is-app .u2d-road-line { top: 84px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .1); box-shadow: none; }
+html.u3.is-app .u2d-road-line > span { background: var(--u2-accent-ink); }
+html.u3.is-app .u2d-ms { gap: 6px; }
+html.u3.is-app .u2d-ms-prize { width: 62px; height: 62px; border-radius: 14px; background: var(--u2-panel-2); box-shadow: none; }
+html.u3.is-app .u2d-ms.is-ready .u2d-ms-prize { box-shadow: inset 0 0 0 2px var(--u2-accent-ink); }
+html.u3.is-app .u2d-ms-node { width: 20px; height: 20px; margin: 3px 0 2px; background: var(--u2-bg); box-shadow: inset 0 0 0 1.5px var(--u2-line-hi); }
+html.u3.is-app .u2d-ms-node svg { width: 10px; height: 10px; }
+html.u3.is-app .u2d-ms.is-reached .u2d-ms-node { background: var(--u2-accent); box-shadow: 0 0 0 3px var(--u2-bg); }
+html.u3.is-app .u2d-ms-day { font: 400 18px/1 var(--u3-title); letter-spacing: .05em; }
+html.u3.is-app .u2d-ms-name { font: 500 13px/1.15 var(--u2-body); letter-spacing: 0; color: var(--u2-text-3); }
+html.u3.is-app .u2d-ms-xpn { font: 500 13px/1 var(--u2-body); color: var(--u2-text-2); }
+
+/* the freeze: one plain row */
+html.u3.is-app .u2d-freeze { margin-top: 18px; padding: 10px 10px 10px 12px; border: 0; border-radius: 14px; background: var(--u2-panel); }
+html.u3.is-app .u2d-freeze-ico { width: 40px; height: 40px; }
+html.u3.is-app .u2d-freeze-txt { gap: 5px; }
+html.u3.is-app .u2d-freeze-txt b { font: 600 15px/1.1 var(--u2-body); letter-spacing: 0; text-transform: lowercase; }
+html.u3.is-app .u2d-freeze-txt b::first-letter { text-transform: uppercase; }
+html.u3.is-app .u2d-freeze-txt b i { margin-left: 6px; font-weight: 500; color: var(--u2-text-3); }
+html.u3.is-app .u2d-freeze-txt small { font: 400 13px/1.2 var(--u2-body); letter-spacing: 0; text-transform: lowercase; color: var(--u2-text-3); }
+html.u3.is-app .u2d-freeze-txt small::first-letter { text-transform: uppercase; }
+html.u3.is-app .u2d-freeze .u2-btn { min-height: 40px; }
+html.u3.is-app .u2d-price { font: 600 15px/1 var(--u2-body); letter-spacing: 0; color: #fff; }
+
+/* the Weekly Cup: the trophy, the prize ladder as plain figures */
+html.u3.is-app .u2d-cup { gap: 14px; margin-top: 10px; }
+html.u3.is-app .u2d-cup-trophy { width: 56px; height: 56px; border-radius: 14px; background: var(--u2-panel-2); box-shadow: none; }
+html.u3.is-app .u2d-prize { gap: 6px; }
+html.u3.is-app .u2d-prize + .u2d-prize { border-left-color: var(--u2-line); }
+html.u3.is-app .u2d-prize small { font: 500 13px/1 var(--u2-body); letter-spacing: 0; color: var(--u2-text-3); }
+html.u3.is-app .u2d-prize.is-gold small, html.u3.is-app .u2d-prize.is-silver small, html.u3.is-app .u2d-prize.is-bronze small { color: var(--u2-text-3); }
+html.u3.is-app .u2d-prize b { font: 600 15px/1 var(--u2-body); gap: 4px; }
+html.u3.is-app .u2d-prize.is-gold b { font-size: 16px; }
+html.u3.is-app .u2d-cup-how, html.u3.is-app .u2d-cup-won { margin: 14px var(--u2-gut) 6px; font: 400 13px/1.35 var(--u2-body); letter-spacing: 0; color: var(--u2-text-3); }
+html.u3.is-app .u2d-cup-won { color: var(--u2-accent-ink); margin-top: 0; }
+
+/* the boards' top five: the Ranks rows (below) */
+html.u3.is-app .u2d-top5 { border-top: 0; }
+html.u3.is-app .u2d-top5 > .u2r-row:last-child { border-bottom: 0; }
+html.u3.is-app .u2d-row { min-height: 56px; }
+html.u3.is-app .u2d-empty { font: 500 14px/1.3 var(--u2-body); letter-spacing: 0; border-top: 0; }
+html.u3.is-app .u2d-more { min-height: 46px; font: 600 14px/1 var(--u2-body); letter-spacing: 0; text-transform: lowercase; justify-content: flex-start; color: var(--u2-accent-ink); }
+html.u3.is-app .u2d-more > span { display: inline-block; }
+html.u3.is-app .u2d-more > span::first-letter { text-transform: uppercase; }
+html.u3.is-app .u2d-more > svg { width: 8px; height: 12px; }
+
+/* ═══════════════════════════════════════════════ RANKS ═══════════════════════════════════════════════════════ */
+html.u3.is-app .ag-screen.u2r { background: var(--u2-bg); }
+
+/* the board picker: the board's name as the screen's title with a caret; the filters as small pills under it */
+html.u3.is-app .u2r-top { gap: 10px; padding: 6px var(--u2-gut) 6px; }
+html.u3.is-app .u2r-top .u2-select--wide {
+  min-height: 0; padding: 4px 0; border: 0; border-radius: 0; background: none; gap: 8px; width: auto; justify-self: start;
+}
+html.u3.is-app .u2r-top .u2-select--wide .u2-select-txt small { display: none; }
+html.u3.is-app .u2r-top .u2-select--wide .u2-select-txt b { font: 400 32px/1 var(--u3-title); letter-spacing: .04em; }
+html.u3.is-app .u2r-top .u2-select--wide > svg { width: 16px; height: 16px; color: var(--u2-text-3); margin-top: -2px; }
+html.u3.is-app .u2r-sels { display: flex; flex-wrap: wrap; gap: 8px; }
+html.u3.is-app .u2r-sels .u2-select {
+  width: auto; min-height: 36px; padding: 0 12px 0 14px; gap: 6px; border: 0; border-radius: 999px; background: var(--u2-panel-2);
+}
+html.u3.is-app .u2r-sels .u2-select-txt { display: flex; align-items: baseline; gap: 6px; }
+html.u3.is-app .u2r-sels .u2-select-txt small { font: 500 13px/1 var(--u2-body); letter-spacing: 0; text-transform: lowercase; color: var(--u2-text-3); }
+html.u3.is-app .u2r-sels .u2-select-txt small::first-letter { text-transform: uppercase; }
+html.u3.is-app .u2r-sels .u2-select-txt b { font: 600 14px/1 var(--u2-body); letter-spacing: 0; text-transform: none; }
+html.u3.is-app .u2r-sels .u2-select > svg { width: 12px; height: 12px; color: var(--u2-text-3); }
+
+/* a record's own board: the way back */
+html.u3.is-app .u2r-open { min-height: 52px; border: 0; border-radius: 12px; background: var(--u2-panel); }
+html.u3.is-app .u2r-open-txt b { font: 400 21px/1.05 var(--u3-title); letter-spacing: .04em; }
+html.u3.is-app .u2r-open-txt small { font: 500 13px/1.2 var(--u2-body); letter-spacing: 0; }
+
+/* the Weekly Cup's clock and last week's champion */
+html.u3.is-app .u2r-cup-left { padding: 6px 10px; border-radius: 999px; background: var(--u2-panel-2); color: #fff; font: 600 13px/1 var(--u2-body); letter-spacing: 0; }
+html.u3.is-app .u2r-cup-champ { font: 600 14px/1.2 var(--u2-body); }
+html.u3.is-app .u2r-cup-champ small { font: 500 13px/1 var(--u2-body); letter-spacing: 0; }
+html.u3.is-app .u2r-cup-champ > b { font: 600 14px/1 var(--u2-body); }
+
+/* the top three: no blocks. Three faces in thin metal rings, No. 1 raised and larger; the rank a small figure */
+html.u3.is-app .u2r-podium { background: none; padding: 18px var(--u2-gut) 8px; gap: 6px; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; }
+html.u3.is-app .u2r-podium .u2-pod { gap: 4px; }
+html.u3.is-app .u2r-podium .u2-pod--1 { padding-bottom: 20px; }
+html.u3.is-app .u2r-podium .u2-pod-block { order: -1; height: auto !important; width: auto; margin: 0 0 2px; background: none; }
+html.u3.is-app .u2r-podium .u2-pod-block::before { display: none; }
+html.u3.is-app .u2r-podium .u2-pod-block span {
+  font: 400 18px/1 var(--u3-title) !important; letter-spacing: .04em; color: var(--u2-text-3); background: none !important; -webkit-background-clip: border-box; background-clip: border-box; filter: none; transform: none;
+}
+html.u3.is-app .u2r-podium .u2-pod--1 .u2-pod-block span { color: var(--u2-gold-ring); font-size: 20px !important; }
+html.u3.is-app .u2r-podium .u2r-pod-face { margin-bottom: 6px; }
+html.u3.is-app .u2r-podium .u2r-goat { display: none; }
+html.u3.is-app .u2r-podium .u2-pod-name { font: 500 14px/1.2 var(--u2-body); }
+html.u3.is-app .u2r-podium .u2-pod-name .ntag { font-size: 14px; }
+html.u3.is-app .u2r-podium .u2-pod-pts { font: 400 22px/1 var(--u3-title); letter-spacing: .03em; color: #fff; }
+html.u3.is-app .u2r-podium .u2-pod--1 .u2-pod-pts { font-size: 26px; }
+html.u3.is-app .u2r-podium .u2-pod-pts small { display: none; }
+html.u3.is-app .u2r-pod-tier { font: 500 13px/1 var(--u2-body); letter-spacing: 0; }
+html.u3.is-app .u2r-pod-coins { font: 600 13px/1 var(--u2-body); color: #f2c94c; }
+html.u3.is-app .u2r-podium .u2-pod.is-me .u2-pod-name { text-decoration: none; color: var(--u2-accent-ink); }
+
+/* the faces: a thin ring, no inner shadow */
+html.u3.is-app .u2r-face { background: var(--u2-panel-2); box-shadow: inset 0 0 0 1.5px var(--u2-line-hi); font: 600 calc(var(--rs) * .32)/1 var(--u2-body); letter-spacing: 0; }
+html.u3.is-app .u2r-face.u2-ring--gold, html.u3.is-app .u2r-face.u2-ring--silver, html.u3.is-app .u2r-face.u2-ring--bronze { box-shadow: inset 0 0 0 2.5px var(--rc); }
+html.u3.is-app .u2r-face > .avb { width: calc(var(--rs) - 6px) !important; height: calc(var(--rs) - 6px) !important; }
+html.u3.is-app .u2r-face .u2r-init { font-weight: 600; color: var(--u2-text-2); }
+
+/* the list: rank, face, name, the number; hairlines, nothing else */
+html.u3.is-app .u2r-head { padding: 14px var(--u2-gut) 8px; border-bottom: 1px solid var(--u2-line); }
+html.u3.is-app .u2r-head em, html.u3.is-app .u2r-head .is-err { font: inherit; letter-spacing: inherit; }
+html.u3.is-app .u2r-row { grid-template-columns: 26px auto minmax(0, 1fr) auto; gap: 12px; min-height: 58px; padding: 7px var(--u2-gut); }
+html.u3.is-app .u2r-row .u2r-face { --rs: 38px !important; }
+html.u3.is-app .u2r-row.is-me { background: color-mix(in srgb, var(--u2-accent) 12%, transparent); }
+html.u3.is-app .u2r-rank { font: 500 14px/1 var(--u2-body); color: var(--u2-text-3); font-variant-numeric: tabular-nums; }
+html.u3.is-app .u2r-rank .gt-badge { width: 24px; height: 26px; }
+html.u3.is-app .u2r-name { font: 500 16px/1.2 var(--u2-body); }
+html.u3.is-app .u2r-name .ntag { font-size: 15px; }
+html.u3.is-app .u2r-line { font: 400 13px/1.2 var(--u2-body); }
+html.u3.is-app .u2r-pro { padding: 2px 6px; border-width: 1px; border-radius: 4px; font: 600 11px/1.1 var(--u2-body); letter-spacing: .04em; transform: none; }
+html.u3.is-app .u2r-val { gap: 4px; }
+html.u3.is-app .u2r-val b { font: 400 21px/1 var(--u3-title); letter-spacing: .03em; color: #fff; }
+html.u3.is-app .u2r-val small { font: 500 13px/1 var(--u2-body); letter-spacing: 0; }
+html.u3.is-app .u2r-coins { font: 600 13px/1 var(--u2-body); color: #f2c94c; }
+
+/* the records list */
+html.u3.is-app .u2r-group { padding: 24px var(--u2-gut) 8px; }
+html.u3.is-app .u2r-rec { min-height: 66px; gap: 12px; }
+html.u3.is-app .u2r-rec-txt { gap: 6px; }
+html.u3.is-app .u2r-rec-label { font: 400 20px/1.05 var(--u3-title); letter-spacing: .04em; }
+html.u3.is-app .u2r-rec-holder { font: 500 14px/1.2 var(--u2-body); }
+html.u3.is-app .u2r-rec-holder .ntag { font-size: 14px; }
+html.u3.is-app .u2r-rec-holder .u2r-face { --rs: 24px !important; }
+html.u3.is-app .u2r-rec-none { font: 400 13px/1.2 var(--u2-body); letter-spacing: 0; text-transform: lowercase; }
+html.u3.is-app .u2r-rec-none::first-letter { text-transform: uppercase; }
+html.u3.is-app .u2r-rec-val b { font: 400 22px/1 var(--u3-title); color: #fff; }
+html.u3.is-app .u2r-rec-val small { font: 500 13px/1 var(--u2-body); letter-spacing: 0; }
+html.u3.is-app .u2r-rec-go { width: 8px; height: 14px; }
+
+/* empty, failed */
+html.u3.is-app .u2r-empty b { font: 500 15px/1.3 var(--u2-body); color: var(--u2-text-2); text-transform: lowercase; }
+html.u3.is-app .u2r-empty b::first-letter { text-transform: uppercase; }
+html.u3.is-app .u2r-sk { background: rgba(255, 255, 255, .07); }
+
+/* the player's own line over the dock: a flat panel, a smaller key */
+html.u3.is-app .u2-pinned.u2r-pin { min-height: 64px; padding: 8px 10px 8px 12px; gap: 12px; }
+html.u3.is-app .u2-pinned.u2r-pin::before { border: 0; border-radius: 14px; background: var(--u2-panel-2); box-shadow: inset 0 0 0 1px var(--u2-line-hi); }
+html.u3.is-app .u2r-pin .u2r-face { --rs: 40px !important; }
+html.u3.is-app .u2r-pin-who { gap: 3px; }
+html.u3.is-app .u2r-pin-name { font: 600 16px/1.2 var(--u2-body); }
+html.u3.is-app .u2r-pin-name .ntag { font-size: 16px; }
+html.u3.is-app .u2r-pin-who small { font: 400 13px/1.25 var(--u2-body); letter-spacing: 0; }
+html.u3.is-app .u2r-pin-rank { font: 400 22px/1 var(--u3-title); color: #fff; min-width: 34px; }
+html.u3.is-app .u2r-pin-val b { font: 400 22px/1 var(--u3-title); color: #fff; }
+html.u3.is-app .u2r-pin-val small { font: 500 13px/1 var(--u2-body); letter-spacing: 0; }
+html.u3.is-app .u2r-pin .u2-btn { min-height: 40px; font-size: 17px; padding: 0 16px; margin-right: 0; }
+html.u3.is-app .u2r-pin .u2-btn .u2-btn-face { border-radius: 10px; }
+
+/* the picker drawer: plain rows on hairlines, the one in use in white with a check */
+html.u3.is-app .u2r-drawer .u2-drawer-body { gap: 4px; }
+html.u3.is-app .u2r-pick-group { gap: 0; }
+html.u3.is-app .u2r-pick-head { margin: 14px 4px 6px; }
+html.u3.is-app .u2r-pick-head::after { display: none; }
+html.u3.is-app .u2r-pick { min-height: 52px; padding: 0 6px 0 4px; border: 0; border-bottom: 1px solid var(--u2-line); border-radius: 0; background: none; }
+html.u3.is-app .u2r-pick-group > .u2r-pick:last-child { border-bottom: 0; }
+html.u3.is-app .u2r-pick b { font: 500 16px/1.2 var(--u2-body); letter-spacing: 0; text-transform: none; color: var(--u2-text-2); }
+html.u3.is-app .u2r-pick.is-on b { color: #fff; font-weight: 600; }
+html.u3.is-app .u2r-pick > svg { width: 8px; height: 14px; }
+html.u3.is-app .u2r-pick.is-on > svg { width: 18px; height: 18px; color: var(--u2-accent-ink); }
+
+/* ═════════════════════════════════════════════ THE MORE SHEET ════════════════════════════════════════════════ */
+html.u3.is-app .u2m .u2-drawer-body { padding-top: 0; }
+html.u3.is-app .u2m-view { gap: 6px; }
+/* a list: a flat panel, rows on hairlines inside */
+html.u3.is-app :is(.u2m-panel, .u2m .bap-list.mm-list, .u2m .ag-pro-perks)::before { background: transparent; }
+html.u3.is-app :is(.u2m-panel, .u2m .bap-list.mm-list, .u2m .ag-pro-perks)::after { inset: 0; background: var(--u2-panel); }
+html.u3.is-app :is(.u2m-panel, .u2m .bap-list.mm-list, .u2m .ag-pro-perks) { --sh: inset(0 round 14px); padding: 0; }
+html.u3.is-app .u2m-head { margin: 18px 0 2px 6px; }
+html.u3.is-app .u2m-head span { transform: none; text-shadow: none; }
+/* the rows: the name in Outfit at its own case, the value quiet, the arrow small */
+html.u3.is-app .u2m .bap-row.mm-row { min-height: 50px; padding: 0 14px 0 16px; border-top-color: var(--u2-line); }
+html.u3.is-app .u2m .mm-row .bap-row-title { transform: none; font: 500 16px/1.2 var(--u2-body); letter-spacing: 0; text-transform: none; color: #fff; }
+html.u3.is-app .u2m .mm-end { gap: 8px; }
+html.u3.is-app .u2m .mm-end small { font: 400 14px/1 var(--u2-body); letter-spacing: 0; text-transform: none; color: var(--u2-text-3); }
+html.u3.is-app .u2m .mm-end small.is-accent { color: var(--u2-accent-ink); font-weight: 500; }
+html.u3.is-app .u2m .mm-chev, html.u3.is-app .u2m .mm-end > svg { width: 14px; height: 14px; color: var(--u2-text-3); }
+html.u3.is-app .u2m svg.mm-chev { stroke-width: 2.5; }
+html.u3.is-app .u2m .u2m-pro .bap-row-title { color: #fff; }
+html.u3.is-app .u2m .u2m-pro .bap-row-title svg { width: 17px; height: 17px; color: #f2c94c; }
+/* the switch: a plain pill with a round knob; on is the cobalt */
+html.u3.is-app .u2m .mm-switch .ag-sound-switch { width: 46px; height: 28px; margin-right: 0; border-radius: 999px; transform: none; background: var(--u2-accent); box-shadow: none; }
+html.u3.is-app .u2m .mm-switch:not(.is-on) .ag-sound-switch { background: rgba(255, 255, 255, .14); box-shadow: none; }
+html.u3.is-app .u2m .mm-switch .ag-sound-knob { top: 3px; left: 21px; width: 22px; height: 22px; border-radius: 11px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
+html.u3.is-app .u2m .mm-switch:not(.is-on) .ag-sound-knob { left: 3px; background: #fff; }
+html.u3.is-app .u2m .mm-switch:active .ag-sound-knob { width: 26px; }
+html.u3.is-app .u2m .mm-switch.is-on:active .ag-sound-knob { left: 17px; }
+/* the foot: quiet links in Outfit */
+html.u3.is-app .u2m-quiet { margin-top: 18px; gap: 0 18px; }
+html.u3.is-app .u2m-quiet button { font: 500 14px/1 var(--u2-body); letter-spacing: 0; text-transform: none; color: var(--u2-text-3); }
+html.u3.is-app .u2m-delete .prf-delete-link { font: 500 13px/1 var(--u2-body); text-decoration: none; color: #e98a8a; }
+/* back to More */
+html.u3.is-app .u2m-back { padding: 0 12px 0 4px; margin: 0; }
+html.u3.is-app .u2m-back::before { display: none; }
+html.u3.is-app .u2m-back svg { width: 8px; height: 14px; color: var(--u2-accent-ink); }
+html.u3.is-app .u2m-back span { font: 600 15px/1 var(--u2-body); letter-spacing: 0; text-transform: lowercase; color: var(--u2-accent-ink); }
+html.u3.is-app .u2m-back span::first-letter { text-transform: uppercase; }
+/* help */
+html.u3.is-app .u2m .mm-q { font: 500 15px/1.35 var(--u2-body); }
+html.u3.is-app .u2m .mm-faq .mm-end { font: 400 20px/1 var(--u2-body); color: var(--u2-text-3); }
+html.u3.is-app .u2m .mm-answer { font: 400 15px/1.5 var(--u2-body); }
+/* BAP Pro */
+html.u3.is-app .u2m .ag-pro-hero span { font: 500 15px/1.3 var(--u2-body); letter-spacing: 0; text-transform: none; }
+html.u3.is-app .u2m .ag-pro-crown { filter: none; }
+html.u3.is-app .u2m .ag-pro-plan { background: var(--u2-panel); box-shadow: inset 0 0 0 1px var(--u2-line-hi); clip-path: inset(0 round 14px); }
+html.u3.is-app .u2m .ag-pro-plan.is-on { background: color-mix(in srgb, #e2b13c 8%, var(--u2-panel)); box-shadow: inset 0 0 0 2px #e2b13c; }
+html.u3.is-app .u2m .ag-pro-plan i { transform: none; border-radius: 999px; }
+html.u3.is-app .u2m .ag-pro-plan small { font: 500 13px/1 var(--u2-body); letter-spacing: .02em; }
+html.u3.is-app .u2m .ag-pro-plan b { font: 400 30px/1 var(--u3-title); transform: none; }
+html.u3.is-app .u2m .ag-pro-perk b { font: 600 15px/1.2 var(--u2-body); letter-spacing: 0; text-transform: none; transform: none; }
+
+/* ══════════════════════════════════════ THE SIGN-IN SHEET (a Guest's profile door) ═════════════════════════════ */
+html.u3.is-app .u2-auth .u2-drawer-head h2 { font-size: 26px; }
+html.u3.is-app .u2-auth :is(.auth-apple, .auth-discord) { font-weight: 600 !important; border-radius: 12px !important; }
+html.u3.is-app .u2-auth .auth-label { font: 500 13px/1 var(--u2-body) !important; letter-spacing: .02em !important; text-transform: none !important; color: var(--u2-text-3) !important; }
+html.u3.is-app .u2-auth .auth-input { border-radius: 12px !important; border: 1px solid var(--u2-line-hi) !important; background: var(--u2-panel) !important; font-weight: 400 !important; }
+html.u3.is-app .u2-auth .auth-or { font: 500 13px/1 var(--u2-body) !important; letter-spacing: .04em !important; color: var(--u2-text-3) !important; }
+html.u3.is-app .u2-auth .auth-or::before, html.u3.is-app .u2-auth .auth-or::after { background: var(--u2-line); }
+html.u3.is-app .u2-auth .auth-submit { transform: none !important; font-family: var(--u3-title) !important; letter-spacing: .1em !important; border-radius: 12px !important; }
+html.u3.is-app .u2-auth .auth-submit::before { transform: none !important; border: 0 !important; border-radius: 12px !important; background: var(--u2-accent) !important; box-shadow: none !important; }
+html.u3.is-app .u2-auth .auth-submit:not(:disabled):active { transform: translateY(1px) scale(.985) !important; }
+html.u3.is-app .u2-auth .auth-switch button { font-weight: 600; }
+html.u3.is-app .u2-auth .auth-forgot { font-weight: 500 !important; }
+
+/* the Guest at the top of the sheet (AuthDrawer GuestLine) */
+html.u3.is-app .u3-auth-me { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; padding: 12px 14px; border-radius: 14px; background: var(--u2-panel); }
+html.u3.is-app .u3-auth-ring { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--u2-panel-3); color: var(--u2-text-2); }
+html.u3.is-app .u3-auth-who { display: grid; gap: 4px; min-width: 0; }
+html.u3.is-app .u3-auth-who b { font: 600 17px/1.15 var(--u2-body); color: #fff; }
+html.u3.is-app .u3-auth-who small { font: 400 13px/1 var(--u2-body); color: var(--u2-text-3); }
+
+/* ═══ ROUNDER, WITH THE WEBSITE'S TOP LIGHT (owner 12-18: "more rounded borders and toplights like the web"):
+   panels a hairline rim, a faint light on their top half and a lit top edge; primary keys the cobalt with its lit lip ═══ */
+html.u3.is-app :is(.u2d-streak-next, .u2d-freeze, .u3-auth-me, .u2r-open) {
+  border-radius: var(--u3-r); background-color: var(--u2-panel); background-image: var(--u3-top); box-shadow: inset 0 0 0 1px var(--u2-line), var(--u3-lit);
+}
+html.u3.is-app .u2d-streak-next.is-ready { background-color: color-mix(in srgb, var(--u2-accent) 22%, var(--u2-panel)); }
+html.u3.is-app .u2d-day-plate { border-radius: var(--u3-r-s); background-image: var(--u3-top); box-shadow: inset 0 0 0 1px var(--u2-line), var(--u3-lit); }
+html.u3.is-app .u2d-day.is-on .u2d-day-plate { background-color: var(--u2-accent); background-image: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, 0) 55%); box-shadow: var(--u3-key); }
+html.u3.is-app .u2d-day.is-today:not(.is-on) .u2d-day-plate { box-shadow: inset 0 0 0 1.5px var(--u2-line-hi), var(--u3-lit); }
+html.u3.is-app :is(.u2d-ms-prize, .u2d-cup-trophy) { border-radius: var(--u3-r); background-image: var(--u3-top); box-shadow: inset 0 0 0 1px var(--u2-line), var(--u3-lit); }
+html.u3.is-app .u2d-ms.is-ready .u2d-ms-prize { box-shadow: inset 0 0 0 2px var(--u2-accent-ink), var(--u3-lit); }
+html.u3.is-app .u2d-claim::before { background-color: var(--u2-accent); background-image: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, 0) 55%); box-shadow: var(--u3-key); }
+html.u3.is-app .u2d-chal { --shape: inset(0 round var(--u3-r)); }
+html.u3.is-app .u2d-chal-rim { background: rgba(255, 255, 255, .22); }
+/* Ranks: the filter pills, the pinned line */
+html.u3.is-app .u2r-sels .u2-select { border-radius: var(--u3-r-s); background-image: var(--u3-top); box-shadow: inset 0 0 0 1px var(--u2-line), var(--u3-lit); }
+html.u3.is-app .u2r-cup-left { background-image: var(--u3-top); box-shadow: inset 0 0 0 1px var(--u2-line), var(--u3-lit); }
+html.u3.is-app .u2-pinned.u2r-pin::before { border-radius: var(--u3-r); background-color: var(--u2-panel-2); background-image: var(--u3-top); box-shadow: inset 0 0 0 1px var(--u2-line-hi), var(--u3-lit); }
+html.u3.is-app .u2r-pin .u2-btn .u2-btn-face { border-radius: var(--u3-r-s); }
+/* More: the lists */
+html.u3.is-app :is(.u2m-panel, .u2m .bap-list.mm-list, .u2m .ag-pro-perks) { --sh: inset(0 round var(--u3-r)); }
+html.u3.is-app :is(.u2m-panel, .u2m .bap-list.mm-list, .u2m .ag-pro-perks)::before { inset: 0; background: var(--u2-line); }
+html.u3.is-app :is(.u2m-panel, .u2m .bap-list.mm-list, .u2m .ag-pro-perks)::after { inset: 1px; background-color: var(--u2-panel); background-image: var(--u3-top); box-shadow: var(--u3-lit); clip-path: inset(0 round 15px); }
+html.u3.is-app .u2m .ag-pro-plan { clip-path: inset(0 round var(--u3-r)); background-image: var(--u3-top); }
+/* the sign-in sheet */
+html.u3.is-app .u2-auth :is(.auth-apple, .auth-discord) { border-radius: var(--u3-r) !important; box-shadow: var(--u3-key) !important; }
+html.u3.is-app .u2-auth .auth-input { border-radius: var(--u3-r-s) !important; }
+html.u3.is-app .u2-auth .auth-submit, html.u3.is-app .u2-auth .auth-submit::before { border-radius: var(--u3-r) !important; }
+html.u3.is-app .u2-auth .auth-submit::before { background-image: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, 0) 55%) !important; box-shadow: var(--u3-key) !important; }
+
+/* ═══════════════════════════════════════════════ PROFILE ═════════════════════════════════════════════════════ */
+html.u3.is-app .prf-page.u2p { background: var(--u2-bg) !important; }
+/* the player card: one panel with the top light. The face in a thin cobalt ring, the name big, the level a quiet line */
+html.u3.is-app .u2p-card { gap: 14px; padding: 16px; }
+html.u3.is-app .u2p-card::before { clip-path: inset(0 round var(--u3-r)); background: var(--u2-line); }
+html.u3.is-app .u2p-card::after { clip-path: inset(0 round 15px); inset: 1px; background-color: var(--u2-panel); background-image: var(--u3-top); box-shadow: var(--u3-lit); }
+html.u3.is-app .u2p-id { column-gap: 16px; }
+html.u3.is-app .u2p-id > .u2-ring { --rs: 76px !important; --rw: 2px !important; width: 76px; height: 76px; background: var(--u2-panel-3); box-shadow: inset 0 0 0 2px var(--u2-accent-ink); font: 600 26px/1 var(--u2-body); }
+html.u3.is-app .u2p-id > .u2-ring > .avb { width: 68px !important; height: 68px !important; }
+html.u3.is-app .u2p-who { gap: 8px; }
+html.u3.is-app .u2p-name, html.u3.is-app .u2p-name .ntag { font: 400 30px/1 var(--u3-title); letter-spacing: .04em; }
+html.u3.is-app .u2p-title { padding: 4px 9px; font: 600 12px/1 var(--u2-body); letter-spacing: .04em; color: var(--u2-accent-ink); }
+html.u3.is-app .u2p-title::before { border-radius: 999px; background: color-mix(in srgb, var(--u2-accent) 20%, transparent); }
+html.u3.is-app .u2p-title.is-gold { color: #f2c94c; }
+html.u3.is-app .u2p-title.is-gold::before { background: rgba(242, 201, 76, .14); }
+html.u3.is-app .u2p-xp { gap: 10px; }
+html.u3.is-app .u2p-lv { font: 600 14px/1 var(--u2-body); letter-spacing: 0; text-shadow: none; }
+html.u3.is-app .u2p-meter { height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .1); box-shadow: none; }
+html.u3.is-app .u2p-meter > span { background: var(--u2-accent-ink); box-shadow: none; border-radius: 3px; }
+html.u3.is-app .u2p-xp-txt { gap: 2px 10px; font: 400 13px/1.2 var(--u2-body); letter-spacing: 0; color: var(--u2-text-2); }
+/* the figures: four numbers on a hairline, labels quiet */
+html.u3.is-app .u2p-strip { border-block: 0; border-top: 1px solid var(--u2-line); padding-top: 4px; }
+html.u3.is-app .u2p-strip > * { gap: 6px; padding: 8px 2px 4px; border-radius: var(--u3-r-s); }
+html.u3.is-app .u2p-strip > * + *::before { top: 14px; bottom: 10px; background: var(--u2-line); }
+html.u3.is-app .u2p-strip b { font: 400 28px/1 var(--u3-title); letter-spacing: .03em; text-shadow: none; }
+html.u3.is-app .u2p-strip b.is-streak { color: #fff; }
+html.u3.is-app .u2p-strip small { font: 500 13px/1 var(--u2-body); letter-spacing: 0; text-transform: lowercase; color: var(--u2-text-3); }
+html.u3.is-app .u2p-strip small::first-letter { text-transform: uppercase; }
+html.u3.is-app .u2p-keys { gap: 10px; padding: 0; grid-template-columns: 1fr 1.3fr; }
+html.u3.is-app .u2p-keys .u2-btn { min-height: 46px; font-size: 18px; letter-spacing: .08em; }
+html.u3.is-app .u2p-keys .u2-btn svg { opacity: .75; }
+html.u3.is-app .u2p-keys .u2-btn > .u2-tag { border-radius: 999px; }
+
+/* the section tabs: words on a hairline, the lit one white with a cobalt bar under it (Home's sports) */
+html.u3.is-app .u2p .u2p-tabs { padding-inline: 10px; }
+html.u3.is-app .u2p-tabs .u2-tabs-t { padding: 0 8px 2px; color: rgba(255, 255, 255, .48); }
+html.u3.is-app .u2p-tabs .u2-tabs-w { font: 400 18px/1 var(--u3-title); letter-spacing: .06em; transform: none; }
+html.u3.is-app .u2p-tabs .u2-tabs-t.is-on { color: #fff; }
+html.u3.is-app .u2p-tabs .u2-tabs-t.is-on .u2-tabs-w { text-shadow: none; }
+html.u3.is-app .u2p-tabs .u2-tabs-lit { top: auto; left: 8px; right: 8px; height: 3px; transform: none; border-radius: 2px; background: var(--u2-accent-ink); box-shadow: none; }
+
+/* the sections: panels with the top light, their titles in Bebas with no rule or shadow */
+html.u3.is-app .u2p :is(.tc, .fr-section, .prf-actions, .prf-card, .ps) {
+  clip-path: inset(0 round var(--u3-r)); background: var(--u2-panel) var(--u3-top) !important; box-shadow: inset 0 0 0 1px var(--u2-line), var(--u3-lit) !important;
+}
+html.u3.is-app .u2p-cards .ag-cards-tile { clip-path: inset(0 round var(--u3-r)); background: var(--u2-panel) var(--u3-top); box-shadow: inset 0 0 0 1px var(--u2-line), var(--u3-lit); }
+html.u3.is-app .u2p :is(.tc-head, .fr-head)::after { display: none; }
+html.u3.is-app .u2p :is(.tc-head, .fr-head) { justify-content: space-between; }
+html.u3.is-app .u2p :is(.tc-title, .fr-title, .prf-card-title, .ps-name) { font-family: var(--u3-title) !important; letter-spacing: .05em !important; text-shadow: none; transform: none; }
+html.u3.is-app .u2p :is(.tc-count, .u2p-cards .ag-cards-top b, .u2p-cards .ag-cards-n) { transform: none; }
+html.u3.is-app .u2p :is(.tc-sub-head, .fr-sub-head) .ag-eyebrow { transform: none; letter-spacing: .05em; }
+html.u3.is-app .u2p .tc-sub-head small { font: 400 13px/1.2 var(--u2-body); letter-spacing: 0; text-transform: none; }
+html.u3.is-app .u2p :is(.fr-pill, .fr-count, .ps-days, .ps-sale, .ps-level, .ps-num) { transform: none; border-radius: 999px; }
+html.u3.is-app .u2p .ps .ps-sale { transform: translateX(-50%); }
+html.u3.is-app .u2p .fr-row-name { font-weight: 500; }
+html.u3.is-app .u2p .fr-input { border-radius: var(--u3-r-s); border-width: 1px; background: var(--u2-bg); }
+html.u3.is-app .u2p .ag-btn.fr-find { transform: none; border-radius: var(--u3-r-s); background: var(--u2-panel-3) var(--u3-top); box-shadow: inset 0 0 0 1px var(--u2-line-hi), var(--u3-lit); }
+html.u3.is-app .u2p .cu-lbl { font: 500 13px/1 var(--u2-body); letter-spacing: .02em; color: var(--u2-text-3); }
+html.u3.is-app .u2p .cu-name { transform: none; font-family: var(--u3-title); letter-spacing: .04em; }
+html.u3.is-app .u2p :is(.cu-change, .prf-changepw-btn, .prf-changepw-cancel, .prf-signout-btn) {
+  transform: none; border-radius: var(--u3-r-s) !important; font-family: var(--u3-title) !important; letter-spacing: .08em !important;
+  background: var(--u2-panel-3) var(--u3-top) !important; box-shadow: inset 0 0 0 1px var(--u2-line-hi), var(--u3-lit) !important;
+}
+html.u3.is-app .u2p .cu-change { color: var(--u2-accent-ink) !important; }
+html.u3.is-app .u2p .prf-signout-btn { color: #ff8a95 !important; }
+html.u3.is-app .u2p :is(.cu-change, .prf-changepw-btn, .prf-changepw-cancel, .prf-signout-btn):active { transform: translateY(1px); }
+html.u3.is-app .u2p .prf-actions .auth-input { border-radius: var(--u3-r-s); border-width: 1px; }
+/* the career's sport switch: one rounded track, the picked sport's pill in its colour */
+html.u3.is-app .u2p .ag-seg.prf-sw { border-radius: var(--u3-r-s); background: var(--u2-panel) var(--u3-top); box-shadow: inset 0 0 0 1px var(--u2-line), var(--u3-lit); }
+html.u3.is-app .u2p .prf-sw button { border-left: 0; font-family: var(--u3-title); letter-spacing: .06em; }
+html.u3.is-app .u2p .prf-sw-pill { border-radius: 9px; }
+/* the top three's faces a size down (the avatar art is bright enough on its own) */
+html.u3.is-app .u2r-podium .u2r-face { --rs: 60px !important; }
+html.u3.is-app .u2r-podium .u2-pod--1 .u2r-face { --rs: 76px !important; }
+/* narrow phones: the Cup's prize ladder keeps its gaps */
+@media (max-width: 374px) {
+  html.u3.is-app .u2d-cup { gap: 10px; }
+  html.u3.is-app .u2d-cup-trophy { width: 48px; height: 48px; }
+  html.u3.is-app .u2d-prize { padding: 0 5px; }
+  html.u3.is-app .u2d-prize b, html.u3.is-app .u2d-prize.is-gold b { font-size: 14px; gap: 3px; }
+  html.u3.is-app .u2d-prize b .coin-ico { width: 14px; height: 14px; }
+}
+html.u3.is-app .u2r-pick.is-on { border-color: var(--u2-line); }

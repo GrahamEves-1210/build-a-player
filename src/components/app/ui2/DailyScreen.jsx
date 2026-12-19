@@ -11,6 +11,7 @@ import { IconFlame, IconCheck, IconLock } from '../icons'
 import { useCountdown, useDailyBoard, WHY } from '../AppDaily'
 import { SkewButton, ChamferCard, Chev } from './kit'
 import { Face, openRanksAt } from './RanksScreen'
+import { APP_CLEAN } from '../../../lib/appClean'
 import './daily.css'
 
 // The app's Daily (UI2, owner 12-17): a game's daily hub on one scroll. The streak and its week up top, then the day's
@@ -74,7 +75,7 @@ function Challenge({ p, sport, dc, board }) {
       <div className="u2d-chal-body">
         <h2 className="u2d-chal-title">DAILY CHALLENGE</h2>
         <i className="u2-card-rule" aria-hidden="true" />
-        <span className="u2d-chal-pos"><b>{dc.pos.toUpperCase()}, {dc.mode === 'all-time' ? 'ALL-TIME' : 'CURRENT'}</b><small>{daySport === 'bucket' ? 'BASKETBALL' : 'FOOTBALL'}</small></span>
+        <span className="u2d-chal-pos"><b>{APP_CLEAN ? <>{dc.pos.toUpperCase()}<i>{dc.mode === 'all-time' ? 'All-time' : 'Current'}</i></> : <>{dc.pos.toUpperCase()}, {dc.mode === 'all-time' ? 'ALL-TIME' : 'CURRENT'}</>}</b><small>{daySport === 'bucket' ? 'BASKETBALL' : 'FOOTBALL'}</small></span>
         <span className="u2d-chal-rule">ONE RUN, THE SAME SPINS FOR EVERYONE</span>
         {dc.done ? (
           <div className="u2d-chal-done">
@@ -231,8 +232,8 @@ function WeeklyCup({ p, posted }) {
           ))}
         </div>
       </div>
-      <p className="u2d-cup-how">DAILY CHALLENGE SCORES ADD UP, MONDAY TO SUNDAY</p>
-      {won && <p className="u2d-cup-won">LAST WEEK: #{won.place}. THE CUP CONTENDER AVATAR IS IN THE LOCKER</p>}
+      <p className="u2d-cup-how">{APP_CLEAN ? 'Daily Challenge scores add up, Monday to Sunday' : 'DAILY CHALLENGE SCORES ADD UP, MONDAY TO SUNDAY'}</p>
+      {won && <p className="u2d-cup-won">{APP_CLEAN ? `Last week: #${won.place}. The Cup Contender avatar is in the Locker` : `LAST WEEK: #${won.place}. THE CUP CONTENDER AVATAR IS IN THE LOCKER`}</p>}
       <Top5 p={p} board={board} total empty="NOBODY ON THE CUP YET" />
       <button type="button" className="u2d-more" onPointerDown={() => haptic('light')} onClick={() => { sfx('tap'); openRanksAt('today', 'cup') }}><span>FULL STANDINGS</span><Chev dir="right" /></button>
     </section>

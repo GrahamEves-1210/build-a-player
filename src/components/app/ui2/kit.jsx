@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useSheetDrag, sheetMotion, overlayMotion } from '../Sheet'
 import { sfx, haptic } from '../../../lib/juice'
 import { AvatarBadge } from '../NameTag'
+import { APP_CLEAN } from '../../../lib/appClean'
+import { EASE_DRAWER } from '../../../lib/motion'
 import './ui2.css'
 
 // UI2: the app's design system, its pieces (README.md in this folder). App only: render these behind IS_APP.
@@ -88,6 +90,22 @@ export function ChamferCard({ title, line = null, art = null, tag = null, on = f
   )
 }
 
+// the clean look's sheet timing (owner 12-18, motion pass): in on the drawer curve in 340ms, out quicker (240ms) on the
+// same fast-start curve, so a tap or a flick sends it at once with no hitch at the start; the veil fades in with the sheet and is gone
+// before it (a veil that outlives the sheet reads as a dimmed screen lagging behind). A drag let go short of closing
+// settles back critically damped: no wobble on the chrome.
+const U3_SHEET = {
+  initial: { y: '100%' },
+  animate: { y: 0, transition: { duration: 0.34, ease: EASE_DRAWER } },
+  exit: { y: '104%', transition: { duration: 0.24, ease: EASE_DRAWER } },
+}
+const U3_VEIL = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1, transition: { duration: 0.26, ease: 'easeOut' } },
+  exit: { opacity: 0, transition: { duration: 0.2, ease: 'easeIn' } },
+}
+const U3_SETTLE = { bounceStiffness: 600, bounceDamping: 48 }
+
 // ── DrawerSheet: slides up over the screen, its top edge notched with the chevron handle in the notch ─────────
 // Drag the handle or the header down to close, or tap the veil. Keep it inside the component's own render: it
 // portals to <body> and animates out on its own (AnimatePresence).
@@ -103,8 +121,8 @@ export function DrawerSheet({ open, onClose, title, accent = null, className = '
     <AnimatePresence>
       {open && (
         <>
-          <motion.div key="veil" className="u2-drawer-veil" {...overlayMotion} onClick={tap(onClose)} />
-          <motion.section key="sheet" className={`u2-drawer${className ? ` ${className}` : ''}`} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : 'Game modes'} {...sheetMotion('bottom')} {...dragProps}>
+          <motion.div key="veil" className="u2-drawer-veil" {...(APP_CLEAN ? U3_VEIL : overlayMotion)} onClick={tap(onClose)} />
+          <motion.section key="sheet" className={`u2-drawer${className ? ` ${className}` : ''}`} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : 'Game modes'} {...(APP_CLEAN ? U3_SHEET : sheetMotion('bottom'))} {...dragProps} {...(APP_CLEAN ? { dragTransition: U3_SETTLE } : null)}>
             <button type="button" className="u2-drawer-grab" aria-label="Close" onPointerDown={startDrag} onClick={tap(() => { sfx('tap'); onClose() })}><Chev dir="down" /></button>
             <header className="u2-drawer-head" onPointerDown={startDrag}>
               <h2>{title}{accent && <><span className="u2-drawer-sep" aria-hidden="true" /><i>{accent}</i></>}</h2>

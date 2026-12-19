@@ -14,7 +14,8 @@ import { motionReduced } from '../../../lib/settings'
 import { useReferral, REFERRAL_COINS } from '../../../lib/referral'
 import { TIERS, TIER_XP, daysLeft, daysLeftText } from '../../../lib/pass'
 import { NameTag, AvatarBadge, ItemPreview } from '../NameTag'
-import { IconLock, IconGift, IconCrown, IconPlay, IconDiscord, IconBolt, IconFlame, IconShield, IconSend } from '../icons'
+import { IconLock, IconGift, IconCrown, IconPlay, IconDiscord, IconBolt, IconFlame, IconShield, IconSend, IconBag } from '../icons'
+import { APP_CLEAN } from '../../../lib/appClean'
 import InviteCoins from '../InviteCoins'
 import { useVideoCoins, useDiscordCoins, useSells, PACK_ART, GROUPS, LABEL, shown, slotOrder, fmtLeft } from '../AppShop'
 import { SkewButton, MetalTitle, DrawerSheet, Tag, Chev } from './kit'
@@ -31,6 +32,10 @@ import './shop.css'
 const nav = to => window.dispatchEvent(new CustomEvent('bap:nav', { detail: to }))
 const signIn = () => window.dispatchEvent(new CustomEvent('bap:auth'))
 const rar = i => RARITY[i.rarity] ?? RARITY[0]
+// the clean look (owner 12-18): small words in sentence case, not caps (APP_CLEAN; the old look keeps its caps)
+const sc = s => (APP_CLEAN && typeof s === 'string' ? s.charAt(0) + s.slice(1).toLowerCase() : s)
+// a guest's name looks show the look's own name on them, not "GUEST" (the drawer still shows the player's label)
+const SELF_NAMED = ['nameColor', 'nameFx', 'plate']
 const slotShort = i => SLOTS.find(s => s.id === i.slot)?.short ?? ''
 // where a look shows (the drawer's one line; the player is never "you")
 const WHERE = {
@@ -55,7 +60,7 @@ function Head({ title, end = null, children }) {
     <header className="u2s-head">
       <h2>{title}</h2>
       <i className="u2s-head-rule" aria-hidden="true" />
-      {end != null && <span className="u2s-head-end">{end}</span>}
+      {end != null && <span className="u2s-head-end">{sc(end)}</span>}
       {children}
     </header>
   )
@@ -63,32 +68,34 @@ function Head({ title, end = null, children }) {
 
 // what a tile says under its name: equipped, owned, how it's earned, or its price
 function TileFoot({ item, deal, equipped }) {
-  if (owns(item.id)) return <span className={`u2s-own${equipped ? ' is-on' : ''}`}>{equipped ? 'EQUIPPED' : 'OWNED'}</span>
-  if (item.ach) return <span className="u2s-earnby">EARN IT</span>
-  if (item.pass) return <span className="u2s-earnby"><IconLock size={12} /> TIER {item.pass.tier}</span>
-  if (item.streak) return <span className="u2s-earnby"><IconFlame size={12} /> DAY {item.streak}</span>
-  if (item.cup) return <span className="u2s-earnby">TOP 10</span>
-  if (item.tourney) return <span className="u2s-earnby is-gold">CHAMPION</span>
-  if (item.pro) return <span className="u2s-earnby is-gold"><IconCrown size={12} /> PRO</span>
+  if (owns(item.id)) return <span className={`u2s-own${equipped ? ' is-on' : ''}`}>{sc(equipped ? 'EQUIPPED' : 'OWNED')}</span>
+  if (item.ach) return <span className="u2s-earnby">{sc('EARN IT')}</span>
+  if (item.pass) return <span className="u2s-earnby"><IconLock size={12} /> {sc('TIER')} {item.pass.tier}</span>
+  if (item.streak) return <span className="u2s-earnby"><IconFlame size={12} /> {sc('DAY')} {item.streak}</span>
+  if (item.cup) return <span className="u2s-earnby">{sc('TOP 10')}</span>
+  if (item.tourney) return <span className="u2s-earnby is-gold">{sc('CHAMPION')}</span>
+  if (item.pro) return <span className="u2s-earnby is-gold"><IconCrown size={12} /> {APP_CLEAN ? 'Pro' : 'PRO'}</span>
   return <Price n={deal ?? item.price} />
 }
 function Flag({ item, deal }) {
   const mine = owns(item.id)
   if (deal != null && !mine) return <Tag className="u2s-flag">-30%</Tag>
+  if (APP_CLEAN) return null   // NEW has its own shelf, PASS its tier line
   if (!item.pro && isFresh(item)) return <Tag className="u2s-flag">NEW</Tag>
   if (item.pass && !mine) return <Tag gold className="u2s-flag">PASS</Tag>
   return null
 }
 
 // a look on a shelf or in a slot's grid: its preview on a floor lit in its rarity, the name, the rarity, the state
-function ItemTile({ item, deal, equipped, onOpen, name }) {
+function ItemTile({ item, deal, equipped, onOpen, name, guest = false }) {
   const mine = owns(item.id)
   const lock = mine ? null : lockReason(item.id)
+  const selfNamed = APP_CLEAN && guest && SELF_NAMED.includes(item.slot)
   return (
-    <button type="button" className={`u2s-tile u2s-tile--${item.slot} r${item.rarity}${mine ? ' is-owned' : ''}${equipped ? ' is-equipped' : ''}${lock ? ' is-locked' : ''} u2-press`}
+    <button type="button" className={`u2s-tile u2s-tile--${item.slot} r${item.rarity}${mine ? ' is-owned' : ''}${equipped ? ' is-equipped' : ''}${lock ? ' is-locked' : ''}${selfNamed ? ' is-named' : ''} u2-press`}
       style={{ '--rar': rar(item).color }} onPointerDown={() => haptic('light')} onClick={() => { sfx('tap'); onOpen(item.id) }} aria-label={`${item.name}, ${rar(item).name}`}>
       <span className="u2s-tile-stage">
-        <ItemPreview item={item} name={name} />
+        <ItemPreview item={item} name={selfNamed ? item.name : name} />
         {lock && <span className="u2s-tile-lock" aria-hidden="true"><IconLock size={13} /></span>}
       </span>
       <b className="u2s-tile-name">{item.name}</b>
@@ -99,15 +106,17 @@ function ItemTile({ item, deal, equipped, onOpen, name }) {
   )
 }
 // a slot's default (no avatar, no plate...): always owned, free
-function DefaultTile({ slot, equipped, onPick, name }) {
+function DefaultTile({ slot, equipped, onPick, name, guest = false }) {
+  const named = APP_CLEAN && guest && SELF_NAMED.includes(slot)
+  if (named) name = 'None'
   return (
-    <button type="button" className={`u2s-tile u2s-tile--${slot} r0 is-owned${equipped ? ' is-equipped' : ''} u2-press`} style={{ '--rar': '#9fb3a8' }} onClick={onPick}>
+    <button type="button" className={`u2s-tile u2s-tile--${slot} r0 is-owned${equipped ? ' is-equipped' : ''}${named ? ' is-named' : ''} u2-press`} style={{ '--rar': '#9fb3a8' }} onClick={onPick}>
       <span className="u2s-tile-stage">
         {slot === 'reel' || slot === 'entrance' ? <ItemPreview item={{ slot, id: null }} name={name} /> : slot === 'avatar' ? <AvatarBadge name={name} size={58} cos={{}} /> : slot === 'plate' ? <NameTag name={name} cos={{}} className="ip-name" /> : <span className="ip-name"><NameTag name={name} cos={{}} /></span>}
       </span>
       <b className="u2s-tile-name">{slot === 'avatar' ? 'Initial' : 'None'}</b>
       <span className="u2s-tile-rar">Default</span>
-      <span className="u2s-tile-foot"><span className={`u2s-own${equipped ? ' is-on' : ''}`}>{equipped ? 'EQUIPPED' : 'FREE'}</span></span>
+      <span className="u2s-tile-foot"><span className={`u2s-own${equipped ? ' is-on' : ''}`}>{sc(equipped ? 'EQUIPPED' : 'FREE')}</span></span>
     </button>
   )
 }
@@ -160,7 +169,7 @@ function Deals({ items, dealPrice, equipOf, onOpen, name, resetIn }) {
                 <b className={`u2s-deal-name${it.name.length > 13 ? ' is-long' : ''}`}>{it.name}</b>
                 <span className="u2s-deal-rar">{rar(it).name} {slotShort(it).toLowerCase()}</span>
                 {mine
-                  ? <span className={`u2s-own u2s-deal-own${eq ? ' is-on' : ''}`}>{eq ? 'EQUIPPED' : 'OWNED'}</span>
+                  ? <span className={`u2s-own u2s-deal-own${eq ? ' is-on' : ''}`}>{sc(eq ? 'EQUIPPED' : 'OWNED')}</span>
                   : (
                     <span className="u2s-deal-buy">
                       <span className="u2-btn u2-btn--primary u2-btn--sm u2s-deal-key"><span className="u2-btn-face" aria-hidden="true" /><span className="u2-btn-label"><Coin />{(deal ?? it.price).toLocaleString()}</span></span>
@@ -183,14 +192,15 @@ function Deals({ items, dealPrice, equipOf, onOpen, name, resetIn }) {
 }
 
 // ── free coins: one ruled panel, a row an offer (the whole row is the key) ─────────────────────────────────────
+const EARN_NAME = { 'DAILY DROP': 'Daily drop', 'WATCH AN AD': 'Watch an ad', 'JOIN DISCORD': 'Join Discord', 'INVITE A FRIEND': 'Invite a friend' }
 function EarnRow({ art, title, amount, go, hot = false, done = false, busy = false, disabled = false, onClick, tone = '' }) {
   return (
     <button type="button" className={`u2s-earn${hot ? ' is-hot' : ''}${done ? ' is-done' : ''}${tone ? ` u2s-earn--${tone}` : ''}`} onClick={onClick} disabled={disabled}
       onPointerDown={() => haptic('light')}>
       <span className="u2s-earn-art" aria-hidden="true">{art}</span>
-      <b className="u2s-earn-name">{title}</b>
+      <b className="u2s-earn-name">{APP_CLEAN ? (EARN_NAME[title] ?? title) : title}</b>
       <span className="u2s-earn-amt">{amount}</span>
-      <span className={`u2s-earn-go${go === 'SIGN IN' ? ' is-lock' : ''}`}>{busy ? <span className="bt-dots bt-dots--btn" aria-label="Working"><i /><i /><i /></span> : go === 'SIGN IN' ? <IconLock size={16} aria-label="Sign in" /> : go}</span>
+      <span className={`u2s-earn-go${go === 'SIGN IN' ? ' is-lock' : ''}`}>{busy ? <span className="bt-dots bt-dots--btn" aria-label="Working"><i /><i /><i /></span> : go === 'SIGN IN' ? <IconLock size={16} aria-label="Sign in" /> : sc(go)}</span>
     </button>
   )
 }
@@ -239,9 +249,9 @@ function PassRow() {
       <span className="u2s-pass-mid">
         <b className="u2s-pass-name">BUILDER PASS</b>
         <span className="u2s-meter" aria-hidden="true"><span style={{ width: `${Math.max(3, pct)}%` }} /></span>
-        <small>{(s.title || s.name).toUpperCase()}, {bp.over ? 'SEASON OVER' : daysLeftText(daysLeft(s, dayKey())).toUpperCase()}</small>
+        <small>{APP_CLEAN ? `${s.title || s.name}, ${bp.over ? 'season over' : daysLeftText(daysLeft(s, dayKey())).toLowerCase()}` : `${(s.title || s.name).toUpperCase()}, ${bp.over ? 'SEASON OVER' : daysLeftText(daysLeft(s, dayKey())).toUpperCase()}`}</small>
       </span>
-      {bp.ready > 0 ? <span className="u2s-pass-claim">CLAIM <b>{bp.ready}</b></span> : <Chev dir="right" className="u2s-go" />}
+      {bp.ready > 0 ? <span className="u2s-pass-claim">{sc('CLAIM')} <b>{bp.ready}</b></span> : <Chev dir="right" className="u2s-go" />}
     </button>
   )
 }
@@ -262,7 +272,7 @@ function CoinPacks({ p }) {
   }
   return (
     <section className="u2s-packs-wrap">
-      <Head title="COIN PACKS" end={PLAY_BILLING ? 'GOOGLE PLAY' : 'SECURE CHECKOUT'} />
+      <Head title="COIN PACKS" end={PLAY_BILLING ? (APP_CLEAN ? null : 'GOOGLE PLAY') : 'SECURE CHECKOUT'} />
       <div className="u2s-packs">
         {COIN_PACKS.map((pack, i) => (
           <button key={pack.id} type="button" className={`u2s-pack u2-press${pack.tag ? ' is-tagged' : ''}`} style={{ '--i': i }} onPointerDown={() => haptic('light')} onClick={() => buyIt(pack)} disabled={!!busy}
@@ -298,7 +308,7 @@ function VideoRow() {
 function Earning() {
   return (
     <section>
-      <Head title="EARNING COINS"><button type="button" className="u2s-link" onClick={() => nav('achievements')}>ACHIEVEMENTS <Chev dir="right" /></button></Head>
+      <Head title="EARNING COINS"><button type="button" className="u2s-link" onClick={() => nav('achievements')}>{APP_CLEAN ? 'Achievements' : 'ACHIEVEMENTS'} <Chev dir="right" /></button></Head>
       <div className="u2s-pay">
         <span><b>+{COINS.season}</b><small>A SEASON</small></span>
         <span><b>+{COINS.playoffs}</b><small>PLAYOFFS</small></span>
@@ -470,6 +480,7 @@ export default function ShopU2({ tab: initialTab = 'featured' }) {
   const closeItem = () => setSheet(s => ({ ...s, open: false }))
   const [invite, setInvite] = useState(false)
   const name = getUsername(p.user) || 'Guest'
+  const guest = !getUsername(p.user)
   const deals = useMemo(() => dealsFor(), [])
   const dealPrice = id => deals.find(d => d.id === id)?.price ?? null
   const pro = isPro()
@@ -486,7 +497,7 @@ export default function ShopU2({ tab: initialTab = 'featured' }) {
   const reach = useMemo(() => ITEMS.filter(i => !i.unlock && !owns(i.id) && !lockReason(i.id) && i.price && !i.ach && !i.vault && priceOf(i.id) <= Math.max(300, (p.coins ?? 0))).sort((a, b) => b.price - a.price).slice(0, 8), [p.coins, p.owned]) // eslint-disable-line react-hooks/exhaustive-deps
   const equipOf = i => p.equip?.[i.slot] === i.id
   const sellable = list => list.filter(i => sells || !i.pro || owns(i.id))
-  const tiles = list => sellable(list).map(i => <ItemTile key={i.id} item={i} deal={dealPrice(i.id)} equipped={equipOf(i)} onOpen={openItem} name={name} />)
+  const tiles = list => sellable(list).map(i => <ItemTile key={i.id} item={i} deal={dealPrice(i.id)} equipped={equipOf(i)} onOpen={openItem} name={name} guest={guest} />)
   const fresh = ITEMS.filter(i => isFresh(i) && (!i.vault || owns(i.id)))
   const [resetMs, setResetMs] = useState(msToReset)
   useEffect(() => { const t = setInterval(() => setResetMs(msToReset()), 30000); return () => clearInterval(t) }, [])
@@ -499,11 +510,17 @@ export default function ShopU2({ tab: initialTab = 'featured' }) {
       <header className="hub-top u2s-top">
         <div className="u2s-bar">
           <MetalTitle as="h1" className="u2s-title">Shop</MetalTitle>
-          <SkewButton variant="secondary" size="sm" className="u2s-locker" onClick={() => { sfx('tap'); nav('locker') }} aria-label={`Locker, ${ownedCount} owned`}>
-            LOCKER <b>{ownedCount}</b>
-          </SkewButton>
+          {APP_CLEAN ? (
+            <button type="button" className="u2s-lockr" onPointerDown={() => haptic('light')} onClick={() => { sfx('tap'); nav('locker') }} aria-label={`Locker, ${ownedCount} owned`}>
+              <IconBag size={18} /> Locker <b>{ownedCount}</b>
+            </button>
+          ) : (
+            <SkewButton variant="secondary" size="sm" className="u2s-locker" onClick={() => { sfx('tap'); nav('locker') }} aria-label={`Locker, ${ownedCount} owned`}>
+              LOCKER <b>{ownedCount}</b>
+            </SkewButton>
+          )}
         </div>
-        <SlantTabs tabs={groups.map(g => ({ id: g.id, label: g.id === 'pro' ? <><IconCrown size={15} className="u2-upright" /> PRO</> : g.label, gold: g.id === 'pro' }))}
+        <SlantTabs tabs={groups.map(g => ({ id: g.id, label: g.id === 'pro' ? <><IconCrown size={15} className="u2-upright" /> {APP_CLEAN ? 'Pro' : 'PRO'}</> : g.label, gold: g.id === 'pro' }))}
           value={group.id} onChange={openGroup} label="Shop sections" layout="u2s-tab" />
         {group.tabs.length > 1 && (
           <SlantChips label={group.label} value={slotTab ?? tab} onChange={id => { setTab(id); top() }}
@@ -525,7 +542,7 @@ export default function ShopU2({ tab: initialTab = 'featured' }) {
           <section>
             <button type="button" className="u2s-panel u2s-pro u2-press" onClick={() => { sfx('tap'); nav('pro') }}>
               <span className="u2s-pro-crown" aria-hidden="true"><IconCrown size={30} /></span>
-              <span className="u2s-pro-txt"><b>BAP PRO</b><small>{pro ? 'ACTIVE, THE VAULT IS OPEN' : `${vault.length} LOOKS IN THE VAULT`}</small></span>
+              <span className="u2s-pro-txt"><b>BAP PRO</b><small>{sc(pro ? 'ACTIVE, THE VAULT IS OPEN' : `${vault.length} LOOKS IN THE VAULT`)}</small></span>
               {pro ? <Chev dir="right" className="u2s-go" /> : <span className="u2-btn u2-btn--secondary u2-btn--sm u2s-pro-key"><span className="u2-btn-face" aria-hidden="true" /><span className="u2-btn-label">SEE PRO</span></span>}
             </button>
             <Head title="PRO VAULT" end={`${vault.filter(i => owns(i.id)).length}/${vault.length}`} />
@@ -533,9 +550,10 @@ export default function ShopU2({ tab: initialTab = 'featured' }) {
           </section>
         ) : tab === 'featured' ? (
           <>
+            {/* (owner 12-18: the Builder Pass at the top, above the deals, as on the website) */}
+            <PassRow />
             <Deals items={sellable(deals.map(d => itemById(d.id)).filter(Boolean))} dealPrice={dealPrice} equipOf={equipOf} onOpen={openItem} name={name} resetIn={resetIn} />
             <FreeCoins p={p} pro={pro} onInvite={() => setInvite(true)} />
-            <PassRow />
             {fresh.length > 0 && <Shelf title="NEW" end={`${fresh.length} ${fresh.length === 1 ? 'LOOK' : 'LOOKS'}`}>{tiles(fresh)}</Shelf>}
             {reach.length > 0 && <Shelf title="WITHIN REACH" end={<><Coin />{(p.coins ?? 0).toLocaleString()}</>}>{tiles(reach)}</Shelf>}
           </>
@@ -545,8 +563,8 @@ export default function ShopU2({ tab: initialTab = 'featured' }) {
           const list = sellable(shown(slot).sort(slotOrder))
           return (
             <div className={`u2s-grid u2s-grid--${slot}`} key={slot}>
-              {DEFAULTS[slot] === null && <DefaultTile slot={slot} equipped={!p.equip?.[slot]} onPick={() => { equip(slot, null); sfx('tap') }} name={name} />}
-              {list.map(i => <ItemTile key={i.id} item={i} deal={dealPrice(i.id)} equipped={equipOf(i)} onOpen={openItem} name={name} />)}
+              {DEFAULTS[slot] === null && <DefaultTile slot={slot} equipped={!p.equip?.[slot]} onPick={() => { equip(slot, null); sfx('tap') }} name={name} guest={guest} />}
+              {list.map(i => <ItemTile key={i.id} item={i} deal={dealPrice(i.id)} equipped={equipOf(i)} onOpen={openItem} name={name} guest={guest} />)}
             </div>
           )
         })()}

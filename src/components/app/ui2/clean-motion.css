@@ -1,0 +1,99 @@
+/* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+   THE CLEAN LOOK'S MOTION (owner 12-18: "operate like a AAA studio, not vibe-coded animation slop"). Phone app only:
+   every rule is under html.u3.is-app (lib/appClean.js APP_CLEAN), loaded after clean.css.
+
+   The rules it keeps:
+   - Every move says something: a state changed (the lit tab, the sport, the mode), where a thing came from (a tab's
+     screen from its side), or that a press landed. Nothing idles, nothing loops, nothing fades up for show.
+   - One family of curves: --u3-ease (lib/motion.js EASE_OUT, fast start and a long settle) for what arrives, linear
+     for opacity under it, springs (SPRING_LAYOUT, critically damped: no overshoot) for what glides (Dock.jsx, HomeStage).
+   - Short: a press 80ms in and 180ms back; small pieces 160–240ms; a screen 280ms; the sheets 340ms in, 240ms out
+     (ui2/kit.jsx DrawerSheet). Arrivals are slower than departures.
+   - Only transform and opacity move; no filter, blur, size or colour on big layers (Android's WebView).
+   - Reduce Motion (html.bap-reduce-motion; AppMotion does the same for the motion library): no movement, only short
+     fades where a cut would flash.
+   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+
+html.u3.is-app {
+  --u3-ease: cubic-bezier(.16, 1, .3, 1);      /* = EASE_OUT */
+  --u3-press-in: 80ms;
+  --u3-press-out: 180ms;
+}
+
+@keyframes u3-in-x { from { transform: translate3d(calc(var(--ag-in-x, 0px) * .75), 0, 0); } }
+@keyframes u3-in-o { from { opacity: 0; } }
+
+/* ═══ THE DOCK ═══
+   The bar over the lit tab is one element (Dock.jsx .u3-tab-bar, motion layoutId) that glides to the tab tapped on a
+   spring; clean.css's ::after bar stood still and jumped. The icon dips under the finger (80ms) and comes back on the
+   ease (180ms); the lit tab's filled icon lands in 240ms; the colour of the words follows in 160ms. */
+html.u3.is-app .u2-tab.is-on::after { content: none; }
+html.u3.is-app .u3-tab-bar {
+  position: absolute; top: 0; left: 50%; width: 28px; height: 3px; margin-left: -14px; border-radius: 0 0 3px 3px;
+  background: var(--u2-accent-ink); pointer-events: none;
+}
+html.u3.is-app .u2-tab { transition: color .16s ease-out; }
+html.u3.is-app .u2-tab-ico { transition: transform var(--u3-press-out) var(--u3-ease); }
+html.u3.is-app .u2-tab:active .u2-tab-ico { transform: scale(.86); transition-duration: var(--u3-press-in); }
+html.u3.is-app:not(.bap-reduce-motion) .u2-tab.is-on .u2-tab-ico svg { animation: u3-tab-land .24s var(--u3-ease) backwards; }
+@keyframes u3-tab-land { from { transform: scale(.8); opacity: .5; } }
+
+/* ═══ A TAB'S SCREEN ═══
+   It comes in from the side its tab is on (juice.js slideIn: --ag-in-x), 24px over 280ms, while its opacity is up (ease-out) in
+   110ms: the screen is solid before it settles, so the page under it never shows through as a double image (the old
+   300ms fade did that). */
+html.u3.is-app:not(.bap-reduce-motion) :is(.ag-screen, .prf-page) { animation: u3-in-x .28s var(--u3-ease) backwards, u3-in-o .11s ease-out backwards; }
+html.u3.is-app.bap-reduce-motion :is(.ag-screen, .prf-page) { animation: u3-in-o .12s linear backwards; }
+/* the stand-in while a screen's code loads: clear for its first 150ms (a quick load goes straight from the page to the
+   screen, with no flash of an empty night between), then it dims in over 200ms */
+html.u3.is-app .ag-screen.ag-screen--wait { animation: u3-in-o .2s linear .15s backwards; }
+
+/* ═══ HOME ═══ (HomeStage.jsx's clean branch: .u3-in--boot / --tab / --sport says how it came on) */
+/* back from a tab: the page slides in from its side like any tab's screen; the arena fades up behind it, not sliding */
+html.u3.is-app:not(.bap-reduce-motion) .u3-home.u3-in--tab > :is(.u3-sports, .u2-stage, .u3-resume, .u3-go) { animation: u3-in-x .28s var(--u3-ease) backwards, u3-in-o .11s ease-out backwards; }
+html.u3.is-app .u3-home.u3-in--tab > .u2-bg { animation: u3-in-o .2s linear backwards; }
+/* a sport switch: the arena comes up out of the night and the new figure walks in from the new sport's side
+   (--u3-dir: +1 right, -1 left); the sports' bar glides across (HomeStage .u3-sp-bar). The stack doesn't move: it's the
+   same mode and the same PLAY, and what stays the same stays still */
+html.u3.is-app .u3-home.u3-in--sport > .u2-bg { animation: u3-in-o .32s ease-out backwards; }
+html.u3.is-app:not(.bap-reduce-motion) .u3-home.u3-in--sport > .u2-stage { animation: u3-sport-in .36s var(--u3-ease) backwards, u3-in-o .18s linear backwards; }
+@keyframes u3-sport-in { from { transform: translate3d(calc(var(--u3-dir, 0) * 36px), 0, 0); } }
+
+/* the sports: the bar under the one that's on is one element (.u3-sp-bar) gliding to the sport picked; the words fade
+   their colour; a press dims the tab at once and lets it back on the ease */
+html.u3.is-app .u3-sp.is-on::after { content: none; }
+html.u3.is-app .u3-sp-bar { position: absolute; left: 12px; right: 12px; bottom: 3px; height: 3px; border-radius: 2px; background: var(--u2-sport-ink); pointer-events: none; }
+html.u3.is-app .u3-sp { transition: color .16s ease-out, opacity var(--u3-press-out) var(--u3-ease); }
+html.u3.is-app .u3-sp:active { transition-duration: .16s, var(--u3-press-in); }
+
+/* the figure changing with the position: the next one in over 260ms, a short rise, no scale */
+html.u3.is-app:not(.bap-reduce-motion) .u3-home .u2-hero .ag-stage-model { animation: u3-fig-in .26s var(--u3-ease) backwards; }
+@keyframes u3-fig-in { from { opacity: 0; transform: translate3d(0, 8px, 0); } }
+html.u3.is-app.bap-reduce-motion .u3-home .u2-hero .ag-stage-model { animation: u3-in-o .12s linear backwards; }
+
+/* the stack's rows: the press shows at once (80ms) and lets go on the ease */
+html.u3.is-app :is(.u3-mode, .u3-pos, .u3-resume) { transition: background-color var(--u3-press-out) var(--u3-ease); }
+html.u3.is-app :is(.u3-mode, .u3-pos:not(.is-still), .u3-resume):active { transition-duration: var(--u3-press-in); }
+html.u3.is-app .u3-resume:active { background-color: rgba(29, 35, 48, .96); }
+
+/* ═══ KEYS ═══ PLAY and every kit key: down 1px and to 97% in 80ms, back in 180ms on the ease (the haptic fires on the
+   press: kit.jsx SkewButton onPointerDown) */
+html.u3.is-app .u2-btn { transition: transform var(--u3-press-out) var(--u3-ease), filter var(--u3-press-out) var(--u3-ease); }
+html.u3.is-app .u2-btn:active { transform: translate3d(0, 1px, 0) scale(.97); transition-duration: var(--u3-press-in); }
+
+/* ═══ THE DRAWERS ═══ timing in kit.jsx (DrawerSheet). Android: the sheet's soft shadow is a drop-shadow filter on the
+   whole moving sheet; over the veil it barely shows, and WebView repaints it every frame of the slide */
+html.u3.is-app.is-android .u2-drawer { filter: none; }
+
+/* ═══ THE COINS ═══ a gain: the pill ticks up 6% and settles (360ms, no bounce: the old 14% overshoot was a toy's), the
+   digits roll in 600ms. A spend's figure drops off as before. */
+html.u3.is-app:not(.bap-reduce-motion) .coin-pill.u2-coin.is-bump { animation: u3-coin-tick .36s var(--u3-ease); }
+@keyframes u3-coin-tick { 30% { transform: scale(1.06); } }
+html.u3.is-app .coin-pill.u2-coin .rn-col { transition-duration: .6s; transition-timing-function: var(--u3-ease); }
+html.u3.is-app.bap-reduce-motion .coin-pill.u2-coin.is-bump { animation: none; }
+
+/* the stack's lines changing with the mode or the position (HomeStage U3Line): the new one fades up 4px in 200ms, as the
+   mode's name lands (its delay set inline when the drawer was the one going away) */
+html.u3.is-app:not(.bap-reduce-motion) .u3-home .u3-line { animation: u3-line-in .2s var(--u3-ease) backwards; }
+html.u3.is-app.bap-reduce-motion .u3-home .u3-line { animation: u3-in-o .12s linear backwards; }
+@keyframes u3-line-in { from { opacity: 0; transform: translate3d(0, 4px, 0); } }

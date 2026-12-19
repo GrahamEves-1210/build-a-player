@@ -6,6 +6,7 @@ import { NameTag } from '../NameTag'
 import { IconCrown, IconMedal } from '../icons'
 import { RingAvatar, SkewButton } from './kit'
 import { SlantTabs } from './SlantTabs'
+import { APP_CLEAN } from '../../../lib/appClean'
 import './profile.css'
 
 // The app's Profile on UI2 (phase 2, owner 12-17): the player card at the top of ProfilePage (the app only; the
@@ -39,7 +40,7 @@ export default function ProfileCard({ user }) {
           </span>
           <small className="u2p-xp-txt">
             {p.lvl.max ? 'MAX FOR THIS SEASON' : `${p.lvl.into.toLocaleString()} / ${p.lvl.need.toLocaleString()} XP`}
-            {next && <em>{next.name.toUpperCase()} AT {next.level}</em>}
+            {next && <em>{APP_CLEAN ? `${next.name} at ${next.level}` : `${next.name.toUpperCase()} AT ${next.level}`}</em>}
           </small>
         </div>
       </div>
