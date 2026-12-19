@@ -233,3 +233,9 @@ html.u3.is-app .u2-qchip.is-on::before { background-image: linear-gradient(180de
 html.u3.is-app .u2-drawer::before, html.u3.is-app .u2-drawer::after { clip-path: inset(0 round 24px 24px 0 0); }
 html.u3.is-app .u3-pos.is-still > span:first-child { font: 400 17px/1 var(--u3-title); letter-spacing: .08em; text-transform: uppercase; color: var(--u2-text-3); }
 html.u3.is-app .u2-tab.is-on, html.u3.is-app .u2-tab.is-on:first-child { --ag-ink: var(--u2-accent-ink); }
+/* (owner 12-18: the basketball figure's outstretched hands were cut off at the hero box's sides: the basketball
+   figure stands shorter in a box nearly the screen's width, so the T-pose's arm span fits with room; football and
+   soccer as before) */
+html.u3.is-app .u3-home.u2-home--bucket .u2-hero { left: 6%; right: 6%; top: 20%; bottom: 4%; }
+/* (the figure's own frame clipped the top of a tall model's head: the image runs a little above it) */
+html.u3.is-app .u3-home .u2-hero .ag-stage-model .field-center { overflow: visible !important; }
