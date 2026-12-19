@@ -143,3 +143,41 @@ html.u3.is-app .u3d-chal .u2d-chal-go { min-height: 60px; margin-top: 12px; font
 html.u3.is-app .u3d-chal .u2d-chal-go .u2-btn-face { border-radius: var(--u3-r); }
 html.u3.is-app .u3d-sal { margin: 12px var(--u2-gut) 0; }
 html.u3.is-app .u2d .u3d-sal + .u2d-streak { margin-top: 26px; }
+
+/* ═══ SHOP: the Builder Pass is a poster: its scene, the goat with the trophy in the light, the level huge ═══ */
+html.u3.is-app .u2s-pass.u3s-pass { position: relative; isolation: isolate; overflow: hidden; min-height: 128px; align-items: end; padding: 16px 16px 16px 18px; border: 0; border-radius: 16px; background: var(--u3-night); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+html.u3.is-app .u3s-pass > .u3-scene { z-index: -2; }
+html.u3.is-app .u3s-pass > .u3-scene .u3-scene-bg { object-position: 50% 30%; }
+html.u3.is-app .u3s-pass > .u3-scene .u3-scene-floor { background: linear-gradient(90deg, rgba(7, 9, 14, .9) 0%, rgba(7, 9, 14, .55) 50%, rgba(7, 9, 14, 0) 78%); }
+html.u3.is-app .u3s-goat { position: absolute; z-index: -1; right: 4px; bottom: -6px; height: 118px; width: auto; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .7)); pointer-events: none; }
+html.u3.is-app .u3s-pass .u2s-pass-lv b { font-size: 44px; text-shadow: var(--u3-shadow-t); }
+html.u3.is-app .u3s-pass .u2s-pass-name { font-size: 28px; text-shadow: var(--u3-shadow-t); }
+html.u3.is-app .u3s-pass .u2s-pass-mid { padding-right: 96px; }
+html.u3.is-app .u3s-pass .u2s-pass-mid small { color: rgba(255, 255, 255, .78); font-size: 14px; }
+html.u3.is-app .u3s-pass .u2s-go { display: none; }
+html.u3.is-app .u3s-pass .u2s-pass-claim { position: absolute; right: 14px; top: 12px; }
+
+/* ═══ RANKS: the board's name as the screen's title, the size of DAILY and SHOP ═══ */
+html.u3.is-app .u2r-top .u2-select--wide .u2-select-txt b { font-size: 40px; line-height: .9; letter-spacing: .02em; }
+
+/* the squad stand-in: the three players stand off to the right, clear of the name */
+html.u3.is-app .u3-scene-subj .ag-team { left: 30%; right: 4%; }
+html.u3.is-app .u2s-pass.u3s-pass::before, html.u3.is-app .u2s-pass.u3s-pass::after { display: none; }
+
+/* ═══ THE DOCK: the tabs' words in the titles' Bebas, so the chrome speaks the same type as the posters ═══ */
+html.u3.is-app .u2-tab-lbl, html.u3.is-app .u2-tab.is-on .u2-tab-lbl { font: 400 15px/1 var(--u3-title); letter-spacing: .08em; text-transform: uppercase; }
+
+/* (round 3: at 360 the stand-ins' pieces ran under the names of the short posters: the piece keeps to the right 46% of
+   a short poster, the tall ones keep their wider room above the name) */
+html.u3.is-app .u3-poster:not(.is-big) .u3-scene-subj { width: 46%; }
+html.u3.is-app .u3-poster:not(.is-big) .u3-scene-subj .ag-gavel { height: 56%; right: 6%; top: 12%; }
+html.u3.is-app .u3-poster:not(.is-big) .u3-scene-subj .ag-team { left: 0; right: 4%; }
+html.u3.is-app .u3-poster:not(.is-big) .u3-scene-subj .ag-drive { left: 0; right: 6%; }
+html.u3.is-app .u3-poster:not(.is-big) .u3-scene-subj .u2-logos img { width: 50px; height: 50px; }
+/* the pass at 360: the name on one line, the goat a little smaller */
+html.u3.is-app .u3s-pass .u2s-pass-name { white-space: nowrap; }
+@media (max-width: 380px) {
+  html.u3.is-app .u3s-goat { height: 100px; }
+  html.u3.is-app .u3s-pass .u2s-pass-mid { padding-right: 70px; }
+  html.u3.is-app .u3s-pass .u2s-pass-name { font-size: 26px; }
+}

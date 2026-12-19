@@ -16,6 +16,7 @@ import { TIERS, TIER_XP, daysLeft, daysLeftText } from '../../../lib/pass'
 import { NameTag, AvatarBadge, ItemPreview } from '../NameTag'
 import { IconLock, IconGift, IconCrown, IconPlay, IconDiscord, IconBolt, IconFlame, IconShield, IconSend, IconBag } from '../icons'
 import { APP_CLEAN } from '../../../lib/appClean'
+import { SceneArt } from './AppArt'
 import InviteCoins from '../InviteCoins'
 import { useVideoCoins, useDiscordCoins, useSells, PACK_ART, GROUPS, LABEL, shown, slotOrder, fmtLeft } from '../AppShop'
 import { SkewButton, MetalTitle, DrawerSheet, Tag, Chev } from './kit'
@@ -244,7 +245,10 @@ function PassRow() {
   const s = bp.season
   const pct = bp.tier >= TIERS ? 100 : Math.min(100, (bp.into / TIER_XP) * 100)
   return (
-    <button type="button" className={`u2s-pass u2s-panel${bp.owned ? ' is-premium' : ''} u2-press`} onPointerDown={() => haptic('light')} onClick={() => { sfx('tap'); nav('pass') }}>
+    <button type="button" className={`u2s-pass u2s-panel${bp.owned ? ' is-premium' : ''}${APP_CLEAN ? ' u3s-pass' : ''} u2-press`} onPointerDown={() => haptic('light')} onClick={() => { sfx('tap'); nav('pass') }}>
+      {/* the clean look (owner 12-19): the pass on its scene, the goat with the trophy standing in the light */}
+      {APP_CLEAN && <><SceneArt name="pass" bg="/footballbackground-soft.webp" pos="50% 50%" />
+        <img className="u3s-goat" src="/brand/goat/goat-trophy-420.webp" alt="" aria-hidden="true" decoding="async" draggable={false} /></>}
       <span className="u2s-pass-lv"><small>LV</small><b>{bp.tier}</b></span>
       <span className="u2s-pass-mid">
         <b className="u2s-pass-name">BUILDER PASS</b>
