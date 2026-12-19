@@ -53,7 +53,7 @@ import { PathSeason, PathRoad, PathLead, WrapIf } from './CareerPath'
 import { CFB_LIVE } from '../../lib/cfbLive'
 import { CBB_LIVE } from '../../lib/cbbLive'
 import { HS_LIVE } from '../../lib/hsLive'   // (HIGH SCHOOL, the third start: his school named on the new-career form)
-import { newSchool, cleanSchoolName, schoolName, schoolTitle, typeSchoolName, cleanMascot, typeMascot, readLogoFile } from '../../lib/hsSchool'
+import { newSchool, cleanSchoolName, schoolName, schoolTitle, typeSchoolName, cleanMascot, typeMascot, readLogoFile, logoColors } from '../../lib/hsSchool'
 import HSLogo from '../hs/HSLogo'
 import { hsLine } from '../../lib/hs/recruit'
 import { hasEras, isCustomEra, eraMeta } from '../../lib/eraMeta'
@@ -375,11 +375,12 @@ function NewSlot({ S, onStart, onCancel }) {
   const [mascRaw, setMascRaw] = useState(() => dealt.mascot)
   const masc = cleanMascot(mascRaw)
   const [hsImg, setHsImg] = useState(null)
-  const school = { ...dealt, mascot: masc ?? dealt.mascot, ...(hsImg ? { img: hsImg } : {}) }
+  const [hsCols, setHsCols] = useState(null)   // (his logo's own colours, owner 12-19: lib/hsSchool.js logoColors)
+  const school = { ...dealt, mascot: masc ?? dealt.mascot, ...(hsImg ? { img: hsImg, ...(hsCols ? { colors: hsCols } : {}) } : {}) }
   const hsPick = hsOn && start === 'hs'
   const reSchool = () => { const k = Math.random().toString(36).slice(2, 10); setHsSeed(k); setHsRaw(schoolName(k, hsName)); setMascRaw(newSchool(k).mascot); sfx('tap') }
   const logoIn = useRef(null)
-  const onLogo = async e => { const f = e.target.files?.[0]; e.target.value = ''; const d = await readLogoFile(f); if (d) { setHsImg(d); sfx('tap') } }
+  const onLogo = async e => { const f = e.target.files?.[0]; e.target.value = ''; const d = await readLogoFile(f); if (d) { setHsImg(d); setHsCols(await logoColors(d)); sfx('tap') } }
   const [nation, setNation] = useState(() => (S.isSoccer ? lastNation() ?? 'ENG' : null))
   const [nationOpen, setNationOpen] = useState(false)
   // his face: a coherent random man to start, keyed by this name step (lib/careerFace.js)

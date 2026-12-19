@@ -122,6 +122,54 @@ export function readLogoFile(file) {
     img.src = url
   })
 }
+// his logo's own two colours as the school's [main, second] (owner 12-19: "if you upload a photo have the school colors be
+// based on the image"): the picture's background (what fills its edge) and see-through pixels left out, the rest binned;
+// main is the most-used colour, chromatic ones counting more than greys; second the most-used one clearly unlike it,
+// else white or black, whichever stands out against main. The light one goes second, as SCHOOL_COLORS keep them.
+// Resolves null when the picture is one flat colour or won't load.
+export function logoColors(src) {
+  return new Promise(res => {
+    const img = new Image()
+    img.onload = () => {
+      const N = 48, cv = document.createElement('canvas'); cv.width = N; cv.height = N
+      const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, N, N)
+      const d = g.getImageData(0, 0, N, N).data
+      const at = (x, y) => (y * N + x) * 4
+      const key = i => ((d[i] >> 4) << 8) | ((d[i + 1] >> 4) << 4) | (d[i + 2] >> 4)
+      // the background: the edge's most common colour, when it fills most of the edge
+      const edge = new Map(); let en = 0
+      for (let k = 0; k < N; k++) for (const [x, y] of [[k, 0], [k, N - 1], [0, k], [N - 1, k]]) { const i = at(x, y); if (d[i + 3] < 128) continue; en++; const q = key(i); edge.set(q, (edge.get(q) || 0) + 1) }
+      const [bgKey, bgN] = [...edge.entries()].sort((a, b) => b[1] - a[1])[0] || [null, 0]
+      const bg = bgN > en * 0.5 ? bgKey : null
+      const near = (a, b) => Math.abs((a >> 8) - (b >> 8)) <= 1 && Math.abs(((a >> 4) & 15) - ((b >> 4) & 15)) <= 1 && Math.abs((a & 15) - (b & 15)) <= 1
+      const bins = new Map()
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 128) continue
+        const q = key(i); if (bg != null && near(q, bg)) continue
+        const b = bins.get(q) || { n: 0, r: 0, g: 0, b: 0 }; b.n++; b.r += d[i]; b.g += d[i + 1]; b.b += d[i + 2]; bins.set(q, b)
+      }
+      const cols = [...bins.values()].filter(b => b.n >= 4).map(b => {
+        const r = b.r / b.n, gg = b.g / b.n, bb = b.b / b.n, mx = Math.max(r, gg, bb), mn = Math.min(r, gg, bb)
+        return { rgb: [r, gg, bb], n: b.n, sat: mx ? (mx - mn) / mx : 0, lum: (0.2126 * r + 0.7152 * gg + 0.0722 * bb) / 255 }
+      })
+      if (!cols.length) return res(null)
+      const dist = (a, b) => Math.hypot(a.rgb[0] - b.rgb[0], a.rgb[1] - b.rgb[1], a.rgb[2] - b.rgb[2])
+      // like colours pooled (shading on one colour is still that colour)
+      const pools = []
+      for (const c of cols.sort((a, b) => b.n - a.n)) { const p = pools.find(p => dist(p, c) < 60); if (p) p.n += c.n; else pools.push({ ...c }) }
+      const weight = c => c.n * (1 + 2 * Math.min(1, c.sat * 1.6))
+      const main = [...pools].sort((a, b) => weight(b) - weight(a))[0]
+      const other = pools.filter(c => c !== main && dist(c, main) > 110 && c.n >= main.n * 0.08).sort((a, b) => weight(b) - weight(a))[0]
+      const hex = c => '#' + c.rgb.map(v => Math.round(v).toString(16).padStart(2, '0')).join('')
+      let a = hex(main), b = other ? hex(other) : (main.lum > 0.55 ? '#141414' : '#ffffff')
+      // the light (or strong) one second, unless main is the colour and the other just white or black
+      if (other && main.lum > other.lum + 0.25 && !(other.sat < 0.15 && main.sat > 0.3)) [a, b] = [b, a]
+      res([a, b])
+    }
+    img.onerror = () => res(null)
+    img.src = src
+  })
+}
 // what the name field lets through as he types: the characters a name can have, one space at a time, 24 at most
 export const typeSchoolName = raw => String(raw ?? '').replace(/[^A-Za-z .'-]/g, '').replace(/\s{2,}/g, ' ').replace(/^\s+/, '').slice(0, 24)
 
