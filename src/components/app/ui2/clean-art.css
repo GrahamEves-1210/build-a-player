@@ -1,0 +1,124 @@
+/* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+   UNDER THE LIGHTS (owner 12-19: "plan a style, design it"; Downloads/bap-app-style/STYLE.md). Phone app only: every
+   rule is under html.u3.is-app, loaded after the other clean files.
+
+   Every mode is a night game: one lit subject in a dark arena, cobalt in the shadows, one warm-white light from above,
+   and the mode's name in huge type straight on the picture. The art carries the look; the UI is a title, a line and a
+   key. Pictures: public/app-art/<name>.webp (AppArt.jsx); until one is there, a stand-in from our own art in the same
+   grade.
+   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+
+html.u3.is-app {
+  --u3-night: #07090e;
+  --u3h-title: 64px;
+  --u3-shadow-t: 0 2px 18px rgba(0, 0, 0, .55), 0 1px 2px rgba(0, 0, 0, .6);
+}
+
+/* ═══ THE SCENE: a picture filling its box ═══ */
+html.u3.is-app .u3-scene { position: absolute; inset: 0; display: block; overflow: hidden; background: var(--u3-night); pointer-events: none; }
+html.u3.is-app .u3-scene > img, html.u3.is-app .u3-scene > i { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+html.u3.is-app .u3-scene-img { object-fit: cover; }
+/* the stand-in: the arena photo in the set's grade (cooler, darker, the colour pulled down so the cobalt leads) */
+html.u3.is-app .u3-scene-bg { object-fit: cover; object-position: 50% 30%; filter: saturate(.66) brightness(.66) contrast(1.12); }
+html.u3.is-app .u3-scene.is-own .u3-scene-bg { filter: saturate(.55) brightness(.5) contrast(1.15); }
+html.u3.is-app .u3-scene--salary .u3-scene-bg { object-position: 50% 18%; filter: saturate(.6) brightness(.46) contrast(1.1) blur(1.5px); transform: scale(1.06); }
+html.u3.is-app .u3-scene--blacktop .u3-scene-bg { object-position: 50% 8%; filter: saturate(.75) brightness(.85) contrast(1.2); }
+/* the night over it: the cobalt in the shadows (a colour layer, not a decoration) and one light from above */
+html.u3.is-app .u3-scene-grade {
+  background:
+    radial-gradient(60% 55% at 62% 34%, rgba(255, 244, 226, .14), transparent 70%),
+    linear-gradient(rgba(6, 22, 60, .38), rgba(6, 22, 60, .38));
+}
+/* the floor: the light falling off to night where the title sits (legibility, not ornament) */
+html.u3.is-app .u3-scene-floor { background: linear-gradient(180deg, rgba(7, 9, 14, 0) 38%, rgba(7, 9, 14, .55) 64%, rgba(7, 9, 14, .92) 100%); }
+html.u3.is-app .u3-scene.is-art .u3-scene-floor { background: linear-gradient(180deg, rgba(7, 9, 14, 0) 46%, rgba(7, 9, 14, .5) 70%, rgba(7, 9, 14, .88) 100%); }
+
+/* the stand-in's subject: the mode's own piece, lit, at the right of the card */
+html.u3.is-app .u3-scene-subj { position: absolute; top: 0; bottom: 0; right: 0; width: 62%; display: block; }
+html.u3.is-app .u3-scene-subj > img { position: absolute; right: 8%; bottom: 0; height: 100%; width: auto; max-width: none; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .7)); }
+html.u3.is-app .u3-scene-subj .u2-fig { right: 10%; bottom: -30%; height: 145%; }
+html.u3.is-app .u3-scene-subj .u2-goat { right: 6%; bottom: 8%; height: 84%; }
+html.u3.is-app .u3-scene-subj .u2-shot { right: 0; height: 100%; width: 100%; object-fit: cover; }
+html.u3.is-app .u3-scene-subj .u2-faces { position: absolute; right: 6%; top: 14%; display: flex; }
+html.u3.is-app .u3-scene-subj .u2-faces img { width: 76px; height: auto; margin-left: -18px; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .7)); }
+html.u3.is-app .u3-scene-subj .u2-logos { position: absolute; right: 6%; top: 14%; display: flex; gap: 10px; }
+html.u3.is-app .u3-scene-subj .u2-logos img { width: 58px; height: 58px; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .7)); }
+html.u3.is-app .u3-scene-subj .ag-gavel { position: absolute; right: 5%; top: 10%; height: 62%; width: auto; }
+html.u3.is-app .u3-poster.is-big .u3-scene-subj .ag-gavel { height: 58%; }
+html.u3.is-app .u3-scene-subj .ag-team { position: absolute; left: 4%; right: 6%; bottom: -12%; height: 112%; display: flex; justify-content: flex-end; }
+html.u3.is-app .u3-scene-subj .ag-team img { height: 100%; width: auto; margin-left: -16%; }
+html.u3.is-app .u3-scene-subj .ag-drive { position: absolute; left: 4%; right: 5%; top: 12%; }
+html.u3.is-app .u3-scene-subj .ag-drive-bug { gap: 6px; height: 26px; padding: 0 8px; font-size: 14px; white-space: nowrap; }
+html.u3.is-app .u3-scene-subj .ag-drive-svg { height: 48px; width: 100%; display: block; }
+/* the big posters: the piece stands taller */
+html.u3.is-app .u3-poster.is-big .u3-scene-subj .u2-faces img { width: 88px; margin-left: -20px; }
+html.u3.is-app .u3-poster.is-big .u3-scene-subj .u2-faces { top: 12%; }
+
+/* ═══ THE POSTER CARD (the mode picker): the scene fills it, the name huge on it ═══ */
+html.u3.is-app .u3-poster {
+  position: relative; display: block; width: 100%; height: 136px; margin: 0; padding: 0; border: 0; border-radius: 16px; overflow: hidden;
+  background: var(--u3-night); color: #fff; text-align: left; cursor: pointer; isolation: isolate; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--u3-press-out, 180ms) var(--u3-ease, ease-out);
+}
+html.u3.is-app .u3-poster.is-big { height: 200px; }
+html.u3.is-app .u3-poster:active { transform: scale(.985); transition-duration: var(--u3-press-in, 80ms); }
+html.u3.is-app .u3-poster::after {   /* the rim: a hairline; the picked one cobalt */
+  content: ''; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1);
+}
+html.u3.is-app .u3-poster.is-on::after { box-shadow: inset 0 0 0 2px var(--u2-accent-ink); }
+html.u3.is-app .u3-poster-txt { position: absolute; left: 18px; right: 18px; bottom: 14px; z-index: 2; display: grid; gap: 4px; }
+html.u3.is-app .u3-poster-txt b {
+  font-family: var(--u3-title); font-weight: 400; font-size: 38px; line-height: .92; letter-spacing: .01em; text-transform: uppercase;
+  text-shadow: var(--u3-shadow-t); white-space: nowrap;
+}
+html.u3.is-app .u3-poster.is-big .u3-poster-txt b { font-size: 50px; }
+html.u3.is-app .u3-poster-txt b.is-long { font-size: 34px; }
+html.u3.is-app .u3-poster.is-big .u3-poster-txt b.is-long { font-size: 40px; }
+html.u3.is-app .u3-poster-txt small { font: 400 16px/1 var(--u3-title); letter-spacing: .1em; text-transform: uppercase; color: rgba(255, 255, 255, .78); text-shadow: var(--u3-shadow-t); }
+html.u3.is-app .u3-poster > .u2-tag { position: absolute; left: 14px; top: 12px; z-index: 4; padding: 4px 8px 3px; font-size: 14px; }
+
+/* the picker's sheet: tall, so two posters and a half show; the body's own rows breathe */
+html.u3.is-app .u2-drawer.u3-modes { height: calc(100% - var(--safe-top, 0px) - 40px); }
+html.u3.is-app .u2-drawer.u3-modes .u2-drawer-body { gap: 12px; }
+html.u3.is-app .u2-drawer.u3-modes .u2-drawer-head h2 { font-size: 30px; }
+
+/* ═══ HOME: the scene full-bleed, the figure in it, the name huge at the thumb, PLAY and MODES ═══ */
+html.u3.is-app .u3h .u3h-bg { background: var(--u3-night); }
+html.u3.is-app .u3h .u3h-scene .u3-scene-bg { object-position: 50% 42%; filter: saturate(.62) brightness(.52) contrast(1.12); }
+/* the header and the stack sit on the scene: night falls at the top (under the HUD) and at the bottom (under the name) */
+html.u3.is-app .u3h .u3h-scene .u3-scene-floor {
+  background: linear-gradient(180deg, rgba(7, 9, 14, .94) 0%, rgba(7, 9, 14, .5) 13%, rgba(7, 9, 14, 0) 26%, rgba(7, 9, 14, 0) 52%, rgba(7, 9, 14, .72) 70%, rgba(7, 9, 14, .97) 86%, var(--u3-night) 100%);
+}
+html.u3.is-app .u3h.has-art .u3h-scene .u3-scene-img { object-position: 50% 40%; }
+
+html.u3.is-app .u3h .u3-go { display: grid; gap: 14px; padding: 0 16px; }
+html.u3.is-app .u3h-head { display: grid; gap: 6px; min-width: 0; }
+html.u3.is-app .u3h-title {
+  margin: 0; font-family: var(--u3-title); font-weight: 400; line-height: .88; letter-spacing: .005em; text-transform: uppercase; color: #fff;
+  white-space: nowrap; text-shadow: var(--u3-shadow-t); padding-top: .06em;
+}
+html.u3.is-app .u3h-line {
+  display: flex; align-items: center; gap: 12px; min-height: 32px; margin: 0; padding: 0; border: 0; background: none; color: rgba(255, 255, 255, .8); text-align: left;
+  font: 400 19px/1 var(--u3-title); letter-spacing: .09em; text-transform: uppercase; cursor: pointer; -webkit-tap-highlight-color: transparent; text-shadow: var(--u3-shadow-t);
+  justify-self: start; max-width: 100%;
+}
+html.u3.is-app .u3h-line > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.u3.is-app .u3h-line.is-still { cursor: default; }
+html.u3.is-app .u3h-line-k { flex: none; display: inline-flex; align-items: center; gap: 5px; color: var(--u2-accent-ink); letter-spacing: .1em; }
+html.u3.is-app .u3h-line:not(.is-still):active { opacity: .7; }
+
+html.u3.is-app .u3h-keys { display: grid; grid-template-columns: minmax(0, 1fr) 104px; gap: 10px; }
+html.u3.is-app .u3h .u3-play { min-height: 64px; font-size: 36px; letter-spacing: .12em; }
+html.u3.is-app .u3h-modes { min-height: 64px; font-size: 22px; letter-spacing: .08em; color: #fff; }
+html.u3.is-app .u3h-modes .u2-btn-face { border-radius: var(--u3-r); background-color: rgba(22, 27, 37, .92); }
+
+/* the figure: it stands in the scene, a little bigger now there is no panel under it */
+html.u3.is-app .u3h .u2-hero { left: 8%; right: 8%; top: 0; bottom: 2%; }
+html.u3.is-app .u3h.u2-home--bucket .u2-hero { left: 7%; right: 7%; top: 14%; bottom: 2%; }
+
+@media (max-height: 800px) {
+  html.u3.is-app { --u3h-title: 56px; }
+  html.u3.is-app .u3h .u3-go { gap: 12px; }
+  html.u3.is-app .u3h .u3-play, html.u3.is-app .u3h-modes { min-height: 58px; }
+  html.u3.is-app .u3h .u3-play { font-size: 32px; }
+}

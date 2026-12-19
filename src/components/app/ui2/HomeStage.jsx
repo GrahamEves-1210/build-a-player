@@ -10,6 +10,7 @@ import { SkewButton, MetalTitle, EdgeBadge, ChamferCard, DrawerSheet, GlyphLock 
 import './home-stage.css'
 import './formation.css'
 import { APP_CLEAN } from '../../../lib/appClean'
+import { SceneArt, PosterCard, artName, standInBg, useArt, BACKDROP as ART_BACKDROP } from './AppArt'
 
 // The app's Home (UI2, owner 12-17; one way to do each thing, owner 12-18): a stage, not a page. The sport's arena
 // behind, lit warm on one side and cool on the other; the mode's name as the hero title in metal; under it, for the
@@ -177,14 +178,23 @@ export default function HomeStage({ sport, sports, onSport, catalog: modes, mode
   const drawerWas = useRef(false)
   useEffect(() => { drawerWas.current = drawer || picker })
   const u3Hold = APP_CLEAN && drawerWas.current && !drawer && !picker ? 0.08 : 0
+  // the clean look's art (AppArt.jsx, owner 12-19): the mode's own picture fills Home when it's there; Quick Build (and
+  // any mode whose picture hasn't come yet) is the player's figure standing in the sport's stadium
+  const modeArtName = APP_CLEAN && mode.id !== 'quick' ? artName(mode.id, sport) : null
+  const modeArt = useArt(modeArtName) === 'ok'
+  const OWN_SURFACE = { salary: true, blacktop: true }
 
   const drawers = (
     <>
-      <DrawerSheet open={drawer} onClose={close} title="GAME MODES" accent={sportName} className={`u2-modes u2-sport--${sport}`} bodyRef={drawerBody}>
-        {catalog.map(m => (
+      <DrawerSheet open={drawer} onClose={close} title="GAME MODES" accent={sportName} className={`u2-modes u2-sport--${sport}${APP_CLEAN ? ' u3-modes' : ''}`} bodyRef={drawerBody}>
+        {catalog.map((m, i) => (
           <div key={m.id} className="u2-mode-slot">
-            <ChamferCard title={m.title} line={m.line} art={m.art} tag={m.tag} on={m.id === mode.id}
-              onClick={() => { sfx('tap'); onChoose(m.id); close() }} />
+            {APP_CLEAN
+              ? <PosterCard title={m.title} line={m.line} tag={m.tag} on={m.id === mode.id} big={i < 2}
+                  scene={<SceneArt name={artName(m.id, sport)} bg={standInBg(m.id, sport)} own={!!OWN_SURFACE[m.id]} subject={OWN_SURFACE[m.id] ? null : m.art} className={`u3-scene--${m.id}`} />}
+                  onClick={() => { sfx('tap'); onChoose(m.id); close() }} />
+              : <ChamferCard title={m.title} line={m.line} art={m.art} tag={m.tag} on={m.id === mode.id}
+                  onClick={() => { sfx('tap'); onChoose(m.id); close() }} />}
           </div>
         ))}
         {legal && <div className="u2-legal">{legal}</div>}
@@ -202,10 +212,13 @@ export default function HomeStage({ sport, sports, onSport, catalog: modes, mode
   // picker), PLAY. The Builder Pass and the daily drop are off the stage (the SHOP tab carries their badge)
   if (APP_CLEAN) {
     const open3 = sports.filter(s => !(s.soon && !s.open) || s.id === sport)
+    // the title: as big as its length lets it be (COLLEGE BASKETBALL is long), never past the screen's width
+    const fit = `min(var(--u3h-title, 64px), calc((100vw - 32px) / ${(Math.max(6, String(mode.title).length) * 0.43).toFixed(2)}))`
+    const line = atPos ? tcase(mode.sub) : (mode.line || mode.sub)
     return (
-      <div className={`u2-home u3-home u3-in--${u3In.via} u2-home--${sport} ag-home ag-home--${sport}${resume ? ' has-resume' : ''}`} ref={rootRef} style={{ '--u3-dir': u3In.dir }}>
-        <div className="u2-bg" aria-hidden="true" style={{ '--bg': `url('${BACKDROP[sport] ?? BACKDROP.nfl}')` }}>
-          <i className="u2-bg-photo" /><i className="u2-bg-fade" />
+      <div className={`u2-home u3-home u3h u3-in--${u3In.via} u2-home--${sport} ag-home ag-home--${sport}${resume ? ' has-resume' : ''}${modeArt ? ' has-art' : ''}`} ref={rootRef} style={{ '--u3-dir': u3In.dir }}>
+        <div className="u2-bg u3h-bg" aria-hidden="true">
+          <SceneArt key={modeArt ? modeArtName : `home-${sport}`} name={modeArt ? modeArtName : artName('quick', sport)} bg={ART_BACKDROP[sport] ?? ART_BACKDROP.nfl} pos="50% 40%" className="u3h-scene" />
         </div>
         <nav className="u3-sports" aria-label="Sport">
           {open3.map(s => (
@@ -217,8 +230,7 @@ export default function HomeStage({ sport, sports, onSport, catalog: modes, mode
           ))}
         </nav>
         <div className="u2-stage">
-          <i className="u2-floor" aria-hidden="true" />
-          <div className="u2-hero">{figure}</div>
+          {!modeArt && <><i className="u2-floor" aria-hidden="true" /><div className="u2-hero">{figure}</div></>}
         </div>
         {resume && (
           <button type="button" className="u3-resume u2-press" onClick={resume.onClick}>
@@ -227,20 +239,20 @@ export default function HomeStage({ sport, sports, onSport, catalog: modes, mode
           </button>
         )}
         <div className="u3-go">
-          <div className="u3-pick">
-            <button type="button" className="u3-mode u2-press" onClick={open} aria-label={`${mode.title}. Change the mode`}>
-              <AnimatePresence initial={false} mode="popLayout" custom={u3Hold}>
-                <motion.b key={mode.id} custom={u3Hold} variants={U3_TITLE} initial="from" animate="in" exit="out">{mode.title}</motion.b>
-              </AnimatePresence>
-              <span className="u3-mode-k">Modes<IconCaret dir="down" size={11} /></span>
-            </button>
+          <div className="u3h-head">
+            <AnimatePresence initial={false} mode="popLayout" custom={u3Hold}>
+              <motion.h1 key={mode.id} className="u3h-title" style={{ fontSize: fit }} custom={u3Hold} variants={U3_TITLE} initial="from" animate="in" exit="out">{mode.title}</motion.h1>
+            </AnimatePresence>
             {atPos ? (
-              <button type="button" className="u3-pos u2-press" onClick={openPicker} aria-label={`${mode.sub}. Change the position${AT_POSITION[mode.id] ? ' and players' : ''}`}>
-                <U3Line key={mode.sub} hold={u3Hold}>{tcase(mode.sub)}</U3Line><span className="u3-pos-k">Change</span>
+              <button type="button" className="u3h-line u2-press" onClick={openPicker} aria-label={`${mode.sub}. Change the position${AT_POSITION[mode.id] ? ' and players' : ''}`}>
+                <U3Line key={mode.sub} hold={u3Hold}>{line}</U3Line><span className="u3h-line-k">CHANGE<IconCaret dir="down" size={11} /></span>
               </button>
-            ) : <span className="u3-pos is-still"><U3Line key={mode.line || mode.sub} hold={u3Hold}>{mode.line || mode.sub}</U3Line></span>}
+            ) : line ? <span className="u3h-line is-still"><U3Line key={line} hold={u3Hold}>{line}</U3Line></span> : null}
           </div>
-          <SkewButton variant="primary" className="u3-play" onClick={() => { sfx('tap'); mode.run?.() }} aria-label={`Play ${mode.title}`}>PLAY</SkewButton>
+          <div className="u3h-keys">
+            <SkewButton variant="primary" className="u3-play" onClick={() => { sfx('tap'); mode.run?.() }} aria-label={`Play ${mode.title}`}>PLAY</SkewButton>
+            <SkewButton variant="secondary" className="u3h-modes" haptics="light" onClick={open} aria-label="Game modes">MODES</SkewButton>
+          </div>
         </div>
         {drawers}
       </div>

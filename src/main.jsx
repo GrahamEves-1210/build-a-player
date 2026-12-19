@@ -62,7 +62,7 @@ const TourneyHost = (IS_APP || APP_LOOK) ? lazy(() => import('./components/app/T
 if (IS_APP) {
   document.documentElement.classList.add('is-app')
   // the clean look (lib/appClean.js): html.u3, components/app/ui2/clean.css
-  if (APP_CLEAN) { document.documentElement.classList.add('u3'); import('./components/app/ui2/clean.css').then(() => Promise.all([import('./components/app/ui2/clean-shop.css'), import('./components/app/ui2/clean-tabs.css'), import('./components/app/ui2/clean-build.css'), import('./components/app/ui2/clean-career.css'), import('./components/app/ui2/clean-motion.css')])).catch(() => {}) }
+  if (APP_CLEAN) { document.documentElement.classList.add('u3'); import('./components/app/ui2/clean.css').then(() => Promise.all([import('./components/app/ui2/clean-shop.css'), import('./components/app/ui2/clean-tabs.css'), import('./components/app/ui2/clean-build.css'), import('./components/app/ui2/clean-career.css'), import('./components/app/ui2/clean-motion.css'), import('./components/app/ui2/clean-art.css')])).catch(() => {}) }
   // no sticky hover after a tap, the scrollbar only while scrolling (lib/nativeApp.js)
   import('./lib/nativeApp').then(m => m.initNativeApp()).catch(() => {})
   // UI2's look for the season sim, Career and College (screens shared with the website): the app only loads it
