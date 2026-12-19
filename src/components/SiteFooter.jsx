@@ -21,13 +21,16 @@ const PP_LINK = 'https://link.prizepicks.com/LME0/BUILD'
 // approval for anything we build ourselves). Flip to true to show it: nothing else to change
 // (website only, owner 11-30: never in the app or app-clean, the offer, its art and its fine print)
 const PP_LIVE = !IS_APP
-function PartnerBanner({ sport, low = false }) {
+// (spot: where it is, for the click count; cls: the home page's two places, owner 12-19: on a computer it sits under
+// Players of the Day, on a phone in the footer as before: pp.css shows each only at its width)
+export function PartnerBanner({ sport, low = false, spot = null, cls = '' }) {
+  if (!PP_LIVE) return null
   return (
-    <div className={`pp-wrap${low ? ' pp-wrap--low' : ''}`}>
+    <div className={`pp-wrap${low ? ' pp-wrap--low' : ''}${cls ? ` ${cls}` : ''}`}>
       <div className="splash-site-footer-head pp-head">Partner Offer</div>
       <a className="pp-banner" href={PP_LINK} target="_blank" rel="sponsored noopener noreferrer"
-        onClick={() => track('partner_click', { app: sport, meta: { partner: 'prizepicks', spot: low ? 'footer-low' : 'footer-home' } })}
-        onAuxClick={e => { if (e.button === 1) track('partner_click', { app: sport, meta: { partner: 'prizepicks', spot: low ? 'footer-low' : 'footer-home', aux: true } }) }}
+        onClick={() => track('partner_click', { app: sport, meta: { partner: 'prizepicks', spot: spot ?? (low ? 'footer-low' : 'footer-home') } })}
+        onAuxClick={e => { if (e.button === 1) track('partner_click', { app: sport, meta: { partner: 'prizepicks', spot: spot ?? (low ? 'footer-low' : 'footer-home'), aux: true } }) }}
         aria-label="PrizePicks. New users: play $5, get $50 in bonus lineups. Claim the offer with code BUILD.">
         <span className="pp-copy">
           <img className="pp-logo" src="/sponsors/prizepicks-logo.svg?v=2" alt="PrizePicks" width="954" height="241" loading="lazy" decoding="async" draggable={false} />
@@ -100,7 +103,7 @@ export default function SiteFooter({ sport = 'nfl', onWiki, home = false }) {
 
   return (
     <footer className="splash-site-footer sft">
-      {PP_LIVE && home && <PartnerBanner sport={sport} />}
+      {PP_LIVE && home && <PartnerBanner sport={sport} cls="pp-wrap--foot" />}
       <div className="sft-main">
         <div className="sft-brand">
           <a className="sft-lockup" href={isBucket ? '/bucket' : sport === 'soccer' ? '/soccer' : '/'} aria-label={isBucket ? 'Build-A-Bucket' : 'Build-A-Player'}>

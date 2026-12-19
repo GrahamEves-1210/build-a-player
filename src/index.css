@@ -5450,9 +5450,14 @@ a:focus-visible {
 .pp-help { margin: 6px 0 0; font-family: var(--ag-body, var(--font)); font-size: 13px; font-weight: 700; line-height: 1.4; color: rgba(255,255,255,.86); text-align: center; text-wrap: balance; }
 .pp-help a { color: #fff; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgba(255,255,255,.45); white-space: nowrap; }
 .pp-legal { margin: 8px 0 0; font-family: var(--ag-body, var(--font)); font-size: 10.5px; font-weight: 500; line-height: 1.5; color: rgba(255,255,255,.4); text-align: center; text-wrap: balance; }
+/* Home's two places for it (owner 12-19): a computer shows it under Players of the Day, a phone in the footer */
+.pp-wrap.pp-wrap--board { width: 100%; max-width: none; margin: 28px 0 8px; grid-column: 1 / -1; grid-row: -1 / span 1; }   /* (the home grid: a full row after the last one, under Players of the Day) */
+@media (max-width: 1023px) { .pp-wrap.pp-wrap--board { width: auto; margin-inline: 14px; } }   /* (lined up with Players of the Day's sides) */
+@media (min-width: 721px) { .pp-wrap.pp-wrap--foot { display: none; } }
+@media (max-width: 720px) { .pp-wrap.pp-wrap--board { display: none; } }
 /* desktop: no rule and no gap over the label (the footer's own top edge and padding) */
 @media (min-width: 721px) {
-  .splash-site-footer:has(> .pp-wrap:first-child), html.app-look .splash-site-footer:has(> .pp-wrap:first-child) { border-top: 0; padding-top: 0; }
+  .splash-site-footer:has(> .pp-wrap:first-child:not(.pp-wrap--foot)), html.app-look .splash-site-footer:has(> .pp-wrap:first-child:not(.pp-wrap--foot)) { border-top: 0; padding-top: 0; }
 }
 @container ppfoot (max-width: 720px) {
   /* a phone, or any footer narrower than 720px (the season page's column on desktop): one short strip, the way an app's own offer row reads (2026-11-11: as small as it goes). Left: the logo with

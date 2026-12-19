@@ -12,6 +12,7 @@ import SoundToggle from './SoundToggle'
 import Tutorial, { startTutorial } from './Tutorial'
 import useHowtoFlash from './useHowtoFlash'
 import { IS_APP } from '../../lib/platform'
+import { PartnerBanner } from '../SiteFooter'
 import { XmasHomeBanner } from './XmasBundle'
 import { goSport, prefetchSports, rootGen } from '../../lib/sportSwitch'
 import Disclaimer from '../Disclaimer'
@@ -1496,6 +1497,8 @@ export default function AppHome({ sport = 'nfl', onStart, onDepthChart, onFinalD
 
         {belowFold && <BoardOnce />}
 
+        {/* (owner 12-19: on a computer the partner offer sits here, under Players of the Day; a phone keeps it in the footer) */}
+        {belowFold && !IS_APP && <PartnerBanner sport={sport} spot="home-board" cls="pp-wrap--board" />}
 
       </div>
       {/* website: get the app (the official badge; hidden until the App Store link is set) */}
