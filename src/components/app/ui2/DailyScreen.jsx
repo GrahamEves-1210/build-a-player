@@ -13,6 +13,7 @@ import { SkewButton, ChamferCard, Chev } from './kit'
 import { Face, openRanksAt } from './RanksScreen'
 import { APP_CLEAN } from '../../../lib/appClean'
 import './daily.css'
+import { SceneArt, PosterCard } from './AppArt'
 
 // The app's Daily (UI2, owner 12-17): a game's daily hub on one scroll. The streak and its week up top, then the day's
 // Daily Challenge (PLAY, the screen's one primary key) and Salary Cap, the three missions, the streak's rewards and the
@@ -69,14 +70,16 @@ function Challenge({ p, sport, dc, board }) {
   const daySport = dc.sport === 'bucket' ? 'bucket' : 'nfl'
   const play = () => { if (daySport === sport) nav('daily-challenge'); else goSport(daySport, { query: 'daily=1' }) }
   return (
-    <section className="u2d-chal" aria-label="Daily Challenge">
-      <span className="u2d-chal-art" style={{ backgroundImage: `url(${ARENA[daySport]})` }} aria-hidden="true" />
+    <section className={`u2d-chal${APP_CLEAN ? ' u3d-chal' : ''}`} aria-label="Daily Challenge">
+      {APP_CLEAN
+        ? <SceneArt name="daily" bg={ARENA[daySport]} pos="50% 52%" className="u3d-chal-scene" />
+        : <span className="u2d-chal-art" style={{ backgroundImage: `url(${ARENA[daySport]})` }} aria-hidden="true" />}
       <span className="u2d-chal-rim" aria-hidden="true" />
       <div className="u2d-chal-body">
         <h2 className="u2d-chal-title">DAILY CHALLENGE</h2>
         <i className="u2-card-rule" aria-hidden="true" />
         <span className="u2d-chal-pos"><b>{APP_CLEAN ? <>{dc.pos.toUpperCase()}<i>{dc.mode === 'all-time' ? 'All-time' : 'Current'}</i></> : <>{dc.pos.toUpperCase()}, {dc.mode === 'all-time' ? 'ALL-TIME' : 'CURRENT'}</>}</b><small>{daySport === 'bucket' ? 'BASKETBALL' : 'FOOTBALL'}</small></span>
-        <span className="u2d-chal-rule">ONE RUN, THE SAME SPINS FOR EVERYONE</span>
+        {!APP_CLEAN && <span className="u2d-chal-rule">ONE RUN, THE SAME SPINS FOR EVERYONE</span>}
         {dc.done ? (
           <div className="u2d-chal-done">
             {dc.forfeit ? <span className="u2d-chal-score"><b>LEFT</b><small>NO SCORE TODAY</small></span>
@@ -252,11 +255,24 @@ export default function DailyScreen({ sport, onClose }) {
   return (
     <div className={`ag-screen hub-fit u2d ag-screen--${sport}`}>
       <div className="hub-scroll u2d-scroll" ref={scrollRef}>
-        <StreakBand p={p} reset={reset} onRewards={toRewards} />
-        <Challenge p={p} sport={sport} dc={dc} board={board} />
-        <ChamferCard className="u2d-sal" title="SALARY CAP" line="DAILY GRID"
-          art={<img src={isBucket ? '/modes/bucket-salary.webp' : '/modes/nfl-salary.webp'} alt="" loading="lazy" decoding="async" draggable={false} />}
-          onClick={() => { sfx('tap'); onClose?.(); nav('salarycap') }} />
+        {/* the clean look (owner 12-19, "Under the Lights"): the day's two games first, as posters on their scenes; the
+            streak under them */}
+        {APP_CLEAN ? <>
+          <h1 className="u3-screen-title">DAILY</h1>
+          <Challenge p={p} sport={sport} dc={dc} board={board} />
+          <div className="u3d-sal">
+            <PosterCard title="SALARY CAP" line="DAILY GRID"
+              scene={<SceneArt name="salary" bg={isBucket ? '/modes/bucket-salary.webp' : '/modes/nfl-salary.webp'} own className="u3-scene--salary" />}
+              onClick={() => { sfx('tap'); onClose?.(); nav('salarycap') }} />
+          </div>
+          <StreakBand p={p} reset={reset} onRewards={toRewards} />
+        </> : <>
+          <StreakBand p={p} reset={reset} onRewards={toRewards} />
+          <Challenge p={p} sport={sport} dc={dc} board={board} />
+          <ChamferCard className="u2d-sal" title="SALARY CAP" line="DAILY GRID"
+            art={<img src={isBucket ? '/modes/bucket-salary.webp' : '/modes/nfl-salary.webp'} alt="" loading="lazy" decoding="async" draggable={false} />}
+            onClick={() => { sfx('tap'); onClose?.(); nav('salarycap') }} />
+        </>}
         <Missions p={p} />
         <Rewards p={p} refEl={rewardsRef} />
         <WeeklyCup p={p} posted={dc.posted} />

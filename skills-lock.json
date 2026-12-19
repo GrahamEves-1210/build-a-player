@@ -1,11 +1,39 @@
 {
-  "version": 1,
   "skills": {
     "design-taste-frontend": {
-      "source": "Leonxlnx/taste-skill",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/taste-skill/SKILL.md",
-      "computedHash": "899b84384f74f540ea5284d9b2e9234e050998b42eacc805410b518d4226c0b3"
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "game-asset-pipeline": {
+      "commit": "e5ef9c2359c6b04d28d4f4e09933169a6f249cf6",
+      "computedHash": "485fc4c13ca84af8d7141b91b2d4871d09d8e927a08717b94a42f263f8559721",
+      "skillPath": "skills/game-asset-pipeline/SKILL.md",
+      "source": "Xyloforge/claude-game-skills",
+      "sourceType": "github"
+    },
+    "game-detail-bar": {
+      "commit": "e5ef9c2359c6b04d28d4f4e09933169a6f249cf6",
+      "computedHash": "aba670e229b6e3c4c8f86ff3f3ecdfdf936c1b3ebb10e4fbfd644da0fc5cfb17",
+      "skillPath": "skills/game-detail-bar/SKILL.md",
+      "source": "Xyloforge/claude-game-skills",
+      "sourceType": "github"
+    },
+    "mobile-app-ui-design": {
+      "commit": "0ad61f025fc647417d4b8fb0ca786cb493c5156a",
+      "computedHash": "a7f5257845f24d24195d41dd2be378dc30843e5a50536ad0e96ebd2c65021341",
+      "skillPath": "SKILL.md",
+      "source": "ceorkm/mobile-app-ui-design",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
