@@ -10,6 +10,7 @@ import { easeOut } from '../lib/useCountUp'
 import OvhSheet from './app/ovh/Sheet'
 import { IconSliders } from './app/icons'
 import { IS_APP } from '../lib/platform'
+import { useClassicHome } from '../lib/homeLook'   // Classic Home: the classic spin screen keeps the website's footer (lib/classicSpin.js)
 // the app: SPIN under the nameplate, the build screen's one primary key in the thumb zone (UI2 phase 3A, ui2/BuildU2.jsx)
 const SpinKey = IS_APP ? lazy(() => import('./app/ui2/BuildU2').then(m => ({ default: m.SpinKey }))) : null
 
@@ -96,7 +97,9 @@ function ShareIcon() {
 
 export default function BuildFooter({ ovr, filled, total, arch, heightStr, weightLbs, hands, posLong, ctaLabel, onSimulate, onShare, solo = false, optsOn = false, sheetNote = null, children }) {
   const complete = filled === total
-  const phoneApp = usePhoneApp()
+  const classic = useClassicHome()
+  const app = IS_APP && !classic   // (the app's own footer pieces; the classic spin screen has the website's)
+  const phoneApp = usePhoneApp() && !classic
   const [opts, setOpts] = useState(false)
   const inSheet = phoneApp && !!children
   const shown = filled > 0 && ovr ? ovr : null
@@ -122,7 +125,7 @@ export default function BuildFooter({ ovr, filled, total, arch, heightStr, weigh
           <div className={`rcf-title${arch ? '' : ' is-idle'}${String(title ?? '').length > 26 ? ' is-xlong' : String(title ?? '').length > 20 ? ' is-long' : ''}`}>{title}</div>
           <div className="rcf-stats">
             {/* (the clean look, app only: a size not known yet isn't shown as -- HT -- WT) */}
-            {stats.filter(([, v]) => !APP_CLEAN || v != null).map(([k, v]) => (
+            {stats.filter(([, v]) => !APP_CLEAN || classic || v != null).map(([k, v]) => (
               <span key={k} className="rcf-stat rcf-stat--size"><b>{v ?? '--'}</b><small>{k}</small></span>
             ))}
           </div>
@@ -135,10 +138,10 @@ export default function BuildFooter({ ovr, filled, total, arch, heightStr, weigh
       </div>
       {!solo && (
         <div className="rcf-actions">
-          {(cta => (SpinKey && !complete ? <Suspense fallback={cta}><SpinKey fallback={cta} /></Suspense> : cta))(
-            <button type="button" className={`rcf-cta${complete ? '' : ' is-locked'}${IS_APP && complete ? ' u2-btn u2-btn--primary u2-fx' : ''}`} onClick={complete ? onSimulate : undefined} disabled={!complete}>
-              {IS_APP && complete && <span className="u2-btn-face" aria-hidden="true" />}
-              {IS_APP && complete ? <span className="u2-btn-label">{ctaLabel}</span> : complete ? ctaLabel : <>{left} {left === 1 ? 'slot' : 'slots'} remaining</>}
+          {(cta => (SpinKey && app && !complete ? <Suspense fallback={cta}><SpinKey fallback={cta} /></Suspense> : cta))(
+            <button type="button" className={`rcf-cta${complete ? '' : ' is-locked'}${app && complete ? ' u2-btn u2-btn--primary u2-fx' : ''}`} onClick={complete ? onSimulate : undefined} disabled={!complete}>
+              {app && complete && <span className="u2-btn-face" aria-hidden="true" />}
+              {app && complete ? <span className="u2-btn-label">{ctaLabel}</span> : complete ? ctaLabel : <>{left} {left === 1 ? 'slot' : 'slots'} remaining</>}
             </button>
           )}
           {complete && (

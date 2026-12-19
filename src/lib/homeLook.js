@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-// Classic Home: the Home from before the Nov 5 update, beside today's so the two can be
+// Classic Home: the game's first Home and spin screen (June 2026, commit 674cf31f), beside today's so the two can be
 // compared (components/app/AppHomeSwitch.jsx). Per device, saved in localStorage, and it
 // switches at once. ?home=classic or ?home=new in the address sets it too, then leaves
 // the address clean.
@@ -34,10 +34,16 @@ export function classicHome() {
   return CLASSIC_HOME_SWITCH && saved
 }
 
+// html.classic-look while it's on: the classic spin screen's look hangs off it (lib/classicSpin.js,
+// styles/classic-spin.css). Nothing else reads it, so with Classic Home off nothing changes anywhere
+const syncRoot = () => { try { document.documentElement.classList.toggle('classic-look', classicHome()) } catch {} }
+syncRoot()
+
 export function setClassicHome(on) {
   saved = !!on
   fromUrl = null
   try { on ? localStorage.setItem(KEY, '1') : localStorage.removeItem(KEY) } catch {}
+  syncRoot()
   listeners.forEach(f => f())
 }
 

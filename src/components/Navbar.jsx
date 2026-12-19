@@ -13,6 +13,7 @@ import { K_LIVE } from '../lib/kLive'
 import Wordmark from './Wordmark'
 import { guardLeave } from '../lib/liveLock'
 import { NavMe, NavKeys } from './NavHud'
+import { useClassicSpinUp } from '../lib/classicSpin'   // Classic Home's spin screen: the classic bar (lib/classicSpin.js)
 
 const STEPS_DESKTOP = (isRB, isWR, isTE, isDB, isOL, isDL, isLB, isK) => [
   { title: 'Spin',      body: `Pull a random NFL team, then a${isK ? ' K' : isOL ? 'n OL' : isWR ? ' WR' : isRB ? 'n RB' : isTE ? ' TE' : isDL ? ' DL' : isLB ? 'n LB' : isDB ? ' DB' : 'n QB'} from their roster.` },
@@ -260,7 +261,8 @@ export default function Navbar({ onReset, onAbout, onHome, onSignIn, onProfile, 
 
   // the website's bar (not the app's, not the classic look's, not a head-to-head's): Home's top with the wordmark in the
   // middle (owner 12-17). No position menu: the position is picked on Home
-  const hud = MORE_SHEET && !versusState
+  const classicUp = useClassicSpinUp()   // (Classic Home's spin screen: the first bar, the wordmark and the menu grid)
+  const hud = MORE_SHEET && !versusState && !classicUp
 
   const handleReset       = () => { onReset?.();       setOpen(false) }
   const handleAbout       = () => { onAbout?.();       setOpen(false) }
@@ -292,14 +294,16 @@ export default function Navbar({ onReset, onAbout, onHome, onSignIn, onProfile, 
         </div>
       ) : (
         <div className="logo" onClick={onHome} style={onHome ? { cursor: 'pointer' } : undefined}>
-          <div className="logo-text-stack">
+          {classicUp ? (
+            <div className="logo-classic">BUILD<em>-A-</em>{isBucket ? 'BUCKET' : 'PLAYER'}</div>
+          ) : <div className="logo-text-stack">
             <img src="/bap-mark.webp" alt="Build-A-Player" className="logo-img-full" draggable={false} />
             <div className="logo-text-row">
               <div className="logo-text logo-text--small">
                 <Wordmark tail={isBucket ? <>B<HoopU />CKET</> : null} />
               </div>
             </div>
-          </div>
+          </div>}
         </div>
       )}
 
@@ -478,7 +482,7 @@ export default function Navbar({ onReset, onAbout, onHome, onSignIn, onProfile, 
       {/* the app has no right-hand group: the switch stands on its own; the website keeps it with the others */}
       {gradesToggle && IS_APP && <GradesSwitch />}
       <div className="nav-right" ref={ref}>
-        {MORE_SHEET ? (
+        {MORE_SHEET && !classicUp ? (
           // the grades switch (phones), Home's coins, then sound (desktop; the phone has it in More) and settings as one key
           <NavKeys coins={hud} grades={gradesToggle && !IS_APP ? <GradesSwitch /> : null} onMenu={dismissHint} />
         ) : (

@@ -20,6 +20,7 @@ import XmasLayer from './app/XmasLayer'
 // the app's UI2 (owner 12-17): its dock tab and the top HUD on the five tabs (components/app/ui2, README.md)
 import DockTab from './app/ui2/Dock'
 const HudBar = IS_APP ? lazy(() => import('./app/ui2/HudBar')) : null
+import { useClassicHome } from '../lib/homeLook'
 
 const AppDaily = lazy(() => import('./app/AppDaily'))
 const AppCards = lazy(() => import('./app/AppCards'))
@@ -141,6 +142,7 @@ function HudClass({ on, solid }) {
 
 export default function AppTabBar() {
   const [state, setState]       = useState(() => window.__bapPage ?? { page: 'splash', sport: 'nfl' })
+  const classicHomeOn = useClassicHome()
   const [menuOpen, setMenuOpen] = useState(false)   // false | true (More) | 'pro' (More → BAP Pro)
   const [player, setPlayer]     = useState(null)    // { id, username }: their profile sheet
   const [shopTab, setShopTab]   = useState('featured')
@@ -283,7 +285,8 @@ export default function AppTabBar() {
   const menuPage = !hidden && (screen ? screen === 'shop' || screen === 'daily' : ['splash', 'profile', 'leaderboard'].includes(state.page))
   // the app's top HUD (UI2): on the five tabs, with nothing over them (html.u2-hud-on: their screens start under it;
   // u2-hud-solid: a night band behind it where the page scrolls under, everywhere but Home's stage)
-  const hudOn = IS_APP && menuPage && !authOpen && !player
+  // (Classic Home has its own top on Home: the player, coins and the menu, AppHomeClassic.jsx)
+  const hudOn = IS_APP && menuPage && !authOpen && !player && !(classicHomeOn && state.page === 'splash' && !screen)
   const hudSolid = hudOn && !!(screen || state.page !== 'splash')
 
   return (

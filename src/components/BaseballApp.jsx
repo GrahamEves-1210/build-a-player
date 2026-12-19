@@ -44,6 +44,7 @@ import { readLive, startLive, bookLive, leaveLive } from '../lib/seasonLive'
 import { saveSeason, saveSalary } from '../lib/submit'
 import { baseballModeOf, baseballRowStats, baseballAwardTags, baseballAwardName, baseballMajorAward } from '../lib/baseballAwards'
 import { IS_APP, APP_LOOK, setClassicLook } from '../lib/platform'
+import { useClassicSpin } from '../lib/classicSpin'   // Classic Home: the classic spin screen (lib/classicSpin.js)
 import { restorePro } from '../lib/webCheckout'
 import AppHome from './app/AppHomeSwitch'   // today's Home, or the classic one (Settings → Classic Home)
 import PickerClose from './app/PickerClose'
@@ -557,11 +558,13 @@ export default function BaseballApp() {
 
   // phones: the player is the screen and the spin drops down over it; the app flips Spin and Build
   const buildPage = page === 'game' || page === 'squad-build' || page === 'career-build'
-  const drop = useDropMode((IS_APP || APP_LOOK) && gameMode !== 'salarycap' && buildPage)
+  // Classic Home on (Settings): the classic spin screen, the website's tabbed one everywhere (lib/classicSpin.js)
+  const classicSpin = useClassicSpin(gameMode !== 'salarycap' && buildPage)
+  const drop = useDropMode((IS_APP || APP_LOOK) && !classicSpin && gameMode !== 'salarycap' && buildPage)
   const [dropOpen, setDropOpen] = useDropSheet(drop, build, activeTypes, spinResetKey)
-  const flip = useFlip(IS_APP && !drop && buildPage, mobileView, setMobileView)
+  const flip = useFlip(IS_APP && !classicSpin && !drop && buildPage, mobileView, setMobileView)
   const buildComplete = activeTypes.every(t => build[t])
-  useEffect(() => { if (IS_APP && buildComplete && buildPage) flip('build') }, [buildComplete]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (IS_APP && !classicSpin && buildComplete && buildPage) flip('build') }, [buildComplete]) // eslint-disable-line react-hooks/exhaustive-deps
   // (the build-complete hit: BuildComplete plays it, the website's quick one too)
 
   const handleSandboxToggle = useCallback(on => { try { localStorage.setItem('bbb_custom_mode', on ? '1' : '0') } catch {}; setIsCustomMode(on) }, [])
@@ -862,7 +865,7 @@ export default function BaseballApp() {
     setBuild(prev => {
       if (prev[chip.type]) return prev
       const next = { ...prev, [chip.type]: chip }
-      if (!IS_APP && activeTypes.every(t => next[t])) setMobileView('build')
+      if ((!IS_APP || classicSpin) && activeTypes.every(t => next[t])) setMobileView('build')
       return next
     })
     setSpinResetKey(k => k + 1)
@@ -947,9 +950,9 @@ export default function BaseballApp() {
       {!parked && <Navbar {...navbarProps} />}
       <div className="game-page-scroll">
         {page === 'squad-build' && squad && <div className="cp-hud sq-hud" role="status"><span><small>SQUAD BUILDER, {(squadLib.current?.spotsFor(squad)[squadLib.current.spotsOf(squad)[squadBuilding.current]]?.name ?? posMeta.short).toUpperCase()}, PLAYER {squad.slots.length - squadLeft + 1} OF {squad.slots.length}</small></span><span className="cp-hud-dots">{squad.slots.map(s => <i key={s.id} className={s.build ? 'is-in' : ''} />)}</span></div>}
-        {IS_APP && !drop && <StackEdge view={mobileView} build={build} types={activeTypes} attrMap={ATTR} onFlip={flip} waiting={savedSpinResult?.selectedQB?.name ?? null} complete={buildComplete} />}
+        {IS_APP && !classicSpin && !drop && <StackEdge view={mobileView} build={build} types={activeTypes} attrMap={ATTR} onFlip={flip} waiting={savedSpinResult?.selectedQB?.name ?? null} complete={buildComplete} />}
         {drop && <DropBar open={dropOpen} setOpen={setDropOpen} build={build} types={activeTypes} attrMap={ATTR} waiting={savedSpinResult?.selectedQB?.name ?? null} complete={buildComplete} />}
-        <main className={`game-layout ${drop ? 'mobile-build ag-drop' : IS_APP ? 'mobile-build ag-stack' : `mobile-${mobileView}`}${gameMode === 'all-time' ? ' alltime-mode' : ''}`}>
+        <main className={`game-layout ${drop ? 'mobile-build ag-drop' : IS_APP && !classicSpin ? 'mobile-build ag-stack' : `mobile-${mobileView}`}${gameMode === 'all-time' ? ' alltime-mode' : ''}`}>
           {(el => (drop ? <DropSheet open={dropOpen} setOpen={setDropOpen}>{el}</DropSheet> : el))(<SpinScreen
             build={build}
             activeDrag={activeDrag}
@@ -985,7 +988,7 @@ export default function BaseballApp() {
             headshotsDir={`${HEADSHOT_BASE}/`}
             headshotFallback={() => null}
           />)}
-          {IS_APP && !drop && <StackSeam build={build} types={activeTypes} onFlip={flip} />}
+          {IS_APP && !classicSpin && !drop && <StackSeam build={build} types={activeTypes} onFlip={flip} />}
           <Silhouette
             isBaseball
             baseballPos={position}

@@ -1,0 +1,323 @@
+/* ═══ Classic Home's spin screen (lib/classicSpin.js) ══════════════════════════════════════════════════════
+   With Settings → Classic Home on, the build screen is the game's first one, as it was in June 2026 (commit
+   674cf31f): the near-black night with the mint accent, the spin panel down the left with its hatching, the
+   mint SPIN key, the blue dotted field with the red slot tags, the report on the right, and on a phone the
+   SPIN / BUILD bar at the bottom. Every rule here is under html.classic-spin, which is only on <html> while a
+   build page is up with Classic Home on: with it off nothing here can match.
+   The sport's mark colour stands in for the mint on basketball and soccer (CLAUDE.md: the sports' colours). */
+
+html.classic-spin {
+  --cs-a: #95D5B2;            /* the mint (football) */
+  --cs-a-hi: #5EDBD8;
+  --cs-key-1: #5EDBD8;        /* the SPIN key's two ends */
+  --cs-key-2: #1fc98a;
+  --cs-key-ink: #0a2e2c;
+  --cs-bg: #090a0d;
+  --cs-raised: #0d1014;
+  --cs-line: rgba(149, 213, 178, .11);
+  --cs-line-hi: rgba(149, 213, 178, .22);
+  --cs-dim: #2D6A4F;
+  --cs-field: #306699;
+  --cs-tag: #e8192c;
+  background: var(--cs-bg);
+}
+html.classic-spin.is-bucket {
+  --cs-a: #fdba74; --cs-a-hi: #fb923c; --cs-key-1: #fdba74; --cs-key-2: #f97316; --cs-key-ink: #2a1203;
+  --cs-line: rgba(253, 186, 116, .11); --cs-line-hi: rgba(253, 186, 116, .24); --cs-dim: #9a4a12;
+}
+html.classic-spin.is-soccer {
+  --cs-a: #A08CFF; --cs-a-hi: #b9a9ff; --cs-key-1: #b9a9ff; --cs-key-2: #7b64f2; --cs-key-ink: #140a4a;
+  --cs-line: rgba(160, 140, 255, .12); --cs-line-hi: rgba(160, 140, 255, .26); --cs-dim: #5a48b8;
+}
+html.classic-spin body { background: var(--cs-bg); }
+
+/* the app's own bars stay off the classic screen: the navbar's back key and the SPIN / BUILD bar get you around */
+html.classic-spin :is(.ovh-tabbar, .u2-dock, .ag-dock, .ag-dock-floor) { display: none !important; }
+
+/* ── the bar: the wordmark, the position, the menu grid ── */
+html.classic-spin .navbar.navbar {
+  height: 52px;
+  min-height: 52px;
+  background: var(--cs-bg);
+  border-bottom: 1px solid var(--cs-line);
+  box-shadow: none;
+}
+html.classic-spin .navbar .logo-classic {
+  font-family: 'Anton', Impact, 'Arial Narrow Bold', sans-serif;
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: -.2px;
+  color: #fff;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+html.classic-spin .navbar .logo-classic em { font-style: normal; color: var(--cs-a); }
+html.classic-spin .navbar .logo { background: none; border: 0; padding: 0; }
+html.classic-spin .navbar .nav-pos-trigger,
+html.classic-spin .navbar .tab-pill.nav-pos-trigger {
+  border-radius: 100px;
+  border: 1px solid var(--cs-line-hi);
+  background: rgba(149, 213, 178, .06);
+  color: #fff;
+}
+html.classic-spin .waffle-btn { color: var(--cs-a); }
+html.classic-spin .waffle-btn svg :is(rect, circle, path) { fill: currentColor; }
+
+/* the sign-in nudge sat over the grades switch on a phone (the menu grid has Sign In) */
+@media (max-width: 768px) { html.classic-spin .nav-signin-hint { display: none; } }
+
+/* the app: the bar clears the notch, its back key is a plain chevron */
+html.classic-spin--app .navbar.navbar {
+  height: calc(52px + env(safe-area-inset-top, 0px));
+  min-height: calc(52px + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-left: 8px;
+}
+html.classic-spin--app .navbar .nav-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-right: 4px;
+  border: 0;
+  background: none;
+  color: var(--cs-a);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* ── the spin panel ── */
+html.classic-spin .spin-panel {
+  background: var(--cs-raised);
+  border: 1px solid var(--cs-line-hi);
+  box-shadow: inset -2px 0 0 color-mix(in srgb, var(--cs-a) 55%, transparent);
+  isolation: isolate;
+}
+html.classic-spin .spin-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(45deg, color-mix(in srgb, var(--cs-a) 20%, transparent) 1px, transparent 1px),
+    linear-gradient(-45deg, color-mix(in srgb, var(--cs-a) 20%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 60%, black 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, transparent 60%, black 100%);
+}
+
+/* the grades switch: the line of text it was ("Showing Grades") */
+html.classic-spin .grade-toggle-btn.grade-toggle-btn {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 3px 8px;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .3px;
+  text-transform: none;
+}
+html.classic-spin .grade-toggle-btn.grade-toggle-on { color: var(--cs-a-hi); }
+html.classic-spin .grade-toggle-btn.grade-toggle-off { color: #f87171; }
+
+/* the reels: dark wells with a mint edge */
+html.classic-spin .reel-outer {
+  background: rgba(255, 255, 255, .015);
+  border: 1px solid var(--cs-line-hi);
+  border-radius: 14px;
+}
+html.classic-spin .reel-label {
+  color: var(--cs-a);
+  border: 1px solid var(--cs-line-hi);
+  background: rgba(149, 213, 178, .06);
+  border-radius: 100px;
+}
+html.classic-spin .reel-selector {
+  border: 1px solid var(--cs-line-hi);
+  background: rgba(255, 255, 255, .04);
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+/* SPIN and the respins: the mint key, dark ink, the Impact cut */
+html.classic-spin :is(.spin-btn, .spin-respin-half).spin-respin-half,
+html.classic-spin .spin-btn.spin-btn {
+  border-radius: 14px;
+  border: 1.5px solid rgba(0, 0, 0, .18);
+  background: linear-gradient(135deg, var(--cs-key-1) 0%, var(--cs-key-2) 100%);
+  color: var(--cs-key-ink);
+  font-family: 'Anton', Impact, 'Arial Narrow Bold', sans-serif;
+  font-weight: 400;
+  letter-spacing: 2.5px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .2), inset 0 1px 0 rgba(255, 255, 255, .22);
+  text-shadow: none;
+}
+html.classic-spin .spin-btn.spin-btn { min-height: 50px; font-size: 20px; }
+html.classic-spin .spin-respin-half.spin-respin-half { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 18px; letter-spacing: 1px; padding: 0 6px; white-space: nowrap; }
+html.classic-spin .spin-respin-split { gap: 6px; }
+html.classic-spin :is(.spin-btn, .spin-respin-half) :is(.spin-btn-badge, .spin-respin-n, b, i) {
+  background: rgba(0, 0, 0, .25);
+  color: inherit;
+}
+html.classic-spin :is(.spin-btn, .spin-respin-half):disabled {
+  background: transparent;
+  border: 2px solid color-mix(in srgb, var(--cs-a) 35%, transparent);
+  color: color-mix(in srgb, var(--cs-a) 45%, transparent);
+  box-shadow: none;
+}
+@media (hover: hover) {
+  html.classic-spin :is(.spin-btn, .spin-respin-half):hover:not(:disabled) {
+    filter: brightness(1.08);
+    box-shadow: 0 4px 20px color-mix(in srgb, var(--cs-key-1) 30%, transparent), 0 2px 8px rgba(0, 0, 0, .2), inset 0 1px 0 rgba(255, 255, 255, .24);
+  }
+}
+html.classic-spin :is(.spin-btn, .spin-respin-half):active:not(:disabled) { transform: scale(.97); }
+
+/* the player who came up: the rounded card with his team's edge on the right */
+html.classic-spin .qb-reveal-card.qb-reveal-card {
+  background: rgba(255, 255, 255, .015);
+  border: 1px solid rgba(149, 213, 178, .09);
+  border-right: 3px solid var(--qb-color, var(--cs-a));
+  border-radius: 8px;
+  box-shadow: none;
+}
+html.classic-spin .qb-reveal-name { font-family: var(--font); font-size: 16px; font-weight: 700; letter-spacing: -.2px; color: #fff; text-transform: none; }
+
+/* the trait rows: the rounded chips, the grade in a filled circle */
+html.classic-spin .attr-category-lbl { color: var(--cs-dim); letter-spacing: 1.4px; font-weight: 700; }
+html.classic-spin .attr-category-line { background: rgba(149, 213, 178, .07); }
+html.classic-spin .attr-chip.attr-chip {
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, .07);
+  background: color-mix(in srgb, var(--chip-col, var(--cs-a)) 7%, rgba(255, 255, 255, .03));
+  box-shadow: none;
+}
+html.classic-spin .attr-chip .chip-name { color: var(--chip-col); font-weight: 800; letter-spacing: 1.2px; }
+html.classic-spin .attr-chip .chip-val { border-radius: 50%; background: var(--chip-col, var(--cs-a)); color: #07120a; font-weight: 900; box-shadow: none; }
+
+/* ── the field: the blue board with the dots ── */
+html.classic-spin .field-center.field-center {
+  background-color: var(--cs-field) !important;   /* (over the stage colour Silhouette sets inline) */
+  background-image: radial-gradient(circle, rgba(255, 255, 255, .08) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+html.classic-spin .field-center .stage-blueprint { display: none; }
+/* HT / WT: the box in the field's top-left corner under the reset tab, June's WT box (it sat over the spin panel) */
+@media (min-width: 769px) {
+  /* (the pills stop being its anchor, so it hangs off the field itself) */
+  html.classic-spin .field-center .category-pills { position: static; }
+  html.classic-spin .field-center .category-pills > .cat-pill { position: relative; z-index: 15; }
+  html.classic-spin .field-center .hw-tracker-pills.hw-tracker-pills {
+    transform: none;
+    top: 124px;
+    left: 10px;
+    min-width: 150px;
+    z-index: 16;
+    background: rgba(13, 16, 20, .9);
+    border-radius: 8px;
+  }
+}
+html.classic-spin .cat-pill.cat-pill {
+  border-radius: 8px;
+  background: rgba(0, 0, 0, .55);
+  border: 1px solid rgba(255, 255, 255, .22);
+  color: rgba(255, 255, 255, .52);
+  font-family: var(--font);
+  font-weight: 800;
+  letter-spacing: 2.5px;
+  box-shadow: none;
+}
+html.classic-spin .cat-pill.cat-pill.active { background: rgba(251, 146, 60, .32); color: #fff; box-shadow: inset 0 -2px 0 rgb(251, 146, 60); }
+html.classic-spin .cat-pill.cat-pill:nth-child(3).active { background: rgba(167, 139, 250, .32); box-shadow: inset 0 -2px 0 rgb(167, 139, 250); }
+html.classic-spin .cat-pill.cat-pill:nth-child(4).active { background: rgba(56, 189, 248, .32); box-shadow: inset 0 -2px 0 rgb(56, 189, 248); }
+
+/* the slots: the red tag over a pane of the board, white once a player is in it */
+html.classic-spin .sl-card .sla-label.sla-label {
+  box-sizing: border-box;
+  width: 100%;
+  text-align: center;
+  justify-content: center;
+  background: var(--cs-tag);
+  color: #fff;
+  border-radius: 5px 5px 0 0;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+html.classic-spin .sl-card .sla-plate.sla-plate {
+  background: rgba(255, 255, 255, .16);
+  border: 0;
+  border-radius: 0 0 5px 5px;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, .35);
+}
+html.classic-spin .sl-card .sla-open { color: rgba(255, 255, 255, .7); }
+html.classic-spin .cz-lines-svg path:not(.cz-line-under) { stroke: var(--cs-tag); }
+
+/* ── the report ── */
+html.classic-spin .right-panel-wrap,
+html.classic-spin .right-panel-wrap > * { background-color: var(--cs-raised); }
+html.classic-spin .rcf-cta.is-locked {
+  border-radius: 10px;
+  background: rgba(149, 213, 178, .06);
+  border: 1px solid var(--cs-line);
+  color: color-mix(in srgb, var(--cs-a) 55%, transparent);
+}
+html.classic-spin .rcf-cta:not(.is-locked) {
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--cs-key-1) 0%, var(--cs-key-2) 100%);
+  color: var(--cs-key-ink);
+  font-family: 'Anton', Impact, 'Arial Narrow Bold', sans-serif;
+  font-weight: 400;
+  letter-spacing: 2.5px;
+}
+
+/* ── the phone: SPIN / BUILD across the bottom, the way it was ── */
+@media (max-width: 768px) {
+  html.classic-spin .mobile-tab-bar.mobile-tab-bar {
+    display: flex;
+    left: 0;
+    right: 0;
+    transform: none;
+    width: auto;
+    gap: 0;
+    height: calc(70px + env(safe-area-inset-bottom, 0px));
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
+    background: #0a0f0c;
+    border-top: 1px solid var(--cs-line);
+    pointer-events: auto;
+  }
+  html.classic-spin--app .mobile-tab-bar.mobile-tab-bar { bottom: 0; }
+  html.classic-spin .spin-respin-half.spin-respin-half { font-size: 15px; letter-spacing: .4px; padding: 0 4px; }
+  html.classic-spin .mobile-tab-bar .mtab {
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    color: var(--cs-dim);
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .87px;
+  }
+  html.classic-spin .mobile-tab-bar .mtab svg { width: 26px; height: 26px; stroke: currentColor; }
+  html.classic-spin .mobile-tab-bar .mtab.active { color: var(--cs-a); background: none; border: 0; }
+  html.classic-spin .mobile-tab-bar .mtab.active svg { stroke: var(--cs-a); }
+  html.classic-spin .mobile-tab-bar .mtab-sep { display: block; width: 1px; align-self: stretch; margin: 12px 0; background: var(--cs-line); }
+  html.classic-spin .mobile-tab-bar .mtab-badge { background: var(--cs-a); color: #07120a; }
+  /* (the app: the page clears the bar) */
+  html.classic-spin--app .game-page-scroll { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 768px) {
+  html.classic-spin .mobile-tab-bar .mtab { position: relative; }
+  html.classic-spin .mobile-tab-bar .mtab-badge { position: absolute; top: 10px; left: calc(50% + 12px); right: auto; }
+}
+/* (a phone: the section names in white, as they were) */
+@media (max-width: 768px) { html.classic-spin .attr-category-lbl { color: #fff; font-size: 13px; } }

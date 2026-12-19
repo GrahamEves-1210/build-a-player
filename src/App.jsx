@@ -82,6 +82,7 @@ import CustomRatingsModal from './components/CustomRatingsModal'
 import SiteFooter from './components/SiteFooter'
 import SiteFeatures from './components/SiteFeatures'
 import { IS_APP, APP_LOOK } from './lib/platform'
+import { useClassicSpin } from './lib/classicSpin'   // Classic Home: the classic spin screen (lib/classicSpin.js)
 import { restorePro } from './lib/webCheckout'
 import AdConsentPrompt from './components/AdConsentPrompt'   // RELEVANT ADS on the classic look's Home (AppHomeSwitch has it on today's)
 import AppHome from './components/app/AppHomeSwitch'   // today's Home, or the classic one (Settings → Classic Home)
@@ -742,11 +743,13 @@ export default function App() {
   // App: Spin and Build are two sides of one card — swipe to flip, and the
   // last pick flips it to Build (drag-and-drop included)
   // Phones (app and website): the player is the screen and the spin drops down over it
-  const drop = useDropMode((IS_APP || APP_LOOK) && (page === 'game' || page === 'versus-game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build' || page === 'drive-build'))
+  // Classic Home on (Settings): the classic spin screen, the website's tabbed one everywhere (lib/classicSpin.js)
+  const classicSpin = useClassicSpin((page === 'game' || page === 'versus-game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build' || page === 'drive-build'))
+  const drop = useDropMode((IS_APP || APP_LOOK) && !classicSpin && (page === 'game' || page === 'versus-game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build' || page === 'drive-build'))
   const [dropOpen, setDropOpen] = useDropSheet(drop, build, activeTypes, spinResetKey)
-  const flip = useFlip(IS_APP && !drop && (page === 'game' || page === 'versus-game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build' || page === 'drive-build'), mobileView, setMobileView)
+  const flip = useFlip(IS_APP && !classicSpin && !drop && (page === 'game' || page === 'versus-game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build' || page === 'drive-build'), mobileView, setMobileView)
   const buildComplete = activeTypes.length > 0 && activeTypes.every(t => build[t])
-  useEffect(() => { if (IS_APP && buildComplete && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build' || page === 'drive-build')) flip('build') }, [buildComplete]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (IS_APP && !classicSpin && buildComplete && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'franchise-build' || page === 'drive-build')) flip('build') }, [buildComplete]) // eslint-disable-line react-hooks/exhaustive-deps
   // (the build-complete hit: BuildComplete plays it, the website's quick one too)
 
   // ── SQUAD BUILDER (app): one squad per account; its players are built on the build page ──
@@ -972,7 +975,7 @@ export default function App() {
     setBuild(prev => {
       if (prev[chipData.type] !== undefined && prev[chipData.type]) return prev
       const next = { ...prev, [chipData.type]: chipData }
-      if (!IS_APP && activeTypes.every(t => next[t])) setMobileView('build')   // the app turns the card itself
+      if ((!IS_APP || classicSpin) && activeTypes.every(t => next[t])) setMobileView('build')   // the app turns the card itself
       return next
     })
     setSpinResetKey(k => k + 1)
@@ -1621,13 +1624,13 @@ export default function App() {
       {/* Final Drive: the QB this drive is built for, and the way back to the mode */}
       {page === 'drive-build' && <div className="cp-hud sq-hud fr-hud" role="status"><span><small>THE 2M DRILL · DAILY · BUILD THE QB</small></span>{showDriveFill && <button className="fr-hud-back" onClick={driveFill}>FILL</button>}<button className="fr-hud-back" onClick={driveBack}>BACK</button></div>}
       {dailyLive && page === 'game' && <div className="cp-hud dc-hud" role="status"><span><small>DAILY CHALLENGE · {String(dailyRun.pos).toUpperCase()} · ONE RUN</small></span><LiveLeaveButton /></div>}
-      {IS_APP && !drop && (
+      {IS_APP && !classicSpin && !drop && (
         <StackEdge view={mobileView} build={build} types={activeTypes} attrMap={currentAttrMap} onFlip={flip}
           waiting={savedSpinResult?.selectedQB?.name ?? null} complete={buildComplete} />
       )}
       {drop && <DropBar open={dropOpen} setOpen={setDropOpen} build={build} types={activeTypes} attrMap={currentAttrMap}
         waiting={savedSpinResult?.selectedQB?.name ?? null} complete={buildComplete} />}
-      <main className={`game-layout ${drop ? 'mobile-build ag-drop' : IS_APP ? 'mobile-build ag-stack' : `mobile-${mobileView}`}${gameMode === 'all-time' ? ' alltime-mode' : ''}${page === 'versus-game' ? ' versus-active' : ''}`}>
+      <main className={`game-layout ${drop ? 'mobile-build ag-drop' : IS_APP && !classicSpin ? 'mobile-build ag-stack' : `mobile-${mobileView}`}${gameMode === 'all-time' ? ' alltime-mode' : ''}${page === 'versus-game' ? ' versus-active' : ''}`}>
         {(el => (drop ? <DropSheet open={dropOpen} setOpen={setDropOpen}>{el}</DropSheet> : el))(<SpinScreen
           build={build}
           activeDrag={activeDrag}
@@ -1662,7 +1665,7 @@ export default function App() {
           attrMap={isK ? K_ATTR : isOL ? OL_ATTR : isDL ? DL_ATTR : isLB ? LB_ATTR : isDB ? DB_ATTR : isTE ? TE_ATTR : isWR ? WR_ATTR : isRB ? RB_ATTR : undefined}
           categoriesData={isK ? K_CATEGORIES : isOL ? OL_CATEGORIES : isDL ? DL_CATEGORIES : isLB ? LB_CATEGORIES : isDB ? DB_CATEGORIES : isTE ? TE_CATEGORIES : isWR ? WR_CATEGORIES : undefined}
         />)}
-        {IS_APP && !drop && <StackSeam build={build} types={activeTypes} onFlip={flip} />}
+        {IS_APP && !classicSpin && !drop && <StackSeam build={build} types={activeTypes} onFlip={flip} />}
         <Silhouette
           build={build}
           activeDrag={activeDrag}

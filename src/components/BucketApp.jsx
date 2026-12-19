@@ -39,6 +39,7 @@ import CustomRatingsModal from './CustomRatingsModal'
 import SiteFooter from './SiteFooter'
 import SiteFeatures from './SiteFeatures'
 import { IS_APP, APP_LOOK, setClassicLook } from '../lib/platform'
+import { useClassicSpin } from '../lib/classicSpin'   // Classic Home: the classic spin screen (lib/classicSpin.js)
 import { restorePro } from '../lib/webCheckout'
 import AppHome from './app/AppHomeSwitch'   // today's Home, or the classic one (Settings → Classic Home)
 import PickerClose from './app/PickerClose'
@@ -802,11 +803,13 @@ export default function BucketApp() {
   // App: Spin and Build are two sides of one card — swipe to flip, and the
   // last pick flips it to Build (drag-and-drop included)
   // Phones (app and website): the player is the screen and the spin drops down over it
-  const drop = useDropMode((IS_APP || APP_LOOK) && gameMode !== 'salarycap' && (page === 'game' || page === 'versus-game' || page === 'blacktop-build' || page === 'squad-build' || page === 'career-build' || page === 'nbafranchise-build'))
+  // Classic Home on (Settings): the classic spin screen, the website's tabbed one everywhere (lib/classicSpin.js)
+  const classicSpin = useClassicSpin(gameMode !== 'salarycap' && (page === 'game' || page === 'versus-game' || page === 'blacktop-build' || page === 'squad-build' || page === 'career-build' || page === 'nbafranchise-build'))
+  const drop = useDropMode((IS_APP || APP_LOOK) && !classicSpin && gameMode !== 'salarycap' && (page === 'game' || page === 'versus-game' || page === 'blacktop-build' || page === 'squad-build' || page === 'career-build' || page === 'nbafranchise-build'))
   const [dropOpen, setDropOpen] = useDropSheet(drop, build, activeTypes, spinResetKey)
-  const flip = useFlip(IS_APP && !drop && (page === 'game' || page === 'versus-game' || page === 'blacktop-build' || page === 'squad-build' || page === 'career-build' || page === 'nbafranchise-build'), mobileView, setMobileView)
+  const flip = useFlip(IS_APP && !classicSpin && !drop && (page === 'game' || page === 'versus-game' || page === 'blacktop-build' || page === 'squad-build' || page === 'career-build' || page === 'nbafranchise-build'), mobileView, setMobileView)
   const buildComplete = activeTypes.length > 0 && activeTypes.every(t => build[t])
-  useEffect(() => { if (IS_APP && buildComplete && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'nbafranchise-build')) flip('build') }, [buildComplete]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (IS_APP && !classicSpin && buildComplete && (page === 'game' || page === 'squad-build' || page === 'career-build' || page === 'nbafranchise-build')) flip('build') }, [buildComplete]) // eslint-disable-line react-hooks/exhaustive-deps
   // (the build-complete hit: BuildComplete plays it, the website's quick one too)
 
   const handleSandboxToggle = useCallback((on) => {
@@ -1459,7 +1462,7 @@ export default function BucketApp() {
     setBuild(prev => {
       if (prev[chipData.type] !== undefined && prev[chipData.type]) return prev
       const next = { ...prev, [chipData.type]: chipData }
-      if (!IS_APP && activeTypes.every(t => next[t])) setMobileView('build')   // the app turns the card itself
+      if ((!IS_APP || classicSpin) && activeTypes.every(t => next[t])) setMobileView('build')   // the app turns the card itself
       return next
     })
     setSpinResetKey(k => k + 1)
@@ -1913,13 +1916,13 @@ export default function BucketApp() {
           me={{ name: getUsername(user) || 'Guest', self: true, build, types: activeTypes, pos: position }}
           opp={{ name: versusRoom.oppName || 'Guest', cos: versusRoom.oppCos, uid: uidFromVsId(versusRoom.oppId), build: oppBuild, types: VERSUS_POS_TYPES[oppPosition] ?? VERSUS_GUARD_TYPES, pos: oppPosition }} />
       )}
-      {IS_APP && !drop && (
+      {IS_APP && !classicSpin && !drop && (
         <StackEdge view={mobileView} build={build} types={activeTypes} attrMap={BUCKET_ATTR} onFlip={flip}
           waiting={savedSpinResult?.selectedQB?.name ?? null} complete={buildComplete} />
       )}
       {drop && <DropBar open={dropOpen} setOpen={setDropOpen} build={build} types={activeTypes} attrMap={BUCKET_ATTR}
         waiting={savedSpinResult?.selectedQB?.name ?? null} complete={buildComplete} />}
-      <main className={`game-layout ${drop ? 'mobile-build ag-drop' : IS_APP ? 'mobile-build ag-stack' : `mobile-${mobileView}`}${gameMode === 'all-time' && !liveBuild ? ' alltime-mode' : ''}${page === 'versus-game' || liveBuild ? ' versus-active' : ''}`}>
+      <main className={`game-layout ${drop ? 'mobile-build ag-drop' : IS_APP && !classicSpin ? 'mobile-build ag-stack' : `mobile-${mobileView}`}${gameMode === 'all-time' && !liveBuild ? ' alltime-mode' : ''}${page === 'versus-game' || liveBuild ? ' versus-active' : ''}`}>
         {(el => (drop ? <DropSheet open={dropOpen} setOpen={setDropOpen}>{el}</DropSheet> : el))(<SpinScreen
           build={build}
           activeDrag={activeDrag}
@@ -1955,7 +1958,7 @@ export default function BucketApp() {
           headshotsDir={`${HEADSHOT_BASE}/nba/`}
           headshotFallback={genericHeadshot}
         />)}
-        {IS_APP && !drop && <StackSeam build={build} types={activeTypes} onFlip={flip} />}
+        {IS_APP && !classicSpin && !drop && <StackSeam build={build} types={activeTypes} onFlip={flip} />}
         <Silhouette
           build={build}
           activeDrag={activeDrag}
