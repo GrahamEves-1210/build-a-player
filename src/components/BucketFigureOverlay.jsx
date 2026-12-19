@@ -102,8 +102,10 @@ function setFill(html, id, fill, opacity = '') {
 function armpitSkin(html, left, right) {
   const m = html.match(/id="jersey"[^>]*?\sd="([^"]*)"/)
   if (!m) return html
-  const band = (c, x, w, k) => `<clipPath id="bk-pit-${k}"><rect x="${x}" y="0" width="${w}" height="240"/></clipPath><path d="${m[1]}" fill="${c}" stroke="${c}" stroke-width="44" stroke-linejoin="round" style="opacity:0.82" clip-path="url(#bk-pit-${k})"/>`
-  return html.replace(/(<path[^>]*id="jersey")/, `${band(left, 0, 424, 'l')}${band(right, 523, 413, 'r')}$1`)
+  // (clipped to each armhole, between the arm's top and its underside: a plain box let the band show as blobs beside the
+  //  shoulders and down the torso wherever nothing masks the figure, the season sim's figure, owner 12-19)
+  const band = (c, pts, k) => `<clipPath id="bk-pit-${k}"><polygon points="${pts}"/></clipPath><path d="${m[1]}" fill="${c}" stroke="${c}" stroke-width="44" stroke-linejoin="round" style="opacity:0.82" clip-path="url(#bk-pit-${k})"/>`
+  return html.replace(/(<path[^>]*id="jersey")/, `${band(left, '424,35 390,34 376,94 390,124 392,142 424,142', 'l')}${band(right, '523,34 556,30 568,88 556,116 554,130 523,142', 'r')}$1`)
 }
 
 // Exported for share card canvas rendering
