@@ -9,7 +9,7 @@
 
 import { useSyncExternalStore, useState, useEffect } from 'react'
 import { LIVE_URL, LIVE_HTTP } from './liveUrl'
-import { currentToken } from './supabase'
+import { currentToken, freshToken, onToken } from './supabase'
 import { myDevice } from './live'
 import { tnPlan, nyDay, addDay } from './tourneyCore'
 
@@ -78,6 +78,7 @@ function schedulePoll() {
 }
 
 // ── an entrant's line to the hub ──
+let reHelloAt = 0
 let sock = null, sockTries = 0, sockTimer = null, wantSock = false
 function connect() {
   if (sock || !TOURNEY_LIVE) return
@@ -87,9 +88,13 @@ function connect() {
   let ws
   try { ws = new WebSocket(`${LIVE_URL}/tourney${testQ}`) } catch { return retrySock() }
   sock = ws
-  ws.onopen = () => {
+  ws.onopen = async () => {
+    // (a fresh token: a phone woken past the token's hour reconnected with the stale one, the hub read him as signed
+    //  out, his tournament screen closed and he lost the room he was in: owner 12-19 "tournaments kick you out")
+    const token = await freshToken().catch(() => currentToken())
+    if (sock !== ws || ws.readyState !== 1) return
     sockTries = 0; set({ link: 'live' })
-    ws.send(JSON.stringify({ t: 'hello', token: currentToken(), dev: myDevice(), ...(DEV_Q.uid ? { testUid: DEV_Q.uid, testName: DEV_Q.uid.toUpperCase() } : {}) }))
+    hello(ws, token)
   }
   ws.onmessage = e => {
     let m; try { m = JSON.parse(e.data) } catch { return }
@@ -100,10 +105,20 @@ function connect() {
   ws.onclose = () => { if (sock === ws) sock = null; set({ link: 'off' }); if (wantSock) retrySock(); else schedulePoll() }
   ws.onerror = () => { try { ws.close() } catch {} }
 }
+function hello(ws, token = currentToken()) {
+  try { ws.send(JSON.stringify({ t: 'hello', token, dev: myDevice(), ...(DEV_Q.uid ? { testUid: DEV_Q.uid, testName: DEV_Q.uid.toUpperCase() } : {}) })) } catch {}
+}
+// the token refreshed (or signed in): the hub hears it, so a line that said hello as signed out is his again
+onToken(t => { if (t && sock?.readyState === 1 && S.link === 'live') hello(sock, t) })
 function retrySock() { clearTimeout(sockTimer); sockTimer = setTimeout(connect, Math.min(10000, 600 * 2 ** sockTries++)) }
 function disconnect() { wantSock = false; clearTimeout(sockTimer); const w = sock; sock = null; try { w?.close(1000, 'bye') } catch {} set({ link: 'off' }); schedulePoll() }
 function onState(m) {
   const { me, signedIn, t, ok, why, ...info } = m
+  // read as signed out on a device that entered today (a token that ran out): a fresh one, and hello again
+  if (!signedIn && readEntered() === info.day && sock?.readyState === 1 && Date.now() - reHelloAt > 10000) {
+    reHelloAt = Date.now(); const w = sock
+    freshToken().then(tk => { if (tk && sock === w && w.readyState === 1) hello(w, tk) }).catch(() => {})
+  }
   const patch = { info, me: me ?? null, signedIn: !!signedIn }
   if (t === 'joined' || t === 'left') { patch.busy = false; patch.why = ok ? null : why ?? null }
   if (me?.entered) writeEntered(info.day)

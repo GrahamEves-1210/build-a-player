@@ -28,12 +28,35 @@ export const rtSupabase = valid
 
 // The current session's token, kept up to date: the live server reads who a player is
 // from it (live/src/auth.js), since a WebSocket hello can't wait for an async lookup
+// told when the token changes (a refresh, a sign-in or out): a live line that said hello with the old one says it again
+const tokenFns = new Set()
+export const onToken = fn => { tokenFns.add(fn); return () => tokenFns.delete(fn) }
 let _token = null
 if (supabase) {
   supabase.auth.getSession().then(({ data }) => { _token = data?.session?.access_token ?? null }).catch(() => {})
-  supabase.auth.onAuthStateChange((_e, s) => { _token = s?.access_token ?? null })
+  supabase.auth.onAuthStateChange((_e, s) => {
+    const t = s?.access_token ?? null
+    if (t === _token) return
+    _token = t
+    tokenFns.forEach(f => { try { f(t) } catch {} })
+  })
 }
+// the token, refreshed first if it's run out (a phone asleep past its hour, a tab in the background): a hello sent
+// with the stale one read the player as signed out
 export const currentToken = () => _token
+export async function freshToken() {
+  if (!supabase) return null
+  try {
+    const { data } = await supabase.auth.getSession()
+    const t = data?.session?.access_token ?? null
+    const exp = data?.session?.expires_at ?? 0
+    if (t && exp && exp * 1000 < Date.now() + 30000) {
+      const r = await supabase.auth.refreshSession()
+      return r.data?.session?.access_token ?? t
+    }
+    return t ?? _token
+  } catch { return _token }
+}
 
 // The account this device is signed in to, read from the stored session: no network and no wait. On a reload the
 // app's `user` is null until the session is restored, and stays null when the access token has expired and can't be

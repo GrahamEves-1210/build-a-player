@@ -29,10 +29,17 @@ export default function TourneyHost() {
   // (the bracket stays mounted once opened, so its sheet slides back out)
   const [br, setBr] = useState(false)
   useEffect(() => { if (t.bracket) setBr(true) }, [t.bracket])
+  // his seat held through a blip: the hub reading him as signed out for a moment (a token that ran out, a reconnect)
+  // closed this screen, and with it his room, mid-auction (owner 12-19: "tournaments kick you out"). Kept while the
+  // same tournament runs and the account is the same; a real exit (out, champion, LEAVE) still comes from the hub
+  const held = useRef(null)
+  if (t.me?.entered && t.info) held.current = { day: t.info.day, uid, me: t.me }
+  const sticky = !t.me?.entered && held.current && t.info?.day === held.current.day && t.info?.status === 'running' && held.current.uid === uid && !t.signedIn
+  const tt = sticky ? { ...t, me: held.current.me } : t
   if (!TOURNEY_LIVE) return null
   return (
     <>
-      {t.open && t.me?.entered && t.info && <Host t={t} user={prog.user} />}
+      {tt.open && tt.me?.entered && tt.info && <Host t={tt} user={prog.user} />}
       {br && <Suspense fallback={null}><TourneyBracket /></Suspense>}
     </>
   )
