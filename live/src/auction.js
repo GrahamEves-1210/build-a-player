@@ -178,7 +178,7 @@ export class AuctionRoom {
     this.rated = true
     const humans = this.m.players.length
     const uidOf = vid => this.m.players.find(p => p.vid === vid)?.uid ?? null
-    const ratings = await bookRatings(this.env, this.ranked.map(p => ({ vid: p.vid, uid: p.uid ?? uidOf(p.vid), delta: competeDelta({ place: p.place, humans, forfeit: !!p.forfeit }) })))
+    const ratings = await bookRatings(this.env, this.ranked.map(p => ({ vid: p.vid, uid: p.uid ?? uidOf(p.vid), delta: competeDelta({ place: p.place, of: this.ranked.length, humans, forfeit: !!p.forfeit }) })))
     if (Object.keys(ratings).length) for (const ws of this.conns.keys()) send(ws, { t: 'rated', ratings })
     // the win streaks: first place a win, the rest a loss, a man who quit a forfeit (all back to 0). The last man
     // left after everyone else quit (a walkover) keeps the streak he had: nobody bid against him to the end

@@ -5,13 +5,23 @@
 
 export const START_RATING = 800
 export const MIN_RATING = 100
-// Compete and the Trait Auction: by place; a pool of mostly bots counts for less
-export const COMPETE_RATING = { 1: 24, 2: 12, 3: 4, 4: -6, 5: -12 }
+// Compete and the Trait Auction: by how much of the room he beat, not the bare place (owner 12-19: "+8 for 2nd out of
+// 2"; 2nd was +12 in any room, so last of two gained). First is always a gain and last always a loss: first +20 in a
+// two-man room (a 1v1 win, Blacktop's) up to +24 with four or more beaten... first+3 every extra man, last -12, the
+// places between in a straight line (five: +24 +15 +6 -3 -12). Seats filled by bots count for less (a room of real
+// players counts in full). A room of one moves nothing.
 // Leaving a live game: last place and a bigger hit
 export const FORFEIT_RATING = -20
-export const competeScale = humans => 0.5 + 0.5 * Math.min(1, Math.max(0, humans - 1) / 4)
-export const competeDelta = ({ place, humans = 1, forfeit = false }) =>
-  Math.round((forfeit ? FORFEIT_RATING : COMPETE_RATING[place] ?? -12) * competeScale(humans))
+export const COMPETE_LAST = -12
+export const competeTop = of => Math.min(24, 17 + 3 * Math.max(1, of - 1))
+export const competeScale = (humans, of = humans) => (of > 1 ? 0.5 + 0.5 * Math.min(1, Math.max(0, humans - 1) / (of - 1)) : 0)
+export const competeDelta = ({ place, of = null, humans = 1, forfeit = false }) => {
+  const n = Math.max(1, of ?? humans)
+  if (forfeit) return n > 1 ? FORFEIT_RATING : 0
+  if (n < 2) return 0
+  const p = Math.min(n, Math.max(1, place || n)), beat = (n - p) / (n - 1)
+  return Math.round((COMPETE_LAST + (competeTop(n) - COMPETE_LAST) * beat) * competeScale(humans, n))
+}
 // Blacktop (1v1, 2v2, 3v3 on the live server): a win, a loss, the MVP; practice moves nothing
 export const blacktopDelta = ({ won, mvp = false, forfeit = false, bots = false }) =>
   (bots ? 0 : forfeit ? FORFEIT_RATING : (won ? 20 : -12) + (mvp ? 5 : 0))

@@ -69,7 +69,8 @@ export class CompeteRoom {
     if (this.rated) return
     this.rated = true
     const humans = this.m.players.length
-    const list = rankResults(this.m, this.results).map(p => ({ vid: p.vid, uid: p.uid, delta: competeDelta({ place: p.place, humans, forfeit: !!p.res?.forfeit }) }))
+    const ranked = rankResults(this.m, this.results)
+    const list = ranked.map(p => ({ vid: p.vid, uid: p.uid, delta: competeDelta({ place: p.place, of: ranked.length, humans, forfeit: !!p.res?.forfeit }) }))
     const ratings = await bookRatings(this.env, list)
     if (Object.keys(ratings).length) for (const ws of this.conns.keys()) send(ws, { t: 'rated', ratings })
   }

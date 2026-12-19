@@ -992,7 +992,7 @@ function onCompete(e) {
   if (forfeit) {
     c.played++; c.placeSum += of; c.streak = 0
     pushRecent(c.recent, of)
-    rateOnline(competeDelta({ humans, forfeit: true }), 'compete', { place: of, forfeit: true, streak: 0 })
+    rateOnline(competeDelta({ of, humans, forfeit: true }), 'compete', { place: of, forfeit: true, streak: 0 })
     emit(); syncRatingSoon()
     return
   }
@@ -1003,7 +1003,7 @@ function onCompete(e) {
   if ((ovr || 0) > c.best) c.best = ovr
   pushRecent(c.recent, place)
   // real opponents move the rating; a pool of bots counts half
-  const delta = rateOnline(competeDelta({ place, humans }), 'compete', { place, pbOvr, streak: c.streak })
+  const delta = rateOnline(competeDelta({ place, of, humans }), 'compete', { place, pbOvr, streak: c.streak })
   const [baseXp, base] = COMPETE_REWARDS[place] ?? COMPETE_REWARDS[5]
   const xp = xped(baseXp), coins = rushed(Math.round(base * PLAY_PAY))
   S.bonusXp += xp; tally(xp, 1)
